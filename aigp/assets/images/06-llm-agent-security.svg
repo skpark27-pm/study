@@ -69,7 +69,7 @@
     <rect x="250" y="156" width="200" height="242" rx="10" fill="#eef2ff" stroke="#818cf8" stroke-width="1.5" filter="url(#shadow-sm)"/>
   <rect x="250" y="156" width="200" height="5" rx="3" fill="#4f46e5"/>
   <text x="264" y="184" class="font-sans card-title">2. 입력 가드레일</text>
-  <text x="264" y="204" class="font-sans card-sub">Spotlighting &amp;amp; 격리</text>
+  <text x="264" y="204" class="font-sans card-sub">Spotlighting &amp; 격리</text>
   <text x="264" y="222" class="font-sans small-txt">PII 마스킹 / 탈옥 탐지</text>
   <rect x="264" y="368" width="172" height="20" rx="5" fill="#f1f5f9"/>
   <text x="272" y="382" class="font-mono mono-lbl" fill="#0f172a">Input Policy Engine</text>
@@ -98,7 +98,7 @@
   <!-- Output & Grounding Guardrail -->
     <rect x="698" y="156" width="210" height="242" rx="10" fill="#f0fdf4" stroke="#6ee7b7" stroke-width="1.5" filter="url(#shadow-sm)"/>
   <rect x="698" y="156" width="210" height="5" rx="3" fill="#059669"/>
-  <text x="712" y="184" class="font-sans card-title">4. 출력 &amp;amp; 결정론 검증</text>
+  <text x="712" y="184" class="font-sans card-title">4. 출력 &amp; 결정론 검증</text>
   <text x="712" y="204" class="font-sans card-sub">Contextual Grounding</text>
   <text x="712" y="222" class="font-sans small-txt">사실성/유해성 차단</text>
   <rect x="712" y="368" width="182" height="20" rx="5" fill="#f1f5f9"/>

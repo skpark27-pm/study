@@ -376,11 +376,13 @@ function enhanceRenderedDoc(contentEl, tabId) {
     structureTextbookChapters(contentEl);
   }
 
-  // 4. 삽화 라이트박스 버튼 바인딩
+  // 4. SVG 삽화를 텍스트 선택 가능한 인라인 <svg>로 임베딩 (+ 비-SVG 이미지 라이트박스)
+  hydrateInlineSelectableSvgs(contentEl);
+
   contentEl.querySelectorAll('.textbook-figure').forEach(fig => {
     const img = fig.querySelector('img');
     const caption = fig.querySelector('figcaption');
-    if (!img) return;
+    if (!img || /\.svg(\?.*)?$/i.test(img.getAttribute('src') || '')) return;
     if (!img.getAttribute('loading')) img.setAttribute('loading', 'lazy');
 
     if (!img.parentElement.classList.contains('figure-zoom-btn')) {
@@ -716,3 +718,80 @@ window.printFullTextbook = function() {
   printRoot.querySelectorAll('img').forEach(img => img.removeAttribute('loading'));
   setTimeout(() => window.print(), 250);
 };
+
+/**
+ * SVG 이미지를 인라인 <svg> DOM 태그로 임베딩하여 텍스트 드래그·복사·검색(Ctrl+F) 지원
+ */
+const _inlineSvgCache = new Map();
+let _inlineSvgUid = 0;
+
+function scopeSvgIds(svgMarkup, prefix) {
+  const ids = new Set();
+  svgMarkup.replace(/\bid="([^"]+)"/g, (_, id) => { ids.add(id); return ''; });
+  let scoped = svgMarkup;
+  ids.forEach(id => {
+    const safe = id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const next = `${prefix}_${id}`;
+    scoped = scoped
+      .replace(new RegExp(`\\bid="${safe}"`, 'g'), `id="${next}"`)
+      .replace(new RegExp(`url\\(#${safe}\\)`, 'g'), `url(#${next})`)
+      .replace(new RegExp(`(xlink:href|href)="#${safe}"`, 'g'), `$1="#${next}"`);
+  });
+  return scoped;
+}
+
+async function hydrateInlineSelectableSvgs(container) {
+  const imgs = Array.from(container.querySelectorAll('figure.textbook-figure img'))
+    .filter(img => /\.svg(\?.*)?$/i.test(img.getAttribute('src') || ''));
+
+  await Promise.all(imgs.map(async (img) => {
+    const src = img.getAttribute('src');
+    const alt = img.getAttribute('alt') || '아키텍처 도해';
+    const fig = img.closest('figure');
+    const caption = fig?.querySelector('figcaption')?.textContent || alt;
+    if (!src || img.dataset.svgHydrated) return;
+    img.dataset.svgHydrated = '1';
+
+    try {
+      let raw = _inlineSvgCache.get(src);
+      if (!raw) {
+        const res = await fetch(src);
+        if (!res.ok) return;
+        raw = await res.text();
+        _inlineSvgCache.set(src, raw);
+      }
+      const prefix = `isvg_${++_inlineSvgUid}`;
+      const scoped = scopeSvgIds(raw.replace(/<\?xml[\s\S]*?\?>/i, '').trim(), prefix);
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'inline-svg-wrapper';
+      wrapper.innerHTML = scoped;
+
+      const svgEl = wrapper.querySelector('svg');
+      if (!svgEl) return;
+      svgEl.removeAttribute('width');
+      svgEl.removeAttribute('height');
+      svgEl.setAttribute('role', 'img');
+      if (!svgEl.getAttribute('aria-label')) svgEl.setAttribute('aria-label', alt);
+
+      const zoomBtn = document.createElement('button');
+      zoomBtn.type = 'button';
+      zoomBtn.className = 'inline-svg-zoom-btn';
+      zoomBtn.setAttribute('aria-label', `${alt} 크게 보기`);
+      zoomBtn.textContent = '🔍 확대';
+      zoomBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (typeof openLightbox === 'function') {
+          if (openLightbox.length >= 3) openLightbox(src, alt, caption);
+          else openLightbox(src, caption);
+        }
+      });
+      wrapper.insertBefore(zoomBtn, wrapper.firstChild);
+
+      const host = img.closest('.figure-zoom-btn') || img;
+      host.replaceWith(wrapper);
+    } catch (err) {
+      console.warn('Inline SVG hydrate skipped:', src, err);
+    }
+  }));
+}

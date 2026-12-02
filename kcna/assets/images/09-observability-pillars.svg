@@ -100,13 +100,13 @@
   <line x1="558" y1="203" x2="594" y2="203" stroke="#d97706" stroke-width="2" marker-end="url(#arrow-amber)"/>
     <rect x="600" y="162" width="260" height="82" rx="10" fill="#ffffff" stroke="#fcd34d" stroke-width="1.5" filter="url(#shadow-sm)"/>
   <rect x="600" y="162" width="260" height="5" rx="3" fill="#f59e0b"/>
-  <text x="614" y="190" class="font-sans card-title">TSDB &amp;amp; PromQL 쿼리</text>
+  <text x="614" y="190" class="font-sans card-title">TSDB &amp; PromQL 쿼리</text>
   <text x="614" y="210" class="font-sans card-sub">다차원 레이블 필터링 및 집계 함수</text>
   <text x="614" y="228" class="font-sans small-txt">rate(http_requests_total[5m])</text>
   <line x1="860" y1="203" x2="896" y2="203" stroke="#d97706" stroke-width="2" marker-end="url(#arrow-amber)"/>
     <rect x="902" y="162" width="250" height="82" rx="10" fill="#ffffff" stroke="#5eead4" stroke-width="1.5" filter="url(#shadow-sm)"/>
   <rect x="902" y="162" width="250" height="5" rx="3" fill="#0f766e"/>
-  <text x="916" y="190" class="font-sans card-title">Grafana &amp;amp; Alertmanager</text>
+  <text x="916" y="190" class="font-sans card-title">Grafana &amp; Alertmanager</text>
   <text x="916" y="210" class="font-sans card-sub">실시간 대시보드 시각화 및 경보</text>
   <text x="916" y="228" class="font-sans small-txt">Slack / PagerDuty 알림 라우팅</text>
 
@@ -148,7 +148,7 @@
   <line x1="558" y1="523" x2="594" y2="523" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrow-purple)"/>
     <rect x="600" y="482" width="260" height="82" rx="10" fill="#ffffff" stroke="#ddd6fe" stroke-width="1.5" filter="url(#shadow-sm)"/>
   <rect x="600" y="482" width="260" height="5" rx="3" fill="#6d28d9"/>
-  <text x="614" y="510" class="font-sans card-title">Trace &amp;amp; Span 모델</text>
+  <text x="614" y="510" class="font-sans card-title">Trace &amp; Span 모델</text>
   <text x="614" y="530" class="font-sans card-sub">Trace: 전체 여정 / Span: 개별 작업 단위</text>
   <text x="614" y="548" class="font-sans small-txt">마이크로서비스 간 호출 지연(Latency) 분석</text>
   <line x1="860" y1="523" x2="896" y2="523" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrow-purple)"/>

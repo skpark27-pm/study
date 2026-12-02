@@ -169,7 +169,7 @@
 
     <rect x="824" y="520" width="328" height="148" rx="10" fill="#ffffff" stroke="#5eead4" stroke-width="1.5" filter="url(#shadow-sm)"/>
   <rect x="824" y="520" width="328" height="5" rx="3" fill="#0d9488"/>
-  <text x="838" y="548" class="font-sans card-title">ServiceAccount &amp;amp; Pod Security</text>
+  <text x="838" y="548" class="font-sans card-title">ServiceAccount &amp; Pod Security</text>
   <text x="838" y="568" class="font-sans card-sub">Projected Token (만료시간/대상 제한)</text>
   <text x="838" y="586" class="font-sans small-txt">automountServiceAccountToken: false 권장</text>
   <rect x="838" y="638" width="300" height="20" rx="5" fill="#f1f5f9"/>

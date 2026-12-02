@@ -99,7 +99,7 @@
   <rect x="632" y="250" width="252" height="5" rx="3" fill="#0d9488"/>
   <text x="646" y="278" class="font-sans card-title">PLAN (계획 — 조항 4~6)</text>
   <text x="646" y="298" class="font-sans card-sub">조직 맥락 및 이해관계자 분석</text>
-  <text x="646" y="316" class="font-sans small-txt">AI 리스크 평가 &amp;amp; 영향평가(AIIA)</text>
+  <text x="646" y="316" class="font-sans small-txt">AI 리스크 평가 &amp; 영향평가(AIIA)</text>
   <rect x="646" y="366" width="224" height="20" rx="5" fill="#f1f5f9"/>
   <text x="654" y="380" class="font-mono mono-lbl" fill="#0f172a">Statement of Applicability (SoA)</text>
     <rect x="900" y="250" width="252" height="146" rx="10" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5" filter="url(#shadow-sm)"/>
@@ -113,9 +113,9 @@
   <rect x="900" y="412" width="252" height="5" rx="3" fill="#d97706"/>
   <text x="914" y="440" class="font-sans card-title">CHECK (점검 — 조항 9)</text>
   <text x="914" y="460" class="font-sans card-sub">성과 모니터링 및 지표 측정</text>
-  <text x="914" y="478" class="font-sans small-txt">내부 감사 &amp;amp; 경영검토 회의</text>
+  <text x="914" y="478" class="font-sans small-txt">내부 감사 &amp; 경영검토 회의</text>
   <rect x="914" y="528" width="224" height="20" rx="5" fill="#f1f5f9"/>
-  <text x="922" y="542" class="font-mono mono-lbl" fill="#0f172a">Internal Audit &amp;amp; KPI Review</text>
+  <text x="922" y="542" class="font-mono mono-lbl" fill="#0f172a">Internal Audit &amp; KPI Review</text>
     <rect x="632" y="412" width="252" height="146" rx="10" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.5" filter="url(#shadow-sm)"/>
   <rect x="632" y="412" width="252" height="5" rx="3" fill="#7c3aed"/>
   <text x="646" y="440" class="font-sans card-title">ACT (개선 — 조항 10)</text>

@@ -95,13 +95,13 @@
 
     <rect x="356" y="176" width="249" height="98" rx="10" fill="#ffffff" stroke="#fdba74" stroke-width="1.5" filter="url(#shadow-sm)"/>
   <rect x="356" y="176" width="249" height="5" rx="3" fill="#ea580c"/>
-  <text x="370" y="204" class="font-sans card-title">CI Build &amp;amp; Test</text>
+  <text x="370" y="204" class="font-sans card-title">CI Build &amp; Test</text>
   <text x="370" y="224" class="font-sans card-sub">OCI 컨테이너 이미지 빌드</text>
   <text x="370" y="242" class="font-sans small-txt">GitHub Actions / Tekton</text>
     <rect x="356" y="288" width="249" height="98" rx="10" fill="#ffffff" stroke="#fca5a5" stroke-width="1.5" filter="url(#shadow-sm)"/>
   <rect x="356" y="288" width="249" height="5" rx="3" fill="#dc2626"/>
   <text x="370" y="316" class="font-sans card-title">Trivy 취약점 스캐닝</text>
-  <text x="370" y="336" class="font-sans card-sub">OS 패키지 &amp;amp; 라이브러리 CVE 탐지</text>
+  <text x="370" y="336" class="font-sans card-sub">OS 패키지 &amp; 라이브러리 CVE 탐지</text>
   <text x="370" y="354" class="font-sans small-txt">Critical 취약점 시 배포 게이트 차단</text>
     <rect x="356" y="400" width="249" height="90" rx="10" fill="#ffffff" stroke="#5eead4" stroke-width="1.5" filter="url(#shadow-sm)"/>
   <rect x="356" y="400" width="249" height="5" rx="3" fill="#0f766e"/>

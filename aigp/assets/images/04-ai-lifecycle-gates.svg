@@ -69,7 +69,7 @@
   <rect x="262" y="114" width="214" height="5" rx="3" fill="#0284c7"/>
   <text x="276" y="142" class="font-sans card-title">2. Data (데이터)</text>
   <text x="276" y="162" class="font-sans card-sub">수집·정제·라벨링</text>
-  <text x="276" y="180" class="font-sans small-txt">프라이버시 &amp;amp; IP 검증</text>
+  <text x="276" y="180" class="font-sans small-txt">프라이버시 &amp; IP 검증</text>
   <rect x="276" y="424" width="186" height="20" rx="5" fill="#f1f5f9"/>
   <text x="284" y="438" class="font-mono mono-lbl" fill="#0f172a">Gate 2: Data Audit</text>
   <text x="276" y="206" class="font-sans small-txt">• 합법적 수집/동의 확인</text>
@@ -85,9 +85,9 @@
 
     <rect x="496" y="114" width="214" height="340" rx="10" fill="#faf5ff" stroke="#c4b5fd" stroke-width="1.5" filter="url(#shadow-sm)"/>
   <rect x="496" y="114" width="214" height="5" rx="3" fill="#7c3aed"/>
-  <text x="510" y="142" class="font-sans card-title">3. Build &amp;amp; Eval</text>
+  <text x="510" y="142" class="font-sans card-title">3. Build &amp; Eval</text>
   <text x="510" y="162" class="font-sans card-sub">학습·튜닝·RAG 구축</text>
-  <text x="510" y="180" class="font-sans small-txt">TEVV 검증 &amp;amp; 레드티밍</text>
+  <text x="510" y="180" class="font-sans small-txt">TEVV 검증 &amp; 레드티밍</text>
   <rect x="510" y="424" width="186" height="20" rx="5" fill="#f1f5f9"/>
   <text x="518" y="438" class="font-mono mono-lbl" fill="#0f172a">Gate 3: Model Sign-off</text>
   <text x="510" y="206" class="font-sans small-txt">• 편향 완화 (Pre/In/Post)</text>
@@ -105,7 +105,7 @@
   <rect x="730" y="114" width="214" height="5" rx="3" fill="#0d9488"/>
   <text x="744" y="142" class="font-sans card-title">4. Deploy (출시)</text>
   <text x="744" y="162" class="font-sans card-sub">점진적 안전 롤아웃</text>
-  <text x="744" y="180" class="font-sans small-txt">투명성 &amp;amp; HITL 적용</text>
+  <text x="744" y="180" class="font-sans small-txt">투명성 &amp; HITL 적용</text>
   <rect x="744" y="424" width="186" height="20" rx="5" fill="#f1f5f9"/>
   <text x="752" y="438" class="font-mono mono-lbl" fill="#0f172a">Gate 4: Launch Gate</text>
   <text x="744" y="206" class="font-sans small-txt">• Shadow / Canary 배포</text>
@@ -121,7 +121,7 @@
 
     <rect x="964" y="114" width="208" height="340" rx="10" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.5" filter="url(#shadow-sm)"/>
   <rect x="964" y="114" width="208" height="5" rx="3" fill="#d97706"/>
-  <text x="978" y="142" class="font-sans card-title">5. Monitor &amp;amp; Retire</text>
+  <text x="978" y="142" class="font-sans card-title">5. Monitor &amp; Retire</text>
   <text x="978" y="162" class="font-sans card-sub">Day-2 상시 감시</text>
   <text x="978" y="180" class="font-sans small-txt">드리프트 대응 및 퇴역</text>
   <rect x="978" y="424" width="180" height="20" rx="5" fill="#f1f5f9"/>

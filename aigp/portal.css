@@ -876,3 +876,51 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+/* =========================================================================
+   Inline Selectable SVG Diagrams (텍스트 드래그·복사·검색 지원)
+   ========================================================================= */
+.inline-svg-wrapper {
+  position: relative;
+  width: 100%;
+  background: #ffffff;
+  border-radius: 12px;
+  overflow: hidden;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.inline-svg-wrapper svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.inline-svg-wrapper svg text,
+.inline-svg-wrapper svg tspan {
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+}
+.inline-svg-zoom-btn {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  z-index: 3;
+  padding: 0.3rem 0.75rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  background: rgba(15, 23, 42, 0.78);
+  color: #ffffff;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+.inline-svg-zoom-btn:hover {
+  background: rgba(15, 23, 42, 0.95);
+  transform: translateY(-1px);
+}
+@media print {
+  .inline-svg-zoom-btn { display: none !important; }
+}
