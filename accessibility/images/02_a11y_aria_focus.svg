@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="960" height="460" role="img" aria-label="WAI-ARIA First Rule, Keyboard Focus &amp; Live Regions">
+  <defs>
+    <linearGradient id="hdr" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#0d9488"/></linearGradient>
+  </defs>
+  <rect x="0" y="0" width="960" height="460" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <rect x="0" y="0" width="960" height="74" rx="14" fill="url(#hdr)"/>
+  <rect x="0" y="54" width="960" height="20" fill="url(#hdr)"/>
+  <text x="28" y="34" font-family="Inter, Noto Sans KR, sans-serif" font-size="20" font-weight="800" fill="#ffffff">WAI-ARIA First Rule, Keyboard Focus &amp; Live Regions</text>
+  <text x="28" y="58" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="500" fill="#cbd5e1">Semantic HTML 우선 · Focus Trapping vs Roving tabindex · polite vs assertive</text>
+  <rect x="24.0" y="92" width="293.3" height="346" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="24.0" y="92" width="293.3" height="42" rx="12" fill="#f0fdfa"/>
+  <rect x="24.0" y="122" width="293.3" height="12" fill="#f0fdfa"/>
+  <text x="38.0" y="112" font-family="Inter, Noto Sans KR, sans-serif" font-size="10.5" font-weight="800" fill="#0d9488">FIRST RULE OF ARIA</text>
+  <text x="38.0" y="128" font-family="Inter, Noto Sans KR, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">Semantic HTML First</text>
+  <rect x="36.0" y="146.0" width="269.3" height="86.7" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="146.0" width="4" height="86.7" rx="2" fill="#0d9488"/>
+  <text x="48.0" y="168.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">No ARIA &gt; Bad ARIA</text>
+  <text x="48.0" y="187.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">&lt;button&gt;/&lt;dialog&gt;/&lt;nav&gt; 네이티브 우선</text>
+  <rect x="36.0" y="242.7" width="269.3" height="86.7" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="242.7" width="4" height="86.7" rx="2" fill="#0d9488"/>
+  <text x="48.0" y="264.7" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">aria-labelledby (1순위)</text>
+  <text x="48.0" y="283.7" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">화면 요소 ID로 Accessible Name 연결</text>
+  <rect x="36.0" y="339.3" width="269.3" height="86.7" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="339.3" width="4" height="86.7" rx="2" fill="#0d9488"/>
+  <text x="48.0" y="361.3" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">aria-label vs describedby</text>
+  <text x="48.0" y="380.3" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">직접 Name 지정 vs 오류·힌트 추가설명</text>
+  <text x="320.3" y="265.0" font-family="Inter, sans-serif" font-size="16" font-weight="800" fill="#0d9488">→</text>
+  <rect x="333.3" y="92" width="293.3" height="346" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="333.3" y="92" width="293.3" height="42" rx="12" fill="#f0fdfa"/>
+  <rect x="333.3" y="122" width="293.3" height="12" fill="#f0fdfa"/>
+  <text x="347.3" y="112" font-family="Inter, Noto Sans KR, sans-serif" font-size="10.5" font-weight="800" fill="#0d9488">FOCUS CONTROL</text>
+  <text x="347.3" y="128" font-family="Inter, Noto Sans KR, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">Keyboard Mechanics</text>
+  <rect x="345.3" y="146.0" width="269.3" height="86.7" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="345.3" y="146.0" width="4" height="86.7" rx="2" fill="#0d9488"/>
+  <text x="357.3" y="168.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Focus Trapping (모달)</text>
+  <text x="357.3" y="187.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">Tab 순환 가둠 + 배경 inert + 닫힘 복귀</text>
+  <rect x="345.3" y="242.7" width="269.3" height="86.7" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="345.3" y="242.7" width="4" height="86.7" rx="2" fill="#0d9488"/>
+  <text x="357.3" y="264.7" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Roving tabindex (위젯)</text>
+  <text x="357.3" y="283.7" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">탭/툴바 활성만 0 · 나머지 -1 · 화살표 이동</text>
+  <rect x="345.3" y="339.3" width="269.3" height="86.7" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="345.3" y="339.3" width="4" height="86.7" rx="2" fill="#0d9488"/>
+  <text x="357.3" y="361.3" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">tabindex &gt; 0 금지</text>
+  <text x="357.3" y="380.3" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">DOM 순서와 시각 순서 불일치 유발 방지</text>
+  <text x="629.7" y="265.0" font-family="Inter, sans-serif" font-size="16" font-weight="800" fill="#0d9488">→</text>
+  <rect x="642.7" y="92" width="293.3" height="346" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="642.7" y="92" width="293.3" height="42" rx="12" fill="#f0fdfa"/>
+  <rect x="642.7" y="122" width="293.3" height="12" fill="#f0fdfa"/>
+  <text x="656.7" y="112" font-family="Inter, Noto Sans KR, sans-serif" font-size="10.5" font-weight="800" fill="#0d9488">LIVE &amp; COMPLIANCE</text>
+  <text x="656.7" y="128" font-family="Inter, Noto Sans KR, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">Dynamic &amp; Legal</text>
+  <rect x="654.7" y="146.0" width="269.3" height="86.7" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="654.7" y="146.0" width="4" height="86.7" rx="2" fill="#0d9488"/>
+  <text x="666.7" y="168.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">aria-live polite / status</text>
+  <text x="666.7" y="187.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">현재 발화 종료 후 알림(토스트·검색결과)</text>
+  <rect x="654.7" y="242.7" width="269.3" height="86.7" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="654.7" y="242.7" width="4" height="86.7" rx="2" fill="#0d9488"/>
+  <text x="666.7" y="264.7" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">aria-live assertive / alert</text>
+  <text x="666.7" y="283.7" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">즉시 발화 중단(긴급 오류·세션만료만)</text>
+  <rect x="654.7" y="339.3" width="269.3" height="86.7" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="654.7" y="339.3" width="4" height="86.7" rx="2" fill="#0d9488"/>
+  <text x="666.7" y="361.3" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">EAA 2025 &amp; KWCAG 2.2</text>
+  <text x="666.7" y="380.3" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">EU 민간 서비스 의무화 · 국내 33개 항목</text>
+</svg>

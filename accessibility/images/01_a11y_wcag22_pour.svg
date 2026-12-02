@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="960" height="460" role="img" aria-label="W3C WCAG 2.2 (86 Criteria) — POUR 4대 원칙 &amp; 신규 핵심 기준">
+  <defs>
+    <linearGradient id="hdr" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#0d9488"/></linearGradient>
+  </defs>
+  <rect x="0" y="0" width="960" height="460" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <rect x="0" y="0" width="960" height="74" rx="14" fill="url(#hdr)"/>
+  <rect x="0" y="54" width="960" height="20" fill="url(#hdr)"/>
+  <text x="28" y="34" font-family="Inter, Noto Sans KR, sans-serif" font-size="20" font-weight="800" fill="#ffffff">W3C WCAG 2.2 (86 Criteria) — POUR 4대 원칙 &amp; 신규 핵심 기준</text>
+  <text x="28" y="58" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="500" fill="#cbd5e1">Level AA 법적 표준(EAA 2025 · KWCAG 2.2 33개 항목) &amp; 4.1.1 Parsing 공식 삭제</text>
+  <rect x="24.0" y="92" width="293.3" height="346" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="24.0" y="92" width="293.3" height="42" rx="12" fill="#f0fdfa"/>
+  <rect x="24.0" y="122" width="293.3" height="12" fill="#f0fdfa"/>
+  <text x="38.0" y="112" font-family="Inter, Noto Sans KR, sans-serif" font-size="10.5" font-weight="800" fill="#0d9488">CONTRAST &amp; ALT</text>
+  <text x="38.0" y="128" font-family="Inter, Noto Sans KR, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">1. Perceivable (인식의 용이성)</text>
+  <rect x="36.0" y="146.0" width="269.3" height="86.7" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="146.0" width="4" height="86.7" rx="2" fill="#0d9488"/>
+  <text x="48.0" y="168.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">1.4.3 텍스트 명도대비</text>
+  <text x="48.0" y="187.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">일반 4.5:1 · 큰 텍스트(24px/18.6px Bold) 3:1</text>
+  <rect x="36.0" y="242.7" width="269.3" height="86.7" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="242.7" width="4" height="86.7" rx="2" fill="#0d9488"/>
+  <text x="48.0" y="264.7" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">1.4.11 비텍스트 대비</text>
+  <text x="48.0" y="283.7" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">입력테두리·포커스링·아이콘 3:1 (비활성 면제)</text>
+  <rect x="36.0" y="339.3" width="269.3" height="86.7" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="339.3" width="4" height="86.7" rx="2" fill="#0d9488"/>
+  <text x="48.0" y="361.3" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">대체 텍스트 (alt)</text>
+  <text x="48.0" y="380.3" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">정보성 이미지 설명 · 장식용 alt=&quot;&quot;</text>
+  <text x="320.3" y="265.0" font-family="Inter, sans-serif" font-size="16" font-weight="800" fill="#0d9488">→</text>
+  <rect x="333.3" y="92" width="293.3" height="346" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="333.3" y="92" width="293.3" height="42" rx="12" fill="#f0fdfa"/>
+  <rect x="333.3" y="122" width="293.3" height="12" fill="#f0fdfa"/>
+  <text x="347.3" y="112" font-family="Inter, Noto Sans KR, sans-serif" font-size="10.5" font-weight="800" fill="#0d9488">WCAG 2.2 NEW!</text>
+  <text x="347.3" y="128" font-family="Inter, Noto Sans KR, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">2. Operable (운용의 용이성)</text>
+  <rect x="345.3" y="146.0" width="269.3" height="86.7" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="345.3" y="146.0" width="4" height="86.7" rx="2" fill="#0d9488"/>
+  <text x="357.3" y="168.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">2.4.11 Focus Not Obscured</text>
+  <text x="357.3" y="187.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">스티키 헤더가 포커스를 완전히 가리지 않음(AA)</text>
+  <rect x="345.3" y="242.7" width="269.3" height="86.7" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="345.3" y="242.7" width="4" height="86.7" rx="2" fill="#0d9488"/>
+  <text x="357.3" y="264.7" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">2.5.7 Dragging Movements</text>
+  <text x="357.3" y="283.7" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">단일 포인터 드래그도 클릭/버튼 대안 필수(AA)</text>
+  <rect x="345.3" y="339.3" width="269.3" height="86.7" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="345.3" y="339.3" width="4" height="86.7" rx="2" fill="#0d9488"/>
+  <text x="357.3" y="361.3" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">2.5.8 Target Size (Min)</text>
+  <text x="357.3" y="380.3" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">최소 24×24 CSS px 또는 24px 간격 예외(AA)</text>
+  <text x="629.7" y="265.0" font-family="Inter, sans-serif" font-size="16" font-weight="800" fill="#0d9488">→</text>
+  <rect x="642.7" y="92" width="293.3" height="346" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="642.7" y="92" width="293.3" height="42" rx="12" fill="#f0fdfa"/>
+  <rect x="642.7" y="122" width="293.3" height="12" fill="#f0fdfa"/>
+  <text x="656.7" y="112" font-family="Inter, Noto Sans KR, sans-serif" font-size="10.5" font-weight="800" fill="#0d9488">AUTH &amp; ARIA</text>
+  <text x="656.7" y="128" font-family="Inter, Noto Sans KR, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">3. Understandable &amp; Robust</text>
+  <rect x="654.7" y="146.0" width="269.3" height="86.7" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="654.7" y="146.0" width="4" height="86.7" rx="2" fill="#0d9488"/>
+  <text x="666.7" y="168.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">3.3.8 Accessible Auth</text>
+  <text x="666.7" y="187.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">비밀번호 붙여넣기·Passkey 허용(인지테스트 금지)</text>
+  <rect x="654.7" y="242.7" width="269.3" height="86.7" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="654.7" y="242.7" width="4" height="86.7" rx="2" fill="#0d9488"/>
+  <text x="666.7" y="264.7" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">3.2.6 / 3.3.7 일관·중복</text>
+  <text x="666.7" y="283.7" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">도움말 상대위치 일관 · 반복 입력 자동 채움</text>
+  <rect x="654.7" y="339.3" width="269.3" height="86.7" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="654.7" y="339.3" width="4" height="86.7" rx="2" fill="#0d9488"/>
+  <text x="666.7" y="361.3" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">4.1.1 Parsing 삭제</text>
+  <text x="666.7" y="380.3" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">WCAG 2.2에서 공식 폐지 · ARIA 4.1.2 집중</text>
+</svg>
