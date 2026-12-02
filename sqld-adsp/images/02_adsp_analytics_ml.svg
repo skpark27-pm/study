@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="960" height="460" role="img" aria-label="ADsP 데이터 분석 기획 (CRISP-DM) &amp; 통계·머신러닝 모델링">
+  <defs>
+    <linearGradient id="hdr" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#0891b2"/></linearGradient>
+  </defs>
+  <rect x="0" y="0" width="960" height="460" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <rect x="0" y="0" width="960" height="74" rx="14" fill="url(#hdr)"/>
+  <rect x="0" y="54" width="960" height="20" fill="url(#hdr)"/>
+  <text x="28" y="34" font-family="Inter, Noto Sans KR, sans-serif" font-size="20" font-weight="800" fill="#ffffff">ADsP 데이터 분석 기획 (CRISP-DM) &amp; 통계·머신러닝 모델링</text>
+  <text x="28" y="58" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="500" fill="#cbd5e1">가설검정(제1종/제2종 오류·p-value) · 과적합·규제 · Bagging vs Boosting · ROC-AUC</text>
+  <rect x="24.0" y="92" width="293.3" height="346" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="24.0" y="92" width="293.3" height="42" rx="12" fill="#ecfeff"/>
+  <rect x="24.0" y="122" width="293.3" height="12" fill="#ecfeff"/>
+  <text x="38.0" y="112" font-family="Inter, Noto Sans KR, sans-serif" font-size="10.5" font-weight="800" fill="#0891b2">ADsP 1·2과목 (40%)</text>
+  <text x="38.0" y="128" font-family="Inter, Noto Sans KR, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">1. 분석 기획</text>
+  <rect x="36.0" y="146.0" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="146.0" width="4" height="62.5" rx="2" fill="#0891b2"/>
+  <text x="48.0" y="168.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">CRISP-DM 6단계</text>
+  <text x="48.0" y="187.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">업무→데이터이해→준비→모델링→평가→전개</text>
+  <rect x="36.0" y="218.5" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="218.5" width="4" height="62.5" rx="2" fill="#0891b2"/>
+  <text x="48.0" y="240.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Top-down vs Bottom-up</text>
+  <text x="48.0" y="259.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">문제정의 기반 하향식 vs 데이터 탐색 상향식</text>
+  <rect x="36.0" y="291.0" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="291.0" width="4" height="62.5" rx="2" fill="#0891b2"/>
+  <text x="48.0" y="313.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">분석 과제 4유형</text>
+  <text x="48.0" y="332.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">최적화 / 솔루션 / 통찰 / 발견</text>
+  <rect x="36.0" y="363.5" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="363.5" width="4" height="62.5" rx="2" fill="#0891b2"/>
+  <text x="48.0" y="385.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">DIKW 피라미드</text>
+  <text x="48.0" y="404.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">Data → Information → Knowledge → Wisdom</text>
+  <text x="320.3" y="265.0" font-family="Inter, sans-serif" font-size="16" font-weight="800" fill="#0891b2">→</text>
+  <rect x="333.3" y="92" width="293.3" height="346" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="333.3" y="92" width="293.3" height="42" rx="12" fill="#ecfeff"/>
+  <rect x="333.3" y="122" width="293.3" height="12" fill="#ecfeff"/>
+  <text x="347.3" y="112" font-family="Inter, Noto Sans KR, sans-serif" font-size="10.5" font-weight="800" fill="#0891b2">ADsP 3과목 기초</text>
+  <text x="347.3" y="128" font-family="Inter, Noto Sans KR, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">2. 통계 &amp; 가설검정</text>
+  <rect x="345.3" y="146.0" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="345.3" y="146.0" width="4" height="62.5" rx="2" fill="#0891b2"/>
+  <text x="357.3" y="168.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">제1종 오류(α) vs 제2종(β)</text>
+  <text x="357.3" y="187.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">참인 H0 기각(유의수준) vs 거짓 H0 채택</text>
+  <rect x="345.3" y="218.5" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="345.3" y="218.5" width="4" height="62.5" rx="2" fill="#0891b2"/>
+  <text x="357.3" y="240.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">p-value &lt; α 기각</text>
+  <text x="357.3" y="259.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">귀무가설(H0) 기각 및 대립가설 채택</text>
+  <rect x="345.3" y="291.0" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="345.3" y="291.0" width="4" height="62.5" rx="2" fill="#0891b2"/>
+  <text x="357.3" y="313.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">결측·이상값 처리</text>
+  <text x="357.3" y="332.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">단순대치·다중대치 / IQR(1.5배)·Z-score</text>
+  <rect x="345.3" y="363.5" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="345.3" y="363.5" width="4" height="62.5" rx="2" fill="#0891b2"/>
+  <text x="357.3" y="385.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">다중공선성 (VIF &gt; 10)</text>
+  <text x="357.3" y="404.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">독립변수 간 강한 상관 → 변수제거·PCA·Ridge</text>
+  <text x="629.7" y="265.0" font-family="Inter, sans-serif" font-size="16" font-weight="800" fill="#0891b2">→</text>
+  <rect x="642.7" y="92" width="293.3" height="346" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="642.7" y="92" width="293.3" height="42" rx="12" fill="#ecfeff"/>
+  <rect x="642.7" y="122" width="293.3" height="12" fill="#ecfeff"/>
+  <text x="656.7" y="112" font-family="Inter, Noto Sans KR, sans-serif" font-size="10.5" font-weight="800" fill="#0891b2">ADsP 3과목 핵심</text>
+  <text x="656.7" y="128" font-family="Inter, Noto Sans KR, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">3. 머신러닝 &amp; 평가</text>
+  <rect x="654.7" y="146.0" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="654.7" y="146.0" width="4" height="62.5" rx="2" fill="#0891b2"/>
+  <text x="666.7" y="168.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Bagging vs Boosting</text>
+  <text x="666.7" y="187.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">병렬·분산↓(RF) vs 순차·편향↓(XGBoost)</text>
+  <rect x="654.7" y="218.5" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="654.7" y="218.5" width="4" height="62.5" rx="2" fill="#0891b2"/>
+  <text x="666.7" y="240.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Overfitting 방지</text>
+  <text x="666.7" y="259.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">L1(Lasso)·L2(Ridge)·교차검증·가지치기</text>
+  <rect x="654.7" y="291.0" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="654.7" y="291.0" width="4" height="62.5" rx="2" fill="#0891b2"/>
+  <text x="666.7" y="313.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Precision vs Recall</text>
+  <text x="666.7" y="332.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">예측양성 중 실제(오탐↓) vs 실제양성 탐지(미탐↓)</text>
+  <rect x="654.7" y="363.5" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="654.7" y="363.5" width="4" height="62.5" rx="2" fill="#0891b2"/>
+  <text x="666.7" y="385.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">ROC-AUC (임계값 무관)</text>
+  <text x="666.7" y="404.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">FPR 대비 TPR 곡선 아래 면적(1에 가까울수록↑)</text>
+</svg>

@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="960" height="460" role="img" aria-label="Unity Catalog Governance, 3-Level Namespace &amp; ABAC">
+  <defs>
+    <linearGradient id="hdr" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#e11d48"/></linearGradient>
+  </defs>
+  <rect x="0" y="0" width="960" height="460" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <rect x="0" y="0" width="960" height="74" rx="14" fill="url(#hdr)"/>
+  <rect x="0" y="54" width="960" height="20" fill="url(#hdr)"/>
+  <text x="28" y="34" font-family="Inter, Noto Sans KR, sans-serif" font-size="20" font-weight="800" fill="#ffffff">Unity Catalog Governance, 3-Level Namespace &amp; ABAC</text>
+  <text x="28" y="58" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="500" fill="#cbd5e1">Account-Level 중앙 거버넌스 · Managed vs External · Lineage · Delta Sharing</text>
+  <rect x="24.0" y="92" width="293.3" height="346" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="24.0" y="92" width="293.3" height="42" rx="12" fill="#fff1f2"/>
+  <rect x="24.0" y="122" width="293.3" height="12" fill="#fff1f2"/>
+  <text x="38.0" y="112" font-family="Inter, Noto Sans KR, sans-serif" font-size="10.5" font-weight="800" fill="#e11d48">CATALOG.SCHEMA.TABLE</text>
+  <text x="38.0" y="128" font-family="Inter, Noto Sans KR, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">3-Level Namespace</text>
+  <rect x="36.0" y="146.0" width="269.3" height="86.7" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="146.0" width="4" height="86.7" rx="2" fill="#e11d48"/>
+  <text x="48.0" y="168.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Account Metastore</text>
+  <text x="48.0" y="187.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">멀티 워크스페이스 통합 중앙 거버넌스</text>
+  <rect x="36.0" y="242.7" width="269.3" height="86.7" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="242.7" width="4" height="86.7" rx="2" fill="#e11d48"/>
+  <text x="48.0" y="264.7" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Managed vs External</text>
+  <text x="48.0" y="283.7" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">DROP 시 파일 동시삭제 vs 메타만 삭제</text>
+  <rect x="36.0" y="339.3" width="269.3" height="86.7" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="339.3" width="4" height="86.7" rx="2" fill="#e11d48"/>
+  <text x="48.0" y="361.3" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Column-Level Lineage</text>
+  <text x="48.0" y="380.3" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">테이블·노트북·대시보드 자동 계보 추적</text>
+  <text x="320.3" y="265.0" font-family="Inter, sans-serif" font-size="16" font-weight="800" fill="#e11d48">→</text>
+  <rect x="333.3" y="92" width="293.3" height="346" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="333.3" y="92" width="293.3" height="42" rx="12" fill="#fff1f2"/>
+  <rect x="333.3" y="122" width="293.3" height="12" fill="#fff1f2"/>
+  <text x="347.3" y="112" font-family="Inter, Noto Sans KR, sans-serif" font-size="10.5" font-weight="800" fill="#e11d48">FINE-GRAINED</text>
+  <text x="347.3" y="128" font-family="Inter, Noto Sans KR, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">Security &amp; Privacy</text>
+  <rect x="345.3" y="146.0" width="269.3" height="86.7" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="345.3" y="146.0" width="4" height="86.7" rx="2" fill="#e11d48"/>
+  <text x="357.3" y="168.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">ABAC (Governed Tags)</text>
+  <text x="357.3" y="187.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">pii=true 태그 기반 동적 마스킹 일괄 적용</text>
+  <rect x="345.3" y="242.7" width="269.3" height="86.7" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="345.3" y="242.7" width="4" height="86.7" rx="2" fill="#e11d48"/>
+  <text x="357.3" y="264.7" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Row Filter / Col Mask</text>
+  <text x="357.3" y="283.7" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">사용자 그룹별 행 필터·컬럼 마스킹</text>
+  <rect x="345.3" y="339.3" width="269.3" height="86.7" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="345.3" y="339.3" width="4" height="86.7" rx="2" fill="#e11d48"/>
+  <text x="357.3" y="361.3" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Lakehouse Federation</text>
+  <text x="357.3" y="380.3" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">외부 RDB 데이터 복사 없이 연합 쿼리</text>
+  <text x="629.7" y="265.0" font-family="Inter, sans-serif" font-size="16" font-weight="800" fill="#e11d48">→</text>
+  <rect x="642.7" y="92" width="293.3" height="346" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="642.7" y="92" width="293.3" height="42" rx="12" fill="#fff1f2"/>
+  <rect x="642.7" y="122" width="293.3" height="12" fill="#fff1f2"/>
+  <text x="656.7" y="112" font-family="Inter, Noto Sans KR, sans-serif" font-size="10.5" font-weight="800" fill="#e11d48">ENTERPRISE OPS</text>
+  <text x="656.7" y="128" font-family="Inter, Noto Sans KR, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">Sharing &amp; FinOps</text>
+  <rect x="654.7" y="146.0" width="269.3" height="86.7" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="654.7" y="146.0" width="4" height="86.7" rx="2" fill="#e11d48"/>
+  <text x="666.7" y="168.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Delta Sharing</text>
+  <text x="666.7" y="187.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">벤더·클라우드 무관 개방형 실시간 데이터 공유</text>
+  <rect x="654.7" y="242.7" width="269.3" height="86.7" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="654.7" y="242.7" width="4" height="86.7" rx="2" fill="#e11d48"/>
+  <text x="666.7" y="264.7" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">System Tables</text>
+  <text x="666.7" y="283.7" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">빌링·감사·쿼리 이력 SQL 기반 관측성</text>
+  <rect x="654.7" y="339.3" width="269.3" height="86.7" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="654.7" y="339.3" width="4" height="86.7" rx="2" fill="#e11d48"/>
+  <text x="666.7" y="361.3" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Expectations (DQ)</text>
+  <text x="666.7" y="380.3" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">EXPECT / OR DROP / OR FAIL 품질 게이트</text>
+</svg>

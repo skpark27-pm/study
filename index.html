@@ -390,7 +390,7 @@
     <!-- Category Filter Navigation -->
     <nav class="filter-bar" aria-label="주제별 카테고리 필터">
       <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">
-        <span>전체</span><span class="filter-count">7</span>
+        <span>전체</span><span class="filter-count">15</span>
       </button>
       <button type="button" class="filter-btn" data-filter="cloud-arch" aria-pressed="false">
         <span>☁️ 클라우드 아키텍처</span><span class="filter-count">3</span>
@@ -399,7 +399,13 @@
         <span>🤖 AI · 생성형 AI · 거버넌스</span><span class="filter-count">3</span>
       </button>
       <button type="button" class="filter-btn" data-filter="cloud-native" aria-pressed="false">
-        <span>☸️ 클라우드 네이티브 &amp; 컨테이너</span><span class="filter-count">1</span>
+        <span>☸️ 클라우드 네이티브 &amp; DevOps</span><span class="filter-count">3</span>
+      </button>
+      <button type="button" class="filter-btn" data-filter="security" aria-pressed="false">
+        <span>🔐 사이버 보안 &amp; 클라우드 보안</span><span class="filter-count">3</span>
+      </button>
+      <button type="button" class="filter-btn" data-filter="data-pm" aria-pressed="false">
+        <span>📊 데이터 · 분석 · PM/애자일</span><span class="filter-count">3</span>
       </button>
     </nav>
 
@@ -517,11 +523,11 @@
       </div>
     </section>
 
-    <!-- Category 3: Cloud Native & Containers -->
+    <!-- Category 3: Cloud Native & DevOps -->
     <section class="category-section" data-category="cloud-native" aria-labelledby="cat-cloud-native">
       <div class="category-header">
-        <h2 class="category-title" id="cat-cloud-native">☸️ 클라우드 네이티브 &amp; 컨테이너</h2>
-        <span class="category-sub">쿠버네티스 아키텍처 · 오케스트레이션 · 관측성 · GitOps 실기 운영</span>
+        <h2 class="category-title" id="cat-cloud-native">☸️ 클라우드 네이티브 &amp; DevOps</h2>
+        <span class="category-sub">쿠버네티스 · 선언적 IaC(Terraform) · CI/CD &amp; Pull 기반 GitOps</span>
       </div>
       <div class="card-grid">
         <article class="track-card" style="--accent:#326ce5;--badge-bg:#eff6ff;--badge-fg:#1d4ed8;--badge-border:#bfdbfe;">
@@ -537,6 +543,152 @@
             <a href="./kcna/#kcna" class="btn btn-primary">KCNA 학습</a>
             <a href="./kcna/#cka" class="btn btn-secondary">CKA 학습</a>
             <a href="./kcna/#cbt" class="btn btn-outline">실전 CBT</a>
+          </footer>
+        </article>
+
+        <article class="track-card" style="--accent:#7c3aed;--badge-bg:#f5f3ff;--badge-fg:#5b21b6;--badge-border:#ddd6fe;">
+          <header>
+            <div class="card-meta">
+              <span class="vendor-badge">HASHICORP · IAC 004</span>
+              <span class="path-code">/terraform</span>
+            </div>
+            <h3><a class="card-link" href="./terraform/#overview">🧱 Terraform Associate (004)</a></h3>
+          </header>
+          <p>HCL v1.12(ephemeral·write-only), for_each, 선언적 import/moved/removed, S3 네이티브 잠금, HCP Terraform &amp; Sentinel을 다룹니다.</p>
+          <footer>
+            <a href="./terraform/#overview" class="btn btn-primary">학습 시작</a>
+            <a href="./terraform/#glossary" class="btn btn-secondary">용어사전</a>
+            <a href="./terraform/#cbt" class="btn btn-outline">실전 CBT</a>
+          </footer>
+        </article>
+
+        <article class="track-card" style="--accent:#2563eb;--badge-bg:#eff6ff;--badge-fg:#1d4ed8;--badge-border:#bfdbfe;">
+          <header>
+            <div class="card-meta">
+              <span class="vendor-badge">GITHUB · GH-200</span>
+              <span class="path-code">/github-actions</span>
+            </div>
+            <h3><a class="card-link" href="./github-actions/#overview">⚡ GitHub Actions &amp; GitOps</a></h3>
+          </header>
+          <p>Reusable Workflow, OIDC 키리스 인증, 40자 SHA Pinning 공급망 보안, Ephemeral ARC 러너, Argo CD/Flux GitOps를 학습합니다.</p>
+          <footer>
+            <a href="./github-actions/#overview" class="btn btn-primary">학습 시작</a>
+            <a href="./github-actions/#glossary" class="btn btn-secondary">용어사전</a>
+            <a href="./github-actions/#cbt" class="btn btn-outline">실전 CBT</a>
+          </footer>
+        </article>
+      </div>
+    </section>
+
+    <!-- Category 4: Security & Privacy -->
+    <section class="category-section" data-category="security" aria-labelledby="cat-security">
+      <div class="category-header">
+        <h2 class="category-title" id="cat-security">🔐 사이버 보안 &amp; 클라우드 보안</h2>
+        <span class="category-sub">글로벌 보안 거버넌스 · Zero Trust · SOC 운영 · AWS 클라우드 보안</span>
+      </div>
+      <div class="card-grid">
+        <article class="track-card" style="--accent:#0f766e;--badge-bg:#f0fdfa;--badge-fg:#115e59;--badge-border:#99f6e4;">
+          <header>
+            <div class="card-meta">
+              <span class="vendor-badge">ISC2 · SECURITY</span>
+              <span class="path-code">/cissp</span>
+            </div>
+            <h3><a class="card-link" href="./cissp/#overview">🛡️ ISC2 CISSP (2026 CAT)</a></h3>
+          </header>
+          <p>8대 보안 도메인, 정량 리스크(ALE)·BCP/DRP(MTD), BLP/Biba 보안 모델, 암호학·IAM, SOC 2 감사 및 RFC 3227 포렌식을 다룹니다.</p>
+          <footer>
+            <a href="./cissp/#overview" class="btn btn-primary">학습 시작</a>
+            <a href="./cissp/#glossary" class="btn btn-secondary">용어사전</a>
+            <a href="./cissp/#cbt" class="btn btn-outline">실전 CBT</a>
+          </footer>
+        </article>
+
+        <article class="track-card" style="--accent:#dc2626;--badge-bg:#fef2f2;--badge-fg:#b91c1c;--badge-border:#fecaca;">
+          <header>
+            <div class="card-meta">
+              <span class="vendor-badge">COMPTIA · SY0-701</span>
+              <span class="path-code">/security-plus</span>
+            </div>
+            <h3><a class="card-link" href="./security-plus/#overview">🚨 CompTIA Security+</a></h3>
+          </header>
+          <p>Zero Trust(PE/PA/PEP), 사회공학·위협 대응, OCSP Stapling·TLS 1.3·SASE, SIEM/SOAR/XDR 보안 운영 및 GRC 계약을 학습합니다.</p>
+          <footer>
+            <a href="./security-plus/#overview" class="btn btn-primary">학습 시작</a>
+            <a href="./security-plus/#glossary" class="btn btn-secondary">용어사전</a>
+            <a href="./security-plus/#cbt" class="btn btn-outline">실전 CBT</a>
+          </footer>
+        </article>
+
+        <article class="track-card" style="--accent:#be123c;--badge-bg:#fff1f2;--badge-fg:#9f1239;--badge-border:#fecdd3;">
+          <header>
+            <div class="card-meta">
+              <span class="vendor-badge">AWS SPECIALTY · SCS-C03</span>
+              <span class="path-code">/aws-security</span>
+            </div>
+            <h3><a class="card-link" href="./aws-security/#overview">🔑 AWS Security (SCS-C03)</a></h3>
+          </header>
+          <p>IAM 정책 평가·SCP/RCP(신규), GuardDuty·Detective·Macie, KMS/CloudHSM/Object Lock, Network Firewall·VPC Lattice를 다룹니다.</p>
+          <footer>
+            <a href="./aws-security/#overview" class="btn btn-primary">학습 시작</a>
+            <a href="./aws-security/#glossary" class="btn btn-secondary">용어사전</a>
+            <a href="./aws-security/#cbt" class="btn btn-outline">실전 CBT</a>
+          </footer>
+        </article>
+      </div>
+    </section>
+
+    <!-- Category 5: Data, Analytics & Product -->
+    <section class="category-section" data-category="data-pm" aria-labelledby="cat-data-pm">
+      <div class="category-header">
+        <h2 class="category-title" id="cat-data-pm">📊 데이터 · 분석 · PM/애자일</h2>
+        <span class="category-sub">SQL·통계 분석 · 모던 데이터 레이크하우스 · 글로벌 프로젝트 관리(PMP)</span>
+      </div>
+      <div class="card-grid">
+        <article class="track-card" style="--accent:#0891b2;--badge-bg:#ecfeff;--badge-fg:#0e7490;--badge-border:#a5f3fc;">
+          <header>
+            <div class="card-meta">
+              <span class="vendor-badge">K-DATA · SQL &amp; ANALYTICS</span>
+              <span class="path-code">/sqld-adsp</span>
+            </div>
+            <h3><a class="card-link" href="./sqld-adsp/#overview">📐 SQLD &amp; ADsP 통합</a></h3>
+          </header>
+          <p>2024–2026 100% 객관식 개편 반영! 1NF~BCNF, 윈도우·그룹함수·NULL 함정, CRISP-DM, 가설검정(p-value), 앙상블·ROC-AUC를 다룹니다.</p>
+          <footer>
+            <a href="./sqld-adsp/#overview" class="btn btn-primary">학습 시작</a>
+            <a href="./sqld-adsp/#glossary" class="btn btn-secondary">용어사전</a>
+            <a href="./sqld-adsp/#cbt" class="btn btn-outline">실전 CBT</a>
+          </footer>
+        </article>
+
+        <article class="track-card" style="--accent:#e11d48;--badge-bg:#fff1f2;--badge-fg:#be123c;--badge-border:#fecdd3;">
+          <header>
+            <div class="card-meta">
+              <span class="vendor-badge">DATABRICKS · LAKEHOUSE</span>
+              <span class="path-code">/databricks</span>
+            </div>
+            <h3><a class="card-link" href="./databricks/#overview">🧱 Databricks Data Engineer</a></h3>
+          </header>
+          <p>Lakeflow Pipelines·Jobs, Delta Lake Liquid Clustering·Deletion Vectors, Auto Loader, Unity Catalog(ABAC) 및 DABs CI/CD를 학습합니다.</p>
+          <footer>
+            <a href="./databricks/#overview" class="btn btn-primary">학습 시작</a>
+            <a href="./databricks/#glossary" class="btn btn-secondary">용어사전</a>
+            <a href="./databricks/#cbt" class="btn btn-outline">실전 CBT</a>
+          </footer>
+        </article>
+
+        <article class="track-card" style="--accent:#4338ca;--badge-bg:#eef2ff;--badge-fg:#3730a3;--badge-border:#c7d2fe;">
+          <header>
+            <div class="card-meta">
+              <span class="vendor-badge">PMI · 2026 ECO</span>
+              <span class="path-code">/pmp</span>
+            </div>
+            <h3><a class="card-link" href="./pmp/#overview">🤝 PMI PMP &amp; Agile</a></h3>
+          </header>
+          <p>2026 신 ECO(PMBOK 8th)·Agile/Hybrid 60%, 서번트 리더십, EVM(CPI/SPI/EAC), Crashing/Fast-Tracking, Benefits Realization을 다룹니다.</p>
+          <footer>
+            <a href="./pmp/#overview" class="btn btn-primary">학습 시작</a>
+            <a href="./pmp/#glossary" class="btn btn-secondary">용어사전</a>
+            <a href="./pmp/#cbt" class="btn btn-outline">실전 CBT</a>
           </footer>
         </article>
       </div>
