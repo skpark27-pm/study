@@ -18,340 +18,550 @@
       --k8s: #326ce5;
       --k8s-dark: #1d4ed8;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scrollbar-gutter: stable;
+    }
+
     body {
       font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--bg);
       color: var(--text);
       line-height: 1.5;
-      min-height: 100vh;
+      min-block-size: 100dvb;
       display: flex;
       flex-direction: column;
     }
-    header {
+
+    .site-header {
       background: linear-gradient(135deg, #1d263b 0%, #0f172a 100%);
       color: #ffffff;
-      padding: 1.45rem 1.5rem;
-      border-bottom: 3px solid var(--k8s);
+      padding-block: 1.35rem;
+      padding-inline: 1.5rem;
+      border-block-end: 3px solid var(--k8s);
     }
+
     .header-inner {
-      max-width: 1180px;
-      margin: 0 auto;
+      max-inline-size: 1200px;
+      margin-inline: auto;
       display: flex;
-      align-items: center;
+      align-items: safe center;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 0.75rem;
     }
+
     .header-left h1 {
-      font-size: clamp(1.35rem, 2.4vw, 1.8rem);
+      font-size: clamp(1.3rem, 2.2vw, 1.7rem);
       font-weight: 800;
       letter-spacing: -0.02em;
     }
+
     .header-left p {
       color: #cbd5e1;
-      font-size: 0.9rem;
-      margin-top: 0.2rem;
+      font-size: 0.88rem;
+      margin-block-start: 0.2rem;
     }
+
     .domain-pill {
       display: inline-block;
       background: rgba(50, 108, 229, 0.22);
       border: 1px solid rgba(147, 197, 253, 0.35);
       color: #93c5fd;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 700;
       letter-spacing: 0.06em;
       padding: 0.28rem 0.75rem;
       border-radius: 9999px;
     }
+
     main {
-      max-width: 1180px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 1.5rem 1.5rem 2.75rem;
+      max-inline-size: 1200px;
+      inline-size: 100%;
+      margin-inline: auto;
+      padding-block: 1.4rem 3rem;
+      padding-inline: 1.5rem;
       flex: 1;
     }
-    .section-heading {
-      font-size: 0.98rem;
-      font-weight: 800;
+
+    /* Category Filter Bar */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      flex-wrap: balance;
+      align-items: safe center;
+      gap: 0.5rem;
+      margin-block-end: 1.65rem;
+      padding-block-end: 1rem;
+      border-block-end: 1px solid var(--border);
+    }
+
+    .filter-btn {
+      appearance: none;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
       color: #334155;
-      margin-bottom: 0.85rem;
-      display: flex;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 0.45rem 0.9rem;
+      border-radius: 9999px;
+      cursor: pointer;
+      display: inline-flex;
       align-items: center;
+      gap: 0.38rem;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .filter-btn:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    .filter-btn[aria-pressed="true"] {
+      background: var(--navy);
+      color: #ffffff;
+      border-color: var(--navy);
+    }
+
+    .filter-btn:focus-visible {
+      outline: 2px solid var(--k8s);
+      outline-offset: 2px;
+    }
+
+    .filter-count {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.05rem 0.42rem;
+      border-radius: 9999px;
+      background: rgba(148, 163, 184, 0.22);
+    }
+
+    .filter-btn[aria-pressed="true"] .filter-count {
+      background: rgba(255, 255, 255, 0.2);
+      color: #e2e8f0;
+    }
+
+    /* Category Sections */
+    .category-section {
+      margin-block-end: 2.15rem;
+    }
+
+    .category-section:last-child {
+      margin-block-end: 0;
+    }
+
+    .category-section[hidden] {
+      display: none;
+    }
+
+    .category-header {
+      display: flex;
+      align-items: baseline;
       justify-content: space-between;
-    }
-    .section-count {
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: #64748b;
-    }
-    .track-list {
-      display: flex;
-      flex-direction: column;
-      gap: 0.7rem;
-    }
-    .track-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-left: 5px solid var(--accent, var(--k8s));
-      border-radius: 12px;
-      padding: 0.95rem 1.25rem;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1.25rem;
-      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
-    }
-    .track-card:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
-      border-color: #cbd5e1;
-      border-left-color: var(--accent, var(--k8s));
-    }
-    .card-info {
-      flex: 1;
-      min-width: 0;
-    }
-    .card-head {
-      display: flex;
-      align-items: center;
       flex-wrap: wrap;
       gap: 0.5rem;
-      margin-bottom: 0.25rem;
+      margin-block-end: 0.9rem;
     }
-    .vendor-badge {
-      font-size: 0.7rem;
-      font-weight: 800;
-      padding: 0.16rem 0.52rem;
-      border-radius: 5px;
-      background: var(--badge-bg, #eff6ff);
-      color: var(--badge-fg, var(--k8s-dark));
-      letter-spacing: 0.02em;
-    }
-    .track-card h2 {
-      font-size: 1.06rem;
+
+    .category-title {
+      font-size: 1.04rem;
       font-weight: 800;
       color: var(--navy);
-      letter-spacing: -0.01em;
-    }
-    .path-code {
-      font-size: 0.73rem;
-      font-weight: 700;
-      color: #065f46;
-      background: #dcfce7;
-      padding: 0.12rem 0.48rem;
-      border-radius: 9999px;
-    }
-    .track-card p {
-      font-size: 0.87rem;
-      color: var(--muted);
-      line-height: 1.45;
-    }
-    .btn-group {
+      letter-spacing: -0.015em;
       display: flex;
       align-items: center;
       gap: 0.45rem;
-      flex-shrink: 0;
     }
+
+    .category-sub {
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: #64748b;
+    }
+
+    /* 3-Column Card Grid on Standard Monitors */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.15rem;
+    }
+
+    /* 3:2 Aspect Ratio Semantic Card */
+    .track-card {
+      container: track-card / inline-size;
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-block-start: 4px solid var(--accent, var(--k8s));
+      border-radius: 14px;
+      padding: 1.15rem 1.2rem 1.05rem;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      aspect-ratio: 3 / 2;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 0.65rem;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+
+    .track-card:has(a.card-link:hover) {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.09);
+      border-color: #cbd5e1;
+      border-block-start-color: var(--accent, var(--k8s));
+    }
+
+    .track-card:has(a.card-link:focus-visible) {
+      outline: 2px solid var(--accent, var(--k8s));
+      outline-offset: 2px;
+    }
+
+    .track-card > header {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      min-inline-size: 0;
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .vendor-badge {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 0.16rem 0.5rem;
+      border-radius: 5px;
+      background: var(--badge-bg, #eff6ff);
+      color: var(--badge-fg, var(--k8s-dark));
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+
+    .path-code {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #065f46;
+      background: #dcfce7;
+      padding: 0.12rem 0.46rem;
+      border-radius: 9999px;
+      white-space: nowrap;
+    }
+
+    .track-card h3 {
+      font-size: clamp(0.98rem, 4.4cqi, 1.12rem);
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.3;
+      letter-spacing: -0.015em;
+    }
+
+    .track-card a.card-link {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .track-card a.card-link:focus-visible {
+      outline: none;
+    }
+
+    .track-card a.card-link::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+    }
+
+    .track-card > p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      line-clamp: 3;
+      overflow: clip;
+      align-self: start;
+    }
+
+    .track-card > footer {
+      display: flex;
+      align-items: center;
+      gap: 0.42rem;
+      padding-block-start: 0.35rem;
+    }
+
+    .track-card a:not(.card-link),
+    .track-card button {
+      position: relative;
+      z-index: 1;
+    }
+
     .btn {
+      flex: 1 1 0;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-height: 36px;
-      padding: 0.4rem 0.85rem;
+      min-block-size: 34px;
+      padding: 0.36rem 0.55rem;
       border-radius: 8px;
-      font-size: 0.82rem;
+      font-size: 0.79rem;
       font-weight: 700;
       text-decoration: none;
       white-space: nowrap;
       transition: filter 0.15s ease, background-color 0.15s ease;
     }
+
     .btn-primary {
       background: var(--accent, var(--k8s));
       color: #ffffff;
     }
+
     .btn-primary:hover { filter: brightness(1.08); }
+
     .btn-secondary {
       background: var(--badge-bg, #eff6ff);
       color: var(--badge-fg, var(--k8s-dark));
       border: 1px solid var(--badge-border, #bfdbfe);
     }
+
     .btn-secondary:hover { filter: brightness(0.96); }
+
     .btn-outline {
       background: #ffffff;
       color: #1e293b;
       border: 1px solid #cbd5e1;
     }
+
     .btn-outline:hover { background: #f1f5f9; }
+
     .btn:focus-visible {
       outline: 2px solid var(--accent, var(--k8s));
       outline-offset: 2px;
     }
-    footer {
+
+    .site-footer {
       text-align: center;
       padding: 1rem;
       font-size: 0.78rem;
       color: #64748b;
-      border-top: 1px solid var(--border);
+      border-block-start: 1px solid var(--border);
       background: #ffffff;
     }
-    @media (max-width: 820px) {
+
+    @media (max-width: 980px) {
+      .card-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .card-grid {
+        grid-template-columns: 1fr;
+      }
       .track-card {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 0.75rem;
-      }
-      .btn-group {
-        flex-wrap: wrap;
-      }
-      .btn {
-        flex: 1 1 auto;
+        aspect-ratio: auto;
+        min-block-size: 195px;
       }
     }
   </style>
 </head>
 <body>
-  <header>
+  <header class="site-header">
     <div class="header-inner">
       <div class="header-left">
         <h1>🎓 IT &amp; Cloud Study Hub</h1>
-        <p>클라우드 · AI · 거버넌스 · 쿠버네티스 심층 교재(PDF 합본)와 무중복 실전 CBT 통합 포털</p>
+        <p>주제별 심층 학습 교재와 고난도 무중복 실전 CBT 통합 포털</p>
       </div>
       <span class="domain-pill">STUDY.ASKPAPA.NET</span>
     </div>
   </header>
 
   <main>
-    <div class="section-heading">
-      <span>📚 운영 중인 심층 학습 포털</span>
-      <span class="section-count">총 7개 트랙 LIVE</span>
-    </div>
+    <!-- Category Filter Navigation -->
+    <nav class="filter-bar" aria-label="주제별 카테고리 필터">
+      <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">
+        <span>전체</span><span class="filter-count">7</span>
+      </button>
+      <button type="button" class="filter-btn" data-filter="cloud-arch" aria-pressed="false">
+        <span>☁️ 클라우드 아키텍처</span><span class="filter-count">3</span>
+      </button>
+      <button type="button" class="filter-btn" data-filter="ai-gov" aria-pressed="false">
+        <span>🤖 AI · 생성형 AI · 거버넌스</span><span class="filter-count">3</span>
+      </button>
+      <button type="button" class="filter-btn" data-filter="cloud-native" aria-pressed="false">
+        <span>☸️ 클라우드 네이티브 &amp; 컨테이너</span><span class="filter-count">1</span>
+      </button>
+    </nav>
 
-    <div class="track-list">
-      <!-- 1. KCNA & CKA -->
-      <article class="track-card" style="--accent:#326ce5;--badge-bg:#eff6ff;--badge-fg:#1d4ed8;--badge-border:#bfdbfe;">
-        <div class="card-info">
-          <div class="card-head">
-            <span class="vendor-badge">CNCF · KUBERNETES</span>
-            <h2>☸️ Kubernetes (KCNA &amp; CKA)</h2>
-            <span class="path-code">/kcna</span>
-          </div>
-          <p>클라우드 네이티브 아키텍처·쿠버네티스 원리(KCNA)부터 클러스터 실기 운영·트러블슈팅(CKA)까지 통합 심층 학습합니다.</p>
-        </div>
-        <div class="btn-group">
-          <a href="./kcna/#kcna" class="btn btn-primary">KCNA 학습</a>
-          <a href="./kcna/#cka" class="btn btn-secondary">CKA 학습</a>
-          <a href="./kcna/#cbt" class="btn btn-outline">실전 CBT</a>
-        </div>
-      </article>
+    <!-- Category 1: Cloud Architecture -->
+    <section class="category-section" data-category="cloud-arch" aria-labelledby="cat-cloud-arch">
+      <div class="category-header">
+        <h2 class="category-title" id="cat-cloud-arch">☁️ 클라우드 아키텍처</h2>
+        <span class="category-sub">멀티 클라우드 설계 · 고가용성 · DR · FinOps · 대규모 마이그레이션</span>
+      </div>
+      <div class="card-grid">
+        <article class="track-card" style="--accent:#ea580c;--badge-bg:#fff7ed;--badge-fg:#c2410c;--badge-border:#fed7aa;">
+          <header>
+            <div class="card-meta">
+              <span class="vendor-badge">AWS · ASSOCIATE</span>
+              <span class="path-code">/saa</span>
+            </div>
+            <h3><a class="card-link" href="./saa/#overview">☁️ AWS SA Associate (SAA-C03)</a></h3>
+          </header>
+          <p>제로트러스트 VPC·보안, Multi-AZ 및 DR(RTO/RPO), 고성능 스토리지, 클라우드 FinOps 비용 최적화 핵심 아키텍처를 학습합니다.</p>
+          <footer>
+            <a href="./saa/#overview" class="btn btn-primary">학습 시작</a>
+            <a href="./saa/#glossary" class="btn btn-secondary">용어사전</a>
+            <a href="./saa/#cbt" class="btn btn-outline">실전 CBT</a>
+          </footer>
+        </article>
 
-      <!-- 2. AIGP -->
-      <article class="track-card" style="--accent:#4f46e5;--badge-bg:#eef2ff;--badge-fg:#3730a3;--badge-border:#c7d2fe;">
-        <div class="card-info">
-          <div class="card-head">
-            <span class="vendor-badge">IAPP · AI GOVERNANCE</span>
-            <h2>⚖️ AI 거버넌스 · 규제 (IAPP AIGP)</h2>
-            <span class="path-code">/aigp</span>
-          </div>
-          <p>EU AI Act, NIST AI RMF, ISO 42001, 개인정보·저작권, 공정성(Fairness)·XAI, OWASP LLM 에이전트 보안을 다룹니다.</p>
-        </div>
-        <div class="btn-group">
-          <a href="./aigp/#overview" class="btn btn-primary">학습 시작</a>
-          <a href="./aigp/#glossary" class="btn btn-secondary">용어사전</a>
-          <a href="./aigp/#cbt" class="btn btn-outline">실전 CBT</a>
-        </div>
-      </article>
+        <article class="track-card" style="--accent:#d97706;--badge-bg:#fffbeb;--badge-fg:#b45309;--badge-border:#fde68a;">
+          <header>
+            <div class="card-meta">
+              <span class="vendor-badge">AWS · PROFESSIONAL</span>
+              <span class="path-code">/sap</span>
+            </div>
+            <h3><a class="card-link" href="./sap/#overview">🏆 AWS SA Professional (SAP-C03)</a></h3>
+          </header>
+          <p>Control Tower·Cloud WAN·DX BGP, TGW Appliance Mode, Multi-Region Active-Active(DSQL/MRAP), 7 Rs 대규모 마이그레이션을 다룹니다.</p>
+          <footer>
+            <a href="./sap/#overview" class="btn btn-primary">학습 시작</a>
+            <a href="./sap/#glossary" class="btn btn-secondary">용어사전</a>
+            <a href="./sap/#cbt" class="btn btn-outline">실전 CBT</a>
+          </footer>
+        </article>
 
-      <!-- 3. AWS SAA -->
-      <article class="track-card" style="--accent:#ea580c;--badge-bg:#fff7ed;--badge-fg:#c2410c;--badge-border:#fed7aa;">
-        <div class="card-info">
-          <div class="card-head">
-            <span class="vendor-badge">AWS · CLOUD ARCHITECTURE</span>
-            <h2>☁️ 클라우드 아키텍처 (AWS SAA-C03)</h2>
-            <span class="path-code">/saa</span>
-          </div>
-          <p>제로트러스트 VPC·보안, Multi-AZ/DR(RTO/RPO), 고성능 스토리지·생성형 AI 인프라, 클라우드 FinOps 비용 최적화를 학습합니다.</p>
-        </div>
-        <div class="btn-group">
-          <a href="./saa/#overview" class="btn btn-primary">학습 시작</a>
-          <a href="./saa/#glossary" class="btn btn-secondary">용어사전</a>
-          <a href="./saa/#cbt" class="btn btn-outline">실전 CBT</a>
-        </div>
-      </article>
+        <article class="track-card" style="--accent:#059669;--badge-bg:#ecfdf5;--badge-fg:#047857;--badge-border:#a7f3d0;">
+          <header>
+            <div class="card-meta">
+              <span class="vendor-badge">GOOGLE CLOUD · PRO</span>
+              <span class="path-code">/gcp-pca</span>
+            </div>
+            <h3><a class="card-link" href="./gcp-pca/#overview">🟢 Google Cloud PCA</a></h3>
+          </header>
+          <p>Global VPC·VPC-SC, Cloud Spanner·BigQuery, Vertex AI(Gemini/TPU), AWS↔GCP 1:1 매핑과 2026 공식 사례 4종을 다룹니다.</p>
+          <footer>
+            <a href="./gcp-pca/#overview" class="btn btn-primary">학습 시작</a>
+            <a href="./gcp-pca/#glossary" class="btn btn-secondary">용어사전</a>
+            <a href="./gcp-pca/#cbt" class="btn btn-outline">실전 CBT</a>
+          </footer>
+        </article>
+      </div>
+    </section>
 
-      <!-- 4. AWS AIF -->
-      <article class="track-card" style="--accent:#7c3aed;--badge-bg:#f5f3ff;--badge-fg:#6d28d9;--badge-border:#ddd6fe;">
-        <div class="card-info">
-          <div class="card-head">
-            <span class="vendor-badge">AWS · GENERATIVE AI</span>
-            <h2>🤖 생성형 AI &amp; ML (AWS AIF-C01)</h2>
-            <span class="path-code">/aif</span>
-          </div>
+    <!-- Category 2: AI, GenAI & Governance -->
+    <section class="category-section" data-category="ai-gov" aria-labelledby="cat-ai-gov">
+      <div class="category-header">
+        <h2 class="category-title" id="cat-ai-gov">🤖 AI · 생성형 AI · 거버넌스</h2>
+        <span class="category-sub">LLM/RAG 아키텍처 · 에이전트 구축 · 글로벌 AI 규제 및 리스크 관리</span>
+      </div>
+      <div class="card-grid">
+        <article class="track-card" style="--accent:#7c3aed;--badge-bg:#f5f3ff;--badge-fg:#6d28d9;--badge-border:#ddd6fe;">
+          <header>
+            <div class="card-meta">
+              <span class="vendor-badge">AWS · GENERATIVE AI</span>
+              <span class="path-code">/aif</span>
+            </div>
+            <h3><a class="card-link" href="./aif/#overview">🤖 AWS AI Practitioner (AIF-C01)</a></h3>
+          </header>
           <p>Transformer 추론 원리, RAG vs 파인튜닝 사다리, LLM 평가(Evals), Responsible AI 8대 차원, Bedrock Guardrails를 다룹니다.</p>
-        </div>
-        <div class="btn-group">
-          <a href="./aif/#overview" class="btn btn-primary">학습 시작</a>
-          <a href="./aif/#glossary" class="btn btn-secondary">용어사전</a>
-          <a href="./aif/#cbt" class="btn btn-outline">실전 CBT</a>
-        </div>
-      </article>
+          <footer>
+            <a href="./aif/#overview" class="btn btn-primary">학습 시작</a>
+            <a href="./aif/#glossary" class="btn btn-secondary">용어사전</a>
+            <a href="./aif/#cbt" class="btn btn-outline">실전 CBT</a>
+          </footer>
+        </article>
 
-      <!-- 5. Microsoft Azure AI -->
-      <article class="track-card" style="--accent:#0284c7;--badge-bg:#f0f9ff;--badge-fg:#0369a1;--badge-border:#bae6fd;">
-        <div class="card-info">
-          <div class="card-head">
-            <span class="vendor-badge">MICROSOFT · AZURE AI</span>
-            <h2>🔷 Microsoft Azure AI (AI-900 · AI-103)</h2>
-            <span class="path-code">/azure-ai</span>
-          </div>
+        <article class="track-card" style="--accent:#0284c7;--badge-bg:#f0f9ff;--badge-fg:#0369a1;--badge-border:#bae6fd;">
+          <header>
+            <div class="card-meta">
+              <span class="vendor-badge">MICROSOFT · AZURE AI</span>
+              <span class="path-code">/azure-ai</span>
+            </div>
+            <h3><a class="card-link" href="./azure-ai/#overview">🔷 Microsoft Azure AI (AI-900 · 103)</a></h3>
+          </header>
           <p>Microsoft Foundry, Azure OpenAI(PTU/Responses API), Foundry Agent(MCP), AI Search 하이브리드 RAG, Content Safety를 학습합니다.</p>
-        </div>
-        <div class="btn-group">
-          <a href="./azure-ai/#overview" class="btn btn-primary">학습 시작</a>
-          <a href="./azure-ai/#glossary" class="btn btn-secondary">용어사전</a>
-          <a href="./azure-ai/#cbt" class="btn btn-outline">실전 CBT</a>
-        </div>
-      </article>
+          <footer>
+            <a href="./azure-ai/#overview" class="btn btn-primary">학습 시작</a>
+            <a href="./azure-ai/#glossary" class="btn btn-secondary">용어사전</a>
+            <a href="./azure-ai/#cbt" class="btn btn-outline">실전 CBT</a>
+          </footer>
+        </article>
 
-      <!-- 6. Google Cloud PCA -->
-      <article class="track-card" style="--accent:#059669;--badge-bg:#ecfdf5;--badge-fg:#047857;--badge-border:#a7f3d0;">
-        <div class="card-info">
-          <div class="card-head">
-            <span class="vendor-badge">GOOGLE CLOUD · PCA</span>
-            <h2>🟢 Google Cloud 아키텍처 (GCP PCA)</h2>
-            <span class="path-code">/gcp-pca</span>
-          </div>
-          <p>Global VPC·VPC-SC, Cloud Spanner·Bigtable·BigQuery ML, Vertex AI(Gemini/TPU), AWS↔GCP 1:1 매핑과 2026 사례 4종을 다룹니다.</p>
-        </div>
-        <div class="btn-group">
-          <a href="./gcp-pca/#overview" class="btn btn-primary">학습 시작</a>
-          <a href="./gcp-pca/#glossary" class="btn btn-secondary">용어사전</a>
-          <a href="./gcp-pca/#cbt" class="btn btn-outline">실전 CBT</a>
-        </div>
-      </article>
+        <article class="track-card" style="--accent:#4f46e5;--badge-bg:#eef2ff;--badge-fg:#3730a3;--badge-border:#c7d2fe;">
+          <header>
+            <div class="card-meta">
+              <span class="vendor-badge">IAPP · GOVERNANCE</span>
+              <span class="path-code">/aigp</span>
+            </div>
+            <h3><a class="card-link" href="./aigp/#overview">⚖️ AI 거버넌스 (IAPP AIGP)</a></h3>
+          </header>
+          <p>EU AI Act, NIST AI RMF, ISO 42001, 개인정보·저작권, 공정성(Fairness)·XAI, OWASP LLM 에이전트 보안과 사고 대응을 다룹니다.</p>
+          <footer>
+            <a href="./aigp/#overview" class="btn btn-primary">학습 시작</a>
+            <a href="./aigp/#glossary" class="btn btn-secondary">용어사전</a>
+            <a href="./aigp/#cbt" class="btn btn-outline">실전 CBT</a>
+          </footer>
+        </article>
+      </div>
+    </section>
 
-      <!-- 7. AWS SAP -->
-      <article class="track-card" style="--accent:#d97706;--badge-bg:#fffbeb;--badge-fg:#b45309;--badge-border:#fde68a;">
-        <div class="card-info">
-          <div class="card-head">
-            <span class="vendor-badge">AWS PRO · SAP-C03</span>
-            <h2>🏆 AWS SA Professional (SAP-C03 / C02)</h2>
-            <span class="path-code">/sap</span>
-          </div>
-          <p>Control Tower·Cloud WAN·DX BGP, TGW Appliance Mode, Multi-Region Active-Active(DSQL/S3 MRAP), 7 Rs 대규모 마이그레이션을 다룹니다.</p>
-        </div>
-        <div class="btn-group">
-          <a href="./sap/#overview" class="btn btn-primary">학습 시작</a>
-          <a href="./sap/#glossary" class="btn btn-secondary">용어사전</a>
-          <a href="./sap/#cbt" class="btn btn-outline">실전 CBT</a>
-        </div>
-      </article>
-    </div>
+    <!-- Category 3: Cloud Native & Containers -->
+    <section class="category-section" data-category="cloud-native" aria-labelledby="cat-cloud-native">
+      <div class="category-header">
+        <h2 class="category-title" id="cat-cloud-native">☸️ 클라우드 네이티브 &amp; 컨테이너</h2>
+        <span class="category-sub">쿠버네티스 아키텍처 · 오케스트레이션 · 관측성 · GitOps 실기 운영</span>
+      </div>
+      <div class="card-grid">
+        <article class="track-card" style="--accent:#326ce5;--badge-bg:#eff6ff;--badge-fg:#1d4ed8;--badge-border:#bfdbfe;">
+          <header>
+            <div class="card-meta">
+              <span class="vendor-badge">CNCF · KUBERNETES</span>
+              <span class="path-code">/kcna</span>
+            </div>
+            <h3><a class="card-link" href="./kcna/#kcna">☸️ Kubernetes (KCNA &amp; CKA)</a></h3>
+          </header>
+          <p>클라우드 네이티브 원리·오케스트레이션·GitOps(KCNA)부터 클러스터 보안·네트워킹·트러블슈팅 실기(CKA)까지 통합 학습합니다.</p>
+          <footer>
+            <a href="./kcna/#kcna" class="btn btn-primary">KCNA 학습</a>
+            <a href="./kcna/#cka" class="btn btn-secondary">CKA 학습</a>
+            <a href="./kcna/#cbt" class="btn btn-outline">실전 CBT</a>
+          </footer>
+        </article>
+      </div>
+    </section>
   </main>
 
-  <footer>
+  <footer class="site-footer">
     study.askpapa.net · Powered by Cloudflare Pages Static Hosting
   </footer>
+
+  <script>
+    (function () {
+      const buttons = Array.from(document.querySelectorAll('.filter-btn'));
+      const sections = Array.from(document.querySelectorAll('.category-section'));
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.filter;
+          buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          sections.forEach((sec) => {
+            sec.hidden = target !== 'all' && sec.dataset.category !== target;
+          });
+        });
+      });
+    })();
+  </script>
 </body>
 </html>
