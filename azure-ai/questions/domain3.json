@@ -1,0 +1,512 @@
+[
+  {
+    "id": "AZAI-D3-001",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 비전 · NLP · 음성 · 번역 (20–30%)",
+    "sub_topic": "OCR Read vs Document Intelligence",
+    "question_kr": "길거리 간판 사진이나 앱 스크린샷에서 가볍게 텍스트만 빠르게 읽으려 할 때와, 반대로 다중 페이지 PDF 세금계산서에서 복잡한 표(Table)와 키-값(Key-Value) 필드를 추출하려 할 때의 올바른 서비스 매칭은?",
+    "options": [
+      "A. PDF 표 추출은 Vision Read만 사용",
+      "B. 둘 다 Azure AI Translator 사용",
+      "C. 간판 사진은 Custom Speech 사용",
+      "D. 간단한 이미지 텍스트: Azure AI Vision (Read OCR) / 다중 페이지 PDF·표·양식: Azure AI Document Intelligence"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "가벼운 이미지 텍스트는 Vision Read OCR, 복잡한 문서·표·양식 구조 추출은 Document Intelligence가 Microsoft 공식 권장입니다.",
+    "key_concept": "OCR Read vs Document Intelligence"
+  },
+  {
+    "id": "AZAI-D3-002",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 비전 · NLP · 음성 · 번역 (20–30%)",
+    "sub_topic": "Image Analysis 4.0",
+    "question_kr": "단일 REST API 호출로 이미지의 상세 캡션(Dense Captions), 태그, 객체/사람 탐지, 썸네일 스마트 크롭, OCR을 한 번에 수행하는 Azure AI Vision 기능은?",
+    "options": [
+      "A. Azure AI Speech",
+      "B. Azure AI Language CLU",
+      "C. Azure AI Search",
+      "D. Azure AI Vision Image Analysis 4.0"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Image Analysis 4.0은 단일 통합 API 호출로 캡션, 태그, 객체 탐지, 스마트 크롭, Read OCR을 제공합니다.",
+    "key_concept": "Image Analysis 4.0"
+  },
+  {
+    "id": "AZAI-D3-003",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 비전 · NLP · 음성 · 번역 (20–30%)",
+    "sub_topic": "Custom Vision Classification vs Detection",
+    "question_kr": "제조 공장에서 '제품 전체 이미지가 정상/불량 중 어느 클래스인지' 판별하는 작업과, '이미지 내 스크래치 불량 부위의 정확한 좌표(Bounding Box)를 모두 찾아내는' 작업의 올바른 Custom Vision 프로젝트 유형은?",
+    "options": [
+      "A. 전체 판별: Image Classification (분류) / 위치 좌표: Object Detection (객체 탐지)",
+      "B. 둘 다 OCR",
+      "C. 둘 다 Sentiment Analysis",
+      "D. 전체 판별: Object Detection / 위치: Classification"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "이미지 전체 범주 판별은 Classification, 이미지 내 객체 위치(Bounding Box) 식별은 Object Detection입니다.",
+    "key_concept": "Custom Vision Classification vs Detection"
+  },
+  {
+    "id": "AZAI-D3-004",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 비전 · NLP · 음성 · 번역 (20–30%)",
+    "sub_topic": "Face API Limited Access",
+    "question_kr": "출입 통제 시스템에 Azure AI Face API의 '얼굴 식별(Identification)'과 '본인 인증(Verification)' 및 '위변조 방지(Liveness)' 기능을 도입하려 합니다. 반드시 필요한 사전 절차는?",
+    "options": [
+      "A. Microsoft Limited Access 프레임워크에 유스케이스를 등록해 사전 승인을 받아야 한다 (무료 F0 불가, 미국 경찰 사용 금지)",
+      "B. 무료 F0 티어에서 별도 승인 없이 즉시 사용 가능",
+      "C. API 키만 생성하면 자동 활성화",
+      "D. Translator 리소스로 우회 호출"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "기본 얼굴 검출(Detection)과 달리 식별·인증·Liveness는 엄격한 Responsible AI 정책에 따라 Microsoft Limited Access 승인이 필수입니다.",
+    "key_concept": "Face API Limited Access"
+  },
+  {
+    "id": "AZAI-D3-005",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 비전 · NLP · 음성 · 번역 (20–30%)",
+    "sub_topic": "Azure AI Language CLU",
+    "question_kr": "구 LUIS(Language Understanding)를 대체하며, 사용자의 자연어 발화('내일 서울행 기차표 예매해줘')에서 의도(Intent: BookTrain)와 엔티티(Entity: 서울, 내일)를 추출하는 Azure AI Language 기능은?",
+    "options": [
+      "A. CLU (Conversational Language Understanding)",
+      "B. Custom Vision",
+      "C. Document Intelligence",
+      "D. Azure AI Speech"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "CLU는 대화형 봇·업무 자동화를 위한 커스텀 의도(Intent) 및 엔티티(Entity) 인식 NLU 서비스입니다.",
+    "key_concept": "Azure AI Language CLU"
+  },
+  {
+    "id": "AZAI-D3-006",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 비전 · NLP · 음성 · 번역 (20–30%)",
+    "sub_topic": "Custom Question Answering CQA",
+    "question_kr": "사내 HR FAQ PDF와 웹 URL을 그대로 가져와 별도 코딩 없이 구조화된 질문-답변 지식 베이스와 멀티턴 후속 프롬프트 봇을 빠르게 구축하는 Azure AI Language 기능은?",
+    "options": [
+      "A. Image Analysis 4.0",
+      "B. Custom Question Answering (CQA)",
+      "C. Custom Translator",
+      "D. Speech-to-Text"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "Custom Question Answering은 기존 FAQ 문서와 URL에서 구조화된 Q&A 지식 베이스를 자동 추출·관리합니다.",
+    "key_concept": "Custom Question Answering CQA"
+  },
+  {
+    "id": "AZAI-D3-007",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 비전 · NLP · 음성 · 번역 (20–30%)",
+    "sub_topic": "Language Orchestration Workflow",
+    "question_kr": "단일 고객 챗봇이 '주문 취소' 같은 액션 요청은 CLU 프로젝트로, '환불 규정 질문'은 Custom Question Answering(CQA) 프로젝트로 자동 라우팅하려 합니다. Azure AI Language에서 제공하는 통합 기능은?",
+    "options": [
+      "A. Face Liveness",
+      "B. Custom Vision",
+      "C. Orchestration Workflow (CLU + CQA 멀티 프로젝트 라우팅)",
+      "D. Speech Diarization"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Orchestration Workflow는 단일 엔드포인트로 여러 CLU 및 CQA 프로젝트를 지능적으로 라우팅합니다.",
+    "key_concept": "Language Orchestration Workflow"
+  },
+  {
+    "id": "AZAI-D3-008",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 비전 · NLP · 음성 · 번역 (20–30%)",
+    "sub_topic": "Sentiment Analysis & Opinion Mining",
+    "question_kr": "호텔 고객 리뷰 '객실은 매우 깨끗했지만 조식이 너무 비쌌어요'에서 전체 문장 감성뿐 아니라 속성별 의견(객실=긍정, 조식=부정)까지 세밀하게 추출하는 Azure AI Language 기능은?",
+    "options": [
+      "A. OCR",
+      "B. Key Phrase Extraction만 사용",
+      "C. Language Detection만 사용",
+      "D. Sentiment Analysis with Opinion Mining (감성 분석 + 의견 마이닝)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Opinion Mining(속성 기반 감성 분석)은 문장 내 개별 대상(Target)과 평가(Assessment)를 분리해 긍정/부정을 정밀 분석합니다.",
+    "key_concept": "Sentiment Analysis & Opinion Mining"
+  },
+  {
+    "id": "AZAI-D3-009",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 비전 · NLP · 음성 · 번역 (20–30%)",
+    "sub_topic": "Language PII Detection",
+    "question_kr": "고객 상담 채팅 기록을 분석 DB에 적재하기 전, 텍스트 속 주민등록번호·전화번호·계좌번호·건강정보를 자동 탐지해 `***`로 마스킹하는 Azure AI Language 기능은?",
+    "options": [
+      "A. Document Layout",
+      "B. Text-to-Speech",
+      "C. Object Detection",
+      "D. PII (Personally Identifiable Information) Detection & Redaction"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Azure AI Language PII 탐지 기능은 텍스트와 대화에서 민감한 개인정보를 자동 식별하고 마스킹합니다.",
+    "key_concept": "Language PII Detection"
+  },
+  {
+    "id": "AZAI-D3-010",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 비전 · NLP · 음성 · 번역 (20–30%)",
+    "sub_topic": "Custom NER",
+    "question_kr": "사전 구축된 NER 모델이 인식하지 못하는 제약·반도체 업계 특유의 '신약 성분 코드'와 '공정 장비 모델명'을 텍스트에서 정확히 추출하려 합니다. 적합한 Azure AI Language 기능은?",
+    "options": [
+      "A. Prebuilt Sentiment Analysis",
+      "B. Custom Named Entity Recognition (Custom NER)",
+      "C. Azure AI Vision",
+      "D. Bing Search"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "도메인 특화 고유 개체명을 추출해야 할 때는 레이블링 데이터로 Custom NER 모델을 학습합니다.",
+    "key_concept": "Custom NER"
+  },
+  {
+    "id": "AZAI-D3-011",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 비전 · NLP · 음성 · 번역 (20–30%)",
+    "sub_topic": "Azure AI Speech STT & Diarization",
+    "question_kr": "온라인 회의 녹음 파일에서 여러 참석자의 음성을 텍스트로 변환하면서 '화자 1', '화자 2'로 누가 어떤 발언을 했는지 구분하는 Azure AI Speech 기능은?",
+    "options": [
+      "A. Speech-to-Text + Speaker Diarization (화자 분리)",
+      "B. Document Translation",
+      "C. Text-to-Speech",
+      "D. Custom Vision"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "Speaker Diarization(화자 분리)은 오디오 스트림에서 서로 다른 화자를 구분해 회의록·콜센터 분석 정확도를 높입니다.",
+    "key_concept": "Azure AI Speech STT & Diarization"
+  },
+  {
+    "id": "AZAI-D3-012",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 비전 · NLP · 음성 · 번역 (20–30%)",
+    "sub_topic": "Custom Speech Acoustic",
+    "question_kr": "소음이 심한 물류 창고 환경에서 작업자들이 사내 고유 물류 약어와 지방 억양으로 말하는 음성 인식 정확도를 높이기 위해 사용하는 Azure AI Speech 기능은?",
+    "options": [
+      "A. Custom Neural Voice",
+      "B. Azure AI Translator",
+      "C. Image Analysis",
+      "D. Custom Speech (음향·언어·발음 모델 커스터마이징)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Custom Speech는 배경 소음, 특수 도메인 어휘, 억양에 맞춰 STT 인식 정확도를 크게 향상시킵니다.",
+    "key_concept": "Custom Speech Acoustic"
+  },
+  {
+    "id": "AZAI-D3-013",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 비전 · NLP · 음성 · 번역 (20–30%)",
+    "sub_topic": "Speech TTS & SSML",
+    "question_kr": "Azure AI Speech Text-to-Speech(TTS)로 안내 음성을 생성할 때, 특정 단어의 발음 강세, 말하는 속도, 휴지(Pause), 감정 톤(기쁨·차분함)을 세밀하게 제어하기 위해 사용하는 XML 기반 표준 마크업은?",
+    "options": [
+      "A. YAML",
+      "B. SSML (Speech Synthesis Markup Language)",
+      "C. SQL",
+      "D. HTML5"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "SSML을 사용하면 신경망 TTS 음성의 속도, 음높이, 휴지, 감정 스타일, 발음 기호를 정교하게 제어할 수 있습니다.",
+    "key_concept": "Speech TTS & SSML"
+  },
+  {
+    "id": "AZAI-D3-014",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 비전 · NLP · 음성 · 번역 (20–30%)",
+    "sub_topic": "Custom Neural Voice Limited Access",
+    "question_kr": "기업이 자사 전속 성우의 녹음 데이터로 브랜드 고유의 신경망 합성 음성(Custom Neural Voice)을 제작하려 합니다. Microsoft Responsible AI 정책상 반드시 필요한 요건은?",
+    "options": [
+      "A. 무료 F0 티어 자동 개방",
+      "B. 승인 절차 없음",
+      "C. Limited Access 사전 승인 + 성우 본인의 명시적 동의 녹음 + 워터마킹 등 책임 있는 AI 통제 준수",
+      "D. 누구나 타인 목소리 10초 녹음으로 즉시 생성 가능"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "딥페이크 악용 방지를 위해 Custom Neural Voice는 Limited Access 승인, 성우 동의 진술, 책임 있는 사용 통제가 필수입니다.",
+    "key_concept": "Custom Neural Voice Limited Access"
+  },
+  {
+    "id": "AZAI-D3-015",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 비전 · NLP · 음성 · 번역 (20–30%)",
+    "sub_topic": "Azure AI Document Translation",
+    "question_kr": "글로벌 본사가 100페이지 분량의 복잡한 표·차트·서식이 포함된 Word/PDF/PowerPoint 매뉴얼을 원본 레이아웃과 서식을 그대로 보존한 채 10개 언어로 일괄 번역하려 합니다. 적합한 서비스는?",
+    "options": [
+      "A. Text Translation API에 평문만 복사",
+      "B. Azure AI Vision Read",
+      "C. Azure AI Translator — Document Translation (배치/동기 문서 번역)",
+      "D. Azure AI Speech"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Document Translation은 Blob Storage 또는 동기 API로 PDF/Office 문서의 원본 서식·레이아웃을 유지하며 통째로 번역합니다.",
+    "key_concept": "Azure AI Document Translation"
+  },
+  {
+    "id": "AZAI-D3-016",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 비전 · NLP · 음성 · 번역 (20–30%)",
+    "sub_topic": "Custom Translator Glossary",
+    "question_kr": "반도체 회사의 기술 문서 번역 시 사내 고유 제품명과 전문 용어가 오역되지 않도록 병렬 코퍼스(Parallel Corpus)와 용어집을 학습시키는 기능은?",
+    "options": [
+      "A. Custom NER",
+      "B. Custom Vision",
+      "C. Azure AI Custom Translator",
+      "D. Custom Speech"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Custom Translator는 도메인 병렬 말뭉치와 용어집을 반영해 전문 분야 번역 품질을 크게 높입니다.",
+    "key_concept": "Custom Translator Glossary"
+  },
+  {
+    "id": "AZAI-D3-017",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 비전 · NLP · 음성 · 번역 (20–30%)",
+    "sub_topic": "Speech Translation Real-Time",
+    "question_kr": "다국어 국제 컨퍼런스에서 연사의 영어 실시간 음성을 즉시 한국어·일본어 자막 및 음성으로 동시 통역하는 Azure AI Speech 기능은?",
+    "options": [
+      "A. CLU",
+      "B. Document Translation",
+      "C. Azure AI Speech Translation",
+      "D. Custom Vision"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Azure AI Speech Translation은 단일 파이프라인으로 실시간 음성 인식(STT)과 다국어 번역을 동시에 수행합니다.",
+    "key_concept": "Speech Translation Real-Time"
+  },
+  {
+    "id": "AZAI-D3-018",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 비전 · NLP · 음성 · 번역 (20–30%)",
+    "sub_topic": "AI-900 ML Fundamentals",
+    "question_kr": "AI-900 시험의 머신러닝 기초 영역에서, 코딩 없이 Azure Machine Learning이 다양한 알고리즘과 하이퍼파라미터 조합을 자동 탐색해 최고 성능 모델을 찾아주는 기능은?",
+    "options": [
+      "A. Azure DNS",
+      "B. Automated ML (AutoML)",
+      "C. Azure Key Vault",
+      "D. Azure Front Door"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "Azure Machine Learning의 Automated ML(AutoML)은 분류·회귀·시계열 예측 모델의 알고리즘과 하이퍼파라미터를 자동 최적화합니다.",
+    "key_concept": "AI-900 ML Fundamentals"
+  },
+  {
+    "id": "AZAI-D3-019",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 비전 · NLP · 음성 · 번역 (20–30%)",
+    "sub_topic": "AI-900 Computer Vision Workloads",
+    "question_kr": "자율주행 차량 카메라 영상에서 보행자, 신호등, 차선의 픽셀 단위 경계를 정밀하게 구분하는 컴퓨터 비전 태스크는?",
+    "options": [
+      "A. 핵심 구문 추출",
+      "B. 감성 분석(Sentiment Analysis)",
+      "C. 음성 합성",
+      "D. 시맨틱 분할(Semantic Segmentation)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "이미지 내 모든 픽셀을 클래스별로 분류해 정확한 객체 윤곽을 분리하는 컴퓨터 비전 작업이 Semantic Segmentation입니다.",
+    "key_concept": "AI-900 Computer Vision Workloads"
+  },
+  {
+    "id": "AZAI-D3-020",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 비전 · NLP · 음성 · 번역 (20–30%)",
+    "sub_topic": "Custom Vision Edge Export",
+    "question_kr": "인터넷 연결이 불안정한 원격 공장 생산라인 카메라(엣지 디바이스)에서 실시간 불량 검사를 수행하기 위해 Custom Vision 모델을 로컬로 내보낼 때 선택해야 하는 도메인 유형은?",
+    "options": [
+      "A. Document Layout",
+      "B. Bing Grounding",
+      "C. General (표준 클라우드 전용 도메인)",
+      "D. Compact 도메인 (ONNX / TensorFlow / CoreML / Docker 컨테이너 내보내기 지원)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Custom Vision에서 모델을 엣지·모바일로 내보내려면 반드시 `Compact` 도메인을 선택해 학습해야 합니다.",
+    "key_concept": "Custom Vision Edge Export"
+  },
+  {
+    "id": "AZAI-D3-021",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 비전 · NLP · 음성 · 번역 (20–30%)",
+    "sub_topic": "Language Summarization",
+    "question_kr": "긴 고객 통화 녹취록에서 원문 문장을 그대로 뽑아 요약하는 방식과, 핵심 의미를 재구성해 새로운 문장으로 요약하는 Azure AI Language 두 가지 요약 기능의 올바른 짝은?",
+    "options": [
+      "A. 둘 다 OCR",
+      "B. 원문 추출: Translation / 재구성: NER",
+      "C. 원문 추출: Extractive Summarization / 의미 재구성: Abstractive Summarization",
+      "D. 둘 다 CLU"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Extractive는 원문의 핵심 문장을 추출하고, Abstractive는 문맥을 이해해 간결한 새 문장으로 요약합니다.",
+    "key_concept": "Language Summarization"
+  },
+  {
+    "id": "AZAI-D3-022",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 비전 · NLP · 음성 · 번역 (20–30%)",
+    "sub_topic": "Language Entity Linking",
+    "question_kr": "텍스트에 등장한 '애플(Apple)'이 과일인지 IT 기업인지 문맥으로 판별해 공식 Wikipedia 지식 베이스 URL에 정확히 연결하는 Azure AI Language 기능은?",
+    "options": [
+      "A. Entity Linking (개체 연결)",
+      "B. Language Detection",
+      "C. PII Redaction",
+      "D. Key Phrase Extraction"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "Entity Linking은 동음이의어 개체를 문맥에 따라 해소(Disambiguation)하고 Wikipedia 등 지식 베이스에 연결합니다.",
+    "key_concept": "Language Entity Linking"
+  },
+  {
+    "id": "AZAI-D3-023",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 비전 · NLP · 음성 · 번역 (20–30%)",
+    "sub_topic": "Text Analytics for Health",
+    "question_kr": "병원 전자의무기록(EMR) 비정형 의사 소견서에서 진단명, 복용 약물, 투여량, 부정 표현('당뇨 없음') 및 의료 표준 코드(ICD-10/SNOMED CT)를 자동 추출하는 Azure AI Language 특화 기능은?",
+    "options": [
+      "A. Text Analytics for Health",
+      "B. Speech TTS",
+      "C. Custom Vision",
+      "D. Bing Search"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "Text Analytics for Health는 의료 특화 NER, 관계 추출, 부정 판별, 국제 의료 코드 매핑을 제공합니다.",
+    "key_concept": "Text Analytics for Health"
+  },
+  {
+    "id": "AZAI-D3-024",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 비전 · NLP · 음성 · 번역 (20–30%)",
+    "sub_topic": "Vision Smart Cropping",
+    "question_kr": "전자상거래 웹·모바일 배너를 다양한 화면 비율(16:9, 1:1, 9:16)로 자동 리사이징할 때 핵심 피사체(사람 얼굴·상품)가 잘리지 않도록 관심 영역을 중심으로 잘라내는 Image Analysis 4.0 기능은?",
+    "options": [
+      "A. Smart Cropping (스마트 자르기)",
+      "B. Optical Character Recognition",
+      "C. Custom Translator",
+      "D. Face Identification"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "Smart Cropping은 이미지 내 주요 관심 영역(ROI)을 분석해 원하는 종횡비로 가장 자연스럽게 자릅니다.",
+    "key_concept": "Vision Smart Cropping"
+  },
+  {
+    "id": "AZAI-D3-025",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 비전 · NLP · 음성 · 번역 (20–30%)",
+    "sub_topic": "Language Detection & Confidence",
+    "question_kr": "다국어 글로벌 고객센터에 접수된 문의 텍스트의 언어를 자동 판별(ISO 코드 + 신뢰도 점수 반환)해 해당 언어 담당 팀 또는 Translator로 분기하는 Azure AI Language 기능은?",
+    "options": [
+      "A. Opinion Mining",
+      "B. CLU",
+      "C. Custom Speech",
+      "D. Language Detection (언어 감지)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Language Detection은 입력 텍스트의 주 언어와 ISO 639-1 코드, 신뢰도 점수를 즉시 반환합니다.",
+    "key_concept": "Language Detection & Confidence"
+  },
+  {
+    "id": "AZAI-D3-026",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 비전 · NLP · 음성 · 번역 (20–30%)",
+    "sub_topic": "Vision Video Indexer",
+    "question_kr": "방송사·교육 플랫폼이 대용량 동영상 파일에서 자동으로 자막 추출, 화자 식별, 등장인물·장면 전환·키워드·감정 타임라인 인덱싱을 한 번에 수행하려 합니다. 적합한 Azure 서비스는?",
+    "options": [
+      "A. Azure AI Document Intelligence",
+      "B. Azure AI Video Indexer",
+      "C. Azure Key Vault",
+      "D. Azure AI Translator"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "Azure AI Video Indexer는 오디오·비디오 멀티모달 AI 분석으로 동영상 메타데이터, 자막, 장면, 토픽을 자동 인덱싱합니다.",
+    "key_concept": "Vision Video Indexer"
+  },
+  {
+    "id": "AZAI-D3-027",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 비전 · NLP · 음성 · 번역 (20–30%)",
+    "sub_topic": "Pronunciation Assessment Speech",
+    "question_kr": "영어 회화 교육 앱에서 학습자가 문장을 읽으면 발음 정확도, 유창성, 운율(Prosody), 억양 점수를 음소 단위로 채점해 피드백하는 Azure AI Speech 기능은?",
+    "options": [
+      "A. Pronunciation Assessment (발음 평가)",
+      "B. NER",
+      "C. Custom Neural Voice",
+      "D. Document Layout"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "Azure AI Speech의 Pronunciation Assessment는 언어 학습 앱의 발음·유창성·운율 자동 채점에 특화되어 있습니다.",
+    "key_concept": "Pronunciation Assessment Speech"
+  },
+  {
+    "id": "AZAI-D3-028",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 비전 · NLP · 음성 · 번역 (20–30%)",
+    "sub_topic": "Vision Dense Captions",
+    "question_kr": "이미지 전체에 대한 1줄 설명뿐만 아니라 이미지 속 여러 세부 영역(최대 10개 객체·장면) 각각에 대해 구체적인 문장 설명과 좌표를 함께 생성하는 Image Analysis 4.0 기능은?",
+    "options": [
+      "A. Simple Tagging",
+      "B. OCR Read",
+      "C. Smart Cropping",
+      "D. Dense Captions (고밀도 캡션)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Dense Captions는 이미지 전체와 주요 세부 영역 각각에 대해 문장형 설명과 경계 상자를 생성합니다.",
+    "key_concept": "Vision Dense Captions"
+  },
+  {
+    "id": "AZAI-D3-029",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 비전 · NLP · 음성 · 번역 (20–30%)",
+    "sub_topic": "CLU Utterances & Entities",
+    "question_kr": "CLU(Conversational Language Understanding) 모델을 학습시킬 때 '서울 날씨 알려줘', '내일 부산 비 와?'처럼 사용자가 실제로 말할 법한 다양한 예시 문장을 무엇이라 부릅니까?",
+    "options": [
+      "A. 스킬셋(Skillsets)",
+      "B. 인덱서(Indexers)",
+      "C. 발화(Utterances)",
+      "D. 토큰(Tokens)"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "CLU는 사용자 예시 문장인 발화(Utterances)에 의도(Intent)와 핵심 요소(Entity)를 레이블링해 학습합니다.",
+    "key_concept": "CLU Utterances & Entities"
+  },
+  {
+    "id": "AZAI-D3-030",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 비전 · NLP · 음성 · 번역 (20–30%)",
+    "sub_topic": "Vision Spatial Analysis",
+    "question_kr": "오프라인 리테일 매장의 CCTV 실시간 영상에서 매장 입장 인원 카운팅, 대기열 길이 측정, 안전 구역 진입 감지를 엣지 컨테이너로 분석하는 Azure AI Vision 기능은?",
+    "options": [
+      "A. Spatial Analysis (공간 분석)",
+      "B. Document Translation",
+      "C. Custom Question Answering",
+      "D. Text Analytics for Health"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "Spatial Analysis는 실시간 영상 스트림에서 사람의 이동·구역 진입·대기 인원을 분석하는 엣지 비전 기능입니다.",
+    "key_concept": "Vision Spatial Analysis"
+  }
+]

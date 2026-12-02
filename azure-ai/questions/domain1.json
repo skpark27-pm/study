@@ -1,0 +1,512 @@
+[
+  {
+    "id": "AZAI-D1-001",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 계획 · Foundry 보안 · 운영 (25–30%)",
+    "sub_topic": "Disable Local Auth Entra ID",
+    "question_kr": "금융 기업 보안팀이 Azure OpenAI와 Azure AI Services에서 정적 API 키(`Ocp-Apim-Subscription-Key`) 사용을 전면 금지하고 Microsoft Entra ID Managed Identity 기반 OAuth 2.0 토큰만 허용하도록 강제하려 합니다. 리소스 또는 Azure Policy에서 설정할 속성은?",
+    "options": [
+      "A. 방화벽을 0.0.0.0/0으로 개방",
+      "B. 무료 티어 F0으로 변경",
+      "C. `disableLocalAuth = true` 설정 + Entra ID RBAC 역할(`Cognitive Services OpenAI User` 등) 부여",
+      "D. API 키를 코드에 Base64 인코딩"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "프로덕션 Azure AI 표준은 `disableLocalAuth = true`로 정적 API 키를 차단하고 Entra ID Managed Identity와 RBAC으로 Keyless 인증을 구현하는 것입니다.",
+    "key_concept": "Disable Local Auth Entra ID"
+  },
+  {
+    "id": "AZAI-D1-002",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 계획 · Foundry 보안 · 운영 (25–30%)",
+    "sub_topic": "Multi-Service vs Single-Service",
+    "question_kr": "Vision, Language, Speech, Document Intelligence 4개 서비스를 단일 엔드포인트·단일 청구서로 간편하게 묶어 관리할 때와, 반대로 무료 티어(F0) 또는 팀별 최소 권한 격리가 필요할 때의 올바른 리소스 선택은?",
+    "options": [
+      "A. 통합 관리: Single-Service / 격리: Multi-Service",
+      "B. 둘 다 무료 티어 F0을 지원한다",
+      "C. Multi-Service는 RBAC을 지원하지 않는다",
+      "D. 통합 관리: Multi-Service (`Azure AI Services`) / 격리·무료 티어: Single-Service 리소스"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Multi-Service 리소스는 관리와 청구를 단순화하지만 Blast Radius가 넓고 F0 무료 티어를 지원하지 않으므로 격리·F0 필요 시 Single-Service를 선택합니다.",
+    "key_concept": "Multi-Service vs Single-Service"
+  },
+  {
+    "id": "AZAI-D1-003",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 계획 · Foundry 보안 · 운영 (25–30%)",
+    "sub_topic": "Private Endpoint & DNS",
+    "question_kr": "사내 VNet 내부의 웹 앱이 공용 인터넷을 전혀 거치지 않고 Azure OpenAI와 Azure AI Search를 사설 IP로만 호출해야 합니다. 필요한 네트워크 구성은?",
+    "options": [
+      "A. Public IP 할당",
+      "B. DNS CNAME만 추가",
+      "C. Azure CDN 연결",
+      "D. Azure Private Link (Private Endpoint) + 커스텀 서브도메인 + Azure Private DNS Zone(`privatelink.cognitiveservices.azure.com`) + 공용 액세스 비활성화"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Private Endpoint와 Private DNS Zone을 결합하고 Public Network Access를 Deny하면 트래픽이 Azure 백본 사설망으로만 격리됩니다.",
+    "key_concept": "Private Endpoint & DNS"
+  },
+  {
+    "id": "AZAI-D1-004",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 계획 · Foundry 보안 · 운영 (25–30%)",
+    "sub_topic": "Customer-Managed Keys CMK",
+    "question_kr": "규제 요건상 Azure OpenAI 파인튜닝 모델과 저장 데이터의 암호화 키를 Microsoft 기본 키가 아닌 고객이 직접 수명주기·로테이션·폐기를 통제하는 키로 관리해야 합니다. 어느 서비스와 연동합니까?",
+    "options": [
+      "A. Azure DevOps",
+      "B. Azure Monitor",
+      "C. Azure Key Vault 기반 Customer-Managed Keys (CMK)",
+      "D. Azure Translator"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Azure Key Vault에 보관한 CMK를 연결하면 저장 데이터 암호화 키의 로테이션과 접근 철회를 고객이 직접 통제합니다.",
+    "key_concept": "Customer-Managed Keys CMK"
+  },
+  {
+    "id": "AZAI-D1-005",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 계획 · Foundry 보안 · 운영 (25–30%)",
+    "sub_topic": "Connected Containers Edge",
+    "question_kr": "병원이 환자 진료 텍스트의 PII 감지를 수행할 때 원본 데이터가 병원 온프레미스 네트워크 밖으로 절대 나가지 않아야 합니다. 단, 과금 미터링(Billing Telemetry)만 Azure로 전송하는 것이 허용될 때 최적의 배포 방식은?",
+    "options": [
+      "A. Disconnected Containers",
+      "B. Azure Static Web Apps",
+      "C. Azure Public Cloud API 직접 호출",
+      "D. Azure AI Connected Containers (Docker/AKS 온프레미스 실행 + 과금 정보만 Azure 전송)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Connected Containers는 민감한 페이로드 데이터를 로컬에서 처리하고 과금 미터링만 Azure로 전송합니다.",
+    "key_concept": "Connected Containers Edge"
+  },
+  {
+    "id": "AZAI-D1-006",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 계획 · Foundry 보안 · 운영 (25–30%)",
+    "sub_topic": "Disconnected Containers Air-Gapped",
+    "question_kr": "국방·원자력 연구소의 완전 폐쇄망(Air-Gapped, 인터넷 연결 0) 환경에서 Azure AI Document Intelligence 및 Language 모델을 실행해야 합니다. 적합한 배포 옵션과 과금 모델은?",
+    "options": [
+      "A. Global Standard API",
+      "B. Connected Containers (Pay-As-You-Go)",
+      "C. Disconnected Containers (Commitment Tier 약정 + Microsoft 사전 승인 및 오프라인 라이선스 파일)",
+      "D. 무료 티어 F0"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "인터넷이 완전히 차단된 환경에서는 Commitment Tier 약정과 사전 승인이 필요한 Disconnected Containers를 사용합니다.",
+    "key_concept": "Disconnected Containers Air-Gapped"
+  },
+  {
+    "id": "AZAI-D1-007",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 계획 · Foundry 보안 · 운영 (25–30%)",
+    "sub_topic": "Microsoft Foundry Hierarchy",
+    "question_kr": "2026년 개편된 Microsoft Foundry(구 Azure AI Foundry)에서 보안·네트워킹·모델 배포·에이전트 개발을 통합 관리하는 최신 리소스 구조와 주요 RBAC 역할은?",
+    "options": [
+      "A. Active Directory Domain Services",
+      "B. VM Scale Set 구조",
+      "C. 단일 Storage Account 구조",
+      "D. 통합 Foundry Resource → Projects 구조 (`Foundry Owner`, `Foundry User`, `Foundry Project Manager`)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Microsoft Foundry는 기존 Hub+OpenAI 분리 구조를 통합 Foundry Resource → Projects로 단순화하고 전용 RBAC 역할을 제공합니다.",
+    "key_concept": "Microsoft Foundry Hierarchy"
+  },
+  {
+    "id": "AZAI-D1-008",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 계획 · Foundry 보안 · 운영 (25–30%)",
+    "sub_topic": "APIM AI Gateway TPM",
+    "question_kr": "전사 12개 부서가 중앙 Azure OpenAI 리소스를 공유할 때, 특정 부서의 버그로 전체 할당량(TPM)이 고갈되는 것을 막고 부서별 분당 토큰 한도 제한·멀티 리전 로드 밸런싱·PTU→PayGo Spillover를 구현하는 아키텍처 패턴은?",
+    "options": [
+      "A. Azure Blob Lifecycle",
+      "B. Azure Bastion",
+      "C. Azure API Management (APIM) AI Gateway 패턴 (`azure-openai-token-limit` 정책)",
+      "D. Azure DNS"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Azure API Management를 AI Gateway로 앞단에 두면 팀별 TPM 쿼터 통제, 멀티 리전 페일오버, 시맨틱 캐싱, PTU Spillover를 일괄 제어할 수 있습니다.",
+    "key_concept": "APIM AI Gateway TPM"
+  },
+  {
+    "id": "AZAI-D1-009",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 계획 · Foundry 보안 · 운영 (25–30%)",
+    "sub_topic": "Azure Monitor Diagnostic Settings",
+    "question_kr": "Azure AI 서비스의 API 호출 수, 지연시간, HTTP 429 스로틀링 오류, Audit/RequestResponse 로그를 중앙 SIEM 분석과 임계치 자동 경보에 연동하려면 무엇을 구성해야 합니까?",
+    "options": [
+      "A. Custom Vision",
+      "B. Azure Key Vault",
+      "C. Azure Monitor Diagnostic Settings → Log Analytics Workspace / Event Hubs / Storage + Alert Rules",
+      "D. Azure Front Door"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Diagnostic Settings로 플랫폼 메트릭과 진단 로그를 Log Analytics/Event Hubs로 스트리밍해 관측성과 보안 감사를 확보합니다.",
+    "key_concept": "Azure Monitor Diagnostic Settings"
+  },
+  {
+    "id": "AZAI-D1-010",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 계획 · Foundry 보안 · 운영 (25–30%)",
+    "sub_topic": "Azure Key Vault Legacy Keys",
+    "question_kr": "레거시 서드파티 앱이 Entra ID를 지원하지 않아 불가피하게 Azure AI API 키를 사용해야 합니다. 소스코드와 설정 파일에서 키를 완전히 제거하는 가장 안전한 방법은?",
+    "options": [
+      "A. GitHub 리포지토리 README에 적는다",
+      "B. 이메일로 팀에 공유한다",
+      "C. 프론트엔드 JavaScript에 하드코딩한다",
+      "D. API 키를 Azure Key Vault Secret에 저장하고 앱의 Managed Identity로 런타임에 조회한다"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "API 키가 불가피할 때는 Azure Key Vault에 보관하고 Managed Identity로 런타임 조회하며 주기적으로 키를 로테이션합니다.",
+    "key_concept": "Azure Key Vault Legacy Keys"
+  },
+  {
+    "id": "AZAI-D1-011",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 계획 · Foundry 보안 · 운영 (25–30%)",
+    "sub_topic": "Azure OpenAI Privacy Guarantee",
+    "question_kr": "기업 법무팀이 Azure OpenAI Service 도입 시 고객 프롬프트와 응답 데이터가 OpenAI 공용 모델 학습에 사용되거나 타 고객에게 노출될 위험이 있는지 문의했습니다. Microsoft 공식 보장은?",
+    "options": [
+      "A. 7일 후 공개 데이터셋에 포함된다",
+      "B. Standard 티어는 공용 학습에 사용된다",
+      "C. PTU에서만 프라이버시가 보장된다",
+      "D. 고객 프롬프트·응답·임베딩은 타 고객과 격리되며 OpenAI나 Microsoft 기반 모델 학습에 절대 사용되지 않는다"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Azure OpenAI는 설계 및 DPA 계약상 고객 데이터를 기반 모델 학습에 절대 사용하지 않으며 타 고객과 완전히 격리합니다.",
+    "key_concept": "Azure OpenAI Privacy Guarantee"
+  },
+  {
+    "id": "AZAI-D1-012",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 계획 · Foundry 보안 · 운영 (25–30%)",
+    "sub_topic": "Modified Abuse Monitoring",
+    "question_kr": "엄격한 규제 산업(금융·의료)의 적격 엔터프라이즈 고객이 Azure OpenAI의 기본 30일 남용 모니터링(Abuse Monitoring) 프롬프트 저장까지 비활성화하려면 어떤 절차가 필요합니까?",
+    "options": [
+      "A. 브라우저 시크릿 모드로 호출한다",
+      "B. Microsoft의 승인 심사를 거쳐 Modified Abuse Monitoring (옵트아웃)을 신청·적용한다",
+      "C. JSON 포맷을 XML로 바꾼다",
+      "D. 리소스를 무료 티어로 내린다"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "적격 엔터프라이즈 고객은 Microsoft 승인 절차를 통해 Modified Abuse Monitoring을 적용받아 남용 모니터링 저장을 옵트아웃할 수 있습니다.",
+    "key_concept": "Modified Abuse Monitoring"
+  },
+  {
+    "id": "AZAI-D1-013",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 계획 · Foundry 보안 · 운영 (25–30%)",
+    "sub_topic": "AI-102 to AI-103 Transition",
+    "question_kr": "2026년 6월 30일 은퇴한 Microsoft `AI-102` 자격증을 대체하여 생성형 AI와 에이전트 개발 비중을 30–35%로 대폭 강화한 최신 후속 시험 코드는?",
+    "options": [
+      "A. Exam DP-100",
+      "B. Exam SC-900",
+      "C. Exam AI-103: Developing AI Apps and Agents on Azure",
+      "D. Exam AZ-900"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "2026년 6월 30일 AI-102가 은퇴하고 에이전트·Microsoft Foundry 중심의 AI-103이 공식 후속 시험으로 자리잡았습니다.",
+    "key_concept": "AI-102 to AI-103 Transition"
+  },
+  {
+    "id": "AZAI-D1-014",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 계획 · Foundry 보안 · 운영 (25–30%)",
+    "sub_topic": "Microsoft Exam Open-Book Policy",
+    "question_kr": "역할 기반 시험(`AI-103`)과 입문 시험(`AI-900`)의 오픈북(Microsoft Learn 열람) 및 자격 갱신 정책 차이로 올바른 설명은?",
+    "options": [
+      "A. AI-103은 영구 유효하며 갱신이 없다",
+      "B. AI-900만 오픈북 가능",
+      "C. 오픈북 검색 시간만큼 시험 시간이 자동 연장된다",
+      "D. AI-103은 시험 중 Microsoft Learn 오픈북 열람 가능(추가 시간 없음)·매년 무료 온라인 갱신 / AI-900은 오픈북 불가·만료 없음"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "역할 기반 Azure 시험(AI-103)은 오픈북(추가 시간 없음)과 매년 무료 온라인 갱신, 기초 시험(AI-900)은 비오픈북·영구 유효가 공식 정책입니다.",
+    "key_concept": "Microsoft Exam Open-Book Policy"
+  },
+  {
+    "id": "AZAI-D1-015",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 계획 · Foundry 보안 · 운영 (25–30%)",
+    "sub_topic": "Key Rotation Zero Downtime",
+    "question_kr": "API 키를 사용하는 Azure AI Services 리소스에서 서비스 중단 없이 안전하게 키를 교체(Rotation)하는 표준 절차는?",
+    "options": [
+      "A. 리소스를 삭제 후 재생성한다",
+      "B. 방화벽을 끈다",
+      "C. Key 1 사용 중 Key 2로 앱 전환 → Key 1 재생성 → Key 2 사용 유지 또는 Key 1로 복귀",
+      "D. Key 1과 Key 2를 동시에 삭제한다"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Azure AI 리소스는 2개의 키(Key 1, Key 2)를 제공하므로 보조 키로 먼저 전환한 뒤 주 키를 재생성해 무중단 로테이션합니다.",
+    "key_concept": "Key Rotation Zero Downtime"
+  },
+  {
+    "id": "AZAI-D1-016",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 계획 · Foundry 보안 · 운영 (25–30%)",
+    "sub_topic": "Trusted Microsoft Services",
+    "question_kr": "Azure Storage 계정의 방화벽을 'Selected Networks'로 잠근 뒤, Azure AI Search Indexer가 해당 Storage의 PDF 문서를 크롤링할 때 접근이 거부되었습니다. 가장 깔끔한 해결 설정은?",
+    "options": [
+      "A. Storage 방화벽에서 'Allow Azure services on the trusted services list' 예외를 켜고 AI Search의 Managed Identity에 `Storage Blob Data Reader` 역할을 부여한다",
+      "B. Storage를 퍼블릭 익명 읽기로 연다",
+      "C. AI Search를 삭제한다",
+      "D. SAS 토큰을 영구 공개한다"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "Trusted Microsoft Services 예외와 Managed Identity RBAC(Storage Blob Data Reader) 조합이 안전한 방화벽 통과 표준입니다.",
+    "key_concept": "Trusted Microsoft Services"
+  },
+  {
+    "id": "AZAI-D1-017",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 계획 · Foundry 보안 · 운영 (25–30%)",
+    "sub_topic": "Azure Policy AI Governance",
+    "question_kr": "전사 30개 Azure 구독에서 개발자가 퍼블릭 네트워크가 열려 있거나 API 키 로컬 인증이 활성화된 Azure OpenAI 리소스를 생성하지 못하도록 사전에 차단(Deny)하는 거버넌스 도구는?",
+    "options": [
+      "A. Bing Search",
+      "B. Azure Speech Studio",
+      "C. Azure Policy (내장/커스텀 Deny 정책 할당)",
+      "D. Azure Pricing Calculator"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Azure Policy는 구독·관리 그룹 단위로 Private Endpoint 필수, `disableLocalAuth` 강제 등의 보안 가드레일을 사전 차단합니다.",
+    "key_concept": "Azure Policy AI Governance"
+  },
+  {
+    "id": "AZAI-D1-018",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 계획 · Foundry 보안 · 운영 (25–30%)",
+    "sub_topic": "Cost Management Tagging",
+    "question_kr": "Microsoft Foundry 프로젝트별·부서별 AI 인프라 지출을 투명하게 추적(Showback/Chargeback)하고 월 예산 80% 도달 시 자동 알림을 받으려는 FinOps 도구 조합은?",
+    "options": [
+      "A. Custom Vision",
+      "B. Azure DNS",
+      "C. 리소스 태그(CostCenter/Project) + Microsoft Cost Management Budgets & Cost Analysis",
+      "D. Azure Bastion"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "리소스 태그와 Microsoft Cost Management의 Budgets/Cost Analysis를 결합하면 AI 부서별 원가 귀속과 예산 경보가 자동화됩니다.",
+    "key_concept": "Cost Management Tagging"
+  },
+  {
+    "id": "AZAI-D1-019",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 계획 · Foundry 보안 · 운영 (25–30%)",
+    "sub_topic": "HTTP 429 Throttling Handling",
+    "question_kr": "Azure OpenAI Standard 배포에 트래픽이 몰려 `HTTP 429 Too Many Requests` 오류가 발생하고 있습니다. 애플리케이션 및 아키텍처 레벨의 올바른 대응 조합은?",
+    "options": [
+      "A. Temperature 0 설정",
+      "B. 인증서 삭제",
+      "C. 클라이언트 지수 백오프(Exponential Backoff + Retry-After 헤더 준수) + APIM 멀티 리전 부하 분산 또는 PTU 전환",
+      "D. 무한 즉시 재시도 루프"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "429 스로틀링은 `Retry-After` 기반 지수 백오프, APIM 멀티 리전/Spillover 분산, 또는 전용 PTU 확보로 해결합니다.",
+    "key_concept": "HTTP 429 Throttling Handling"
+  },
+  {
+    "id": "AZAI-D1-020",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 계획 · Foundry 보안 · 운영 (25–30%)",
+    "sub_topic": "Foundry Hub vs Project Isolation",
+    "question_kr": "클래식 Foundry 아키텍처에서 전사 공통 VNet·Private Link·보안 정책을 한 번만 설정해 공유하고, 그 아래 개별 AI 서비스 팀의 데이터·엔드포인트·실험만 독립 격리하는 계층 단위는?",
+    "options": [
+      "A. 상위: Project / 하위: Hub",
+      "B. Virtual Machine",
+      "C. 모두 단일 Resource Group에 혼재",
+      "D. 상위 공유 경계: Hub (또는 Foundry Resource) / 팀별 격리 단위: Project"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Hub/Foundry Resource가 공통 보안·네트워크 경계를 제공하고, Project가 개별 AI 앱의 데이터와 실험을 격리합니다.",
+    "key_concept": "Foundry Hub vs Project Isolation"
+  },
+  {
+    "id": "AZAI-D1-021",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 계획 · Foundry 보안 · 운영 (25–30%)",
+    "sub_topic": "Azure AI Foundry Model Catalog",
+    "question_kr": "Azure OpenAI 모델(GPT-4o, o-시리즈)뿐 아니라 Meta Llama, Mistral, Phi-4, DeepSeek 등 다양한 오픈·상용 파운데이션 모델을 한곳에서 벤치마크 비교하고 배포하는 Microsoft Foundry 기능은?",
+    "options": [
+      "A. Azure Active Directory",
+      "B. Foundry Model Catalog (Foundry Models)",
+      "C. Azure Migrate",
+      "D. Azure Backup"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "Foundry Model Catalog는 다양한 선도 FM과 SLM의 품질·지연·비용 벤치마크를 비교하고 원클릭 배포할 수 있게 합니다.",
+    "key_concept": "Azure AI Foundry Model Catalog"
+  },
+  {
+    "id": "AZAI-D1-022",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 계획 · Foundry 보안 · 운영 (25–30%)",
+    "sub_topic": "DefaultAzureCredential SDK",
+    "question_kr": "Python/C# 앱이 로컬 개발 환경(Azure CLI 로그인)과 프로덕션 환경(App Service/AKS Managed Identity)에서 코드 변경 없이 동일한 코드로 Microsoft Foundry와 Azure OpenAI에 안전하게 인증하는 Azure Identity SDK 클래스는?",
+    "options": [
+      "A. `AnonymousCredential`",
+      "B. `RootAdminCredential`",
+      "C. `PlainTextKeyCredential`",
+      "D. `DefaultAzureCredential`"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "`DefaultAzureCredential`은 로컬 개발자 로그인부터 운영 Managed Identity까지 인증 체인을 자동 감지해 Keyless 인증을 단순화합니다.",
+    "key_concept": "DefaultAzureCredential SDK"
+  },
+  {
+    "id": "AZAI-D1-023",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 계획 · Foundry 보안 · 운영 (25–30%)",
+    "sub_topic": "OpenTelemetry Tracing Foundry",
+    "question_kr": "복잡한 멀티 에이전트와 RAG 파이프라인에서 각 LLM 호출·도구 실행·검색 단계의 지연시간과 토큰 소모, 실패 지점을 엔드투엔드 분산 추적하는 Microsoft Foundry 관측성 스택은?",
+    "options": [
+      "A. Windows Event Viewer만 사용",
+      "B. Blob Storage Versioning",
+      "C. OpenTelemetry 기반 Tracing + Azure Monitor Application Insights",
+      "D. Azure DNS Logs"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Foundry는 OpenTelemetry 표준 트레이싱과 Application Insights 통합으로 에이전트·도구 호출의 전 과정을 가시화합니다.",
+    "key_concept": "OpenTelemetry Tracing Foundry"
+  },
+  {
+    "id": "AZAI-D1-024",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 계획 · Foundry 보안 · 운영 (25–30%)",
+    "sub_topic": "Azure Region & Data Residency",
+    "question_kr": "유럽연합(EU) 고객 데이터 처리 규정을 준수하면서 단일 리전보다 높은 토큰 처리량(TPM)과 고가용성을 동시에 확보하려는 Azure OpenAI 배포 SKU는?",
+    "options": [
+      "A. 무료 티어 F0",
+      "B. Disconnected Container",
+      "C. Data Zone Standard (또는 Data Zone PTU — EU 권역 내 처리 보장)",
+      "D. Global Standard"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Data Zone 배포는 데이터 처리를 EU 또는 US 권역 내부로 엄격히 제한하면서도 단일 리전보다 높은 처리량과 복원력을 제공합니다.",
+    "key_concept": "Azure Region & Data Residency"
+  },
+  {
+    "id": "AZAI-D1-025",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 계획 · Foundry 보안 · 운영 (25–30%)",
+    "sub_topic": "Quota Management TPM/RPM",
+    "question_kr": "Azure OpenAI 배포에서 처리량 한도를 제어하는 두 가지 핵심 할당량(Quota) 지표는 무엇입니까?",
+    "options": [
+      "A. IOPS 및 GiB",
+      "B. TPM (Tokens Per Minute) 및 RPM (Requests Per Minute)",
+      "C. PPS 및 MTU",
+      "D. vCPU 및 RAM"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "Azure OpenAI Standard 배포는 분당 토큰 수(TPM)와 분당 요청 수(RPM) 할당량으로 처리량을 제어합니다.",
+    "key_concept": "Quota Management TPM/RPM"
+  },
+  {
+    "id": "AZAI-D1-026",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 계획 · Foundry 보안 · 운영 (25–30%)",
+    "sub_topic": "RBAC Cognitive Services OpenAI User",
+    "question_kr": "애플리케이션의 Managed Identity가 Azure OpenAI 배포에서 추론(채팅·임베딩 호출)만 수행해야 하며, 새 모델을 배포하거나 리소스 키를 조회할 권한은 절대 주어서는 안 됩니다. 최소 권한 내장 RBAC 역할은?",
+    "options": [
+      "A. Contributor",
+      "B. Cognitive Services OpenAI User",
+      "C. Owner",
+      "D. Cognitive Services OpenAI Contributor"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "`Cognitive Services OpenAI User`는 추론 호출 권한만 부여하고 모델 배포·설정 변경 권한은 차단하는 최소 권한 역할입니다.",
+    "key_concept": "RBAC Cognitive Services OpenAI User"
+  },
+  {
+    "id": "AZAI-D1-027",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 계획 · Foundry 보안 · 운영 (25–30%)",
+    "sub_topic": "Key Vault Soft Delete & Purge Protection",
+    "question_kr": "CMK(Customer-Managed Key)로 암호화된 Azure AI 데이터의 키가 실수나 악의적 공격으로 영구 삭제되어 데이터를 복구할 수 없게 되는 대참사를 막기 위해 Azure Key Vault에서 반드시 활성화해야 하는 두 가지 보호 기능은?",
+    "options": [
+      "A. Auto-Shutdown",
+      "B. Static Website 및 CDN",
+      "C. Soft Delete (일시 삭제) 및 Purge Protection (제거 보호)",
+      "D. Public Access 및 CORS"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Azure CMK 구성 시 Key Vault의 Soft Delete와 Purge Protection 활성화는 영구 키 유실 방지를 위한 필수 전제 조건입니다.",
+    "key_concept": "Key Vault Soft Delete & Purge Protection"
+  },
+  {
+    "id": "AZAI-D1-028",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 계획 · Foundry 보안 · 운영 (25–30%)",
+    "sub_topic": "Azure AI Foundry Governance RBAC",
+    "question_kr": "Microsoft Foundry 프로젝트에서 개발자가 에이전트·평가를 실행할 수 있되, 최상위 Foundry 리소스의 네트워크·보안 정책 자체는 수정하지 못하게 역할을 분리할 때 적용하는 원칙은?",
+    "options": [
+      "A. 단일 공용 API 키 공유",
+      "B. 전 직원 Subscription Owner 부여",
+      "C. 최소 권한 원칙(Least Privilege) 기반 프로젝트 범위 RBAC (`Foundry User` vs `Foundry Owner`)",
+      "D. 방화벽 해제"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "리소스 레벨(`Foundry Owner`)과 프로젝트 개발 레벨(`Foundry User`)의 RBAC 분리가 엔터프라이즈 거버넌스의 핵심입니다.",
+    "key_concept": "Azure AI Foundry Governance RBAC"
+  },
+  {
+    "id": "AZAI-D1-029",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 계획 · Foundry 보안 · 운영 (25–30%)",
+    "sub_topic": "Fine-Tuning Hosting Cost",
+    "question_kr": "Azure OpenAI에서 커스텀 Fine-Tuning을 완료해 배포된 모델은 일반 Standard 모델과 달리 과금 구조에서 어떤 점을 반드시 FinOps 검토해야 합니까?",
+    "options": [
+      "A. 파인튜닝 모델은 추론 호출이 없어도 배포 상태를 유지하는 동안 시간당 호스팅 요금(Hosting Fee)이 계속 발생하므로 미사용 시 배포를 삭제(모델 자체는 유지)해야 한다",
+      "B. 토큰 요금이 0원이다",
+      "C. 파인튜닝 모델은 호스팅 비용이 항상 $0이다",
+      "D. 파인튜닝은 무료 티어에서만 가능하다"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "커스텀 파인튜닝 배포는 시간당 호스팅 요금이 발생하므로 개발/테스트 후 미사용 배포를 정리하는 것이 중요합니다.",
+    "key_concept": "Fine-Tuning Hosting Cost"
+  },
+  {
+    "id": "AZAI-D1-030",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 계획 · Foundry 보안 · 운영 (25–30%)",
+    "sub_topic": "Azure AI Services Pricing Tiers",
+    "question_kr": "프로덕션 환경에서 SLA 보장과 높은 초당 요청 한도, Private Link 보안 기능을 사용하려면 Azure AI 서비스의 어떤 가격 계층을 선택해야 합니까?",
+    "options": [
+      "A. Free (F0)",
+      "B. Standard (S0 등 유료 프로덕션 계층)",
+      "C. Sandbox",
+      "D. Trial"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "Free(F0) 티어는 호출 한도가 매우 낮고 SLA·Face Limited Access·일부 보안 기능이 제한되므로 프로덕션은 Standard(S0 등) 계층이 필수입니다.",
+    "key_concept": "Azure AI Services Pricing Tiers"
+  }
+]

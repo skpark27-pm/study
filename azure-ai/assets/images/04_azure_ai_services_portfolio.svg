@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 580" width="1100" height="580">
+
+  <defs>
+    <linearGradient id="hdrGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#0369a1"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+  <style>
+    text { font-family: Inter, 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif; }
+    .title { font-size: 20px; font-weight: 800; fill: #ffffff; }
+    .subtitle { font-size: 12px; font-weight: 500; fill: #bae6fd; }
+    .badge { font-size: 11px; font-weight: 800; fill: #38bdf8; letter-spacing: 0.06em; }
+    .sec-hdr { font-size: 12.5px; font-weight: 800; fill: #1e293b; }
+    .foot { font-size: 10.5px; fill: #64748b; }
+  </style>
+
+  <rect width="1100" height="580" rx="14" fill="#f8fafc"/>
+  <rect width="1100" height="82" rx="14" fill="url(#hdrGrad)"/>
+  <rect y="68" width="1100" height="14" fill="url(#hdrGrad)"/>
+  <text x="28" y="25" class="badge">FIGURE 04 · AZURE AI SERVICES PORTFOLIO</text>
+  <text x="28" y="50" class="title">Azure AI 핵심 관리형 서비스 포트폴리오 (Vision · Language · Speech · Document Intelligence)</text>
+  <text x="28" y="70" class="subtitle">AI-900 및 AI-103/AI-102 핵심 시나리오 매핑: OCR vs Document Intelligence, CLU vs CQA, Limited Access 정책</text>
+
+  
+  <g filter="url(#shadow)">
+    <rect x="28" y="104" width="516" height="190" rx="12" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+    <rect x="28" y="104" width="516" height="36" rx="12" fill="#0284c7"/>
+    <rect x="28" y="130" width="516" height="10" fill="#0284c7"/>
+    <text x="46" y="128" font-size="13" font-weight="800" fill="#ffffff">👁️ Azure AI Vision  —  컴퓨터 비전 &amp; OCR</text>
+    <text x="46" y="168" font-size="10.8" font-weight="600" fill="#1e293b">• Image Analysis 4.0: 캡션·태그·객체·스마트 크롭</text>
+    <text x="46" y="196" font-size="10.8" font-weight="600" fill="#1e293b">• Read API (OCR): 인쇄/손글씨 고속 텍스트 추출</text>
+    <text x="46" y="224" font-size="10.8" font-weight="600" fill="#1e293b">• Custom Vision: 소량 이미지로 분류/객체 탐지 학습</text>
+    <text x="46" y="254" font-size="10.6" font-weight="700" fill="#0284c7">• Face API: 식별/인증은 Limited Access 승인 필수!</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="556" y="104" width="516" height="190" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+    <rect x="556" y="104" width="516" height="36" rx="12" fill="#7c3aed"/>
+    <rect x="556" y="130" width="516" height="10" fill="#7c3aed"/>
+    <text x="574" y="128" font-size="13" font-weight="800" fill="#ffffff">💬 Azure AI Language  —  자연어 처리 (NLP)</text>
+    <text x="574" y="168" font-size="10.8" font-weight="600" fill="#1e293b">• 사전 구축: 감성 분석 · 핵심 구문 · 개체명(NER) · PII</text>
+    <text x="574" y="196" font-size="10.8" font-weight="600" fill="#1e293b">• CLU (Conversational LU): 의도(Intent)·엔티티 대화 모델</text>
+    <text x="574" y="224" font-size="10.8" font-weight="600" fill="#1e293b">• Custom Question Answering: FAQ 지식 베이스 챗봇</text>
+    <text x="574" y="254" font-size="10.6" font-weight="700" fill="#7c3aed">• Orchestration Workflow: CLU + CQA 통합 라우팅</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="28" y="310" width="516" height="190" rx="12" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+    <rect x="28" y="310" width="516" height="36" rx="12" fill="#059669"/>
+    <rect x="28" y="336" width="516" height="10" fill="#059669"/>
+    <text x="46" y="334" font-size="13" font-weight="800" fill="#ffffff">🎙️ Azure AI Speech  —  음성 인식 · 합성 · 번역</text>
+    <text x="46" y="374" font-size="10.8" font-weight="600" fill="#1e293b">• Speech-to-Text (STT): 실시간/배치 + 화자 분리</text>
+    <text x="46" y="402" font-size="10.8" font-weight="600" fill="#1e293b">• Text-to-Speech (TTS): 신경망 자연 음성(SSML 제어)</text>
+    <text x="46" y="430" font-size="10.8" font-weight="600" fill="#1e293b">• Custom Neural Voice: 브랜드 전용 음성(Limited Access)</text>
+    <text x="46" y="460" font-size="10.6" font-weight="700" fill="#059669">• Speech Translation: 실시간 다국어 음성 동시 통역</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="556" y="310" width="516" height="190" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+    <rect x="556" y="310" width="516" height="36" rx="12" fill="#d97706"/>
+    <rect x="556" y="336" width="516" height="10" fill="#d97706"/>
+    <text x="574" y="334" font-size="13" font-weight="800" fill="#ffffff">📄 Document Intelligence  —  지능형 문서 추출 (구 Form Rec.)</text>
+    <text x="574" y="374" font-size="10.8" font-weight="600" fill="#1e293b">• Prebuilt Models: 영수증·송장·신분증·세금양식 즉시 추출</text>
+    <text x="574" y="402" font-size="10.8" font-weight="600" fill="#1e293b">• Layout Model: 마크다운·표(Table)·선택 마크 구조화</text>
+    <text x="574" y="430" font-size="10.8" font-weight="600" fill="#1e293b">• Custom Template / Neural: 사내 고유 양식 커스텀 학습</text>
+    <text x="574" y="460" font-size="10.6" font-weight="700" fill="#d97706">• Composed Model: 최대 100개 커스텀 모델 자동 분류</text>
+  </g>
+  <rect x="28" y="518" width="1044" height="40" rx="8" fill="#0f172a"/>
+  <text x="48" y="543" font-size="11" font-weight="700" fill="#38bdf8">🌐 + Azure AI Translator: 실시간 텍스트·문서(서식 유지 Document Translation) 번역 · Custom Translator 도메인 용어집 지원</text>
+
+  <text x="28" y="566" class="foot">study.askpapa.net/azure-ai · Microsoft Azure AI (AI-900 &amp; AI-103/AI-102) Architecture Reference</text>
+</svg>

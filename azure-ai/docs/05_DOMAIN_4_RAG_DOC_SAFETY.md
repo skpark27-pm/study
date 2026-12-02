@@ -1,0 +1,43 @@
+# 🔍 Domain 4: Azure AI Search RAG · 문서 추출 & Responsible AI (15–20%)
+
+> **엔터프라이즈 RAG의 정확도와 안전성은 LLM이 아니라 "검색 파이프라인(Hybrid + Semantic L2 + ACL)"과 "Content Safety(Prompt Shields)"에서 결정된다**  
+> 공식 참조: [Azure AI Search Hybrid](https://learn.microsoft.com/en-us/azure/search/hybrid-search-overview) · [Security Trimming](https://learn.microsoft.com/en-us/azure/search/search-security-trimming-for-azure-search) · [Document Intelligence](https://learn.microsoft.com/en-us/azure/ai-services/document-intelligence/overview) · [Prompt Shields](https://learn.microsoft.com/en-us/azure/ai-services/content-safety/concepts/jailbreak-detection)
+
+---
+
+## 1. Azure AI Search 하이브리드 RAG & ACL 보안 트리밍
+
+<figure class="textbook-figure">
+  <img src="./assets/images/03_azure_openai_rag_search.svg" alt="Azure OpenAI 및 Azure AI Search 엔터프라이즈 하이브리드 RAG 아키텍처" />
+  <figcaption><strong>[그림 3]</strong> Indexer · Skillsets · Integrated Vectorization 인덱싱 파이프라인과 Pre-Filter ACL → Hybrid(BM25+Vector RRF) → Semantic Ranker L2 질의 흐름</figcaption>
+</figure>
+
+### 1.1 최고의 검색 품질을 만드는 4단계 Retrieval 파이프라인 (시험·실무 정석!)
+
+1. **Pre-Filtering (`$filter` ACL 보안 트리밍)**: 인덱스에 Entra ID `allowedGroups`/`allowedUsers` 필드를 `filterable=true`로 저장하고, 검색 시 OData `$filter`를 **가장 먼저 적용**해 권한 없는 문서가 점수 계산이나 LLM 컨텍스트에 아예 진입하지 못하도록 차단합니다.
+2. **Parallel Hybrid Retrieval (L1)**: **BM25 전문 키워드 검색**(제품 코드·고유명사 강점)과 **HNSW 벡터 검색**(의미 유사도 강점)을 동시에 실행합니다.
+3. **Reciprocal Rank Fusion (RRF)**: 키워드 검색 결과와 벡터 검색 결과의 순위를 수동 가중치 튜닝 없이 단일 후보 목록으로 균형 병합합니다.
+4. **Semantic Ranker (L2 Reranking)**: Microsoft Bing 기반 심층 언어 모델이 1차 후보 상위 50개를 문맥 관련성 기준으로 재정렬하고, 핵심 요약 캡션(Semantic Captions)과 답변을 추출합니다.
+
+### 1.2 Document Intelligence × RAG 결합 패턴
+- 복잡한 다단 PDF·표(Table)·체크박스를 단순 텍스트 파서로 쪼개면 표 구조가 깨져 RAG 정확도가 급락합니다.
+- **실무 정석**: **Azure AI Document Intelligence `prebuilt-layout` 모델**로 문서를 **Markdown 포맷(표·제목 계층 보존)**으로 변환한 뒤, Azure AI Search의 **Integrated Vectorization(Split Skill + Azure OpenAI Embedding Skill)**으로 인덱싱합니다.
+- 송장(`prebuilt-invoice`), 영수증(`prebuilt-receipt`), 신분증(`prebuilt-idDocument`)은 학습 없이 사전 구축 모델로 즉시 추출하며, 사내 특수 양식은 최소 5개 샘플로 Custom Extraction(Template/Neural) 모델을 학습합니다.
+
+---
+
+## 2. Microsoft Responsible AI 6대 원칙 & Azure AI Content Safety
+
+<figure class="textbook-figure">
+  <img src="./assets/images/05_azure_responsible_ai_safety.svg" alt="Microsoft Responsible AI 6대 원칙 및 Azure AI Content Safety" />
+  <figcaption><strong>[그림 5]</strong> Microsoft Responsible AI 6대 원칙과 Azure AI Content Safety 4대 방어(유해 필터 · Direct/Indirect XPIA Prompt Shields · Groundedness · Protected Material)</figcaption>
+</figure>
+
+### 2.1 Azure AI Content Safety 4대 방어 요약 (AI-103 최빈출!)
+
+| 방어 기능 | 방어 대상 | 실무 핵심 포인트 |
+| :--- | :--- | :--- |
+| **1. 4대 유해 콘텐츠 필터** | Hate · Sexual · Violence · Self-Harm | 심각도 0/2/4/6 임계치 세밀 조정 + 텍스트/이미지 멀티모달 + Custom Blocklists |
+| **2. Prompt Shields** | **직접 탈옥(User Prompt Attack)** + **간접 문서 공격(Document Attack / XPIA)** | 외부 RAG 문서·이메일·웹페이지에 숨겨진 프롬프트 인젝션(XPIA)을 실시간 차단 |
+| **3. Groundedness Detection** | RAG·요약 환각(Hallucination) | 응답이 제공된 출처 문서에 근거하는지 탐지하고 필요 시 **자동 교정(Correction)** |
+| **4. Protected Material** | 저작권 텍스트(가사·기사) & 오픈소스 코드 복제 | Microsoft Customer Copyright Commitment(저작권 면책) 요건 충족의 핵심 필터 |

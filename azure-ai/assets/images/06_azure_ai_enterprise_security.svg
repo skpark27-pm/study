@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 515" width="1100" height="515">
+
+  <defs>
+    <linearGradient id="hdrGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#0369a1"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+  <style>
+    text { font-family: Inter, 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif; }
+    .title { font-size: 20px; font-weight: 800; fill: #ffffff; }
+    .subtitle { font-size: 12px; font-weight: 500; fill: #bae6fd; }
+    .badge { font-size: 11px; font-weight: 800; fill: #38bdf8; letter-spacing: 0.06em; }
+    .sec-hdr { font-size: 12.5px; font-weight: 800; fill: #1e293b; }
+    .foot { font-size: 10.5px; fill: #64748b; }
+  </style>
+
+  <rect width="1100" height="515" rx="14" fill="#f8fafc"/>
+  <rect width="1100" height="82" rx="14" fill="url(#hdrGrad)"/>
+  <rect y="68" width="1100" height="14" fill="url(#hdrGrad)"/>
+  <text x="28" y="25" class="badge">FIGURE 06 · ENTERPRISE AZURE AI SECURITY &amp; OPS</text>
+  <text x="28" y="50" class="title">엔터프라이즈 Azure AI 제로트러스트 보안 · 컨테이너 배포 &amp; AI Gateway 운영</text>
+  <text x="28" y="70" class="subtitle">Entra ID Keyless 인증, Private Link, CMK, Connected/Disconnected 컨테이너, APIM AI Gateway</text>
+
+  <rect x="28" y="102" width="514" height="206" rx="12" fill="#ffffff" stroke="#0284c7" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="28" y="102" width="514" height="32" rx="12" fill="#0284c7"/>
+  <rect x="28" y="124" width="514" height="10" fill="#0284c7"/>
+  <text x="44" y="123" font-size="12" font-weight="800" fill="#fff">🔐 1. 제로트러스트 인증 &amp; 네트워크 격리 (Keyless Architecture)</text>
+  <text x="46" y="158" font-size="10.8" fill="#1e293b"><tspan font-weight="800" fill="#0369a1">• Microsoft Entra ID + Managed Identity:</tspan> 정적 API 키 전면 비활성화(DisableLocalAuth)</text>
+  <text x="46" y="184" font-size="10.8" fill="#1e293b"><tspan font-weight="800" fill="#0369a1">• Azure Key Vault:</tspan> 레거시 키가 불가피할 때만 HSM 보관 + 자동 로테이션</text>
+  <text x="46" y="210" font-size="10.8" fill="#1e293b"><tspan font-weight="800" fill="#0369a1">• Azure Private Link (Private Endpoint):</tspan> VNet 사설 IP 할당, 공용 인터넷 차단</text>
+  <text x="46" y="236" font-size="10.8" fill="#1e293b"><tspan font-weight="800" fill="#0369a1">• Customer-Managed Keys (CMK):</tspan> Key Vault 키로 Fine-Tuning·데이터 저장 암호화</text>
+  <text x="46" y="264" font-size="10.5" font-weight="700" fill="#059669">★ Azure OpenAI 프라이버시: 고객 프롬프트·완료 응답은 OpenAI 모델 학습에 미사용!</text>
+  <text x="46" y="286" font-size="10" fill="#475569">  (남용 모니터링 기본 30일 보관 → 엔터프라이즈 승인 시 Modified Abuse Monitoring 옵트아웃 가능)</text>
+
+  <rect x="558" y="102" width="514" height="206" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="558" y="102" width="514" height="32" rx="12" fill="#7c3aed"/>
+  <rect x="558" y="124" width="514" height="10" fill="#7c3aed"/>
+  <text x="574" y="123" font-size="12" font-weight="800" fill="#fff">📦 2. Multi-Service vs Single-Service &amp; 엣지 컨테이너 배포</text>
+  <text x="576" y="158" font-size="10.8" fill="#1e293b"><tspan font-weight="800" fill="#5b21b6">• Multi-Service Resource:</tspan> 단일 엔드포인트·키·통합 청구서 (Vision+Language+Speech)</text>
+  <text x="576" y="184" font-size="10.8" fill="#1e293b"><tspan font-weight="800" fill="#5b21b6">• Single-Service Resource:</tspan> 무료 티어(F0) 사용 또는 서비스별 독립 과금·키 분리 필요 시</text>
+  <text x="576" y="214" font-size="10.8" fill="#1e293b"><tspan font-weight="800" fill="#0d9488">• Connected Containers (Docker/AKS):</tspan> 데이터는 온프레미스 처리, 과금 미터링만 Azure 전송</text>
+  <text x="576" y="240" font-size="10.8" fill="#1e293b"><tspan font-weight="800" fill="#dc2626">• Disconnected Containers (Air-Gapped):</tspan> 군사·금융 폐쇄망 완전 오프라인 실행 (사전 승인)</text>
+  <text x="576" y="274" font-size="10.2" font-weight="700" fill="#6d28d9">★ 데이터 주권·초저지연 요건 시 Azure AI Docker 컨테이너로 온프레미스/엣지 실행!</text>
+
+  <!-- Bottom: Monitoring &amp; FinOps -->
+  <rect x="28" y="326" width="1044" height="162" rx="12" fill="#0f172a"/>
+  <text x="48" y="354" font-size="12.5" font-weight="800" fill="#fbbf24">📊 3. Azure AI 운영 관측성 · 진단 로깅 · FinOps 비용 통제</text>
+  <rect x="48" y="370" width="322" height="98" rx="8" fill="#1e293b" stroke="#334155"/>
+  <text x="64" y="394" font-size="11.5" font-weight="800" fill="#38bdf8">Azure Monitor &amp; Diagnostic Settings</text>
+  <text x="64" y="416" font-size="10.2" fill="#e2e8f0">• 토큰 사용량·429 스로틀링·지연 메트릭</text>
+  <text x="64" y="434" font-size="10.2" fill="#e2e8f0">• Log Analytics / Storage / Event Hubs 전송</text>
+  <text x="64" y="452" font-size="10.2" fill="#94a3b8">• 임계치 초과 시 Action Group 자동 경보</text>
+
+  <rect x="388" y="370" width="322" height="98" rx="8" fill="#1e293b" stroke="#334155"/>
+  <text x="404" y="394" font-size="11.5" font-weight="800" fill="#34d399">Azure API Management (AI Gateway)</text>
+  <text x="404" y="416" font-size="10.2" fill="#e2e8f0">• 부서/앱별 분당 토큰 한도(TPM) 제한</text>
+  <text x="404" y="434" font-size="10.2" fill="#e2e8f0">• 멀티 리전 Azure OpenAI 로드 밸런싱</text>
+  <text x="404" y="452" font-size="10.2" fill="#94a3b8">• Redis 시맨틱 캐싱 + PTU→PayGo Spillover</text>
+
+  <rect x="728" y="370" width="324" height="98" rx="8" fill="#1e293b" stroke="#334155"/>
+  <text x="744" y="394" font-size="11.5" font-weight="800" fill="#f472b6">Microsoft Cost Management</text>
+  <text x="744" y="416" font-size="10.2" fill="#e2e8f0">• PTU 예약(1개월/1년)으로 대량 트래픽 절감</text>
+  <text x="744" y="434" font-size="10.2" fill="#e2e8f0">• 리소스 태그 기반 부서별 Chargeback</text>
+  <text x="744" y="452" font-size="10.2" fill="#94a3b8">• 예산 알림 및 비정상 스파이크 탐지</text>
+
+  <text x="28" y="501" class="foot">study.askpapa.net/azure-ai · Microsoft Azure AI (AI-900 &amp; AI-103/AI-102) Architecture Reference</text>
+</svg>

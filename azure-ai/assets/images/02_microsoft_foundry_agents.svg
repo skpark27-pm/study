@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 540" width="1100" height="540">
+
+  <defs>
+    <linearGradient id="hdrGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#0369a1"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+  <style>
+    text { font-family: Inter, 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif; }
+    .title { font-size: 20px; font-weight: 800; fill: #ffffff; }
+    .subtitle { font-size: 12px; font-weight: 500; fill: #bae6fd; }
+    .badge { font-size: 11px; font-weight: 800; fill: #38bdf8; letter-spacing: 0.06em; }
+    .sec-hdr { font-size: 12.5px; font-weight: 800; fill: #1e293b; }
+    .foot { font-size: 10.5px; fill: #64748b; }
+  </style>
+
+  <rect width="1100" height="540" rx="14" fill="#f8fafc"/>
+  <rect width="1100" height="82" rx="14" fill="url(#hdrGrad)"/>
+  <rect y="68" width="1100" height="14" fill="url(#hdrGrad)"/>
+  <text x="28" y="25" class="badge">FIGURE 02 · MICROSOFT FOUNDRY &amp; AGENT SERVICE</text>
+  <text x="28" y="50" class="title">Microsoft Foundry 통합 아키텍처 &amp; Foundry Agent Service (MCP · Toolboxes · Evals)</text>
+  <text x="28" y="70" class="subtitle">Foundry Resource/Projects, Model Catalog, MCP 도구 연동 에이전트 및 GenAIOps 평가 파이프라인</text>
+
+  <rect x="28" y="102" width="1044" height="232" rx="12" fill="#ffffff" stroke="#0284c7" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="28" y="102" width="1044" height="32" rx="12" fill="#0284c7"/>
+  <rect x="28" y="124" width="1044" height="10" fill="#0284c7"/>
+  <text x="44" y="123" font-size="12.5" font-weight="800" fill="#fff">🏗️ 1. Microsoft Foundry (구 Azure AI Foundry) 통합 리소스 계층</text>
+
+  <rect x="46" y="148" width="242" height="168" rx="8" fill="#f0f9ff" stroke="#7dd3fc"/>
+  <text x="60" y="170" font-size="12" font-weight="800" fill="#0369a1">Foundry Resource</text>
+  <text x="60" y="192" font-size="10.2" fill="#334155">• 통합 최상위 Azure AI 리소스</text>
+  <text x="60" y="210" font-size="10.2" fill="#334155">• 기존 Hub+OpenAI 분리 단순화</text>
+  <text x="60" y="228" font-size="10.2" fill="#334155">• Entra ID · VNet · CMK 중앙 적용</text>
+  <text x="60" y="250" font-size="10" font-weight="700" fill="#0284c7">RBAC: Foundry Owner / User /</text>
+  <text x="60" y="268" font-size="10" font-weight="700" fill="#0284c7">Foundry Project Manager</text>
+  <text x="60" y="294" font-size="9.5" fill="#475569">프로젝트 단위 격리·비용 추적</text>
+
+  <line x1="288" y1="232" x2="318" y2="232" stroke="#0284c7" stroke-width="2" marker-end="url(#arrowBlue)"/>
+
+  <rect x="322" y="148" width="234" height="168" rx="8" fill="#f5f3ff" stroke="#c4b5fd"/>
+  <text x="336" y="170" font-size="12" font-weight="800" fill="#5b21b6">Model Catalog &amp; Deploy</text>
+  <text x="336" y="192" font-size="10.2" fill="#334155">• Azure OpenAI (GPT-4o / o-시리즈)</text>
+  <text x="336" y="210" font-size="10.2" fill="#334155">• Meta Llama · Mistral · Phi-4</text>
+  <text x="336" y="228" font-size="10.2" fill="#334155">• Pay-As-You-Go vs PTU 예약</text>
+  <text x="336" y="250" font-size="10.2" fill="#334155">• Global Standard / Data Zone</text>
+  <text x="336" y="274" font-size="10" font-weight="700" fill="#6d28d9">• Fine-Tuning &amp; Model Distillation</text>
+  <text x="336" y="294" font-size="9.5" fill="#475569">단일 Foundry SDK로 모델 교체</text>
+
+  <line x1="556" y1="232" x2="586" y2="232" stroke="#0284c7" stroke-width="2" marker-end="url(#arrowBlue)"/>
+
+  <rect x="590" y="148" width="464" height="168" rx="8" fill="#ecfdf5" stroke="#34d399"/>
+  <text x="606" y="170" font-size="12" font-weight="800" fill="#065f46">🤖 Foundry Agent Service (엔터프라이즈 에이전트 런타임)</text>
+  <text x="606" y="192" font-size="10.3" fill="#334155">• <tspan font-weight="800">Toolboxes:</tspan> Bing 웹 검색 · File Search · Code Interpreter(microVM 격리)</text>
+  <text x="606" y="212" font-size="10.3" fill="#334155">• <tspan font-weight="800" fill="#059669">MCP (Model Context Protocol) 서버:</tspan> 사내 API/DB/SaaS 표준 도구 연결</text>
+  <text x="606" y="232" font-size="10.3" fill="#334155">• <tspan font-weight="800">멀티 에이전트 오케스트레이션:</tspan> Semantic Kernel / AutoGen / Agent SDK</text>
+  <text x="606" y="252" font-size="10.3" fill="#334155">• <tspan font-weight="800">원클릭 배포:</tspan> Microsoft Teams · Microsoft 365 Copilot 채널 즉시 게시</text>
+  <text x="606" y="274" font-size="10.3" fill="#334155">• <tspan font-weight="800">관측성(Tracing):</tspan> OpenTelemetry + Application Insights로 도구 호출 추적</text>
+  <text x="606" y="296" font-size="9.8" font-weight="700" fill="#047857">★ Entra ID 사용자 권한 위임(On-Behalf-Of)으로 안전한 사내 액션 실행</text>
+
+  <!-- Bottom: Prompt Flow &amp; Evaluation -->
+  <rect x="28" y="352" width="1044" height="162" rx="12" fill="#0f172a"/>
+  <text x="48" y="380" font-size="12.5" font-weight="800" fill="#38bdf8">📊 2. Foundry Evaluation &amp; GenAIOps (품질 · 안전성 · 회귀 자동 검증)</text>
+  <rect x="48" y="396" width="322" height="100" rx="8" fill="#1e293b" stroke="#334155"/>
+  <text x="64" y="418" font-size="11.5" font-weight="800" fill="#fbbf24">AI-Assisted 품질 평가 지표</text>
+  <text x="64" y="438" font-size="10.2" fill="#e2e8f0">• Groundedness (출처 근거성 1~5)</text>
+  <text x="64" y="456" font-size="10.2" fill="#e2e8f0">• Relevance (질문 관련성)</text>
+  <text x="64" y="474" font-size="10.2" fill="#e2e8f0">• Coherence &amp; Fluency (논리·유창성)</text>
+
+  <rect x="388" y="396" width="322" height="100" rx="8" fill="#1e293b" stroke="#334155"/>
+  <text x="404" y="418" font-size="11.5" font-weight="800" fill="#f87171">AI Red Teaming &amp; 안전 평가</text>
+  <text x="404" y="438" font-size="10.2" fill="#e2e8f0">• 공격 시뮬레이터(Direct/Indirect XPIA)</text>
+  <text x="404" y="456" font-size="10.2" fill="#e2e8f0">• 유해성(Hate/Violence/Self-Harm)</text>
+  <text x="404" y="474" font-size="10.2" fill="#e2e8f0">• 저작권 보호 자료 유출률(Protected)</text>
+
+  <rect x="728" y="396" width="324" height="100" rx="8" fill="#1e293b" stroke="#334155"/>
+  <text x="744" y="418" font-size="11.5" font-weight="800" fill="#34d399">Azure OpenAI PTU vs Standard</text>
+  <text x="744" y="438" font-size="10.2" fill="#e2e8f0">• Standard / Global Standard: 토큰 종량제</text>
+  <text x="744" y="456" font-size="10.2" fill="#e2e8f0">• Data Zone: EU/US 데이터 경계 보장</text>
+  <text x="744" y="474" font-size="10.2" fill="#e2e8f0">• PTU: 전용 처리량·예측 가능한 지연 SLA</text>
+
+  <text x="28" y="526" class="foot">study.askpapa.net/azure-ai · Microsoft Azure AI (AI-900 &amp; AI-103/AI-102) Architecture Reference</text>
+</svg>
