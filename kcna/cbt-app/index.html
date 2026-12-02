@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kubernetes Administrator (CKA) CBT Simulator</title>
-  <link rel="stylesheet" href="style.css?v=20261019_1545">
+  <link rel="stylesheet" href="style.css?v=20261202_1840">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -43,14 +43,14 @@
             <span class="cbt-cert-icon">☸️</span>
             <div>
               <strong>CKA 쿠버네티스 공인 관리자</strong>
-              <span>실기 시나리오 중심 (1,250문항 풀 · 120분 · 합격 66%)</span>
+              <span>실기 시나리오 중심 (2,000문항 풀 · 120분 · 합격 66%)</span>
             </div>
           </button>
           <button type="button" class="cbt-cert-btn" data-cbt-track="kcna" id="cbt-cert-kcna" onclick="window.cbtApp && window.cbtApp.switchTrack('kcna')">
             <span class="cbt-cert-icon">☁️</span>
             <div>
               <strong>KCNA 클라우드 네이티브 어소시에이트</strong>
-              <span>CNCF 필기 객관식 (260문항 풀 · 90분 · 합격 75%)</span>
+              <span>CNCF 필기 객관식 (2,000문항 풀 · 90분 · 합격 75%)</span>
             </div>
           </button>
         </div>
@@ -63,24 +63,24 @@
         <div class="mode-selection-grid">
           <!-- 1. 학습 범위 선택 -->
           <div class="card selection-card">
-            <h3 id="scope-card-title">1. 학습 범위 선택 (CKA 1,250문항 풀)</h3>
+            <h3 id="scope-card-title">1. 학습 범위 선택 (CKA 2,000문항 풀)</h3>
             
             <!-- CKA 범위 옵션 -->
             <div class="select-group" id="cka-scope-group">
               <label><input type="radio" name="examSet" value="mock_random" checked> <strong>🎲 CKA 종합 실전 랜덤 모의고사</strong>
-                <p class="mode-desc">5개 도메인 통합 1,250문항 풀에서 CKA 배점 비율에 맞게 무작위 추출</p>
+                <p class="mode-desc">5개 도메인 통합 2,000문항 풀에서 CKA 배점 비율에 맞게 무작위 추출</p>
               </label>
-              <label><input type="radio" name="examSet" value="domain1"> <strong>🏗️ 도메인 1: 아키텍처 & 설치</strong> (풀 250문항)</label>
-              <label><input type="radio" name="examSet" value="domain2"> <strong>📦 도메인 2: 워크로드 & 스케줄링</strong> (풀 250문항)</label>
-              <label><input type="radio" name="examSet" value="domain3"> <strong>🌐 도메인 3: 서비스 & 네트워킹</strong> (풀 250문항)</label>
-              <label><input type="radio" name="examSet" value="domain4"> <strong>💾 도메인 4: 스토리지</strong> (풀 250문항)</label>
-              <label><input type="radio" name="examSet" value="domain5"> <strong>🔧 도메인 5: 문제 해결 & 트러블슈팅</strong> (풀 250문항)</label>
+              <label><input type="radio" name="examSet" value="domain1"> <strong>🏗️ 도메인 1: 아키텍처 & 설치</strong> (풀 400문항)</label>
+              <label><input type="radio" name="examSet" value="domain2"> <strong>📦 도메인 2: 워크로드 & 스케줄링</strong> (풀 400문항)</label>
+              <label><input type="radio" name="examSet" value="domain3"> <strong>🌐 도메인 3: 서비스 & 네트워킹</strong> (풀 400문항)</label>
+              <label><input type="radio" name="examSet" value="domain4"> <strong>💾 도메인 4: 스토리지</strong> (풀 400문항)</label>
+              <label><input type="radio" name="examSet" value="domain5"> <strong>🔧 도메인 5: 문제 해결 & 트러블슈팅</strong> (풀 400문항)</label>
             </div>
 
             <!-- KCNA 범위 옵션 (초기 숨김) -->
             <div class="select-group" id="kcna-scope-group" style="display: none;">
               <label><input type="radio" name="examSet" value="kcna_mock_random"> <strong>🎲 KCNA 종합 실전 랜덤 모의고사</strong>
-                <p class="mode-desc">5개 도메인 통합 260문항 풀에서 공식 KCNA 배점에 맞춰 무작위 추출</p>
+                <p class="mode-desc">5개 도메인 통합 2,000문항 풀에서 공식 KCNA 배점에 맞춰 무작위 추출</p>
               </label>
               <label><input type="radio" name="examSet" value="kcna_domain1"> <strong>☁️ 영역 1: 클라우드 네이티브 아키텍처</strong> (16%)</label>
               <label><input type="radio" name="examSet" value="kcna_domain2"> <strong>☸️ 영역 2: 쿠버네티스 기본 원리</strong> (46%)</label>
@@ -268,7 +268,7 @@
   </div>
 
   <!-- 문제 데이터 로드 -->
-  <script src="questions-data.js?v=20261019_1545"></script>
-  <script src="app.js?v=20261019_1545"></script>
+  <script src="questions-data.js?v=20261202_1840"></script>
+  <script src="app.js?v=20261202_1840"></script>
 </body>
 </html>

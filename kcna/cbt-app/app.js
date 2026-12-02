@@ -143,7 +143,7 @@ class K8sCBTSimulator {
 
       if (this.cbtWelcomeTitle) this.cbtWelcomeTitle.textContent = 'Kubernetes and Cloud Native Associate (KCNA) CBT 실습';
       if (this.cbtWelcomeDesc) this.cbtWelcomeDesc.textContent = 'CNCF 공식 시험 기준 객관식 60문항 대비, 클라우드 네이티브 아키텍처와 쿠버네티스 원리를 완벽 마스터합니다.';
-      if (this.scopeCardTitle) this.scopeCardTitle.textContent = '1. 학습 범위 선택 (KCNA 260문항 풀)';
+      if (this.scopeCardTitle) this.scopeCardTitle.textContent = '1. 학습 범위 선택 (KCNA 2,000문항 풀)';
       if (this.examTitle) this.examTitle.textContent = 'Cloud Native Associate (KCNA)';
 
       const firstKcnaRadio = this.kcnaScopeGroup ? this.kcnaScopeGroup.querySelector('input[type="radio"]') : null;
@@ -175,7 +175,7 @@ class K8sCBTSimulator {
 
       if (this.cbtWelcomeTitle) this.cbtWelcomeTitle.textContent = 'Kubernetes Certified Administrator (CKA) CBT 실습';
       if (this.cbtWelcomeDesc) this.cbtWelcomeDesc.textContent = '영어 원문 지문 및 실무 시나리오에 익숙해지면서 한국어 상세 해설로 CKA 실전 시험을 완벽 대비합니다.';
-      if (this.scopeCardTitle) this.scopeCardTitle.textContent = '1. 학습 범위 선택 (CKA 1,250문항 풀)';
+      if (this.scopeCardTitle) this.scopeCardTitle.textContent = '1. 학습 범위 선택 (CKA 2,000문항 풀)';
       if (this.examTitle) this.examTitle.textContent = 'Kubernetes Administrator (CKA)';
 
       const firstCkaRadio = this.ckaScopeGroup ? this.ckaScopeGroup.querySelector('input[type="radio"]') : null;
