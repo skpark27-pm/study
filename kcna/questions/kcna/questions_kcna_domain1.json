@@ -1,0 +1,1652 @@
+[
+  {
+    "id": "kcna-d1-001",
+    "domain": "Domain 1",
+    "domain_name": "Cloud Native Architecture (16%)",
+    "sub_topic": "12factor_config",
+    "question_en": "In Cloud Native Architecture (Scenario 1), according to the principles of '12-Factor App Factor III (Config)', how should 'storing database credentials and API keys in environment variables' be implemented?",
+    "question_kr": "클라우드 네이티브 아키텍처(시나리오 1)에서 '12-Factor App Factor III (Config)' 원칙에 따를 때 'storing database credentials and API keys in environment variables'을(를) 어떻게 구현해야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Implement storing database credentials and API keys in environment variables using declarative configurations decoupled from code",
+        "text_kr": "코드와 분리된 선언적 설정을 사용하여 storing database credentials and API keys in environment variables을(를) 구현한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardcode all credentials directly into the application binary",
+        "text_kr": "모든 자격 증명을 애플리케이션 바이너리 내부에 직접 하드코딩한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely on manual SSH logins to modify server configurations in production",
+        "text_kr": "운영 환경에서 수동 SSH 접속을 통해 서버 설정을 직접 수정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deploy as a monolithic single-instance server that cannot be scaled",
+        "text_kr": "스케일링이 불가능한 단일 모놀리식 서버로 배포한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 클라우드 네이티브 12-Factor 및 CNCF 표준에서는 환경 간 독립성, 선언적 명세, 불변 인프라(Immutable Infrastructure)를 엄격히 준수합니다.",
+    "key_concept": "12-Factor App Factor III (Config)"
+  },
+  {
+    "id": "kcna-d1-002",
+    "domain": "Domain 1",
+    "domain_name": "Cloud Native Architecture (16%)",
+    "sub_topic": "12factor_config",
+    "question_en": "In Cloud Native Architecture (Scenario 2), according to the principles of '12-Factor App Factor III (Config)', how should 'storing database credentials and API keys in environment variables' be implemented?",
+    "question_kr": "클라우드 네이티브 아키텍처(시나리오 2)에서 '12-Factor App Factor III (Config)' 원칙에 따를 때 'storing database credentials and API keys in environment variables'을(를) 어떻게 구현해야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Implement storing database credentials and API keys in environment variables using declarative configurations decoupled from code",
+        "text_kr": "코드와 분리된 선언적 설정을 사용하여 storing database credentials and API keys in environment variables을(를) 구현한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardcode all credentials directly into the application binary",
+        "text_kr": "모든 자격 증명을 애플리케이션 바이너리 내부에 직접 하드코딩한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely on manual SSH logins to modify server configurations in production",
+        "text_kr": "운영 환경에서 수동 SSH 접속을 통해 서버 설정을 직접 수정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deploy as a monolithic single-instance server that cannot be scaled",
+        "text_kr": "스케일링이 불가능한 단일 모놀리식 서버로 배포한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 클라우드 네이티브 12-Factor 및 CNCF 표준에서는 환경 간 독립성, 선언적 명세, 불변 인프라(Immutable Infrastructure)를 엄격히 준수합니다.",
+    "key_concept": "12-Factor App Factor III (Config)"
+  },
+  {
+    "id": "kcna-d1-003",
+    "domain": "Domain 1",
+    "domain_name": "Cloud Native Architecture (16%)",
+    "sub_topic": "12factor_config",
+    "question_en": "In Cloud Native Architecture (Scenario 3), according to the principles of '12-Factor App Factor III (Config)', how should 'storing database credentials and API keys in environment variables' be implemented?",
+    "question_kr": "클라우드 네이티브 아키텍처(시나리오 3)에서 '12-Factor App Factor III (Config)' 원칙에 따를 때 'storing database credentials and API keys in environment variables'을(를) 어떻게 구현해야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Implement storing database credentials and API keys in environment variables using declarative configurations decoupled from code",
+        "text_kr": "코드와 분리된 선언적 설정을 사용하여 storing database credentials and API keys in environment variables을(를) 구현한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardcode all credentials directly into the application binary",
+        "text_kr": "모든 자격 증명을 애플리케이션 바이너리 내부에 직접 하드코딩한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely on manual SSH logins to modify server configurations in production",
+        "text_kr": "운영 환경에서 수동 SSH 접속을 통해 서버 설정을 직접 수정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deploy as a monolithic single-instance server that cannot be scaled",
+        "text_kr": "스케일링이 불가능한 단일 모놀리식 서버로 배포한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 클라우드 네이티브 12-Factor 및 CNCF 표준에서는 환경 간 독립성, 선언적 명세, 불변 인프라(Immutable Infrastructure)를 엄격히 준수합니다.",
+    "key_concept": "12-Factor App Factor III (Config)"
+  },
+  {
+    "id": "kcna-d1-004",
+    "domain": "Domain 1",
+    "domain_name": "Cloud Native Architecture (16%)",
+    "sub_topic": "12factor_config",
+    "question_en": "In Cloud Native Architecture (Scenario 4), according to the principles of '12-Factor App Factor III (Config)', how should 'storing database credentials and API keys in environment variables' be implemented?",
+    "question_kr": "클라우드 네이티브 아키텍처(시나리오 4)에서 '12-Factor App Factor III (Config)' 원칙에 따를 때 'storing database credentials and API keys in environment variables'을(를) 어떻게 구현해야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Implement storing database credentials and API keys in environment variables using declarative configurations decoupled from code",
+        "text_kr": "코드와 분리된 선언적 설정을 사용하여 storing database credentials and API keys in environment variables을(를) 구현한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardcode all credentials directly into the application binary",
+        "text_kr": "모든 자격 증명을 애플리케이션 바이너리 내부에 직접 하드코딩한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely on manual SSH logins to modify server configurations in production",
+        "text_kr": "운영 환경에서 수동 SSH 접속을 통해 서버 설정을 직접 수정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deploy as a monolithic single-instance server that cannot be scaled",
+        "text_kr": "스케일링이 불가능한 단일 모놀리식 서버로 배포한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 클라우드 네이티브 12-Factor 및 CNCF 표준에서는 환경 간 독립성, 선언적 명세, 불변 인프라(Immutable Infrastructure)를 엄격히 준수합니다.",
+    "key_concept": "12-Factor App Factor III (Config)"
+  },
+  {
+    "id": "kcna-d1-005",
+    "domain": "Domain 1",
+    "domain_name": "Cloud Native Architecture (16%)",
+    "sub_topic": "12factor_config",
+    "question_en": "In Cloud Native Architecture (Scenario 5), according to the principles of '12-Factor App Factor III (Config)', how should 'storing database credentials and API keys in environment variables' be implemented?",
+    "question_kr": "클라우드 네이티브 아키텍처(시나리오 5)에서 '12-Factor App Factor III (Config)' 원칙에 따를 때 'storing database credentials and API keys in environment variables'을(를) 어떻게 구현해야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Implement storing database credentials and API keys in environment variables using declarative configurations decoupled from code",
+        "text_kr": "코드와 분리된 선언적 설정을 사용하여 storing database credentials and API keys in environment variables을(를) 구현한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardcode all credentials directly into the application binary",
+        "text_kr": "모든 자격 증명을 애플리케이션 바이너리 내부에 직접 하드코딩한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely on manual SSH logins to modify server configurations in production",
+        "text_kr": "운영 환경에서 수동 SSH 접속을 통해 서버 설정을 직접 수정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deploy as a monolithic single-instance server that cannot be scaled",
+        "text_kr": "스케일링이 불가능한 단일 모놀리식 서버로 배포한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 클라우드 네이티브 12-Factor 및 CNCF 표준에서는 환경 간 독립성, 선언적 명세, 불변 인프라(Immutable Infrastructure)를 엄격히 준수합니다.",
+    "key_concept": "12-Factor App Factor III (Config)"
+  },
+  {
+    "id": "kcna-d1-006",
+    "domain": "Domain 1",
+    "domain_name": "Cloud Native Architecture (16%)",
+    "sub_topic": "12factor_disposability",
+    "question_en": "In Cloud Native Architecture (Scenario 1), according to the principles of '12-Factor App Factor IX (Disposability)', how should 'fast startup and graceful shutdown with SIGTERM' be implemented?",
+    "question_kr": "클라우드 네이티브 아키텍처(시나리오 1)에서 '12-Factor App Factor IX (Disposability)' 원칙에 따를 때 'fast startup and graceful shutdown with SIGTERM'을(를) 어떻게 구현해야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Implement fast startup and graceful shutdown with SIGTERM using declarative configurations decoupled from code",
+        "text_kr": "코드와 분리된 선언적 설정을 사용하여 fast startup and graceful shutdown with SIGTERM을(를) 구현한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardcode all credentials directly into the application binary",
+        "text_kr": "모든 자격 증명을 애플리케이션 바이너리 내부에 직접 하드코딩한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely on manual SSH logins to modify server configurations in production",
+        "text_kr": "운영 환경에서 수동 SSH 접속을 통해 서버 설정을 직접 수정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deploy as a monolithic single-instance server that cannot be scaled",
+        "text_kr": "스케일링이 불가능한 단일 모놀리식 서버로 배포한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 클라우드 네이티브 12-Factor 및 CNCF 표준에서는 환경 간 독립성, 선언적 명세, 불변 인프라(Immutable Infrastructure)를 엄격히 준수합니다.",
+    "key_concept": "12-Factor App Factor IX (Disposability)"
+  },
+  {
+    "id": "kcna-d1-007",
+    "domain": "Domain 1",
+    "domain_name": "Cloud Native Architecture (16%)",
+    "sub_topic": "12factor_disposability",
+    "question_en": "In Cloud Native Architecture (Scenario 2), according to the principles of '12-Factor App Factor IX (Disposability)', how should 'fast startup and graceful shutdown with SIGTERM' be implemented?",
+    "question_kr": "클라우드 네이티브 아키텍처(시나리오 2)에서 '12-Factor App Factor IX (Disposability)' 원칙에 따를 때 'fast startup and graceful shutdown with SIGTERM'을(를) 어떻게 구현해야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Implement fast startup and graceful shutdown with SIGTERM using declarative configurations decoupled from code",
+        "text_kr": "코드와 분리된 선언적 설정을 사용하여 fast startup and graceful shutdown with SIGTERM을(를) 구현한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardcode all credentials directly into the application binary",
+        "text_kr": "모든 자격 증명을 애플리케이션 바이너리 내부에 직접 하드코딩한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely on manual SSH logins to modify server configurations in production",
+        "text_kr": "운영 환경에서 수동 SSH 접속을 통해 서버 설정을 직접 수정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deploy as a monolithic single-instance server that cannot be scaled",
+        "text_kr": "스케일링이 불가능한 단일 모놀리식 서버로 배포한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 클라우드 네이티브 12-Factor 및 CNCF 표준에서는 환경 간 독립성, 선언적 명세, 불변 인프라(Immutable Infrastructure)를 엄격히 준수합니다.",
+    "key_concept": "12-Factor App Factor IX (Disposability)"
+  },
+  {
+    "id": "kcna-d1-008",
+    "domain": "Domain 1",
+    "domain_name": "Cloud Native Architecture (16%)",
+    "sub_topic": "12factor_disposability",
+    "question_en": "In Cloud Native Architecture (Scenario 3), according to the principles of '12-Factor App Factor IX (Disposability)', how should 'fast startup and graceful shutdown with SIGTERM' be implemented?",
+    "question_kr": "클라우드 네이티브 아키텍처(시나리오 3)에서 '12-Factor App Factor IX (Disposability)' 원칙에 따를 때 'fast startup and graceful shutdown with SIGTERM'을(를) 어떻게 구현해야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Implement fast startup and graceful shutdown with SIGTERM using declarative configurations decoupled from code",
+        "text_kr": "코드와 분리된 선언적 설정을 사용하여 fast startup and graceful shutdown with SIGTERM을(를) 구현한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardcode all credentials directly into the application binary",
+        "text_kr": "모든 자격 증명을 애플리케이션 바이너리 내부에 직접 하드코딩한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely on manual SSH logins to modify server configurations in production",
+        "text_kr": "운영 환경에서 수동 SSH 접속을 통해 서버 설정을 직접 수정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deploy as a monolithic single-instance server that cannot be scaled",
+        "text_kr": "스케일링이 불가능한 단일 모놀리식 서버로 배포한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 클라우드 네이티브 12-Factor 및 CNCF 표준에서는 환경 간 독립성, 선언적 명세, 불변 인프라(Immutable Infrastructure)를 엄격히 준수합니다.",
+    "key_concept": "12-Factor App Factor IX (Disposability)"
+  },
+  {
+    "id": "kcna-d1-009",
+    "domain": "Domain 1",
+    "domain_name": "Cloud Native Architecture (16%)",
+    "sub_topic": "12factor_disposability",
+    "question_en": "In Cloud Native Architecture (Scenario 4), according to the principles of '12-Factor App Factor IX (Disposability)', how should 'fast startup and graceful shutdown with SIGTERM' be implemented?",
+    "question_kr": "클라우드 네이티브 아키텍처(시나리오 4)에서 '12-Factor App Factor IX (Disposability)' 원칙에 따를 때 'fast startup and graceful shutdown with SIGTERM'을(를) 어떻게 구현해야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Implement fast startup and graceful shutdown with SIGTERM using declarative configurations decoupled from code",
+        "text_kr": "코드와 분리된 선언적 설정을 사용하여 fast startup and graceful shutdown with SIGTERM을(를) 구현한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardcode all credentials directly into the application binary",
+        "text_kr": "모든 자격 증명을 애플리케이션 바이너리 내부에 직접 하드코딩한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely on manual SSH logins to modify server configurations in production",
+        "text_kr": "운영 환경에서 수동 SSH 접속을 통해 서버 설정을 직접 수정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deploy as a monolithic single-instance server that cannot be scaled",
+        "text_kr": "스케일링이 불가능한 단일 모놀리식 서버로 배포한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 클라우드 네이티브 12-Factor 및 CNCF 표준에서는 환경 간 독립성, 선언적 명세, 불변 인프라(Immutable Infrastructure)를 엄격히 준수합니다.",
+    "key_concept": "12-Factor App Factor IX (Disposability)"
+  },
+  {
+    "id": "kcna-d1-010",
+    "domain": "Domain 1",
+    "domain_name": "Cloud Native Architecture (16%)",
+    "sub_topic": "12factor_disposability",
+    "question_en": "In Cloud Native Architecture (Scenario 5), according to the principles of '12-Factor App Factor IX (Disposability)', how should 'fast startup and graceful shutdown with SIGTERM' be implemented?",
+    "question_kr": "클라우드 네이티브 아키텍처(시나리오 5)에서 '12-Factor App Factor IX (Disposability)' 원칙에 따를 때 'fast startup and graceful shutdown with SIGTERM'을(를) 어떻게 구현해야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Implement fast startup and graceful shutdown with SIGTERM using declarative configurations decoupled from code",
+        "text_kr": "코드와 분리된 선언적 설정을 사용하여 fast startup and graceful shutdown with SIGTERM을(를) 구현한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardcode all credentials directly into the application binary",
+        "text_kr": "모든 자격 증명을 애플리케이션 바이너리 내부에 직접 하드코딩한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely on manual SSH logins to modify server configurations in production",
+        "text_kr": "운영 환경에서 수동 SSH 접속을 통해 서버 설정을 직접 수정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deploy as a monolithic single-instance server that cannot be scaled",
+        "text_kr": "스케일링이 불가능한 단일 모놀리식 서버로 배포한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 클라우드 네이티브 12-Factor 및 CNCF 표준에서는 환경 간 독립성, 선언적 명세, 불변 인프라(Immutable Infrastructure)를 엄격히 준수합니다.",
+    "key_concept": "12-Factor App Factor IX (Disposability)"
+  },
+  {
+    "id": "kcna-d1-011",
+    "domain": "Domain 1",
+    "domain_name": "Cloud Native Architecture (16%)",
+    "sub_topic": "12factor_backing_services",
+    "question_en": "In Cloud Native Architecture (Scenario 1), according to the principles of '12-Factor App Factor IV (Backing Services)', how should 'treating databases and queues as attached resources via URL/credentials' be implemented?",
+    "question_kr": "클라우드 네이티브 아키텍처(시나리오 1)에서 '12-Factor App Factor IV (Backing Services)' 원칙에 따를 때 'treating databases and queues as attached resources via URL/credentials'을(를) 어떻게 구현해야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Implement treating databases and queues as attached resources via URL/credentials using declarative configurations decoupled from code",
+        "text_kr": "코드와 분리된 선언적 설정을 사용하여 treating databases and queues as attached resources via URL/credentials을(를) 구현한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardcode all credentials directly into the application binary",
+        "text_kr": "모든 자격 증명을 애플리케이션 바이너리 내부에 직접 하드코딩한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely on manual SSH logins to modify server configurations in production",
+        "text_kr": "운영 환경에서 수동 SSH 접속을 통해 서버 설정을 직접 수정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deploy as a monolithic single-instance server that cannot be scaled",
+        "text_kr": "스케일링이 불가능한 단일 모놀리식 서버로 배포한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 클라우드 네이티브 12-Factor 및 CNCF 표준에서는 환경 간 독립성, 선언적 명세, 불변 인프라(Immutable Infrastructure)를 엄격히 준수합니다.",
+    "key_concept": "12-Factor App Factor IV (Backing Services)"
+  },
+  {
+    "id": "kcna-d1-012",
+    "domain": "Domain 1",
+    "domain_name": "Cloud Native Architecture (16%)",
+    "sub_topic": "12factor_backing_services",
+    "question_en": "In Cloud Native Architecture (Scenario 2), according to the principles of '12-Factor App Factor IV (Backing Services)', how should 'treating databases and queues as attached resources via URL/credentials' be implemented?",
+    "question_kr": "클라우드 네이티브 아키텍처(시나리오 2)에서 '12-Factor App Factor IV (Backing Services)' 원칙에 따를 때 'treating databases and queues as attached resources via URL/credentials'을(를) 어떻게 구현해야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Implement treating databases and queues as attached resources via URL/credentials using declarative configurations decoupled from code",
+        "text_kr": "코드와 분리된 선언적 설정을 사용하여 treating databases and queues as attached resources via URL/credentials을(를) 구현한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardcode all credentials directly into the application binary",
+        "text_kr": "모든 자격 증명을 애플리케이션 바이너리 내부에 직접 하드코딩한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely on manual SSH logins to modify server configurations in production",
+        "text_kr": "운영 환경에서 수동 SSH 접속을 통해 서버 설정을 직접 수정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deploy as a monolithic single-instance server that cannot be scaled",
+        "text_kr": "스케일링이 불가능한 단일 모놀리식 서버로 배포한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 클라우드 네이티브 12-Factor 및 CNCF 표준에서는 환경 간 독립성, 선언적 명세, 불변 인프라(Immutable Infrastructure)를 엄격히 준수합니다.",
+    "key_concept": "12-Factor App Factor IV (Backing Services)"
+  },
+  {
+    "id": "kcna-d1-013",
+    "domain": "Domain 1",
+    "domain_name": "Cloud Native Architecture (16%)",
+    "sub_topic": "12factor_backing_services",
+    "question_en": "In Cloud Native Architecture (Scenario 3), according to the principles of '12-Factor App Factor IV (Backing Services)', how should 'treating databases and queues as attached resources via URL/credentials' be implemented?",
+    "question_kr": "클라우드 네이티브 아키텍처(시나리오 3)에서 '12-Factor App Factor IV (Backing Services)' 원칙에 따를 때 'treating databases and queues as attached resources via URL/credentials'을(를) 어떻게 구현해야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Implement treating databases and queues as attached resources via URL/credentials using declarative configurations decoupled from code",
+        "text_kr": "코드와 분리된 선언적 설정을 사용하여 treating databases and queues as attached resources via URL/credentials을(를) 구현한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardcode all credentials directly into the application binary",
+        "text_kr": "모든 자격 증명을 애플리케이션 바이너리 내부에 직접 하드코딩한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely on manual SSH logins to modify server configurations in production",
+        "text_kr": "운영 환경에서 수동 SSH 접속을 통해 서버 설정을 직접 수정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deploy as a monolithic single-instance server that cannot be scaled",
+        "text_kr": "스케일링이 불가능한 단일 모놀리식 서버로 배포한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 클라우드 네이티브 12-Factor 및 CNCF 표준에서는 환경 간 독립성, 선언적 명세, 불변 인프라(Immutable Infrastructure)를 엄격히 준수합니다.",
+    "key_concept": "12-Factor App Factor IV (Backing Services)"
+  },
+  {
+    "id": "kcna-d1-014",
+    "domain": "Domain 1",
+    "domain_name": "Cloud Native Architecture (16%)",
+    "sub_topic": "12factor_backing_services",
+    "question_en": "In Cloud Native Architecture (Scenario 4), according to the principles of '12-Factor App Factor IV (Backing Services)', how should 'treating databases and queues as attached resources via URL/credentials' be implemented?",
+    "question_kr": "클라우드 네이티브 아키텍처(시나리오 4)에서 '12-Factor App Factor IV (Backing Services)' 원칙에 따를 때 'treating databases and queues as attached resources via URL/credentials'을(를) 어떻게 구현해야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Implement treating databases and queues as attached resources via URL/credentials using declarative configurations decoupled from code",
+        "text_kr": "코드와 분리된 선언적 설정을 사용하여 treating databases and queues as attached resources via URL/credentials을(를) 구현한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardcode all credentials directly into the application binary",
+        "text_kr": "모든 자격 증명을 애플리케이션 바이너리 내부에 직접 하드코딩한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely on manual SSH logins to modify server configurations in production",
+        "text_kr": "운영 환경에서 수동 SSH 접속을 통해 서버 설정을 직접 수정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deploy as a monolithic single-instance server that cannot be scaled",
+        "text_kr": "스케일링이 불가능한 단일 모놀리식 서버로 배포한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 클라우드 네이티브 12-Factor 및 CNCF 표준에서는 환경 간 독립성, 선언적 명세, 불변 인프라(Immutable Infrastructure)를 엄격히 준수합니다.",
+    "key_concept": "12-Factor App Factor IV (Backing Services)"
+  },
+  {
+    "id": "kcna-d1-015",
+    "domain": "Domain 1",
+    "domain_name": "Cloud Native Architecture (16%)",
+    "sub_topic": "12factor_backing_services",
+    "question_en": "In Cloud Native Architecture (Scenario 5), according to the principles of '12-Factor App Factor IV (Backing Services)', how should 'treating databases and queues as attached resources via URL/credentials' be implemented?",
+    "question_kr": "클라우드 네이티브 아키텍처(시나리오 5)에서 '12-Factor App Factor IV (Backing Services)' 원칙에 따를 때 'treating databases and queues as attached resources via URL/credentials'을(를) 어떻게 구현해야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Implement treating databases and queues as attached resources via URL/credentials using declarative configurations decoupled from code",
+        "text_kr": "코드와 분리된 선언적 설정을 사용하여 treating databases and queues as attached resources via URL/credentials을(를) 구현한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardcode all credentials directly into the application binary",
+        "text_kr": "모든 자격 증명을 애플리케이션 바이너리 내부에 직접 하드코딩한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely on manual SSH logins to modify server configurations in production",
+        "text_kr": "운영 환경에서 수동 SSH 접속을 통해 서버 설정을 직접 수정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deploy as a monolithic single-instance server that cannot be scaled",
+        "text_kr": "스케일링이 불가능한 단일 모놀리식 서버로 배포한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 클라우드 네이티브 12-Factor 및 CNCF 표준에서는 환경 간 독립성, 선언적 명세, 불변 인프라(Immutable Infrastructure)를 엄격히 준수합니다.",
+    "key_concept": "12-Factor App Factor IV (Backing Services)"
+  },
+  {
+    "id": "kcna-d1-016",
+    "domain": "Domain 1",
+    "domain_name": "Cloud Native Architecture (16%)",
+    "sub_topic": "12factor_build_release_run",
+    "question_en": "In Cloud Native Architecture (Scenario 1), according to the principles of '12-Factor App Factor V (Build, Release, Run)', how should 'strict separation between build, release, and run stages' be implemented?",
+    "question_kr": "클라우드 네이티브 아키텍처(시나리오 1)에서 '12-Factor App Factor V (Build, Release, Run)' 원칙에 따를 때 'strict separation between build, release, and run stages'을(를) 어떻게 구현해야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Implement strict separation between build, release, and run stages using declarative configurations decoupled from code",
+        "text_kr": "코드와 분리된 선언적 설정을 사용하여 strict separation between build, release, and run stages을(를) 구현한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardcode all credentials directly into the application binary",
+        "text_kr": "모든 자격 증명을 애플리케이션 바이너리 내부에 직접 하드코딩한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely on manual SSH logins to modify server configurations in production",
+        "text_kr": "운영 환경에서 수동 SSH 접속을 통해 서버 설정을 직접 수정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deploy as a monolithic single-instance server that cannot be scaled",
+        "text_kr": "스케일링이 불가능한 단일 모놀리식 서버로 배포한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 클라우드 네이티브 12-Factor 및 CNCF 표준에서는 환경 간 독립성, 선언적 명세, 불변 인프라(Immutable Infrastructure)를 엄격히 준수합니다.",
+    "key_concept": "12-Factor App Factor V (Build, Release, Run)"
+  },
+  {
+    "id": "kcna-d1-017",
+    "domain": "Domain 1",
+    "domain_name": "Cloud Native Architecture (16%)",
+    "sub_topic": "12factor_build_release_run",
+    "question_en": "In Cloud Native Architecture (Scenario 2), according to the principles of '12-Factor App Factor V (Build, Release, Run)', how should 'strict separation between build, release, and run stages' be implemented?",
+    "question_kr": "클라우드 네이티브 아키텍처(시나리오 2)에서 '12-Factor App Factor V (Build, Release, Run)' 원칙에 따를 때 'strict separation between build, release, and run stages'을(를) 어떻게 구현해야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Implement strict separation between build, release, and run stages using declarative configurations decoupled from code",
+        "text_kr": "코드와 분리된 선언적 설정을 사용하여 strict separation between build, release, and run stages을(를) 구현한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardcode all credentials directly into the application binary",
+        "text_kr": "모든 자격 증명을 애플리케이션 바이너리 내부에 직접 하드코딩한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely on manual SSH logins to modify server configurations in production",
+        "text_kr": "운영 환경에서 수동 SSH 접속을 통해 서버 설정을 직접 수정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deploy as a monolithic single-instance server that cannot be scaled",
+        "text_kr": "스케일링이 불가능한 단일 모놀리식 서버로 배포한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 클라우드 네이티브 12-Factor 및 CNCF 표준에서는 환경 간 독립성, 선언적 명세, 불변 인프라(Immutable Infrastructure)를 엄격히 준수합니다.",
+    "key_concept": "12-Factor App Factor V (Build, Release, Run)"
+  },
+  {
+    "id": "kcna-d1-018",
+    "domain": "Domain 1",
+    "domain_name": "Cloud Native Architecture (16%)",
+    "sub_topic": "12factor_build_release_run",
+    "question_en": "In Cloud Native Architecture (Scenario 3), according to the principles of '12-Factor App Factor V (Build, Release, Run)', how should 'strict separation between build, release, and run stages' be implemented?",
+    "question_kr": "클라우드 네이티브 아키텍처(시나리오 3)에서 '12-Factor App Factor V (Build, Release, Run)' 원칙에 따를 때 'strict separation between build, release, and run stages'을(를) 어떻게 구현해야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Implement strict separation between build, release, and run stages using declarative configurations decoupled from code",
+        "text_kr": "코드와 분리된 선언적 설정을 사용하여 strict separation between build, release, and run stages을(를) 구현한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardcode all credentials directly into the application binary",
+        "text_kr": "모든 자격 증명을 애플리케이션 바이너리 내부에 직접 하드코딩한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely on manual SSH logins to modify server configurations in production",
+        "text_kr": "운영 환경에서 수동 SSH 접속을 통해 서버 설정을 직접 수정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deploy as a monolithic single-instance server that cannot be scaled",
+        "text_kr": "스케일링이 불가능한 단일 모놀리식 서버로 배포한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 클라우드 네이티브 12-Factor 및 CNCF 표준에서는 환경 간 독립성, 선언적 명세, 불변 인프라(Immutable Infrastructure)를 엄격히 준수합니다.",
+    "key_concept": "12-Factor App Factor V (Build, Release, Run)"
+  },
+  {
+    "id": "kcna-d1-019",
+    "domain": "Domain 1",
+    "domain_name": "Cloud Native Architecture (16%)",
+    "sub_topic": "12factor_build_release_run",
+    "question_en": "In Cloud Native Architecture (Scenario 4), according to the principles of '12-Factor App Factor V (Build, Release, Run)', how should 'strict separation between build, release, and run stages' be implemented?",
+    "question_kr": "클라우드 네이티브 아키텍처(시나리오 4)에서 '12-Factor App Factor V (Build, Release, Run)' 원칙에 따를 때 'strict separation between build, release, and run stages'을(를) 어떻게 구현해야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Implement strict separation between build, release, and run stages using declarative configurations decoupled from code",
+        "text_kr": "코드와 분리된 선언적 설정을 사용하여 strict separation between build, release, and run stages을(를) 구현한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardcode all credentials directly into the application binary",
+        "text_kr": "모든 자격 증명을 애플리케이션 바이너리 내부에 직접 하드코딩한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely on manual SSH logins to modify server configurations in production",
+        "text_kr": "운영 환경에서 수동 SSH 접속을 통해 서버 설정을 직접 수정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deploy as a monolithic single-instance server that cannot be scaled",
+        "text_kr": "스케일링이 불가능한 단일 모놀리식 서버로 배포한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 클라우드 네이티브 12-Factor 및 CNCF 표준에서는 환경 간 독립성, 선언적 명세, 불변 인프라(Immutable Infrastructure)를 엄격히 준수합니다.",
+    "key_concept": "12-Factor App Factor V (Build, Release, Run)"
+  },
+  {
+    "id": "kcna-d1-020",
+    "domain": "Domain 1",
+    "domain_name": "Cloud Native Architecture (16%)",
+    "sub_topic": "12factor_build_release_run",
+    "question_en": "In Cloud Native Architecture (Scenario 5), according to the principles of '12-Factor App Factor V (Build, Release, Run)', how should 'strict separation between build, release, and run stages' be implemented?",
+    "question_kr": "클라우드 네이티브 아키텍처(시나리오 5)에서 '12-Factor App Factor V (Build, Release, Run)' 원칙에 따를 때 'strict separation between build, release, and run stages'을(를) 어떻게 구현해야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Implement strict separation between build, release, and run stages using declarative configurations decoupled from code",
+        "text_kr": "코드와 분리된 선언적 설정을 사용하여 strict separation between build, release, and run stages을(를) 구현한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardcode all credentials directly into the application binary",
+        "text_kr": "모든 자격 증명을 애플리케이션 바이너리 내부에 직접 하드코딩한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely on manual SSH logins to modify server configurations in production",
+        "text_kr": "운영 환경에서 수동 SSH 접속을 통해 서버 설정을 직접 수정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deploy as a monolithic single-instance server that cannot be scaled",
+        "text_kr": "스케일링이 불가능한 단일 모놀리식 서버로 배포한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 클라우드 네이티브 12-Factor 및 CNCF 표준에서는 환경 간 독립성, 선언적 명세, 불변 인프라(Immutable Infrastructure)를 엄격히 준수합니다.",
+    "key_concept": "12-Factor App Factor V (Build, Release, Run)"
+  },
+  {
+    "id": "kcna-d1-021",
+    "domain": "Domain 1",
+    "domain_name": "Cloud Native Architecture (16%)",
+    "sub_topic": "12factor_stateless_processes",
+    "question_en": "In Cloud Native Architecture (Scenario 1), according to the principles of '12-Factor App Factor VI (Processes)', how should 'executing app as stateless processes sharing nothing' be implemented?",
+    "question_kr": "클라우드 네이티브 아키텍처(시나리오 1)에서 '12-Factor App Factor VI (Processes)' 원칙에 따를 때 'executing app as stateless processes sharing nothing'을(를) 어떻게 구현해야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Implement executing app as stateless processes sharing nothing using declarative configurations decoupled from code",
+        "text_kr": "코드와 분리된 선언적 설정을 사용하여 executing app as stateless processes sharing nothing을(를) 구현한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardcode all credentials directly into the application binary",
+        "text_kr": "모든 자격 증명을 애플리케이션 바이너리 내부에 직접 하드코딩한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely on manual SSH logins to modify server configurations in production",
+        "text_kr": "운영 환경에서 수동 SSH 접속을 통해 서버 설정을 직접 수정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deploy as a monolithic single-instance server that cannot be scaled",
+        "text_kr": "스케일링이 불가능한 단일 모놀리식 서버로 배포한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 클라우드 네이티브 12-Factor 및 CNCF 표준에서는 환경 간 독립성, 선언적 명세, 불변 인프라(Immutable Infrastructure)를 엄격히 준수합니다.",
+    "key_concept": "12-Factor App Factor VI (Processes)"
+  },
+  {
+    "id": "kcna-d1-022",
+    "domain": "Domain 1",
+    "domain_name": "Cloud Native Architecture (16%)",
+    "sub_topic": "12factor_stateless_processes",
+    "question_en": "In Cloud Native Architecture (Scenario 2), according to the principles of '12-Factor App Factor VI (Processes)', how should 'executing app as stateless processes sharing nothing' be implemented?",
+    "question_kr": "클라우드 네이티브 아키텍처(시나리오 2)에서 '12-Factor App Factor VI (Processes)' 원칙에 따를 때 'executing app as stateless processes sharing nothing'을(를) 어떻게 구현해야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Implement executing app as stateless processes sharing nothing using declarative configurations decoupled from code",
+        "text_kr": "코드와 분리된 선언적 설정을 사용하여 executing app as stateless processes sharing nothing을(를) 구현한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardcode all credentials directly into the application binary",
+        "text_kr": "모든 자격 증명을 애플리케이션 바이너리 내부에 직접 하드코딩한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely on manual SSH logins to modify server configurations in production",
+        "text_kr": "운영 환경에서 수동 SSH 접속을 통해 서버 설정을 직접 수정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deploy as a monolithic single-instance server that cannot be scaled",
+        "text_kr": "스케일링이 불가능한 단일 모놀리식 서버로 배포한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 클라우드 네이티브 12-Factor 및 CNCF 표준에서는 환경 간 독립성, 선언적 명세, 불변 인프라(Immutable Infrastructure)를 엄격히 준수합니다.",
+    "key_concept": "12-Factor App Factor VI (Processes)"
+  },
+  {
+    "id": "kcna-d1-023",
+    "domain": "Domain 1",
+    "domain_name": "Cloud Native Architecture (16%)",
+    "sub_topic": "12factor_stateless_processes",
+    "question_en": "In Cloud Native Architecture (Scenario 3), according to the principles of '12-Factor App Factor VI (Processes)', how should 'executing app as stateless processes sharing nothing' be implemented?",
+    "question_kr": "클라우드 네이티브 아키텍처(시나리오 3)에서 '12-Factor App Factor VI (Processes)' 원칙에 따를 때 'executing app as stateless processes sharing nothing'을(를) 어떻게 구현해야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Implement executing app as stateless processes sharing nothing using declarative configurations decoupled from code",
+        "text_kr": "코드와 분리된 선언적 설정을 사용하여 executing app as stateless processes sharing nothing을(를) 구현한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardcode all credentials directly into the application binary",
+        "text_kr": "모든 자격 증명을 애플리케이션 바이너리 내부에 직접 하드코딩한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely on manual SSH logins to modify server configurations in production",
+        "text_kr": "운영 환경에서 수동 SSH 접속을 통해 서버 설정을 직접 수정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deploy as a monolithic single-instance server that cannot be scaled",
+        "text_kr": "스케일링이 불가능한 단일 모놀리식 서버로 배포한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 클라우드 네이티브 12-Factor 및 CNCF 표준에서는 환경 간 독립성, 선언적 명세, 불변 인프라(Immutable Infrastructure)를 엄격히 준수합니다.",
+    "key_concept": "12-Factor App Factor VI (Processes)"
+  },
+  {
+    "id": "kcna-d1-024",
+    "domain": "Domain 1",
+    "domain_name": "Cloud Native Architecture (16%)",
+    "sub_topic": "12factor_stateless_processes",
+    "question_en": "In Cloud Native Architecture (Scenario 4), according to the principles of '12-Factor App Factor VI (Processes)', how should 'executing app as stateless processes sharing nothing' be implemented?",
+    "question_kr": "클라우드 네이티브 아키텍처(시나리오 4)에서 '12-Factor App Factor VI (Processes)' 원칙에 따를 때 'executing app as stateless processes sharing nothing'을(를) 어떻게 구현해야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Implement executing app as stateless processes sharing nothing using declarative configurations decoupled from code",
+        "text_kr": "코드와 분리된 선언적 설정을 사용하여 executing app as stateless processes sharing nothing을(를) 구현한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardcode all credentials directly into the application binary",
+        "text_kr": "모든 자격 증명을 애플리케이션 바이너리 내부에 직접 하드코딩한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely on manual SSH logins to modify server configurations in production",
+        "text_kr": "운영 환경에서 수동 SSH 접속을 통해 서버 설정을 직접 수정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deploy as a monolithic single-instance server that cannot be scaled",
+        "text_kr": "스케일링이 불가능한 단일 모놀리식 서버로 배포한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 클라우드 네이티브 12-Factor 및 CNCF 표준에서는 환경 간 독립성, 선언적 명세, 불변 인프라(Immutable Infrastructure)를 엄격히 준수합니다.",
+    "key_concept": "12-Factor App Factor VI (Processes)"
+  },
+  {
+    "id": "kcna-d1-025",
+    "domain": "Domain 1",
+    "domain_name": "Cloud Native Architecture (16%)",
+    "sub_topic": "12factor_stateless_processes",
+    "question_en": "In Cloud Native Architecture (Scenario 5), according to the principles of '12-Factor App Factor VI (Processes)', how should 'executing app as stateless processes sharing nothing' be implemented?",
+    "question_kr": "클라우드 네이티브 아키텍처(시나리오 5)에서 '12-Factor App Factor VI (Processes)' 원칙에 따를 때 'executing app as stateless processes sharing nothing'을(를) 어떻게 구현해야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Implement executing app as stateless processes sharing nothing using declarative configurations decoupled from code",
+        "text_kr": "코드와 분리된 선언적 설정을 사용하여 executing app as stateless processes sharing nothing을(를) 구현한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardcode all credentials directly into the application binary",
+        "text_kr": "모든 자격 증명을 애플리케이션 바이너리 내부에 직접 하드코딩한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely on manual SSH logins to modify server configurations in production",
+        "text_kr": "운영 환경에서 수동 SSH 접속을 통해 서버 설정을 직접 수정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deploy as a monolithic single-instance server that cannot be scaled",
+        "text_kr": "스케일링이 불가능한 단일 모놀리식 서버로 배포한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 클라우드 네이티브 12-Factor 및 CNCF 표준에서는 환경 간 독립성, 선언적 명세, 불변 인프라(Immutable Infrastructure)를 엄격히 준수합니다.",
+    "key_concept": "12-Factor App Factor VI (Processes)"
+  },
+  {
+    "id": "kcna-d1-026",
+    "domain": "Domain 1",
+    "domain_name": "Cloud Native Architecture (16%)",
+    "sub_topic": "12factor_port_binding",
+    "question_en": "In Cloud Native Architecture (Scenario 1), according to the principles of '12-Factor App Factor VII (Port Binding)', how should 'exporting services via self-contained port binding' be implemented?",
+    "question_kr": "클라우드 네이티브 아키텍처(시나리오 1)에서 '12-Factor App Factor VII (Port Binding)' 원칙에 따를 때 'exporting services via self-contained port binding'을(를) 어떻게 구현해야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Implement exporting services via self-contained port binding using declarative configurations decoupled from code",
+        "text_kr": "코드와 분리된 선언적 설정을 사용하여 exporting services via self-contained port binding을(를) 구현한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardcode all credentials directly into the application binary",
+        "text_kr": "모든 자격 증명을 애플리케이션 바이너리 내부에 직접 하드코딩한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely on manual SSH logins to modify server configurations in production",
+        "text_kr": "운영 환경에서 수동 SSH 접속을 통해 서버 설정을 직접 수정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deploy as a monolithic single-instance server that cannot be scaled",
+        "text_kr": "스케일링이 불가능한 단일 모놀리식 서버로 배포한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 클라우드 네이티브 12-Factor 및 CNCF 표준에서는 환경 간 독립성, 선언적 명세, 불변 인프라(Immutable Infrastructure)를 엄격히 준수합니다.",
+    "key_concept": "12-Factor App Factor VII (Port Binding)"
+  },
+  {
+    "id": "kcna-d1-027",
+    "domain": "Domain 1",
+    "domain_name": "Cloud Native Architecture (16%)",
+    "sub_topic": "12factor_port_binding",
+    "question_en": "In Cloud Native Architecture (Scenario 2), according to the principles of '12-Factor App Factor VII (Port Binding)', how should 'exporting services via self-contained port binding' be implemented?",
+    "question_kr": "클라우드 네이티브 아키텍처(시나리오 2)에서 '12-Factor App Factor VII (Port Binding)' 원칙에 따를 때 'exporting services via self-contained port binding'을(를) 어떻게 구현해야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Implement exporting services via self-contained port binding using declarative configurations decoupled from code",
+        "text_kr": "코드와 분리된 선언적 설정을 사용하여 exporting services via self-contained port binding을(를) 구현한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardcode all credentials directly into the application binary",
+        "text_kr": "모든 자격 증명을 애플리케이션 바이너리 내부에 직접 하드코딩한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely on manual SSH logins to modify server configurations in production",
+        "text_kr": "운영 환경에서 수동 SSH 접속을 통해 서버 설정을 직접 수정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deploy as a monolithic single-instance server that cannot be scaled",
+        "text_kr": "스케일링이 불가능한 단일 모놀리식 서버로 배포한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 클라우드 네이티브 12-Factor 및 CNCF 표준에서는 환경 간 독립성, 선언적 명세, 불변 인프라(Immutable Infrastructure)를 엄격히 준수합니다.",
+    "key_concept": "12-Factor App Factor VII (Port Binding)"
+  },
+  {
+    "id": "kcna-d1-028",
+    "domain": "Domain 1",
+    "domain_name": "Cloud Native Architecture (16%)",
+    "sub_topic": "12factor_port_binding",
+    "question_en": "In Cloud Native Architecture (Scenario 3), according to the principles of '12-Factor App Factor VII (Port Binding)', how should 'exporting services via self-contained port binding' be implemented?",
+    "question_kr": "클라우드 네이티브 아키텍처(시나리오 3)에서 '12-Factor App Factor VII (Port Binding)' 원칙에 따를 때 'exporting services via self-contained port binding'을(를) 어떻게 구현해야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Implement exporting services via self-contained port binding using declarative configurations decoupled from code",
+        "text_kr": "코드와 분리된 선언적 설정을 사용하여 exporting services via self-contained port binding을(를) 구현한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardcode all credentials directly into the application binary",
+        "text_kr": "모든 자격 증명을 애플리케이션 바이너리 내부에 직접 하드코딩한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely on manual SSH logins to modify server configurations in production",
+        "text_kr": "운영 환경에서 수동 SSH 접속을 통해 서버 설정을 직접 수정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deploy as a monolithic single-instance server that cannot be scaled",
+        "text_kr": "스케일링이 불가능한 단일 모놀리식 서버로 배포한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 클라우드 네이티브 12-Factor 및 CNCF 표준에서는 환경 간 독립성, 선언적 명세, 불변 인프라(Immutable Infrastructure)를 엄격히 준수합니다.",
+    "key_concept": "12-Factor App Factor VII (Port Binding)"
+  },
+  {
+    "id": "kcna-d1-029",
+    "domain": "Domain 1",
+    "domain_name": "Cloud Native Architecture (16%)",
+    "sub_topic": "12factor_port_binding",
+    "question_en": "In Cloud Native Architecture (Scenario 4), according to the principles of '12-Factor App Factor VII (Port Binding)', how should 'exporting services via self-contained port binding' be implemented?",
+    "question_kr": "클라우드 네이티브 아키텍처(시나리오 4)에서 '12-Factor App Factor VII (Port Binding)' 원칙에 따를 때 'exporting services via self-contained port binding'을(를) 어떻게 구현해야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Implement exporting services via self-contained port binding using declarative configurations decoupled from code",
+        "text_kr": "코드와 분리된 선언적 설정을 사용하여 exporting services via self-contained port binding을(를) 구현한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardcode all credentials directly into the application binary",
+        "text_kr": "모든 자격 증명을 애플리케이션 바이너리 내부에 직접 하드코딩한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely on manual SSH logins to modify server configurations in production",
+        "text_kr": "운영 환경에서 수동 SSH 접속을 통해 서버 설정을 직접 수정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deploy as a monolithic single-instance server that cannot be scaled",
+        "text_kr": "스케일링이 불가능한 단일 모놀리식 서버로 배포한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 클라우드 네이티브 12-Factor 및 CNCF 표준에서는 환경 간 독립성, 선언적 명세, 불변 인프라(Immutable Infrastructure)를 엄격히 준수합니다.",
+    "key_concept": "12-Factor App Factor VII (Port Binding)"
+  },
+  {
+    "id": "kcna-d1-030",
+    "domain": "Domain 1",
+    "domain_name": "Cloud Native Architecture (16%)",
+    "sub_topic": "12factor_port_binding",
+    "question_en": "In Cloud Native Architecture (Scenario 5), according to the principles of '12-Factor App Factor VII (Port Binding)', how should 'exporting services via self-contained port binding' be implemented?",
+    "question_kr": "클라우드 네이티브 아키텍처(시나리오 5)에서 '12-Factor App Factor VII (Port Binding)' 원칙에 따를 때 'exporting services via self-contained port binding'을(를) 어떻게 구현해야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Implement exporting services via self-contained port binding using declarative configurations decoupled from code",
+        "text_kr": "코드와 분리된 선언적 설정을 사용하여 exporting services via self-contained port binding을(를) 구현한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardcode all credentials directly into the application binary",
+        "text_kr": "모든 자격 증명을 애플리케이션 바이너리 내부에 직접 하드코딩한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely on manual SSH logins to modify server configurations in production",
+        "text_kr": "운영 환경에서 수동 SSH 접속을 통해 서버 설정을 직접 수정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deploy as a monolithic single-instance server that cannot be scaled",
+        "text_kr": "스케일링이 불가능한 단일 모놀리식 서버로 배포한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 클라우드 네이티브 12-Factor 및 CNCF 표준에서는 환경 간 독립성, 선언적 명세, 불변 인프라(Immutable Infrastructure)를 엄격히 준수합니다.",
+    "key_concept": "12-Factor App Factor VII (Port Binding)"
+  },
+  {
+    "id": "kcna-d1-031",
+    "domain": "Domain 1",
+    "domain_name": "Cloud Native Architecture (16%)",
+    "sub_topic": "12factor_concurrency",
+    "question_en": "In Cloud Native Architecture (Scenario 1), according to the principles of '12-Factor App Factor VIII (Concurrency)', how should 'scaling out via process model (horizontal scaling)' be implemented?",
+    "question_kr": "클라우드 네이티브 아키텍처(시나리오 1)에서 '12-Factor App Factor VIII (Concurrency)' 원칙에 따를 때 'scaling out via process model (horizontal scaling)'을(를) 어떻게 구현해야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Implement scaling out via process model (horizontal scaling) using declarative configurations decoupled from code",
+        "text_kr": "코드와 분리된 선언적 설정을 사용하여 scaling out via process model (horizontal scaling)을(를) 구현한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardcode all credentials directly into the application binary",
+        "text_kr": "모든 자격 증명을 애플리케이션 바이너리 내부에 직접 하드코딩한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely on manual SSH logins to modify server configurations in production",
+        "text_kr": "운영 환경에서 수동 SSH 접속을 통해 서버 설정을 직접 수정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deploy as a monolithic single-instance server that cannot be scaled",
+        "text_kr": "스케일링이 불가능한 단일 모놀리식 서버로 배포한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 클라우드 네이티브 12-Factor 및 CNCF 표준에서는 환경 간 독립성, 선언적 명세, 불변 인프라(Immutable Infrastructure)를 엄격히 준수합니다.",
+    "key_concept": "12-Factor App Factor VIII (Concurrency)"
+  },
+  {
+    "id": "kcna-d1-032",
+    "domain": "Domain 1",
+    "domain_name": "Cloud Native Architecture (16%)",
+    "sub_topic": "12factor_concurrency",
+    "question_en": "In Cloud Native Architecture (Scenario 2), according to the principles of '12-Factor App Factor VIII (Concurrency)', how should 'scaling out via process model (horizontal scaling)' be implemented?",
+    "question_kr": "클라우드 네이티브 아키텍처(시나리오 2)에서 '12-Factor App Factor VIII (Concurrency)' 원칙에 따를 때 'scaling out via process model (horizontal scaling)'을(를) 어떻게 구현해야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Implement scaling out via process model (horizontal scaling) using declarative configurations decoupled from code",
+        "text_kr": "코드와 분리된 선언적 설정을 사용하여 scaling out via process model (horizontal scaling)을(를) 구현한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardcode all credentials directly into the application binary",
+        "text_kr": "모든 자격 증명을 애플리케이션 바이너리 내부에 직접 하드코딩한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely on manual SSH logins to modify server configurations in production",
+        "text_kr": "운영 환경에서 수동 SSH 접속을 통해 서버 설정을 직접 수정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deploy as a monolithic single-instance server that cannot be scaled",
+        "text_kr": "스케일링이 불가능한 단일 모놀리식 서버로 배포한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 클라우드 네이티브 12-Factor 및 CNCF 표준에서는 환경 간 독립성, 선언적 명세, 불변 인프라(Immutable Infrastructure)를 엄격히 준수합니다.",
+    "key_concept": "12-Factor App Factor VIII (Concurrency)"
+  },
+  {
+    "id": "kcna-d1-033",
+    "domain": "Domain 1",
+    "domain_name": "Cloud Native Architecture (16%)",
+    "sub_topic": "12factor_concurrency",
+    "question_en": "In Cloud Native Architecture (Scenario 3), according to the principles of '12-Factor App Factor VIII (Concurrency)', how should 'scaling out via process model (horizontal scaling)' be implemented?",
+    "question_kr": "클라우드 네이티브 아키텍처(시나리오 3)에서 '12-Factor App Factor VIII (Concurrency)' 원칙에 따를 때 'scaling out via process model (horizontal scaling)'을(를) 어떻게 구현해야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Implement scaling out via process model (horizontal scaling) using declarative configurations decoupled from code",
+        "text_kr": "코드와 분리된 선언적 설정을 사용하여 scaling out via process model (horizontal scaling)을(를) 구현한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardcode all credentials directly into the application binary",
+        "text_kr": "모든 자격 증명을 애플리케이션 바이너리 내부에 직접 하드코딩한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely on manual SSH logins to modify server configurations in production",
+        "text_kr": "운영 환경에서 수동 SSH 접속을 통해 서버 설정을 직접 수정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deploy as a monolithic single-instance server that cannot be scaled",
+        "text_kr": "스케일링이 불가능한 단일 모놀리식 서버로 배포한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 클라우드 네이티브 12-Factor 및 CNCF 표준에서는 환경 간 독립성, 선언적 명세, 불변 인프라(Immutable Infrastructure)를 엄격히 준수합니다.",
+    "key_concept": "12-Factor App Factor VIII (Concurrency)"
+  },
+  {
+    "id": "kcna-d1-034",
+    "domain": "Domain 1",
+    "domain_name": "Cloud Native Architecture (16%)",
+    "sub_topic": "12factor_concurrency",
+    "question_en": "In Cloud Native Architecture (Scenario 4), according to the principles of '12-Factor App Factor VIII (Concurrency)', how should 'scaling out via process model (horizontal scaling)' be implemented?",
+    "question_kr": "클라우드 네이티브 아키텍처(시나리오 4)에서 '12-Factor App Factor VIII (Concurrency)' 원칙에 따를 때 'scaling out via process model (horizontal scaling)'을(를) 어떻게 구현해야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Implement scaling out via process model (horizontal scaling) using declarative configurations decoupled from code",
+        "text_kr": "코드와 분리된 선언적 설정을 사용하여 scaling out via process model (horizontal scaling)을(를) 구현한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardcode all credentials directly into the application binary",
+        "text_kr": "모든 자격 증명을 애플리케이션 바이너리 내부에 직접 하드코딩한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely on manual SSH logins to modify server configurations in production",
+        "text_kr": "운영 환경에서 수동 SSH 접속을 통해 서버 설정을 직접 수정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deploy as a monolithic single-instance server that cannot be scaled",
+        "text_kr": "스케일링이 불가능한 단일 모놀리식 서버로 배포한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 클라우드 네이티브 12-Factor 및 CNCF 표준에서는 환경 간 독립성, 선언적 명세, 불변 인프라(Immutable Infrastructure)를 엄격히 준수합니다.",
+    "key_concept": "12-Factor App Factor VIII (Concurrency)"
+  },
+  {
+    "id": "kcna-d1-035",
+    "domain": "Domain 1",
+    "domain_name": "Cloud Native Architecture (16%)",
+    "sub_topic": "12factor_concurrency",
+    "question_en": "In Cloud Native Architecture (Scenario 5), according to the principles of '12-Factor App Factor VIII (Concurrency)', how should 'scaling out via process model (horizontal scaling)' be implemented?",
+    "question_kr": "클라우드 네이티브 아키텍처(시나리오 5)에서 '12-Factor App Factor VIII (Concurrency)' 원칙에 따를 때 'scaling out via process model (horizontal scaling)'을(를) 어떻게 구현해야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Implement scaling out via process model (horizontal scaling) using declarative configurations decoupled from code",
+        "text_kr": "코드와 분리된 선언적 설정을 사용하여 scaling out via process model (horizontal scaling)을(를) 구현한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardcode all credentials directly into the application binary",
+        "text_kr": "모든 자격 증명을 애플리케이션 바이너리 내부에 직접 하드코딩한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely on manual SSH logins to modify server configurations in production",
+        "text_kr": "운영 환경에서 수동 SSH 접속을 통해 서버 설정을 직접 수정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deploy as a monolithic single-instance server that cannot be scaled",
+        "text_kr": "스케일링이 불가능한 단일 모놀리식 서버로 배포한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 클라우드 네이티브 12-Factor 및 CNCF 표준에서는 환경 간 독립성, 선언적 명세, 불변 인프라(Immutable Infrastructure)를 엄격히 준수합니다.",
+    "key_concept": "12-Factor App Factor VIII (Concurrency)"
+  },
+  {
+    "id": "kcna-d1-036",
+    "domain": "Domain 1",
+    "domain_name": "Cloud Native Architecture (16%)",
+    "sub_topic": "cncf_definition",
+    "question_en": "In Cloud Native Architecture (Scenario 1), according to the principles of 'CNCF Cloud Native Definition', how should 'resilient, manageable, and observable systems using declarative APIs and automation' be implemented?",
+    "question_kr": "클라우드 네이티브 아키텍처(시나리오 1)에서 'CNCF Cloud Native Definition' 원칙에 따를 때 'resilient, manageable, and observable systems using declarative APIs and automation'을(를) 어떻게 구현해야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Implement resilient, manageable, and observable systems using declarative APIs and automation using declarative configurations decoupled from code",
+        "text_kr": "코드와 분리된 선언적 설정을 사용하여 resilient, manageable, and observable systems using declarative APIs and automation을(를) 구현한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardcode all credentials directly into the application binary",
+        "text_kr": "모든 자격 증명을 애플리케이션 바이너리 내부에 직접 하드코딩한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely on manual SSH logins to modify server configurations in production",
+        "text_kr": "운영 환경에서 수동 SSH 접속을 통해 서버 설정을 직접 수정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deploy as a monolithic single-instance server that cannot be scaled",
+        "text_kr": "스케일링이 불가능한 단일 모놀리식 서버로 배포한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 클라우드 네이티브 12-Factor 및 CNCF 표준에서는 환경 간 독립성, 선언적 명세, 불변 인프라(Immutable Infrastructure)를 엄격히 준수합니다.",
+    "key_concept": "CNCF Cloud Native Definition"
+  },
+  {
+    "id": "kcna-d1-037",
+    "domain": "Domain 1",
+    "domain_name": "Cloud Native Architecture (16%)",
+    "sub_topic": "cncf_definition",
+    "question_en": "In Cloud Native Architecture (Scenario 2), according to the principles of 'CNCF Cloud Native Definition', how should 'resilient, manageable, and observable systems using declarative APIs and automation' be implemented?",
+    "question_kr": "클라우드 네이티브 아키텍처(시나리오 2)에서 'CNCF Cloud Native Definition' 원칙에 따를 때 'resilient, manageable, and observable systems using declarative APIs and automation'을(를) 어떻게 구현해야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Implement resilient, manageable, and observable systems using declarative APIs and automation using declarative configurations decoupled from code",
+        "text_kr": "코드와 분리된 선언적 설정을 사용하여 resilient, manageable, and observable systems using declarative APIs and automation을(를) 구현한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardcode all credentials directly into the application binary",
+        "text_kr": "모든 자격 증명을 애플리케이션 바이너리 내부에 직접 하드코딩한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely on manual SSH logins to modify server configurations in production",
+        "text_kr": "운영 환경에서 수동 SSH 접속을 통해 서버 설정을 직접 수정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deploy as a monolithic single-instance server that cannot be scaled",
+        "text_kr": "스케일링이 불가능한 단일 모놀리식 서버로 배포한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 클라우드 네이티브 12-Factor 및 CNCF 표준에서는 환경 간 독립성, 선언적 명세, 불변 인프라(Immutable Infrastructure)를 엄격히 준수합니다.",
+    "key_concept": "CNCF Cloud Native Definition"
+  },
+  {
+    "id": "kcna-d1-038",
+    "domain": "Domain 1",
+    "domain_name": "Cloud Native Architecture (16%)",
+    "sub_topic": "cncf_definition",
+    "question_en": "In Cloud Native Architecture (Scenario 3), according to the principles of 'CNCF Cloud Native Definition', how should 'resilient, manageable, and observable systems using declarative APIs and automation' be implemented?",
+    "question_kr": "클라우드 네이티브 아키텍처(시나리오 3)에서 'CNCF Cloud Native Definition' 원칙에 따를 때 'resilient, manageable, and observable systems using declarative APIs and automation'을(를) 어떻게 구현해야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Implement resilient, manageable, and observable systems using declarative APIs and automation using declarative configurations decoupled from code",
+        "text_kr": "코드와 분리된 선언적 설정을 사용하여 resilient, manageable, and observable systems using declarative APIs and automation을(를) 구현한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardcode all credentials directly into the application binary",
+        "text_kr": "모든 자격 증명을 애플리케이션 바이너리 내부에 직접 하드코딩한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely on manual SSH logins to modify server configurations in production",
+        "text_kr": "운영 환경에서 수동 SSH 접속을 통해 서버 설정을 직접 수정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deploy as a monolithic single-instance server that cannot be scaled",
+        "text_kr": "스케일링이 불가능한 단일 모놀리식 서버로 배포한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 클라우드 네이티브 12-Factor 및 CNCF 표준에서는 환경 간 독립성, 선언적 명세, 불변 인프라(Immutable Infrastructure)를 엄격히 준수합니다.",
+    "key_concept": "CNCF Cloud Native Definition"
+  },
+  {
+    "id": "kcna-d1-039",
+    "domain": "Domain 1",
+    "domain_name": "Cloud Native Architecture (16%)",
+    "sub_topic": "cncf_definition",
+    "question_en": "In Cloud Native Architecture (Scenario 4), according to the principles of 'CNCF Cloud Native Definition', how should 'resilient, manageable, and observable systems using declarative APIs and automation' be implemented?",
+    "question_kr": "클라우드 네이티브 아키텍처(시나리오 4)에서 'CNCF Cloud Native Definition' 원칙에 따를 때 'resilient, manageable, and observable systems using declarative APIs and automation'을(를) 어떻게 구현해야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Implement resilient, manageable, and observable systems using declarative APIs and automation using declarative configurations decoupled from code",
+        "text_kr": "코드와 분리된 선언적 설정을 사용하여 resilient, manageable, and observable systems using declarative APIs and automation을(를) 구현한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardcode all credentials directly into the application binary",
+        "text_kr": "모든 자격 증명을 애플리케이션 바이너리 내부에 직접 하드코딩한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely on manual SSH logins to modify server configurations in production",
+        "text_kr": "운영 환경에서 수동 SSH 접속을 통해 서버 설정을 직접 수정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deploy as a monolithic single-instance server that cannot be scaled",
+        "text_kr": "스케일링이 불가능한 단일 모놀리식 서버로 배포한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 클라우드 네이티브 12-Factor 및 CNCF 표준에서는 환경 간 독립성, 선언적 명세, 불변 인프라(Immutable Infrastructure)를 엄격히 준수합니다.",
+    "key_concept": "CNCF Cloud Native Definition"
+  },
+  {
+    "id": "kcna-d1-040",
+    "domain": "Domain 1",
+    "domain_name": "Cloud Native Architecture (16%)",
+    "sub_topic": "cncf_definition",
+    "question_en": "In Cloud Native Architecture (Scenario 5), according to the principles of 'CNCF Cloud Native Definition', how should 'resilient, manageable, and observable systems using declarative APIs and automation' be implemented?",
+    "question_kr": "클라우드 네이티브 아키텍처(시나리오 5)에서 'CNCF Cloud Native Definition' 원칙에 따를 때 'resilient, manageable, and observable systems using declarative APIs and automation'을(를) 어떻게 구현해야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Implement resilient, manageable, and observable systems using declarative APIs and automation using declarative configurations decoupled from code",
+        "text_kr": "코드와 분리된 선언적 설정을 사용하여 resilient, manageable, and observable systems using declarative APIs and automation을(를) 구현한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardcode all credentials directly into the application binary",
+        "text_kr": "모든 자격 증명을 애플리케이션 바이너리 내부에 직접 하드코딩한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely on manual SSH logins to modify server configurations in production",
+        "text_kr": "운영 환경에서 수동 SSH 접속을 통해 서버 설정을 직접 수정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deploy as a monolithic single-instance server that cannot be scaled",
+        "text_kr": "스케일링이 불가능한 단일 모놀리식 서버로 배포한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 클라우드 네이티브 12-Factor 및 CNCF 표준에서는 환경 간 독립성, 선언적 명세, 불변 인프라(Immutable Infrastructure)를 엄격히 준수합니다.",
+    "key_concept": "CNCF Cloud Native Definition"
+  },
+  {
+    "id": "kcna-d1-041",
+    "domain": "Domain 1",
+    "domain_name": "Cloud Native Architecture (16%)",
+    "sub_topic": "immutable_infrastructure",
+    "question_en": "In Cloud Native Architecture (Scenario 1), according to the principles of 'Immutable Infrastructure', how should 'replacing servers/containers entirely rather than patching in-place' be implemented?",
+    "question_kr": "클라우드 네이티브 아키텍처(시나리오 1)에서 'Immutable Infrastructure' 원칙에 따를 때 'replacing servers/containers entirely rather than patching in-place'을(를) 어떻게 구현해야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Implement replacing servers/containers entirely rather than patching in-place using declarative configurations decoupled from code",
+        "text_kr": "코드와 분리된 선언적 설정을 사용하여 replacing servers/containers entirely rather than patching in-place을(를) 구현한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardcode all credentials directly into the application binary",
+        "text_kr": "모든 자격 증명을 애플리케이션 바이너리 내부에 직접 하드코딩한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely on manual SSH logins to modify server configurations in production",
+        "text_kr": "운영 환경에서 수동 SSH 접속을 통해 서버 설정을 직접 수정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deploy as a monolithic single-instance server that cannot be scaled",
+        "text_kr": "스케일링이 불가능한 단일 모놀리식 서버로 배포한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 클라우드 네이티브 12-Factor 및 CNCF 표준에서는 환경 간 독립성, 선언적 명세, 불변 인프라(Immutable Infrastructure)를 엄격히 준수합니다.",
+    "key_concept": "Immutable Infrastructure"
+  },
+  {
+    "id": "kcna-d1-042",
+    "domain": "Domain 1",
+    "domain_name": "Cloud Native Architecture (16%)",
+    "sub_topic": "immutable_infrastructure",
+    "question_en": "In Cloud Native Architecture (Scenario 2), according to the principles of 'Immutable Infrastructure', how should 'replacing servers/containers entirely rather than patching in-place' be implemented?",
+    "question_kr": "클라우드 네이티브 아키텍처(시나리오 2)에서 'Immutable Infrastructure' 원칙에 따를 때 'replacing servers/containers entirely rather than patching in-place'을(를) 어떻게 구현해야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Implement replacing servers/containers entirely rather than patching in-place using declarative configurations decoupled from code",
+        "text_kr": "코드와 분리된 선언적 설정을 사용하여 replacing servers/containers entirely rather than patching in-place을(를) 구현한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardcode all credentials directly into the application binary",
+        "text_kr": "모든 자격 증명을 애플리케이션 바이너리 내부에 직접 하드코딩한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely on manual SSH logins to modify server configurations in production",
+        "text_kr": "운영 환경에서 수동 SSH 접속을 통해 서버 설정을 직접 수정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deploy as a monolithic single-instance server that cannot be scaled",
+        "text_kr": "스케일링이 불가능한 단일 모놀리식 서버로 배포한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 클라우드 네이티브 12-Factor 및 CNCF 표준에서는 환경 간 독립성, 선언적 명세, 불변 인프라(Immutable Infrastructure)를 엄격히 준수합니다.",
+    "key_concept": "Immutable Infrastructure"
+  },
+  {
+    "id": "kcna-d1-043",
+    "domain": "Domain 1",
+    "domain_name": "Cloud Native Architecture (16%)",
+    "sub_topic": "immutable_infrastructure",
+    "question_en": "In Cloud Native Architecture (Scenario 3), according to the principles of 'Immutable Infrastructure', how should 'replacing servers/containers entirely rather than patching in-place' be implemented?",
+    "question_kr": "클라우드 네이티브 아키텍처(시나리오 3)에서 'Immutable Infrastructure' 원칙에 따를 때 'replacing servers/containers entirely rather than patching in-place'을(를) 어떻게 구현해야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Implement replacing servers/containers entirely rather than patching in-place using declarative configurations decoupled from code",
+        "text_kr": "코드와 분리된 선언적 설정을 사용하여 replacing servers/containers entirely rather than patching in-place을(를) 구현한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardcode all credentials directly into the application binary",
+        "text_kr": "모든 자격 증명을 애플리케이션 바이너리 내부에 직접 하드코딩한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely on manual SSH logins to modify server configurations in production",
+        "text_kr": "운영 환경에서 수동 SSH 접속을 통해 서버 설정을 직접 수정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deploy as a monolithic single-instance server that cannot be scaled",
+        "text_kr": "스케일링이 불가능한 단일 모놀리식 서버로 배포한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 클라우드 네이티브 12-Factor 및 CNCF 표준에서는 환경 간 독립성, 선언적 명세, 불변 인프라(Immutable Infrastructure)를 엄격히 준수합니다.",
+    "key_concept": "Immutable Infrastructure"
+  },
+  {
+    "id": "kcna-d1-044",
+    "domain": "Domain 1",
+    "domain_name": "Cloud Native Architecture (16%)",
+    "sub_topic": "immutable_infrastructure",
+    "question_en": "In Cloud Native Architecture (Scenario 4), according to the principles of 'Immutable Infrastructure', how should 'replacing servers/containers entirely rather than patching in-place' be implemented?",
+    "question_kr": "클라우드 네이티브 아키텍처(시나리오 4)에서 'Immutable Infrastructure' 원칙에 따를 때 'replacing servers/containers entirely rather than patching in-place'을(를) 어떻게 구현해야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Implement replacing servers/containers entirely rather than patching in-place using declarative configurations decoupled from code",
+        "text_kr": "코드와 분리된 선언적 설정을 사용하여 replacing servers/containers entirely rather than patching in-place을(를) 구현한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardcode all credentials directly into the application binary",
+        "text_kr": "모든 자격 증명을 애플리케이션 바이너리 내부에 직접 하드코딩한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely on manual SSH logins to modify server configurations in production",
+        "text_kr": "운영 환경에서 수동 SSH 접속을 통해 서버 설정을 직접 수정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deploy as a monolithic single-instance server that cannot be scaled",
+        "text_kr": "스케일링이 불가능한 단일 모놀리식 서버로 배포한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 클라우드 네이티브 12-Factor 및 CNCF 표준에서는 환경 간 독립성, 선언적 명세, 불변 인프라(Immutable Infrastructure)를 엄격히 준수합니다.",
+    "key_concept": "Immutable Infrastructure"
+  },
+  {
+    "id": "kcna-d1-045",
+    "domain": "Domain 1",
+    "domain_name": "Cloud Native Architecture (16%)",
+    "sub_topic": "immutable_infrastructure",
+    "question_en": "In Cloud Native Architecture (Scenario 5), according to the principles of 'Immutable Infrastructure', how should 'replacing servers/containers entirely rather than patching in-place' be implemented?",
+    "question_kr": "클라우드 네이티브 아키텍처(시나리오 5)에서 'Immutable Infrastructure' 원칙에 따를 때 'replacing servers/containers entirely rather than patching in-place'을(를) 어떻게 구현해야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Implement replacing servers/containers entirely rather than patching in-place using declarative configurations decoupled from code",
+        "text_kr": "코드와 분리된 선언적 설정을 사용하여 replacing servers/containers entirely rather than patching in-place을(를) 구현한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardcode all credentials directly into the application binary",
+        "text_kr": "모든 자격 증명을 애플리케이션 바이너리 내부에 직접 하드코딩한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely on manual SSH logins to modify server configurations in production",
+        "text_kr": "운영 환경에서 수동 SSH 접속을 통해 서버 설정을 직접 수정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deploy as a monolithic single-instance server that cannot be scaled",
+        "text_kr": "스케일링이 불가능한 단일 모놀리식 서버로 배포한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 클라우드 네이티브 12-Factor 및 CNCF 표준에서는 환경 간 독립성, 선언적 명세, 불변 인프라(Immutable Infrastructure)를 엄격히 준수합니다.",
+    "key_concept": "Immutable Infrastructure"
+  },
+  {
+    "id": "kcna-d1-046",
+    "domain": "Domain 1",
+    "domain_name": "Cloud Native Architecture (16%)",
+    "sub_topic": "serverless_knative",
+    "question_en": "In Cloud Native Architecture (Scenario 1), according to the principles of 'Serverless & Knative Architecture', how should 'event-driven architecture with scale-to-zero capability' be implemented?",
+    "question_kr": "클라우드 네이티브 아키텍처(시나리오 1)에서 'Serverless & Knative Architecture' 원칙에 따를 때 'event-driven architecture with scale-to-zero capability'을(를) 어떻게 구현해야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Implement event-driven architecture with scale-to-zero capability using declarative configurations decoupled from code",
+        "text_kr": "코드와 분리된 선언적 설정을 사용하여 event-driven architecture with scale-to-zero capability을(를) 구현한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardcode all credentials directly into the application binary",
+        "text_kr": "모든 자격 증명을 애플리케이션 바이너리 내부에 직접 하드코딩한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely on manual SSH logins to modify server configurations in production",
+        "text_kr": "운영 환경에서 수동 SSH 접속을 통해 서버 설정을 직접 수정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deploy as a monolithic single-instance server that cannot be scaled",
+        "text_kr": "스케일링이 불가능한 단일 모놀리식 서버로 배포한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 클라우드 네이티브 12-Factor 및 CNCF 표준에서는 환경 간 독립성, 선언적 명세, 불변 인프라(Immutable Infrastructure)를 엄격히 준수합니다.",
+    "key_concept": "Serverless & Knative Architecture"
+  },
+  {
+    "id": "kcna-d1-047",
+    "domain": "Domain 1",
+    "domain_name": "Cloud Native Architecture (16%)",
+    "sub_topic": "serverless_knative",
+    "question_en": "In Cloud Native Architecture (Scenario 2), according to the principles of 'Serverless & Knative Architecture', how should 'event-driven architecture with scale-to-zero capability' be implemented?",
+    "question_kr": "클라우드 네이티브 아키텍처(시나리오 2)에서 'Serverless & Knative Architecture' 원칙에 따를 때 'event-driven architecture with scale-to-zero capability'을(를) 어떻게 구현해야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Implement event-driven architecture with scale-to-zero capability using declarative configurations decoupled from code",
+        "text_kr": "코드와 분리된 선언적 설정을 사용하여 event-driven architecture with scale-to-zero capability을(를) 구현한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardcode all credentials directly into the application binary",
+        "text_kr": "모든 자격 증명을 애플리케이션 바이너리 내부에 직접 하드코딩한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely on manual SSH logins to modify server configurations in production",
+        "text_kr": "운영 환경에서 수동 SSH 접속을 통해 서버 설정을 직접 수정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deploy as a monolithic single-instance server that cannot be scaled",
+        "text_kr": "스케일링이 불가능한 단일 모놀리식 서버로 배포한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 클라우드 네이티브 12-Factor 및 CNCF 표준에서는 환경 간 독립성, 선언적 명세, 불변 인프라(Immutable Infrastructure)를 엄격히 준수합니다.",
+    "key_concept": "Serverless & Knative Architecture"
+  },
+  {
+    "id": "kcna-d1-048",
+    "domain": "Domain 1",
+    "domain_name": "Cloud Native Architecture (16%)",
+    "sub_topic": "serverless_knative",
+    "question_en": "In Cloud Native Architecture (Scenario 3), according to the principles of 'Serverless & Knative Architecture', how should 'event-driven architecture with scale-to-zero capability' be implemented?",
+    "question_kr": "클라우드 네이티브 아키텍처(시나리오 3)에서 'Serverless & Knative Architecture' 원칙에 따를 때 'event-driven architecture with scale-to-zero capability'을(를) 어떻게 구현해야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Implement event-driven architecture with scale-to-zero capability using declarative configurations decoupled from code",
+        "text_kr": "코드와 분리된 선언적 설정을 사용하여 event-driven architecture with scale-to-zero capability을(를) 구현한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardcode all credentials directly into the application binary",
+        "text_kr": "모든 자격 증명을 애플리케이션 바이너리 내부에 직접 하드코딩한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely on manual SSH logins to modify server configurations in production",
+        "text_kr": "운영 환경에서 수동 SSH 접속을 통해 서버 설정을 직접 수정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deploy as a monolithic single-instance server that cannot be scaled",
+        "text_kr": "스케일링이 불가능한 단일 모놀리식 서버로 배포한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 클라우드 네이티브 12-Factor 및 CNCF 표준에서는 환경 간 독립성, 선언적 명세, 불변 인프라(Immutable Infrastructure)를 엄격히 준수합니다.",
+    "key_concept": "Serverless & Knative Architecture"
+  },
+  {
+    "id": "kcna-d1-049",
+    "domain": "Domain 1",
+    "domain_name": "Cloud Native Architecture (16%)",
+    "sub_topic": "serverless_knative",
+    "question_en": "In Cloud Native Architecture (Scenario 4), according to the principles of 'Serverless & Knative Architecture', how should 'event-driven architecture with scale-to-zero capability' be implemented?",
+    "question_kr": "클라우드 네이티브 아키텍처(시나리오 4)에서 'Serverless & Knative Architecture' 원칙에 따를 때 'event-driven architecture with scale-to-zero capability'을(를) 어떻게 구현해야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Implement event-driven architecture with scale-to-zero capability using declarative configurations decoupled from code",
+        "text_kr": "코드와 분리된 선언적 설정을 사용하여 event-driven architecture with scale-to-zero capability을(를) 구현한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardcode all credentials directly into the application binary",
+        "text_kr": "모든 자격 증명을 애플리케이션 바이너리 내부에 직접 하드코딩한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely on manual SSH logins to modify server configurations in production",
+        "text_kr": "운영 환경에서 수동 SSH 접속을 통해 서버 설정을 직접 수정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deploy as a monolithic single-instance server that cannot be scaled",
+        "text_kr": "스케일링이 불가능한 단일 모놀리식 서버로 배포한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 클라우드 네이티브 12-Factor 및 CNCF 표준에서는 환경 간 독립성, 선언적 명세, 불변 인프라(Immutable Infrastructure)를 엄격히 준수합니다.",
+    "key_concept": "Serverless & Knative Architecture"
+  },
+  {
+    "id": "kcna-d1-050",
+    "domain": "Domain 1",
+    "domain_name": "Cloud Native Architecture (16%)",
+    "sub_topic": "serverless_knative",
+    "question_en": "In Cloud Native Architecture (Scenario 5), according to the principles of 'Serverless & Knative Architecture', how should 'event-driven architecture with scale-to-zero capability' be implemented?",
+    "question_kr": "클라우드 네이티브 아키텍처(시나리오 5)에서 'Serverless & Knative Architecture' 원칙에 따를 때 'event-driven architecture with scale-to-zero capability'을(를) 어떻게 구현해야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Implement event-driven architecture with scale-to-zero capability using declarative configurations decoupled from code",
+        "text_kr": "코드와 분리된 선언적 설정을 사용하여 event-driven architecture with scale-to-zero capability을(를) 구현한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardcode all credentials directly into the application binary",
+        "text_kr": "모든 자격 증명을 애플리케이션 바이너리 내부에 직접 하드코딩한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely on manual SSH logins to modify server configurations in production",
+        "text_kr": "운영 환경에서 수동 SSH 접속을 통해 서버 설정을 직접 수정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deploy as a monolithic single-instance server that cannot be scaled",
+        "text_kr": "스케일링이 불가능한 단일 모놀리식 서버로 배포한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 클라우드 네이티브 12-Factor 및 CNCF 표준에서는 환경 간 독립성, 선언적 명세, 불변 인프라(Immutable Infrastructure)를 엄격히 준수합니다.",
+    "key_concept": "Serverless & Knative Architecture"
+  }
+]

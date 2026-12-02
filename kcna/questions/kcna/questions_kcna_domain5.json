@@ -1,0 +1,992 @@
+[
+  {
+    "id": "kcna-d5-001",
+    "domain": "Domain 5",
+    "domain_name": "Application Delivery (8%)",
+    "sub_topic": "gitops_single_source",
+    "question_en": "In Application Delivery & GitOps (Scenario 1), what is the primary role of 'GitOps Single Source of Truth'?",
+    "question_kr": "애플리케이션 배포 및 GitOps(시나리오 1)에서 'GitOps Single Source of Truth'의 핵심 역할은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It ensures Git repository holds the entire declarative desired state of the system",
+        "text_kr": "Git repository holds the entire declarative desired state of the system을(를) 보장한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It bypasses version control and applies changes via manual SSH",
+        "text_kr": "버전 관리를 건너뛰고 수동 SSH 접속을 통해 변경 사항을 적용한다"
+      },
+      {
+        "key": "C",
+        "text_en": "It compiles Java source code directly inside the production Linux kernel",
+        "text_kr": "운영 리눅스 커널 내부에서 Java 코드를 직접 컴파일한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It deletes all Git commit history after every deployment",
+        "text_kr": "배포가 완료될 때마다 모든 Git 커밋 히스토리를 강제 삭제한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• GitOps 및 최신 애플리케이션 배포 파이프라인에서 GitOps Single Source of Truth은(는) Git repository holds the entire declarative desired state of the system 핵심 원칙을 실현합니다.",
+    "key_concept": "GitOps Single Source of Truth"
+  },
+  {
+    "id": "kcna-d5-002",
+    "domain": "Domain 5",
+    "domain_name": "Application Delivery (8%)",
+    "sub_topic": "gitops_single_source",
+    "question_en": "In Application Delivery & GitOps (Scenario 2), what is the primary role of 'GitOps Single Source of Truth'?",
+    "question_kr": "애플리케이션 배포 및 GitOps(시나리오 2)에서 'GitOps Single Source of Truth'의 핵심 역할은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It ensures Git repository holds the entire declarative desired state of the system",
+        "text_kr": "Git repository holds the entire declarative desired state of the system을(를) 보장한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It bypasses version control and applies changes via manual SSH",
+        "text_kr": "버전 관리를 건너뛰고 수동 SSH 접속을 통해 변경 사항을 적용한다"
+      },
+      {
+        "key": "C",
+        "text_en": "It compiles Java source code directly inside the production Linux kernel",
+        "text_kr": "운영 리눅스 커널 내부에서 Java 코드를 직접 컴파일한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It deletes all Git commit history after every deployment",
+        "text_kr": "배포가 완료될 때마다 모든 Git 커밋 히스토리를 강제 삭제한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• GitOps 및 최신 애플리케이션 배포 파이프라인에서 GitOps Single Source of Truth은(는) Git repository holds the entire declarative desired state of the system 핵심 원칙을 실현합니다.",
+    "key_concept": "GitOps Single Source of Truth"
+  },
+  {
+    "id": "kcna-d5-003",
+    "domain": "Domain 5",
+    "domain_name": "Application Delivery (8%)",
+    "sub_topic": "gitops_single_source",
+    "question_en": "In Application Delivery & GitOps (Scenario 3), what is the primary role of 'GitOps Single Source of Truth'?",
+    "question_kr": "애플리케이션 배포 및 GitOps(시나리오 3)에서 'GitOps Single Source of Truth'의 핵심 역할은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It ensures Git repository holds the entire declarative desired state of the system",
+        "text_kr": "Git repository holds the entire declarative desired state of the system을(를) 보장한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It bypasses version control and applies changes via manual SSH",
+        "text_kr": "버전 관리를 건너뛰고 수동 SSH 접속을 통해 변경 사항을 적용한다"
+      },
+      {
+        "key": "C",
+        "text_en": "It compiles Java source code directly inside the production Linux kernel",
+        "text_kr": "운영 리눅스 커널 내부에서 Java 코드를 직접 컴파일한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It deletes all Git commit history after every deployment",
+        "text_kr": "배포가 완료될 때마다 모든 Git 커밋 히스토리를 강제 삭제한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• GitOps 및 최신 애플리케이션 배포 파이프라인에서 GitOps Single Source of Truth은(는) Git repository holds the entire declarative desired state of the system 핵심 원칙을 실현합니다.",
+    "key_concept": "GitOps Single Source of Truth"
+  },
+  {
+    "id": "kcna-d5-004",
+    "domain": "Domain 5",
+    "domain_name": "Application Delivery (8%)",
+    "sub_topic": "gitops_single_source",
+    "question_en": "In Application Delivery & GitOps (Scenario 4), what is the primary role of 'GitOps Single Source of Truth'?",
+    "question_kr": "애플리케이션 배포 및 GitOps(시나리오 4)에서 'GitOps Single Source of Truth'의 핵심 역할은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It ensures Git repository holds the entire declarative desired state of the system",
+        "text_kr": "Git repository holds the entire declarative desired state of the system을(를) 보장한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It bypasses version control and applies changes via manual SSH",
+        "text_kr": "버전 관리를 건너뛰고 수동 SSH 접속을 통해 변경 사항을 적용한다"
+      },
+      {
+        "key": "C",
+        "text_en": "It compiles Java source code directly inside the production Linux kernel",
+        "text_kr": "운영 리눅스 커널 내부에서 Java 코드를 직접 컴파일한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It deletes all Git commit history after every deployment",
+        "text_kr": "배포가 완료될 때마다 모든 Git 커밋 히스토리를 강제 삭제한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• GitOps 및 최신 애플리케이션 배포 파이프라인에서 GitOps Single Source of Truth은(는) Git repository holds the entire declarative desired state of the system 핵심 원칙을 실현합니다.",
+    "key_concept": "GitOps Single Source of Truth"
+  },
+  {
+    "id": "kcna-d5-005",
+    "domain": "Domain 5",
+    "domain_name": "Application Delivery (8%)",
+    "sub_topic": "gitops_single_source",
+    "question_en": "In Application Delivery & GitOps (Scenario 5), what is the primary role of 'GitOps Single Source of Truth'?",
+    "question_kr": "애플리케이션 배포 및 GitOps(시나리오 5)에서 'GitOps Single Source of Truth'의 핵심 역할은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It ensures Git repository holds the entire declarative desired state of the system",
+        "text_kr": "Git repository holds the entire declarative desired state of the system을(를) 보장한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It bypasses version control and applies changes via manual SSH",
+        "text_kr": "버전 관리를 건너뛰고 수동 SSH 접속을 통해 변경 사항을 적용한다"
+      },
+      {
+        "key": "C",
+        "text_en": "It compiles Java source code directly inside the production Linux kernel",
+        "text_kr": "운영 리눅스 커널 내부에서 Java 코드를 직접 컴파일한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It deletes all Git commit history after every deployment",
+        "text_kr": "배포가 완료될 때마다 모든 Git 커밋 히스토리를 강제 삭제한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• GitOps 및 최신 애플리케이션 배포 파이프라인에서 GitOps Single Source of Truth은(는) Git repository holds the entire declarative desired state of the system 핵심 원칙을 실현합니다.",
+    "key_concept": "GitOps Single Source of Truth"
+  },
+  {
+    "id": "kcna-d5-006",
+    "domain": "Domain 5",
+    "domain_name": "Application Delivery (8%)",
+    "sub_topic": "argocd_and_flux",
+    "question_en": "In Application Delivery & GitOps (Scenario 1), what is the primary role of 'Argo CD & Flux GitOps Tools'?",
+    "question_kr": "애플리케이션 배포 및 GitOps(시나리오 1)에서 'Argo CD & Flux GitOps Tools'의 핵심 역할은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It ensures declarative continuous delivery tools reconciling cluster state with Git commits",
+        "text_kr": "declarative continuous delivery tools reconciling cluster state with Git commits을(를) 보장한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It bypasses version control and applies changes via manual SSH",
+        "text_kr": "버전 관리를 건너뛰고 수동 SSH 접속을 통해 변경 사항을 적용한다"
+      },
+      {
+        "key": "C",
+        "text_en": "It compiles Java source code directly inside the production Linux kernel",
+        "text_kr": "운영 리눅스 커널 내부에서 Java 코드를 직접 컴파일한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It deletes all Git commit history after every deployment",
+        "text_kr": "배포가 완료될 때마다 모든 Git 커밋 히스토리를 강제 삭제한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• GitOps 및 최신 애플리케이션 배포 파이프라인에서 Argo CD & Flux GitOps Tools은(는) declarative continuous delivery tools reconciling cluster state with Git commits 핵심 원칙을 실현합니다.",
+    "key_concept": "Argo CD & Flux GitOps Tools"
+  },
+  {
+    "id": "kcna-d5-007",
+    "domain": "Domain 5",
+    "domain_name": "Application Delivery (8%)",
+    "sub_topic": "argocd_and_flux",
+    "question_en": "In Application Delivery & GitOps (Scenario 2), what is the primary role of 'Argo CD & Flux GitOps Tools'?",
+    "question_kr": "애플리케이션 배포 및 GitOps(시나리오 2)에서 'Argo CD & Flux GitOps Tools'의 핵심 역할은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It ensures declarative continuous delivery tools reconciling cluster state with Git commits",
+        "text_kr": "declarative continuous delivery tools reconciling cluster state with Git commits을(를) 보장한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It bypasses version control and applies changes via manual SSH",
+        "text_kr": "버전 관리를 건너뛰고 수동 SSH 접속을 통해 변경 사항을 적용한다"
+      },
+      {
+        "key": "C",
+        "text_en": "It compiles Java source code directly inside the production Linux kernel",
+        "text_kr": "운영 리눅스 커널 내부에서 Java 코드를 직접 컴파일한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It deletes all Git commit history after every deployment",
+        "text_kr": "배포가 완료될 때마다 모든 Git 커밋 히스토리를 강제 삭제한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• GitOps 및 최신 애플리케이션 배포 파이프라인에서 Argo CD & Flux GitOps Tools은(는) declarative continuous delivery tools reconciling cluster state with Git commits 핵심 원칙을 실현합니다.",
+    "key_concept": "Argo CD & Flux GitOps Tools"
+  },
+  {
+    "id": "kcna-d5-008",
+    "domain": "Domain 5",
+    "domain_name": "Application Delivery (8%)",
+    "sub_topic": "argocd_and_flux",
+    "question_en": "In Application Delivery & GitOps (Scenario 3), what is the primary role of 'Argo CD & Flux GitOps Tools'?",
+    "question_kr": "애플리케이션 배포 및 GitOps(시나리오 3)에서 'Argo CD & Flux GitOps Tools'의 핵심 역할은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It ensures declarative continuous delivery tools reconciling cluster state with Git commits",
+        "text_kr": "declarative continuous delivery tools reconciling cluster state with Git commits을(를) 보장한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It bypasses version control and applies changes via manual SSH",
+        "text_kr": "버전 관리를 건너뛰고 수동 SSH 접속을 통해 변경 사항을 적용한다"
+      },
+      {
+        "key": "C",
+        "text_en": "It compiles Java source code directly inside the production Linux kernel",
+        "text_kr": "운영 리눅스 커널 내부에서 Java 코드를 직접 컴파일한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It deletes all Git commit history after every deployment",
+        "text_kr": "배포가 완료될 때마다 모든 Git 커밋 히스토리를 강제 삭제한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• GitOps 및 최신 애플리케이션 배포 파이프라인에서 Argo CD & Flux GitOps Tools은(는) declarative continuous delivery tools reconciling cluster state with Git commits 핵심 원칙을 실현합니다.",
+    "key_concept": "Argo CD & Flux GitOps Tools"
+  },
+  {
+    "id": "kcna-d5-009",
+    "domain": "Domain 5",
+    "domain_name": "Application Delivery (8%)",
+    "sub_topic": "argocd_and_flux",
+    "question_en": "In Application Delivery & GitOps (Scenario 4), what is the primary role of 'Argo CD & Flux GitOps Tools'?",
+    "question_kr": "애플리케이션 배포 및 GitOps(시나리오 4)에서 'Argo CD & Flux GitOps Tools'의 핵심 역할은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It ensures declarative continuous delivery tools reconciling cluster state with Git commits",
+        "text_kr": "declarative continuous delivery tools reconciling cluster state with Git commits을(를) 보장한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It bypasses version control and applies changes via manual SSH",
+        "text_kr": "버전 관리를 건너뛰고 수동 SSH 접속을 통해 변경 사항을 적용한다"
+      },
+      {
+        "key": "C",
+        "text_en": "It compiles Java source code directly inside the production Linux kernel",
+        "text_kr": "운영 리눅스 커널 내부에서 Java 코드를 직접 컴파일한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It deletes all Git commit history after every deployment",
+        "text_kr": "배포가 완료될 때마다 모든 Git 커밋 히스토리를 강제 삭제한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• GitOps 및 최신 애플리케이션 배포 파이프라인에서 Argo CD & Flux GitOps Tools은(는) declarative continuous delivery tools reconciling cluster state with Git commits 핵심 원칙을 실현합니다.",
+    "key_concept": "Argo CD & Flux GitOps Tools"
+  },
+  {
+    "id": "kcna-d5-010",
+    "domain": "Domain 5",
+    "domain_name": "Application Delivery (8%)",
+    "sub_topic": "argocd_and_flux",
+    "question_en": "In Application Delivery & GitOps (Scenario 5), what is the primary role of 'Argo CD & Flux GitOps Tools'?",
+    "question_kr": "애플리케이션 배포 및 GitOps(시나리오 5)에서 'Argo CD & Flux GitOps Tools'의 핵심 역할은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It ensures declarative continuous delivery tools reconciling cluster state with Git commits",
+        "text_kr": "declarative continuous delivery tools reconciling cluster state with Git commits을(를) 보장한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It bypasses version control and applies changes via manual SSH",
+        "text_kr": "버전 관리를 건너뛰고 수동 SSH 접속을 통해 변경 사항을 적용한다"
+      },
+      {
+        "key": "C",
+        "text_en": "It compiles Java source code directly inside the production Linux kernel",
+        "text_kr": "운영 리눅스 커널 내부에서 Java 코드를 직접 컴파일한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It deletes all Git commit history after every deployment",
+        "text_kr": "배포가 완료될 때마다 모든 Git 커밋 히스토리를 강제 삭제한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• GitOps 및 최신 애플리케이션 배포 파이프라인에서 Argo CD & Flux GitOps Tools은(는) declarative continuous delivery tools reconciling cluster state with Git commits 핵심 원칙을 실현합니다.",
+    "key_concept": "Argo CD & Flux GitOps Tools"
+  },
+  {
+    "id": "kcna-d5-011",
+    "domain": "Domain 5",
+    "domain_name": "Application Delivery (8%)",
+    "sub_topic": "helm_chart_structure",
+    "question_en": "In Application Delivery & GitOps (Scenario 1), what is the primary role of 'Helm Package Manager'?",
+    "question_kr": "애플리케이션 배포 및 GitOps(시나리오 1)에서 'Helm Package Manager'의 핵심 역할은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It ensures packages Kubernetes manifests using Chart.yaml, values.yaml, and templates/",
+        "text_kr": "packages Kubernetes manifests using Chart.yaml, values.yaml, and templates/을(를) 보장한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It bypasses version control and applies changes via manual SSH",
+        "text_kr": "버전 관리를 건너뛰고 수동 SSH 접속을 통해 변경 사항을 적용한다"
+      },
+      {
+        "key": "C",
+        "text_en": "It compiles Java source code directly inside the production Linux kernel",
+        "text_kr": "운영 리눅스 커널 내부에서 Java 코드를 직접 컴파일한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It deletes all Git commit history after every deployment",
+        "text_kr": "배포가 완료될 때마다 모든 Git 커밋 히스토리를 강제 삭제한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• GitOps 및 최신 애플리케이션 배포 파이프라인에서 Helm Package Manager은(는) packages Kubernetes manifests using Chart.yaml, values.yaml, and templates/ 핵심 원칙을 실현합니다.",
+    "key_concept": "Helm Package Manager"
+  },
+  {
+    "id": "kcna-d5-012",
+    "domain": "Domain 5",
+    "domain_name": "Application Delivery (8%)",
+    "sub_topic": "helm_chart_structure",
+    "question_en": "In Application Delivery & GitOps (Scenario 2), what is the primary role of 'Helm Package Manager'?",
+    "question_kr": "애플리케이션 배포 및 GitOps(시나리오 2)에서 'Helm Package Manager'의 핵심 역할은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It ensures packages Kubernetes manifests using Chart.yaml, values.yaml, and templates/",
+        "text_kr": "packages Kubernetes manifests using Chart.yaml, values.yaml, and templates/을(를) 보장한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It bypasses version control and applies changes via manual SSH",
+        "text_kr": "버전 관리를 건너뛰고 수동 SSH 접속을 통해 변경 사항을 적용한다"
+      },
+      {
+        "key": "C",
+        "text_en": "It compiles Java source code directly inside the production Linux kernel",
+        "text_kr": "운영 리눅스 커널 내부에서 Java 코드를 직접 컴파일한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It deletes all Git commit history after every deployment",
+        "text_kr": "배포가 완료될 때마다 모든 Git 커밋 히스토리를 강제 삭제한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• GitOps 및 최신 애플리케이션 배포 파이프라인에서 Helm Package Manager은(는) packages Kubernetes manifests using Chart.yaml, values.yaml, and templates/ 핵심 원칙을 실현합니다.",
+    "key_concept": "Helm Package Manager"
+  },
+  {
+    "id": "kcna-d5-013",
+    "domain": "Domain 5",
+    "domain_name": "Application Delivery (8%)",
+    "sub_topic": "helm_chart_structure",
+    "question_en": "In Application Delivery & GitOps (Scenario 3), what is the primary role of 'Helm Package Manager'?",
+    "question_kr": "애플리케이션 배포 및 GitOps(시나리오 3)에서 'Helm Package Manager'의 핵심 역할은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It ensures packages Kubernetes manifests using Chart.yaml, values.yaml, and templates/",
+        "text_kr": "packages Kubernetes manifests using Chart.yaml, values.yaml, and templates/을(를) 보장한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It bypasses version control and applies changes via manual SSH",
+        "text_kr": "버전 관리를 건너뛰고 수동 SSH 접속을 통해 변경 사항을 적용한다"
+      },
+      {
+        "key": "C",
+        "text_en": "It compiles Java source code directly inside the production Linux kernel",
+        "text_kr": "운영 리눅스 커널 내부에서 Java 코드를 직접 컴파일한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It deletes all Git commit history after every deployment",
+        "text_kr": "배포가 완료될 때마다 모든 Git 커밋 히스토리를 강제 삭제한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• GitOps 및 최신 애플리케이션 배포 파이프라인에서 Helm Package Manager은(는) packages Kubernetes manifests using Chart.yaml, values.yaml, and templates/ 핵심 원칙을 실현합니다.",
+    "key_concept": "Helm Package Manager"
+  },
+  {
+    "id": "kcna-d5-014",
+    "domain": "Domain 5",
+    "domain_name": "Application Delivery (8%)",
+    "sub_topic": "helm_chart_structure",
+    "question_en": "In Application Delivery & GitOps (Scenario 4), what is the primary role of 'Helm Package Manager'?",
+    "question_kr": "애플리케이션 배포 및 GitOps(시나리오 4)에서 'Helm Package Manager'의 핵심 역할은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It ensures packages Kubernetes manifests using Chart.yaml, values.yaml, and templates/",
+        "text_kr": "packages Kubernetes manifests using Chart.yaml, values.yaml, and templates/을(를) 보장한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It bypasses version control and applies changes via manual SSH",
+        "text_kr": "버전 관리를 건너뛰고 수동 SSH 접속을 통해 변경 사항을 적용한다"
+      },
+      {
+        "key": "C",
+        "text_en": "It compiles Java source code directly inside the production Linux kernel",
+        "text_kr": "운영 리눅스 커널 내부에서 Java 코드를 직접 컴파일한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It deletes all Git commit history after every deployment",
+        "text_kr": "배포가 완료될 때마다 모든 Git 커밋 히스토리를 강제 삭제한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• GitOps 및 최신 애플리케이션 배포 파이프라인에서 Helm Package Manager은(는) packages Kubernetes manifests using Chart.yaml, values.yaml, and templates/ 핵심 원칙을 실현합니다.",
+    "key_concept": "Helm Package Manager"
+  },
+  {
+    "id": "kcna-d5-015",
+    "domain": "Domain 5",
+    "domain_name": "Application Delivery (8%)",
+    "sub_topic": "helm_chart_structure",
+    "question_en": "In Application Delivery & GitOps (Scenario 5), what is the primary role of 'Helm Package Manager'?",
+    "question_kr": "애플리케이션 배포 및 GitOps(시나리오 5)에서 'Helm Package Manager'의 핵심 역할은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It ensures packages Kubernetes manifests using Chart.yaml, values.yaml, and templates/",
+        "text_kr": "packages Kubernetes manifests using Chart.yaml, values.yaml, and templates/을(를) 보장한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It bypasses version control and applies changes via manual SSH",
+        "text_kr": "버전 관리를 건너뛰고 수동 SSH 접속을 통해 변경 사항을 적용한다"
+      },
+      {
+        "key": "C",
+        "text_en": "It compiles Java source code directly inside the production Linux kernel",
+        "text_kr": "운영 리눅스 커널 내부에서 Java 코드를 직접 컴파일한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It deletes all Git commit history after every deployment",
+        "text_kr": "배포가 완료될 때마다 모든 Git 커밋 히스토리를 강제 삭제한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• GitOps 및 최신 애플리케이션 배포 파이프라인에서 Helm Package Manager은(는) packages Kubernetes manifests using Chart.yaml, values.yaml, and templates/ 핵심 원칙을 실현합니다.",
+    "key_concept": "Helm Package Manager"
+  },
+  {
+    "id": "kcna-d5-016",
+    "domain": "Domain 5",
+    "domain_name": "Application Delivery (8%)",
+    "sub_topic": "harbor_registry",
+    "question_en": "In Application Delivery & GitOps (Scenario 1), what is the primary role of 'Harbor Container Registry'?",
+    "question_kr": "애플리케이션 배포 및 GitOps(시나리오 1)에서 'Harbor Container Registry'의 핵심 역할은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It ensures CNCF graduated enterprise registry providing RBAC, image replication, and vulnerability scans",
+        "text_kr": "CNCF graduated enterprise registry providing RBAC, image replication, and vulnerability scans을(를) 보장한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It bypasses version control and applies changes via manual SSH",
+        "text_kr": "버전 관리를 건너뛰고 수동 SSH 접속을 통해 변경 사항을 적용한다"
+      },
+      {
+        "key": "C",
+        "text_en": "It compiles Java source code directly inside the production Linux kernel",
+        "text_kr": "운영 리눅스 커널 내부에서 Java 코드를 직접 컴파일한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It deletes all Git commit history after every deployment",
+        "text_kr": "배포가 완료될 때마다 모든 Git 커밋 히스토리를 강제 삭제한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• GitOps 및 최신 애플리케이션 배포 파이프라인에서 Harbor Container Registry은(는) CNCF graduated enterprise registry providing RBAC, image replication, and vulnerability scans 핵심 원칙을 실현합니다.",
+    "key_concept": "Harbor Container Registry"
+  },
+  {
+    "id": "kcna-d5-017",
+    "domain": "Domain 5",
+    "domain_name": "Application Delivery (8%)",
+    "sub_topic": "harbor_registry",
+    "question_en": "In Application Delivery & GitOps (Scenario 2), what is the primary role of 'Harbor Container Registry'?",
+    "question_kr": "애플리케이션 배포 및 GitOps(시나리오 2)에서 'Harbor Container Registry'의 핵심 역할은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It ensures CNCF graduated enterprise registry providing RBAC, image replication, and vulnerability scans",
+        "text_kr": "CNCF graduated enterprise registry providing RBAC, image replication, and vulnerability scans을(를) 보장한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It bypasses version control and applies changes via manual SSH",
+        "text_kr": "버전 관리를 건너뛰고 수동 SSH 접속을 통해 변경 사항을 적용한다"
+      },
+      {
+        "key": "C",
+        "text_en": "It compiles Java source code directly inside the production Linux kernel",
+        "text_kr": "운영 리눅스 커널 내부에서 Java 코드를 직접 컴파일한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It deletes all Git commit history after every deployment",
+        "text_kr": "배포가 완료될 때마다 모든 Git 커밋 히스토리를 강제 삭제한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• GitOps 및 최신 애플리케이션 배포 파이프라인에서 Harbor Container Registry은(는) CNCF graduated enterprise registry providing RBAC, image replication, and vulnerability scans 핵심 원칙을 실현합니다.",
+    "key_concept": "Harbor Container Registry"
+  },
+  {
+    "id": "kcna-d5-018",
+    "domain": "Domain 5",
+    "domain_name": "Application Delivery (8%)",
+    "sub_topic": "harbor_registry",
+    "question_en": "In Application Delivery & GitOps (Scenario 3), what is the primary role of 'Harbor Container Registry'?",
+    "question_kr": "애플리케이션 배포 및 GitOps(시나리오 3)에서 'Harbor Container Registry'의 핵심 역할은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It ensures CNCF graduated enterprise registry providing RBAC, image replication, and vulnerability scans",
+        "text_kr": "CNCF graduated enterprise registry providing RBAC, image replication, and vulnerability scans을(를) 보장한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It bypasses version control and applies changes via manual SSH",
+        "text_kr": "버전 관리를 건너뛰고 수동 SSH 접속을 통해 변경 사항을 적용한다"
+      },
+      {
+        "key": "C",
+        "text_en": "It compiles Java source code directly inside the production Linux kernel",
+        "text_kr": "운영 리눅스 커널 내부에서 Java 코드를 직접 컴파일한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It deletes all Git commit history after every deployment",
+        "text_kr": "배포가 완료될 때마다 모든 Git 커밋 히스토리를 강제 삭제한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• GitOps 및 최신 애플리케이션 배포 파이프라인에서 Harbor Container Registry은(는) CNCF graduated enterprise registry providing RBAC, image replication, and vulnerability scans 핵심 원칙을 실현합니다.",
+    "key_concept": "Harbor Container Registry"
+  },
+  {
+    "id": "kcna-d5-019",
+    "domain": "Domain 5",
+    "domain_name": "Application Delivery (8%)",
+    "sub_topic": "harbor_registry",
+    "question_en": "In Application Delivery & GitOps (Scenario 4), what is the primary role of 'Harbor Container Registry'?",
+    "question_kr": "애플리케이션 배포 및 GitOps(시나리오 4)에서 'Harbor Container Registry'의 핵심 역할은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It ensures CNCF graduated enterprise registry providing RBAC, image replication, and vulnerability scans",
+        "text_kr": "CNCF graduated enterprise registry providing RBAC, image replication, and vulnerability scans을(를) 보장한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It bypasses version control and applies changes via manual SSH",
+        "text_kr": "버전 관리를 건너뛰고 수동 SSH 접속을 통해 변경 사항을 적용한다"
+      },
+      {
+        "key": "C",
+        "text_en": "It compiles Java source code directly inside the production Linux kernel",
+        "text_kr": "운영 리눅스 커널 내부에서 Java 코드를 직접 컴파일한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It deletes all Git commit history after every deployment",
+        "text_kr": "배포가 완료될 때마다 모든 Git 커밋 히스토리를 강제 삭제한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• GitOps 및 최신 애플리케이션 배포 파이프라인에서 Harbor Container Registry은(는) CNCF graduated enterprise registry providing RBAC, image replication, and vulnerability scans 핵심 원칙을 실현합니다.",
+    "key_concept": "Harbor Container Registry"
+  },
+  {
+    "id": "kcna-d5-020",
+    "domain": "Domain 5",
+    "domain_name": "Application Delivery (8%)",
+    "sub_topic": "harbor_registry",
+    "question_en": "In Application Delivery & GitOps (Scenario 5), what is the primary role of 'Harbor Container Registry'?",
+    "question_kr": "애플리케이션 배포 및 GitOps(시나리오 5)에서 'Harbor Container Registry'의 핵심 역할은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It ensures CNCF graduated enterprise registry providing RBAC, image replication, and vulnerability scans",
+        "text_kr": "CNCF graduated enterprise registry providing RBAC, image replication, and vulnerability scans을(를) 보장한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It bypasses version control and applies changes via manual SSH",
+        "text_kr": "버전 관리를 건너뛰고 수동 SSH 접속을 통해 변경 사항을 적용한다"
+      },
+      {
+        "key": "C",
+        "text_en": "It compiles Java source code directly inside the production Linux kernel",
+        "text_kr": "운영 리눅스 커널 내부에서 Java 코드를 직접 컴파일한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It deletes all Git commit history after every deployment",
+        "text_kr": "배포가 완료될 때마다 모든 Git 커밋 히스토리를 강제 삭제한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• GitOps 및 최신 애플리케이션 배포 파이프라인에서 Harbor Container Registry은(는) CNCF graduated enterprise registry providing RBAC, image replication, and vulnerability scans 핵심 원칙을 실현합니다.",
+    "key_concept": "Harbor Container Registry"
+  },
+  {
+    "id": "kcna-d5-021",
+    "domain": "Domain 5",
+    "domain_name": "Application Delivery (8%)",
+    "sub_topic": "trivy_security_scanning",
+    "question_en": "In Application Delivery & GitOps (Scenario 1), what is the primary role of 'Trivy Vulnerability Scanner'?",
+    "question_kr": "애플리케이션 배포 및 GitOps(시나리오 1)에서 'Trivy Vulnerability Scanner'의 핵심 역할은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It ensures scans container images and configurations for CVE security vulnerabilities",
+        "text_kr": "scans container images and configurations for CVE security vulnerabilities을(를) 보장한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It bypasses version control and applies changes via manual SSH",
+        "text_kr": "버전 관리를 건너뛰고 수동 SSH 접속을 통해 변경 사항을 적용한다"
+      },
+      {
+        "key": "C",
+        "text_en": "It compiles Java source code directly inside the production Linux kernel",
+        "text_kr": "운영 리눅스 커널 내부에서 Java 코드를 직접 컴파일한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It deletes all Git commit history after every deployment",
+        "text_kr": "배포가 완료될 때마다 모든 Git 커밋 히스토리를 강제 삭제한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• GitOps 및 최신 애플리케이션 배포 파이프라인에서 Trivy Vulnerability Scanner은(는) scans container images and configurations for CVE security vulnerabilities 핵심 원칙을 실현합니다.",
+    "key_concept": "Trivy Vulnerability Scanner"
+  },
+  {
+    "id": "kcna-d5-022",
+    "domain": "Domain 5",
+    "domain_name": "Application Delivery (8%)",
+    "sub_topic": "trivy_security_scanning",
+    "question_en": "In Application Delivery & GitOps (Scenario 2), what is the primary role of 'Trivy Vulnerability Scanner'?",
+    "question_kr": "애플리케이션 배포 및 GitOps(시나리오 2)에서 'Trivy Vulnerability Scanner'의 핵심 역할은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It ensures scans container images and configurations for CVE security vulnerabilities",
+        "text_kr": "scans container images and configurations for CVE security vulnerabilities을(를) 보장한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It bypasses version control and applies changes via manual SSH",
+        "text_kr": "버전 관리를 건너뛰고 수동 SSH 접속을 통해 변경 사항을 적용한다"
+      },
+      {
+        "key": "C",
+        "text_en": "It compiles Java source code directly inside the production Linux kernel",
+        "text_kr": "운영 리눅스 커널 내부에서 Java 코드를 직접 컴파일한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It deletes all Git commit history after every deployment",
+        "text_kr": "배포가 완료될 때마다 모든 Git 커밋 히스토리를 강제 삭제한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• GitOps 및 최신 애플리케이션 배포 파이프라인에서 Trivy Vulnerability Scanner은(는) scans container images and configurations for CVE security vulnerabilities 핵심 원칙을 실현합니다.",
+    "key_concept": "Trivy Vulnerability Scanner"
+  },
+  {
+    "id": "kcna-d5-023",
+    "domain": "Domain 5",
+    "domain_name": "Application Delivery (8%)",
+    "sub_topic": "trivy_security_scanning",
+    "question_en": "In Application Delivery & GitOps (Scenario 3), what is the primary role of 'Trivy Vulnerability Scanner'?",
+    "question_kr": "애플리케이션 배포 및 GitOps(시나리오 3)에서 'Trivy Vulnerability Scanner'의 핵심 역할은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It ensures scans container images and configurations for CVE security vulnerabilities",
+        "text_kr": "scans container images and configurations for CVE security vulnerabilities을(를) 보장한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It bypasses version control and applies changes via manual SSH",
+        "text_kr": "버전 관리를 건너뛰고 수동 SSH 접속을 통해 변경 사항을 적용한다"
+      },
+      {
+        "key": "C",
+        "text_en": "It compiles Java source code directly inside the production Linux kernel",
+        "text_kr": "운영 리눅스 커널 내부에서 Java 코드를 직접 컴파일한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It deletes all Git commit history after every deployment",
+        "text_kr": "배포가 완료될 때마다 모든 Git 커밋 히스토리를 강제 삭제한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• GitOps 및 최신 애플리케이션 배포 파이프라인에서 Trivy Vulnerability Scanner은(는) scans container images and configurations for CVE security vulnerabilities 핵심 원칙을 실현합니다.",
+    "key_concept": "Trivy Vulnerability Scanner"
+  },
+  {
+    "id": "kcna-d5-024",
+    "domain": "Domain 5",
+    "domain_name": "Application Delivery (8%)",
+    "sub_topic": "trivy_security_scanning",
+    "question_en": "In Application Delivery & GitOps (Scenario 4), what is the primary role of 'Trivy Vulnerability Scanner'?",
+    "question_kr": "애플리케이션 배포 및 GitOps(시나리오 4)에서 'Trivy Vulnerability Scanner'의 핵심 역할은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It ensures scans container images and configurations for CVE security vulnerabilities",
+        "text_kr": "scans container images and configurations for CVE security vulnerabilities을(를) 보장한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It bypasses version control and applies changes via manual SSH",
+        "text_kr": "버전 관리를 건너뛰고 수동 SSH 접속을 통해 변경 사항을 적용한다"
+      },
+      {
+        "key": "C",
+        "text_en": "It compiles Java source code directly inside the production Linux kernel",
+        "text_kr": "운영 리눅스 커널 내부에서 Java 코드를 직접 컴파일한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It deletes all Git commit history after every deployment",
+        "text_kr": "배포가 완료될 때마다 모든 Git 커밋 히스토리를 강제 삭제한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• GitOps 및 최신 애플리케이션 배포 파이프라인에서 Trivy Vulnerability Scanner은(는) scans container images and configurations for CVE security vulnerabilities 핵심 원칙을 실현합니다.",
+    "key_concept": "Trivy Vulnerability Scanner"
+  },
+  {
+    "id": "kcna-d5-025",
+    "domain": "Domain 5",
+    "domain_name": "Application Delivery (8%)",
+    "sub_topic": "trivy_security_scanning",
+    "question_en": "In Application Delivery & GitOps (Scenario 5), what is the primary role of 'Trivy Vulnerability Scanner'?",
+    "question_kr": "애플리케이션 배포 및 GitOps(시나리오 5)에서 'Trivy Vulnerability Scanner'의 핵심 역할은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It ensures scans container images and configurations for CVE security vulnerabilities",
+        "text_kr": "scans container images and configurations for CVE security vulnerabilities을(를) 보장한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It bypasses version control and applies changes via manual SSH",
+        "text_kr": "버전 관리를 건너뛰고 수동 SSH 접속을 통해 변경 사항을 적용한다"
+      },
+      {
+        "key": "C",
+        "text_en": "It compiles Java source code directly inside the production Linux kernel",
+        "text_kr": "운영 리눅스 커널 내부에서 Java 코드를 직접 컴파일한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It deletes all Git commit history after every deployment",
+        "text_kr": "배포가 완료될 때마다 모든 Git 커밋 히스토리를 강제 삭제한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• GitOps 및 최신 애플리케이션 배포 파이프라인에서 Trivy Vulnerability Scanner은(는) scans container images and configurations for CVE security vulnerabilities 핵심 원칙을 실현합니다.",
+    "key_concept": "Trivy Vulnerability Scanner"
+  },
+  {
+    "id": "kcna-d5-026",
+    "domain": "Domain 5",
+    "domain_name": "Application Delivery (8%)",
+    "sub_topic": "gitops_drift_detection",
+    "question_en": "In Application Delivery & GitOps (Scenario 1), what is the primary role of 'GitOps Drift Detection & Healing'?",
+    "question_kr": "애플리케이션 배포 및 GitOps(시나리오 1)에서 'GitOps Drift Detection & Healing'의 핵심 역할은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It ensures detects unauthorized manual cluster changes and automatically restores state to match Git",
+        "text_kr": "detects unauthorized manual cluster changes and automatically restores state to match Git을(를) 보장한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It bypasses version control and applies changes via manual SSH",
+        "text_kr": "버전 관리를 건너뛰고 수동 SSH 접속을 통해 변경 사항을 적용한다"
+      },
+      {
+        "key": "C",
+        "text_en": "It compiles Java source code directly inside the production Linux kernel",
+        "text_kr": "운영 리눅스 커널 내부에서 Java 코드를 직접 컴파일한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It deletes all Git commit history after every deployment",
+        "text_kr": "배포가 완료될 때마다 모든 Git 커밋 히스토리를 강제 삭제한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• GitOps 및 최신 애플리케이션 배포 파이프라인에서 GitOps Drift Detection & Healing은(는) detects unauthorized manual cluster changes and automatically restores state to match Git 핵심 원칙을 실현합니다.",
+    "key_concept": "GitOps Drift Detection & Healing"
+  },
+  {
+    "id": "kcna-d5-027",
+    "domain": "Domain 5",
+    "domain_name": "Application Delivery (8%)",
+    "sub_topic": "gitops_drift_detection",
+    "question_en": "In Application Delivery & GitOps (Scenario 2), what is the primary role of 'GitOps Drift Detection & Healing'?",
+    "question_kr": "애플리케이션 배포 및 GitOps(시나리오 2)에서 'GitOps Drift Detection & Healing'의 핵심 역할은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It ensures detects unauthorized manual cluster changes and automatically restores state to match Git",
+        "text_kr": "detects unauthorized manual cluster changes and automatically restores state to match Git을(를) 보장한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It bypasses version control and applies changes via manual SSH",
+        "text_kr": "버전 관리를 건너뛰고 수동 SSH 접속을 통해 변경 사항을 적용한다"
+      },
+      {
+        "key": "C",
+        "text_en": "It compiles Java source code directly inside the production Linux kernel",
+        "text_kr": "운영 리눅스 커널 내부에서 Java 코드를 직접 컴파일한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It deletes all Git commit history after every deployment",
+        "text_kr": "배포가 완료될 때마다 모든 Git 커밋 히스토리를 강제 삭제한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• GitOps 및 최신 애플리케이션 배포 파이프라인에서 GitOps Drift Detection & Healing은(는) detects unauthorized manual cluster changes and automatically restores state to match Git 핵심 원칙을 실현합니다.",
+    "key_concept": "GitOps Drift Detection & Healing"
+  },
+  {
+    "id": "kcna-d5-028",
+    "domain": "Domain 5",
+    "domain_name": "Application Delivery (8%)",
+    "sub_topic": "gitops_drift_detection",
+    "question_en": "In Application Delivery & GitOps (Scenario 3), what is the primary role of 'GitOps Drift Detection & Healing'?",
+    "question_kr": "애플리케이션 배포 및 GitOps(시나리오 3)에서 'GitOps Drift Detection & Healing'의 핵심 역할은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It ensures detects unauthorized manual cluster changes and automatically restores state to match Git",
+        "text_kr": "detects unauthorized manual cluster changes and automatically restores state to match Git을(를) 보장한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It bypasses version control and applies changes via manual SSH",
+        "text_kr": "버전 관리를 건너뛰고 수동 SSH 접속을 통해 변경 사항을 적용한다"
+      },
+      {
+        "key": "C",
+        "text_en": "It compiles Java source code directly inside the production Linux kernel",
+        "text_kr": "운영 리눅스 커널 내부에서 Java 코드를 직접 컴파일한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It deletes all Git commit history after every deployment",
+        "text_kr": "배포가 완료될 때마다 모든 Git 커밋 히스토리를 강제 삭제한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• GitOps 및 최신 애플리케이션 배포 파이프라인에서 GitOps Drift Detection & Healing은(는) detects unauthorized manual cluster changes and automatically restores state to match Git 핵심 원칙을 실현합니다.",
+    "key_concept": "GitOps Drift Detection & Healing"
+  },
+  {
+    "id": "kcna-d5-029",
+    "domain": "Domain 5",
+    "domain_name": "Application Delivery (8%)",
+    "sub_topic": "gitops_drift_detection",
+    "question_en": "In Application Delivery & GitOps (Scenario 4), what is the primary role of 'GitOps Drift Detection & Healing'?",
+    "question_kr": "애플리케이션 배포 및 GitOps(시나리오 4)에서 'GitOps Drift Detection & Healing'의 핵심 역할은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It ensures detects unauthorized manual cluster changes and automatically restores state to match Git",
+        "text_kr": "detects unauthorized manual cluster changes and automatically restores state to match Git을(를) 보장한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It bypasses version control and applies changes via manual SSH",
+        "text_kr": "버전 관리를 건너뛰고 수동 SSH 접속을 통해 변경 사항을 적용한다"
+      },
+      {
+        "key": "C",
+        "text_en": "It compiles Java source code directly inside the production Linux kernel",
+        "text_kr": "운영 리눅스 커널 내부에서 Java 코드를 직접 컴파일한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It deletes all Git commit history after every deployment",
+        "text_kr": "배포가 완료될 때마다 모든 Git 커밋 히스토리를 강제 삭제한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• GitOps 및 최신 애플리케이션 배포 파이프라인에서 GitOps Drift Detection & Healing은(는) detects unauthorized manual cluster changes and automatically restores state to match Git 핵심 원칙을 실현합니다.",
+    "key_concept": "GitOps Drift Detection & Healing"
+  },
+  {
+    "id": "kcna-d5-030",
+    "domain": "Domain 5",
+    "domain_name": "Application Delivery (8%)",
+    "sub_topic": "gitops_drift_detection",
+    "question_en": "In Application Delivery & GitOps (Scenario 5), what is the primary role of 'GitOps Drift Detection & Healing'?",
+    "question_kr": "애플리케이션 배포 및 GitOps(시나리오 5)에서 'GitOps Drift Detection & Healing'의 핵심 역할은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It ensures detects unauthorized manual cluster changes and automatically restores state to match Git",
+        "text_kr": "detects unauthorized manual cluster changes and automatically restores state to match Git을(를) 보장한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It bypasses version control and applies changes via manual SSH",
+        "text_kr": "버전 관리를 건너뛰고 수동 SSH 접속을 통해 변경 사항을 적용한다"
+      },
+      {
+        "key": "C",
+        "text_en": "It compiles Java source code directly inside the production Linux kernel",
+        "text_kr": "운영 리눅스 커널 내부에서 Java 코드를 직접 컴파일한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It deletes all Git commit history after every deployment",
+        "text_kr": "배포가 완료될 때마다 모든 Git 커밋 히스토리를 강제 삭제한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• GitOps 및 최신 애플리케이션 배포 파이프라인에서 GitOps Drift Detection & Healing은(는) detects unauthorized manual cluster changes and automatically restores state to match Git 핵심 원칙을 실현합니다.",
+    "key_concept": "GitOps Drift Detection & Healing"
+  }
+]

@@ -1,0 +1,1652 @@
+[
+  {
+    "id": "kcna-d3-001",
+    "domain": "Domain 3",
+    "domain_name": "Container Orchestration (22%)",
+    "sub_topic": "cri_definition",
+    "question_en": "In Container Orchestration (Question 1), what is the primary architectural purpose of 'Container Runtime Interface (CRI)'?",
+    "question_kr": "컨테이너 오케스트레이션(문항 1)에서 'Container Runtime Interface (CRI)'의 주된 아키텍처 목적은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides gRPC interface between kubelet and container runtimes like containerd and CRI-O",
+        "text_kr": "gRPC interface between kubelet and container runtimes like containerd and CRI-O 기능을 제공한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It is used solely for backing up Git source code repositories",
+        "text_kr": "오직 Git 소스 코드 저장소를 백업하기 위해서만 사용된다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all container images into monolithic virtual machines",
+        "text_kr": "모든 컨테이너 이미지를 모놀리식 가상 머신으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It disables network policies across the entire cluster",
+        "text_kr": "클러스터 전체의 네트워크 정책을 일괄 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• Container Runtime Interface (CRI)은(는) gRPC interface between kubelet and container runtimes like containerd and CRI-O 목적으로 쿠버네티스 및 CNCF 표준에서 사용됩니다.",
+    "key_concept": "Container Runtime Interface (CRI)"
+  },
+  {
+    "id": "kcna-d3-002",
+    "domain": "Domain 3",
+    "domain_name": "Container Orchestration (22%)",
+    "sub_topic": "cri_definition",
+    "question_en": "In Container Orchestration (Question 2), what is the primary architectural purpose of 'Container Runtime Interface (CRI)'?",
+    "question_kr": "컨테이너 오케스트레이션(문항 2)에서 'Container Runtime Interface (CRI)'의 주된 아키텍처 목적은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides gRPC interface between kubelet and container runtimes like containerd and CRI-O",
+        "text_kr": "gRPC interface between kubelet and container runtimes like containerd and CRI-O 기능을 제공한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It is used solely for backing up Git source code repositories",
+        "text_kr": "오직 Git 소스 코드 저장소를 백업하기 위해서만 사용된다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all container images into monolithic virtual machines",
+        "text_kr": "모든 컨테이너 이미지를 모놀리식 가상 머신으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It disables network policies across the entire cluster",
+        "text_kr": "클러스터 전체의 네트워크 정책을 일괄 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• Container Runtime Interface (CRI)은(는) gRPC interface between kubelet and container runtimes like containerd and CRI-O 목적으로 쿠버네티스 및 CNCF 표준에서 사용됩니다.",
+    "key_concept": "Container Runtime Interface (CRI)"
+  },
+  {
+    "id": "kcna-d3-003",
+    "domain": "Domain 3",
+    "domain_name": "Container Orchestration (22%)",
+    "sub_topic": "cri_definition",
+    "question_en": "In Container Orchestration (Question 3), what is the primary architectural purpose of 'Container Runtime Interface (CRI)'?",
+    "question_kr": "컨테이너 오케스트레이션(문항 3)에서 'Container Runtime Interface (CRI)'의 주된 아키텍처 목적은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides gRPC interface between kubelet and container runtimes like containerd and CRI-O",
+        "text_kr": "gRPC interface between kubelet and container runtimes like containerd and CRI-O 기능을 제공한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It is used solely for backing up Git source code repositories",
+        "text_kr": "오직 Git 소스 코드 저장소를 백업하기 위해서만 사용된다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all container images into monolithic virtual machines",
+        "text_kr": "모든 컨테이너 이미지를 모놀리식 가상 머신으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It disables network policies across the entire cluster",
+        "text_kr": "클러스터 전체의 네트워크 정책을 일괄 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• Container Runtime Interface (CRI)은(는) gRPC interface between kubelet and container runtimes like containerd and CRI-O 목적으로 쿠버네티스 및 CNCF 표준에서 사용됩니다.",
+    "key_concept": "Container Runtime Interface (CRI)"
+  },
+  {
+    "id": "kcna-d3-004",
+    "domain": "Domain 3",
+    "domain_name": "Container Orchestration (22%)",
+    "sub_topic": "cri_definition",
+    "question_en": "In Container Orchestration (Question 4), what is the primary architectural purpose of 'Container Runtime Interface (CRI)'?",
+    "question_kr": "컨테이너 오케스트레이션(문항 4)에서 'Container Runtime Interface (CRI)'의 주된 아키텍처 목적은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides gRPC interface between kubelet and container runtimes like containerd and CRI-O",
+        "text_kr": "gRPC interface between kubelet and container runtimes like containerd and CRI-O 기능을 제공한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It is used solely for backing up Git source code repositories",
+        "text_kr": "오직 Git 소스 코드 저장소를 백업하기 위해서만 사용된다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all container images into monolithic virtual machines",
+        "text_kr": "모든 컨테이너 이미지를 모놀리식 가상 머신으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It disables network policies across the entire cluster",
+        "text_kr": "클러스터 전체의 네트워크 정책을 일괄 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• Container Runtime Interface (CRI)은(는) gRPC interface between kubelet and container runtimes like containerd and CRI-O 목적으로 쿠버네티스 및 CNCF 표준에서 사용됩니다.",
+    "key_concept": "Container Runtime Interface (CRI)"
+  },
+  {
+    "id": "kcna-d3-005",
+    "domain": "Domain 3",
+    "domain_name": "Container Orchestration (22%)",
+    "sub_topic": "cri_definition",
+    "question_en": "In Container Orchestration (Question 5), what is the primary architectural purpose of 'Container Runtime Interface (CRI)'?",
+    "question_kr": "컨테이너 오케스트레이션(문항 5)에서 'Container Runtime Interface (CRI)'의 주된 아키텍처 목적은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides gRPC interface between kubelet and container runtimes like containerd and CRI-O",
+        "text_kr": "gRPC interface between kubelet and container runtimes like containerd and CRI-O 기능을 제공한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It is used solely for backing up Git source code repositories",
+        "text_kr": "오직 Git 소스 코드 저장소를 백업하기 위해서만 사용된다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all container images into monolithic virtual machines",
+        "text_kr": "모든 컨테이너 이미지를 모놀리식 가상 머신으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It disables network policies across the entire cluster",
+        "text_kr": "클러스터 전체의 네트워크 정책을 일괄 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• Container Runtime Interface (CRI)은(는) gRPC interface between kubelet and container runtimes like containerd and CRI-O 목적으로 쿠버네티스 및 CNCF 표준에서 사용됩니다.",
+    "key_concept": "Container Runtime Interface (CRI)"
+  },
+  {
+    "id": "kcna-d3-006",
+    "domain": "Domain 3",
+    "domain_name": "Container Orchestration (22%)",
+    "sub_topic": "oci_standards",
+    "question_en": "In Container Orchestration (Question 1), what is the primary architectural purpose of 'Open Container Initiative (OCI)'?",
+    "question_kr": "컨테이너 오케스트레이션(문항 1)에서 'Open Container Initiative (OCI)'의 주된 아키텍처 목적은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides industry standards for container runtime-spec (runc) and image-spec",
+        "text_kr": "industry standards for container runtime-spec (runc) and image-spec 기능을 제공한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It is used solely for backing up Git source code repositories",
+        "text_kr": "오직 Git 소스 코드 저장소를 백업하기 위해서만 사용된다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all container images into monolithic virtual machines",
+        "text_kr": "모든 컨테이너 이미지를 모놀리식 가상 머신으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It disables network policies across the entire cluster",
+        "text_kr": "클러스터 전체의 네트워크 정책을 일괄 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• Open Container Initiative (OCI)은(는) industry standards for container runtime-spec (runc) and image-spec 목적으로 쿠버네티스 및 CNCF 표준에서 사용됩니다.",
+    "key_concept": "Open Container Initiative (OCI)"
+  },
+  {
+    "id": "kcna-d3-007",
+    "domain": "Domain 3",
+    "domain_name": "Container Orchestration (22%)",
+    "sub_topic": "oci_standards",
+    "question_en": "In Container Orchestration (Question 2), what is the primary architectural purpose of 'Open Container Initiative (OCI)'?",
+    "question_kr": "컨테이너 오케스트레이션(문항 2)에서 'Open Container Initiative (OCI)'의 주된 아키텍처 목적은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides industry standards for container runtime-spec (runc) and image-spec",
+        "text_kr": "industry standards for container runtime-spec (runc) and image-spec 기능을 제공한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It is used solely for backing up Git source code repositories",
+        "text_kr": "오직 Git 소스 코드 저장소를 백업하기 위해서만 사용된다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all container images into monolithic virtual machines",
+        "text_kr": "모든 컨테이너 이미지를 모놀리식 가상 머신으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It disables network policies across the entire cluster",
+        "text_kr": "클러스터 전체의 네트워크 정책을 일괄 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• Open Container Initiative (OCI)은(는) industry standards for container runtime-spec (runc) and image-spec 목적으로 쿠버네티스 및 CNCF 표준에서 사용됩니다.",
+    "key_concept": "Open Container Initiative (OCI)"
+  },
+  {
+    "id": "kcna-d3-008",
+    "domain": "Domain 3",
+    "domain_name": "Container Orchestration (22%)",
+    "sub_topic": "oci_standards",
+    "question_en": "In Container Orchestration (Question 3), what is the primary architectural purpose of 'Open Container Initiative (OCI)'?",
+    "question_kr": "컨테이너 오케스트레이션(문항 3)에서 'Open Container Initiative (OCI)'의 주된 아키텍처 목적은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides industry standards for container runtime-spec (runc) and image-spec",
+        "text_kr": "industry standards for container runtime-spec (runc) and image-spec 기능을 제공한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It is used solely for backing up Git source code repositories",
+        "text_kr": "오직 Git 소스 코드 저장소를 백업하기 위해서만 사용된다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all container images into monolithic virtual machines",
+        "text_kr": "모든 컨테이너 이미지를 모놀리식 가상 머신으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It disables network policies across the entire cluster",
+        "text_kr": "클러스터 전체의 네트워크 정책을 일괄 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• Open Container Initiative (OCI)은(는) industry standards for container runtime-spec (runc) and image-spec 목적으로 쿠버네티스 및 CNCF 표준에서 사용됩니다.",
+    "key_concept": "Open Container Initiative (OCI)"
+  },
+  {
+    "id": "kcna-d3-009",
+    "domain": "Domain 3",
+    "domain_name": "Container Orchestration (22%)",
+    "sub_topic": "oci_standards",
+    "question_en": "In Container Orchestration (Question 4), what is the primary architectural purpose of 'Open Container Initiative (OCI)'?",
+    "question_kr": "컨테이너 오케스트레이션(문항 4)에서 'Open Container Initiative (OCI)'의 주된 아키텍처 목적은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides industry standards for container runtime-spec (runc) and image-spec",
+        "text_kr": "industry standards for container runtime-spec (runc) and image-spec 기능을 제공한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It is used solely for backing up Git source code repositories",
+        "text_kr": "오직 Git 소스 코드 저장소를 백업하기 위해서만 사용된다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all container images into monolithic virtual machines",
+        "text_kr": "모든 컨테이너 이미지를 모놀리식 가상 머신으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It disables network policies across the entire cluster",
+        "text_kr": "클러스터 전체의 네트워크 정책을 일괄 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• Open Container Initiative (OCI)은(는) industry standards for container runtime-spec (runc) and image-spec 목적으로 쿠버네티스 및 CNCF 표준에서 사용됩니다.",
+    "key_concept": "Open Container Initiative (OCI)"
+  },
+  {
+    "id": "kcna-d3-010",
+    "domain": "Domain 3",
+    "domain_name": "Container Orchestration (22%)",
+    "sub_topic": "oci_standards",
+    "question_en": "In Container Orchestration (Question 5), what is the primary architectural purpose of 'Open Container Initiative (OCI)'?",
+    "question_kr": "컨테이너 오케스트레이션(문항 5)에서 'Open Container Initiative (OCI)'의 주된 아키텍처 목적은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides industry standards for container runtime-spec (runc) and image-spec",
+        "text_kr": "industry standards for container runtime-spec (runc) and image-spec 기능을 제공한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It is used solely for backing up Git source code repositories",
+        "text_kr": "오직 Git 소스 코드 저장소를 백업하기 위해서만 사용된다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all container images into monolithic virtual machines",
+        "text_kr": "모든 컨테이너 이미지를 모놀리식 가상 머신으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It disables network policies across the entire cluster",
+        "text_kr": "클러스터 전체의 네트워크 정책을 일괄 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• Open Container Initiative (OCI)은(는) industry standards for container runtime-spec (runc) and image-spec 목적으로 쿠버네티스 및 CNCF 표준에서 사용됩니다.",
+    "key_concept": "Open Container Initiative (OCI)"
+  },
+  {
+    "id": "kcna-d3-011",
+    "domain": "Domain 3",
+    "domain_name": "Container Orchestration (22%)",
+    "sub_topic": "cni_networking",
+    "question_en": "In Container Orchestration (Question 1), what is the primary architectural purpose of 'Container Network Interface (CNI)'?",
+    "question_kr": "컨테이너 오케스트레이션(문항 1)에서 'Container Network Interface (CNI)'의 주된 아키텍처 목적은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides configures pod IP allocation and cross-node overlay network connectivity",
+        "text_kr": "configures pod IP allocation and cross-node overlay network connectivity 기능을 제공한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It is used solely for backing up Git source code repositories",
+        "text_kr": "오직 Git 소스 코드 저장소를 백업하기 위해서만 사용된다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all container images into monolithic virtual machines",
+        "text_kr": "모든 컨테이너 이미지를 모놀리식 가상 머신으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It disables network policies across the entire cluster",
+        "text_kr": "클러스터 전체의 네트워크 정책을 일괄 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• Container Network Interface (CNI)은(는) configures pod IP allocation and cross-node overlay network connectivity 목적으로 쿠버네티스 및 CNCF 표준에서 사용됩니다.",
+    "key_concept": "Container Network Interface (CNI)"
+  },
+  {
+    "id": "kcna-d3-012",
+    "domain": "Domain 3",
+    "domain_name": "Container Orchestration (22%)",
+    "sub_topic": "cni_networking",
+    "question_en": "In Container Orchestration (Question 2), what is the primary architectural purpose of 'Container Network Interface (CNI)'?",
+    "question_kr": "컨테이너 오케스트레이션(문항 2)에서 'Container Network Interface (CNI)'의 주된 아키텍처 목적은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides configures pod IP allocation and cross-node overlay network connectivity",
+        "text_kr": "configures pod IP allocation and cross-node overlay network connectivity 기능을 제공한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It is used solely for backing up Git source code repositories",
+        "text_kr": "오직 Git 소스 코드 저장소를 백업하기 위해서만 사용된다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all container images into monolithic virtual machines",
+        "text_kr": "모든 컨테이너 이미지를 모놀리식 가상 머신으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It disables network policies across the entire cluster",
+        "text_kr": "클러스터 전체의 네트워크 정책을 일괄 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• Container Network Interface (CNI)은(는) configures pod IP allocation and cross-node overlay network connectivity 목적으로 쿠버네티스 및 CNCF 표준에서 사용됩니다.",
+    "key_concept": "Container Network Interface (CNI)"
+  },
+  {
+    "id": "kcna-d3-013",
+    "domain": "Domain 3",
+    "domain_name": "Container Orchestration (22%)",
+    "sub_topic": "cni_networking",
+    "question_en": "In Container Orchestration (Question 3), what is the primary architectural purpose of 'Container Network Interface (CNI)'?",
+    "question_kr": "컨테이너 오케스트레이션(문항 3)에서 'Container Network Interface (CNI)'의 주된 아키텍처 목적은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides configures pod IP allocation and cross-node overlay network connectivity",
+        "text_kr": "configures pod IP allocation and cross-node overlay network connectivity 기능을 제공한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It is used solely for backing up Git source code repositories",
+        "text_kr": "오직 Git 소스 코드 저장소를 백업하기 위해서만 사용된다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all container images into monolithic virtual machines",
+        "text_kr": "모든 컨테이너 이미지를 모놀리식 가상 머신으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It disables network policies across the entire cluster",
+        "text_kr": "클러스터 전체의 네트워크 정책을 일괄 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• Container Network Interface (CNI)은(는) configures pod IP allocation and cross-node overlay network connectivity 목적으로 쿠버네티스 및 CNCF 표준에서 사용됩니다.",
+    "key_concept": "Container Network Interface (CNI)"
+  },
+  {
+    "id": "kcna-d3-014",
+    "domain": "Domain 3",
+    "domain_name": "Container Orchestration (22%)",
+    "sub_topic": "cni_networking",
+    "question_en": "In Container Orchestration (Question 4), what is the primary architectural purpose of 'Container Network Interface (CNI)'?",
+    "question_kr": "컨테이너 오케스트레이션(문항 4)에서 'Container Network Interface (CNI)'의 주된 아키텍처 목적은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides configures pod IP allocation and cross-node overlay network connectivity",
+        "text_kr": "configures pod IP allocation and cross-node overlay network connectivity 기능을 제공한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It is used solely for backing up Git source code repositories",
+        "text_kr": "오직 Git 소스 코드 저장소를 백업하기 위해서만 사용된다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all container images into monolithic virtual machines",
+        "text_kr": "모든 컨테이너 이미지를 모놀리식 가상 머신으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It disables network policies across the entire cluster",
+        "text_kr": "클러스터 전체의 네트워크 정책을 일괄 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• Container Network Interface (CNI)은(는) configures pod IP allocation and cross-node overlay network connectivity 목적으로 쿠버네티스 및 CNCF 표준에서 사용됩니다.",
+    "key_concept": "Container Network Interface (CNI)"
+  },
+  {
+    "id": "kcna-d3-015",
+    "domain": "Domain 3",
+    "domain_name": "Container Orchestration (22%)",
+    "sub_topic": "cni_networking",
+    "question_en": "In Container Orchestration (Question 5), what is the primary architectural purpose of 'Container Network Interface (CNI)'?",
+    "question_kr": "컨테이너 오케스트레이션(문항 5)에서 'Container Network Interface (CNI)'의 주된 아키텍처 목적은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides configures pod IP allocation and cross-node overlay network connectivity",
+        "text_kr": "configures pod IP allocation and cross-node overlay network connectivity 기능을 제공한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It is used solely for backing up Git source code repositories",
+        "text_kr": "오직 Git 소스 코드 저장소를 백업하기 위해서만 사용된다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all container images into monolithic virtual machines",
+        "text_kr": "모든 컨테이너 이미지를 모놀리식 가상 머신으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It disables network policies across the entire cluster",
+        "text_kr": "클러스터 전체의 네트워크 정책을 일괄 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• Container Network Interface (CNI)은(는) configures pod IP allocation and cross-node overlay network connectivity 목적으로 쿠버네티스 및 CNCF 표준에서 사용됩니다.",
+    "key_concept": "Container Network Interface (CNI)"
+  },
+  {
+    "id": "kcna-d3-016",
+    "domain": "Domain 3",
+    "domain_name": "Container Orchestration (22%)",
+    "sub_topic": "csi_storage",
+    "question_en": "In Container Orchestration (Question 1), what is the primary architectural purpose of 'Container Storage Interface (CSI)'?",
+    "question_kr": "컨테이너 오케스트레이션(문항 1)에서 'Container Storage Interface (CSI)'의 주된 아키텍처 목적은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides enables third-party storage vendors to build out-of-tree volume plugins",
+        "text_kr": "enables third-party storage vendors to build out-of-tree volume plugins 기능을 제공한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It is used solely for backing up Git source code repositories",
+        "text_kr": "오직 Git 소스 코드 저장소를 백업하기 위해서만 사용된다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all container images into monolithic virtual machines",
+        "text_kr": "모든 컨테이너 이미지를 모놀리식 가상 머신으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It disables network policies across the entire cluster",
+        "text_kr": "클러스터 전체의 네트워크 정책을 일괄 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• Container Storage Interface (CSI)은(는) enables third-party storage vendors to build out-of-tree volume plugins 목적으로 쿠버네티스 및 CNCF 표준에서 사용됩니다.",
+    "key_concept": "Container Storage Interface (CSI)"
+  },
+  {
+    "id": "kcna-d3-017",
+    "domain": "Domain 3",
+    "domain_name": "Container Orchestration (22%)",
+    "sub_topic": "csi_storage",
+    "question_en": "In Container Orchestration (Question 2), what is the primary architectural purpose of 'Container Storage Interface (CSI)'?",
+    "question_kr": "컨테이너 오케스트레이션(문항 2)에서 'Container Storage Interface (CSI)'의 주된 아키텍처 목적은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides enables third-party storage vendors to build out-of-tree volume plugins",
+        "text_kr": "enables third-party storage vendors to build out-of-tree volume plugins 기능을 제공한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It is used solely for backing up Git source code repositories",
+        "text_kr": "오직 Git 소스 코드 저장소를 백업하기 위해서만 사용된다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all container images into monolithic virtual machines",
+        "text_kr": "모든 컨테이너 이미지를 모놀리식 가상 머신으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It disables network policies across the entire cluster",
+        "text_kr": "클러스터 전체의 네트워크 정책을 일괄 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• Container Storage Interface (CSI)은(는) enables third-party storage vendors to build out-of-tree volume plugins 목적으로 쿠버네티스 및 CNCF 표준에서 사용됩니다.",
+    "key_concept": "Container Storage Interface (CSI)"
+  },
+  {
+    "id": "kcna-d3-018",
+    "domain": "Domain 3",
+    "domain_name": "Container Orchestration (22%)",
+    "sub_topic": "csi_storage",
+    "question_en": "In Container Orchestration (Question 3), what is the primary architectural purpose of 'Container Storage Interface (CSI)'?",
+    "question_kr": "컨테이너 오케스트레이션(문항 3)에서 'Container Storage Interface (CSI)'의 주된 아키텍처 목적은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides enables third-party storage vendors to build out-of-tree volume plugins",
+        "text_kr": "enables third-party storage vendors to build out-of-tree volume plugins 기능을 제공한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It is used solely for backing up Git source code repositories",
+        "text_kr": "오직 Git 소스 코드 저장소를 백업하기 위해서만 사용된다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all container images into monolithic virtual machines",
+        "text_kr": "모든 컨테이너 이미지를 모놀리식 가상 머신으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It disables network policies across the entire cluster",
+        "text_kr": "클러스터 전체의 네트워크 정책을 일괄 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• Container Storage Interface (CSI)은(는) enables third-party storage vendors to build out-of-tree volume plugins 목적으로 쿠버네티스 및 CNCF 표준에서 사용됩니다.",
+    "key_concept": "Container Storage Interface (CSI)"
+  },
+  {
+    "id": "kcna-d3-019",
+    "domain": "Domain 3",
+    "domain_name": "Container Orchestration (22%)",
+    "sub_topic": "csi_storage",
+    "question_en": "In Container Orchestration (Question 4), what is the primary architectural purpose of 'Container Storage Interface (CSI)'?",
+    "question_kr": "컨테이너 오케스트레이션(문항 4)에서 'Container Storage Interface (CSI)'의 주된 아키텍처 목적은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides enables third-party storage vendors to build out-of-tree volume plugins",
+        "text_kr": "enables third-party storage vendors to build out-of-tree volume plugins 기능을 제공한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It is used solely for backing up Git source code repositories",
+        "text_kr": "오직 Git 소스 코드 저장소를 백업하기 위해서만 사용된다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all container images into monolithic virtual machines",
+        "text_kr": "모든 컨테이너 이미지를 모놀리식 가상 머신으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It disables network policies across the entire cluster",
+        "text_kr": "클러스터 전체의 네트워크 정책을 일괄 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• Container Storage Interface (CSI)은(는) enables third-party storage vendors to build out-of-tree volume plugins 목적으로 쿠버네티스 및 CNCF 표준에서 사용됩니다.",
+    "key_concept": "Container Storage Interface (CSI)"
+  },
+  {
+    "id": "kcna-d3-020",
+    "domain": "Domain 3",
+    "domain_name": "Container Orchestration (22%)",
+    "sub_topic": "csi_storage",
+    "question_en": "In Container Orchestration (Question 5), what is the primary architectural purpose of 'Container Storage Interface (CSI)'?",
+    "question_kr": "컨테이너 오케스트레이션(문항 5)에서 'Container Storage Interface (CSI)'의 주된 아키텍처 목적은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides enables third-party storage vendors to build out-of-tree volume plugins",
+        "text_kr": "enables third-party storage vendors to build out-of-tree volume plugins 기능을 제공한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It is used solely for backing up Git source code repositories",
+        "text_kr": "오직 Git 소스 코드 저장소를 백업하기 위해서만 사용된다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all container images into monolithic virtual machines",
+        "text_kr": "모든 컨테이너 이미지를 모놀리식 가상 머신으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It disables network policies across the entire cluster",
+        "text_kr": "클러스터 전체의 네트워크 정책을 일괄 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• Container Storage Interface (CSI)은(는) enables third-party storage vendors to build out-of-tree volume plugins 목적으로 쿠버네티스 및 CNCF 표준에서 사용됩니다.",
+    "key_concept": "Container Storage Interface (CSI)"
+  },
+  {
+    "id": "kcna-d3-021",
+    "domain": "Domain 3",
+    "domain_name": "Container Orchestration (22%)",
+    "sub_topic": "linux_namespaces",
+    "question_en": "In Container Orchestration (Question 1), what is the primary architectural purpose of 'Linux Namespaces (Isolation)'?",
+    "question_kr": "컨테이너 오케스트레이션(문항 1)에서 'Linux Namespaces (Isolation)'의 주된 아키텍처 목적은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides provides process isolation for PID, Mount, Network, IPC, UTS, and User",
+        "text_kr": "provides process isolation for PID, Mount, Network, IPC, UTS, and User 기능을 제공한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It is used solely for backing up Git source code repositories",
+        "text_kr": "오직 Git 소스 코드 저장소를 백업하기 위해서만 사용된다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all container images into monolithic virtual machines",
+        "text_kr": "모든 컨테이너 이미지를 모놀리식 가상 머신으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It disables network policies across the entire cluster",
+        "text_kr": "클러스터 전체의 네트워크 정책을 일괄 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• Linux Namespaces (Isolation)은(는) provides process isolation for PID, Mount, Network, IPC, UTS, and User 목적으로 쿠버네티스 및 CNCF 표준에서 사용됩니다.",
+    "key_concept": "Linux Namespaces (Isolation)"
+  },
+  {
+    "id": "kcna-d3-022",
+    "domain": "Domain 3",
+    "domain_name": "Container Orchestration (22%)",
+    "sub_topic": "linux_namespaces",
+    "question_en": "In Container Orchestration (Question 2), what is the primary architectural purpose of 'Linux Namespaces (Isolation)'?",
+    "question_kr": "컨테이너 오케스트레이션(문항 2)에서 'Linux Namespaces (Isolation)'의 주된 아키텍처 목적은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides provides process isolation for PID, Mount, Network, IPC, UTS, and User",
+        "text_kr": "provides process isolation for PID, Mount, Network, IPC, UTS, and User 기능을 제공한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It is used solely for backing up Git source code repositories",
+        "text_kr": "오직 Git 소스 코드 저장소를 백업하기 위해서만 사용된다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all container images into monolithic virtual machines",
+        "text_kr": "모든 컨테이너 이미지를 모놀리식 가상 머신으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It disables network policies across the entire cluster",
+        "text_kr": "클러스터 전체의 네트워크 정책을 일괄 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• Linux Namespaces (Isolation)은(는) provides process isolation for PID, Mount, Network, IPC, UTS, and User 목적으로 쿠버네티스 및 CNCF 표준에서 사용됩니다.",
+    "key_concept": "Linux Namespaces (Isolation)"
+  },
+  {
+    "id": "kcna-d3-023",
+    "domain": "Domain 3",
+    "domain_name": "Container Orchestration (22%)",
+    "sub_topic": "linux_namespaces",
+    "question_en": "In Container Orchestration (Question 3), what is the primary architectural purpose of 'Linux Namespaces (Isolation)'?",
+    "question_kr": "컨테이너 오케스트레이션(문항 3)에서 'Linux Namespaces (Isolation)'의 주된 아키텍처 목적은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides provides process isolation for PID, Mount, Network, IPC, UTS, and User",
+        "text_kr": "provides process isolation for PID, Mount, Network, IPC, UTS, and User 기능을 제공한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It is used solely for backing up Git source code repositories",
+        "text_kr": "오직 Git 소스 코드 저장소를 백업하기 위해서만 사용된다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all container images into monolithic virtual machines",
+        "text_kr": "모든 컨테이너 이미지를 모놀리식 가상 머신으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It disables network policies across the entire cluster",
+        "text_kr": "클러스터 전체의 네트워크 정책을 일괄 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• Linux Namespaces (Isolation)은(는) provides process isolation for PID, Mount, Network, IPC, UTS, and User 목적으로 쿠버네티스 및 CNCF 표준에서 사용됩니다.",
+    "key_concept": "Linux Namespaces (Isolation)"
+  },
+  {
+    "id": "kcna-d3-024",
+    "domain": "Domain 3",
+    "domain_name": "Container Orchestration (22%)",
+    "sub_topic": "linux_namespaces",
+    "question_en": "In Container Orchestration (Question 4), what is the primary architectural purpose of 'Linux Namespaces (Isolation)'?",
+    "question_kr": "컨테이너 오케스트레이션(문항 4)에서 'Linux Namespaces (Isolation)'의 주된 아키텍처 목적은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides provides process isolation for PID, Mount, Network, IPC, UTS, and User",
+        "text_kr": "provides process isolation for PID, Mount, Network, IPC, UTS, and User 기능을 제공한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It is used solely for backing up Git source code repositories",
+        "text_kr": "오직 Git 소스 코드 저장소를 백업하기 위해서만 사용된다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all container images into monolithic virtual machines",
+        "text_kr": "모든 컨테이너 이미지를 모놀리식 가상 머신으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It disables network policies across the entire cluster",
+        "text_kr": "클러스터 전체의 네트워크 정책을 일괄 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• Linux Namespaces (Isolation)은(는) provides process isolation for PID, Mount, Network, IPC, UTS, and User 목적으로 쿠버네티스 및 CNCF 표준에서 사용됩니다.",
+    "key_concept": "Linux Namespaces (Isolation)"
+  },
+  {
+    "id": "kcna-d3-025",
+    "domain": "Domain 3",
+    "domain_name": "Container Orchestration (22%)",
+    "sub_topic": "linux_namespaces",
+    "question_en": "In Container Orchestration (Question 5), what is the primary architectural purpose of 'Linux Namespaces (Isolation)'?",
+    "question_kr": "컨테이너 오케스트레이션(문항 5)에서 'Linux Namespaces (Isolation)'의 주된 아키텍처 목적은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides provides process isolation for PID, Mount, Network, IPC, UTS, and User",
+        "text_kr": "provides process isolation for PID, Mount, Network, IPC, UTS, and User 기능을 제공한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It is used solely for backing up Git source code repositories",
+        "text_kr": "오직 Git 소스 코드 저장소를 백업하기 위해서만 사용된다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all container images into monolithic virtual machines",
+        "text_kr": "모든 컨테이너 이미지를 모놀리식 가상 머신으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It disables network policies across the entire cluster",
+        "text_kr": "클러스터 전체의 네트워크 정책을 일괄 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• Linux Namespaces (Isolation)은(는) provides process isolation for PID, Mount, Network, IPC, UTS, and User 목적으로 쿠버네티스 및 CNCF 표준에서 사용됩니다.",
+    "key_concept": "Linux Namespaces (Isolation)"
+  },
+  {
+    "id": "kcna-d3-026",
+    "domain": "Domain 3",
+    "domain_name": "Container Orchestration (22%)",
+    "sub_topic": "linux_cgroups",
+    "question_en": "In Container Orchestration (Question 1), what is the primary architectural purpose of 'Linux cgroups (Control Groups)'?",
+    "question_kr": "컨테이너 오케스트레이션(문항 1)에서 'Linux cgroups (Control Groups)'의 주된 아키텍처 목적은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides enforces resource metering and limits for CPU, memory, and I/O",
+        "text_kr": "enforces resource metering and limits for CPU, memory, and I/O 기능을 제공한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It is used solely for backing up Git source code repositories",
+        "text_kr": "오직 Git 소스 코드 저장소를 백업하기 위해서만 사용된다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all container images into monolithic virtual machines",
+        "text_kr": "모든 컨테이너 이미지를 모놀리식 가상 머신으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It disables network policies across the entire cluster",
+        "text_kr": "클러스터 전체의 네트워크 정책을 일괄 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• Linux cgroups (Control Groups)은(는) enforces resource metering and limits for CPU, memory, and I/O 목적으로 쿠버네티스 및 CNCF 표준에서 사용됩니다.",
+    "key_concept": "Linux cgroups (Control Groups)"
+  },
+  {
+    "id": "kcna-d3-027",
+    "domain": "Domain 3",
+    "domain_name": "Container Orchestration (22%)",
+    "sub_topic": "linux_cgroups",
+    "question_en": "In Container Orchestration (Question 2), what is the primary architectural purpose of 'Linux cgroups (Control Groups)'?",
+    "question_kr": "컨테이너 오케스트레이션(문항 2)에서 'Linux cgroups (Control Groups)'의 주된 아키텍처 목적은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides enforces resource metering and limits for CPU, memory, and I/O",
+        "text_kr": "enforces resource metering and limits for CPU, memory, and I/O 기능을 제공한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It is used solely for backing up Git source code repositories",
+        "text_kr": "오직 Git 소스 코드 저장소를 백업하기 위해서만 사용된다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all container images into monolithic virtual machines",
+        "text_kr": "모든 컨테이너 이미지를 모놀리식 가상 머신으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It disables network policies across the entire cluster",
+        "text_kr": "클러스터 전체의 네트워크 정책을 일괄 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• Linux cgroups (Control Groups)은(는) enforces resource metering and limits for CPU, memory, and I/O 목적으로 쿠버네티스 및 CNCF 표준에서 사용됩니다.",
+    "key_concept": "Linux cgroups (Control Groups)"
+  },
+  {
+    "id": "kcna-d3-028",
+    "domain": "Domain 3",
+    "domain_name": "Container Orchestration (22%)",
+    "sub_topic": "linux_cgroups",
+    "question_en": "In Container Orchestration (Question 3), what is the primary architectural purpose of 'Linux cgroups (Control Groups)'?",
+    "question_kr": "컨테이너 오케스트레이션(문항 3)에서 'Linux cgroups (Control Groups)'의 주된 아키텍처 목적은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides enforces resource metering and limits for CPU, memory, and I/O",
+        "text_kr": "enforces resource metering and limits for CPU, memory, and I/O 기능을 제공한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It is used solely for backing up Git source code repositories",
+        "text_kr": "오직 Git 소스 코드 저장소를 백업하기 위해서만 사용된다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all container images into monolithic virtual machines",
+        "text_kr": "모든 컨테이너 이미지를 모놀리식 가상 머신으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It disables network policies across the entire cluster",
+        "text_kr": "클러스터 전체의 네트워크 정책을 일괄 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• Linux cgroups (Control Groups)은(는) enforces resource metering and limits for CPU, memory, and I/O 목적으로 쿠버네티스 및 CNCF 표준에서 사용됩니다.",
+    "key_concept": "Linux cgroups (Control Groups)"
+  },
+  {
+    "id": "kcna-d3-029",
+    "domain": "Domain 3",
+    "domain_name": "Container Orchestration (22%)",
+    "sub_topic": "linux_cgroups",
+    "question_en": "In Container Orchestration (Question 4), what is the primary architectural purpose of 'Linux cgroups (Control Groups)'?",
+    "question_kr": "컨테이너 오케스트레이션(문항 4)에서 'Linux cgroups (Control Groups)'의 주된 아키텍처 목적은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides enforces resource metering and limits for CPU, memory, and I/O",
+        "text_kr": "enforces resource metering and limits for CPU, memory, and I/O 기능을 제공한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It is used solely for backing up Git source code repositories",
+        "text_kr": "오직 Git 소스 코드 저장소를 백업하기 위해서만 사용된다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all container images into monolithic virtual machines",
+        "text_kr": "모든 컨테이너 이미지를 모놀리식 가상 머신으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It disables network policies across the entire cluster",
+        "text_kr": "클러스터 전체의 네트워크 정책을 일괄 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• Linux cgroups (Control Groups)은(는) enforces resource metering and limits for CPU, memory, and I/O 목적으로 쿠버네티스 및 CNCF 표준에서 사용됩니다.",
+    "key_concept": "Linux cgroups (Control Groups)"
+  },
+  {
+    "id": "kcna-d3-030",
+    "domain": "Domain 3",
+    "domain_name": "Container Orchestration (22%)",
+    "sub_topic": "linux_cgroups",
+    "question_en": "In Container Orchestration (Question 5), what is the primary architectural purpose of 'Linux cgroups (Control Groups)'?",
+    "question_kr": "컨테이너 오케스트레이션(문항 5)에서 'Linux cgroups (Control Groups)'의 주된 아키텍처 목적은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides enforces resource metering and limits for CPU, memory, and I/O",
+        "text_kr": "enforces resource metering and limits for CPU, memory, and I/O 기능을 제공한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It is used solely for backing up Git source code repositories",
+        "text_kr": "오직 Git 소스 코드 저장소를 백업하기 위해서만 사용된다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all container images into monolithic virtual machines",
+        "text_kr": "모든 컨테이너 이미지를 모놀리식 가상 머신으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It disables network policies across the entire cluster",
+        "text_kr": "클러스터 전체의 네트워크 정책을 일괄 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• Linux cgroups (Control Groups)은(는) enforces resource metering and limits for CPU, memory, and I/O 목적으로 쿠버네티스 및 CNCF 표준에서 사용됩니다.",
+    "key_concept": "Linux cgroups (Control Groups)"
+  },
+  {
+    "id": "kcna-d3-031",
+    "domain": "Domain 3",
+    "domain_name": "Container Orchestration (22%)",
+    "sub_topic": "liveness_probe",
+    "question_en": "In Container Orchestration (Question 1), what is the primary architectural purpose of 'LivenessProbe'?",
+    "question_kr": "컨테이너 오케스트레이션(문항 1)에서 'LivenessProbe'의 주된 아키텍처 목적은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides detects container deadlock/hangs and triggers kubelet to restart the container",
+        "text_kr": "detects container deadlock/hangs and triggers kubelet to restart the container 기능을 제공한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It is used solely for backing up Git source code repositories",
+        "text_kr": "오직 Git 소스 코드 저장소를 백업하기 위해서만 사용된다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all container images into monolithic virtual machines",
+        "text_kr": "모든 컨테이너 이미지를 모놀리식 가상 머신으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It disables network policies across the entire cluster",
+        "text_kr": "클러스터 전체의 네트워크 정책을 일괄 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• LivenessProbe은(는) detects container deadlock/hangs and triggers kubelet to restart the container 목적으로 쿠버네티스 및 CNCF 표준에서 사용됩니다.",
+    "key_concept": "LivenessProbe"
+  },
+  {
+    "id": "kcna-d3-032",
+    "domain": "Domain 3",
+    "domain_name": "Container Orchestration (22%)",
+    "sub_topic": "liveness_probe",
+    "question_en": "In Container Orchestration (Question 2), what is the primary architectural purpose of 'LivenessProbe'?",
+    "question_kr": "컨테이너 오케스트레이션(문항 2)에서 'LivenessProbe'의 주된 아키텍처 목적은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides detects container deadlock/hangs and triggers kubelet to restart the container",
+        "text_kr": "detects container deadlock/hangs and triggers kubelet to restart the container 기능을 제공한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It is used solely for backing up Git source code repositories",
+        "text_kr": "오직 Git 소스 코드 저장소를 백업하기 위해서만 사용된다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all container images into monolithic virtual machines",
+        "text_kr": "모든 컨테이너 이미지를 모놀리식 가상 머신으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It disables network policies across the entire cluster",
+        "text_kr": "클러스터 전체의 네트워크 정책을 일괄 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• LivenessProbe은(는) detects container deadlock/hangs and triggers kubelet to restart the container 목적으로 쿠버네티스 및 CNCF 표준에서 사용됩니다.",
+    "key_concept": "LivenessProbe"
+  },
+  {
+    "id": "kcna-d3-033",
+    "domain": "Domain 3",
+    "domain_name": "Container Orchestration (22%)",
+    "sub_topic": "liveness_probe",
+    "question_en": "In Container Orchestration (Question 3), what is the primary architectural purpose of 'LivenessProbe'?",
+    "question_kr": "컨테이너 오케스트레이션(문항 3)에서 'LivenessProbe'의 주된 아키텍처 목적은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides detects container deadlock/hangs and triggers kubelet to restart the container",
+        "text_kr": "detects container deadlock/hangs and triggers kubelet to restart the container 기능을 제공한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It is used solely for backing up Git source code repositories",
+        "text_kr": "오직 Git 소스 코드 저장소를 백업하기 위해서만 사용된다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all container images into monolithic virtual machines",
+        "text_kr": "모든 컨테이너 이미지를 모놀리식 가상 머신으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It disables network policies across the entire cluster",
+        "text_kr": "클러스터 전체의 네트워크 정책을 일괄 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• LivenessProbe은(는) detects container deadlock/hangs and triggers kubelet to restart the container 목적으로 쿠버네티스 및 CNCF 표준에서 사용됩니다.",
+    "key_concept": "LivenessProbe"
+  },
+  {
+    "id": "kcna-d3-034",
+    "domain": "Domain 3",
+    "domain_name": "Container Orchestration (22%)",
+    "sub_topic": "liveness_probe",
+    "question_en": "In Container Orchestration (Question 4), what is the primary architectural purpose of 'LivenessProbe'?",
+    "question_kr": "컨테이너 오케스트레이션(문항 4)에서 'LivenessProbe'의 주된 아키텍처 목적은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides detects container deadlock/hangs and triggers kubelet to restart the container",
+        "text_kr": "detects container deadlock/hangs and triggers kubelet to restart the container 기능을 제공한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It is used solely for backing up Git source code repositories",
+        "text_kr": "오직 Git 소스 코드 저장소를 백업하기 위해서만 사용된다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all container images into monolithic virtual machines",
+        "text_kr": "모든 컨테이너 이미지를 모놀리식 가상 머신으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It disables network policies across the entire cluster",
+        "text_kr": "클러스터 전체의 네트워크 정책을 일괄 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• LivenessProbe은(는) detects container deadlock/hangs and triggers kubelet to restart the container 목적으로 쿠버네티스 및 CNCF 표준에서 사용됩니다.",
+    "key_concept": "LivenessProbe"
+  },
+  {
+    "id": "kcna-d3-035",
+    "domain": "Domain 3",
+    "domain_name": "Container Orchestration (22%)",
+    "sub_topic": "liveness_probe",
+    "question_en": "In Container Orchestration (Question 5), what is the primary architectural purpose of 'LivenessProbe'?",
+    "question_kr": "컨테이너 오케스트레이션(문항 5)에서 'LivenessProbe'의 주된 아키텍처 목적은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides detects container deadlock/hangs and triggers kubelet to restart the container",
+        "text_kr": "detects container deadlock/hangs and triggers kubelet to restart the container 기능을 제공한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It is used solely for backing up Git source code repositories",
+        "text_kr": "오직 Git 소스 코드 저장소를 백업하기 위해서만 사용된다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all container images into monolithic virtual machines",
+        "text_kr": "모든 컨테이너 이미지를 모놀리식 가상 머신으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It disables network policies across the entire cluster",
+        "text_kr": "클러스터 전체의 네트워크 정책을 일괄 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• LivenessProbe은(는) detects container deadlock/hangs and triggers kubelet to restart the container 목적으로 쿠버네티스 및 CNCF 표준에서 사용됩니다.",
+    "key_concept": "LivenessProbe"
+  },
+  {
+    "id": "kcna-d3-036",
+    "domain": "Domain 3",
+    "domain_name": "Container Orchestration (22%)",
+    "sub_topic": "readiness_probe",
+    "question_en": "In Container Orchestration (Question 1), what is the primary architectural purpose of 'ReadinessProbe'?",
+    "question_kr": "컨테이너 오케스트레이션(문항 1)에서 'ReadinessProbe'의 주된 아키텍처 목적은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides detects if container is ready to accept traffic and removes it from Service endpoints if failing",
+        "text_kr": "detects if container is ready to accept traffic and removes it from Service endpoints if failing 기능을 제공한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It is used solely for backing up Git source code repositories",
+        "text_kr": "오직 Git 소스 코드 저장소를 백업하기 위해서만 사용된다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all container images into monolithic virtual machines",
+        "text_kr": "모든 컨테이너 이미지를 모놀리식 가상 머신으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It disables network policies across the entire cluster",
+        "text_kr": "클러스터 전체의 네트워크 정책을 일괄 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• ReadinessProbe은(는) detects if container is ready to accept traffic and removes it from Service endpoints if failing 목적으로 쿠버네티스 및 CNCF 표준에서 사용됩니다.",
+    "key_concept": "ReadinessProbe"
+  },
+  {
+    "id": "kcna-d3-037",
+    "domain": "Domain 3",
+    "domain_name": "Container Orchestration (22%)",
+    "sub_topic": "readiness_probe",
+    "question_en": "In Container Orchestration (Question 2), what is the primary architectural purpose of 'ReadinessProbe'?",
+    "question_kr": "컨테이너 오케스트레이션(문항 2)에서 'ReadinessProbe'의 주된 아키텍처 목적은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides detects if container is ready to accept traffic and removes it from Service endpoints if failing",
+        "text_kr": "detects if container is ready to accept traffic and removes it from Service endpoints if failing 기능을 제공한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It is used solely for backing up Git source code repositories",
+        "text_kr": "오직 Git 소스 코드 저장소를 백업하기 위해서만 사용된다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all container images into monolithic virtual machines",
+        "text_kr": "모든 컨테이너 이미지를 모놀리식 가상 머신으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It disables network policies across the entire cluster",
+        "text_kr": "클러스터 전체의 네트워크 정책을 일괄 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• ReadinessProbe은(는) detects if container is ready to accept traffic and removes it from Service endpoints if failing 목적으로 쿠버네티스 및 CNCF 표준에서 사용됩니다.",
+    "key_concept": "ReadinessProbe"
+  },
+  {
+    "id": "kcna-d3-038",
+    "domain": "Domain 3",
+    "domain_name": "Container Orchestration (22%)",
+    "sub_topic": "readiness_probe",
+    "question_en": "In Container Orchestration (Question 3), what is the primary architectural purpose of 'ReadinessProbe'?",
+    "question_kr": "컨테이너 오케스트레이션(문항 3)에서 'ReadinessProbe'의 주된 아키텍처 목적은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides detects if container is ready to accept traffic and removes it from Service endpoints if failing",
+        "text_kr": "detects if container is ready to accept traffic and removes it from Service endpoints if failing 기능을 제공한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It is used solely for backing up Git source code repositories",
+        "text_kr": "오직 Git 소스 코드 저장소를 백업하기 위해서만 사용된다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all container images into monolithic virtual machines",
+        "text_kr": "모든 컨테이너 이미지를 모놀리식 가상 머신으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It disables network policies across the entire cluster",
+        "text_kr": "클러스터 전체의 네트워크 정책을 일괄 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• ReadinessProbe은(는) detects if container is ready to accept traffic and removes it from Service endpoints if failing 목적으로 쿠버네티스 및 CNCF 표준에서 사용됩니다.",
+    "key_concept": "ReadinessProbe"
+  },
+  {
+    "id": "kcna-d3-039",
+    "domain": "Domain 3",
+    "domain_name": "Container Orchestration (22%)",
+    "sub_topic": "readiness_probe",
+    "question_en": "In Container Orchestration (Question 4), what is the primary architectural purpose of 'ReadinessProbe'?",
+    "question_kr": "컨테이너 오케스트레이션(문항 4)에서 'ReadinessProbe'의 주된 아키텍처 목적은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides detects if container is ready to accept traffic and removes it from Service endpoints if failing",
+        "text_kr": "detects if container is ready to accept traffic and removes it from Service endpoints if failing 기능을 제공한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It is used solely for backing up Git source code repositories",
+        "text_kr": "오직 Git 소스 코드 저장소를 백업하기 위해서만 사용된다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all container images into monolithic virtual machines",
+        "text_kr": "모든 컨테이너 이미지를 모놀리식 가상 머신으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It disables network policies across the entire cluster",
+        "text_kr": "클러스터 전체의 네트워크 정책을 일괄 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• ReadinessProbe은(는) detects if container is ready to accept traffic and removes it from Service endpoints if failing 목적으로 쿠버네티스 및 CNCF 표준에서 사용됩니다.",
+    "key_concept": "ReadinessProbe"
+  },
+  {
+    "id": "kcna-d3-040",
+    "domain": "Domain 3",
+    "domain_name": "Container Orchestration (22%)",
+    "sub_topic": "readiness_probe",
+    "question_en": "In Container Orchestration (Question 5), what is the primary architectural purpose of 'ReadinessProbe'?",
+    "question_kr": "컨테이너 오케스트레이션(문항 5)에서 'ReadinessProbe'의 주된 아키텍처 목적은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides detects if container is ready to accept traffic and removes it from Service endpoints if failing",
+        "text_kr": "detects if container is ready to accept traffic and removes it from Service endpoints if failing 기능을 제공한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It is used solely for backing up Git source code repositories",
+        "text_kr": "오직 Git 소스 코드 저장소를 백업하기 위해서만 사용된다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all container images into monolithic virtual machines",
+        "text_kr": "모든 컨테이너 이미지를 모놀리식 가상 머신으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It disables network policies across the entire cluster",
+        "text_kr": "클러스터 전체의 네트워크 정책을 일괄 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• ReadinessProbe은(는) detects if container is ready to accept traffic and removes it from Service endpoints if failing 목적으로 쿠버네티스 및 CNCF 표준에서 사용됩니다.",
+    "key_concept": "ReadinessProbe"
+  },
+  {
+    "id": "kcna-d3-041",
+    "domain": "Domain 3",
+    "domain_name": "Container Orchestration (22%)",
+    "sub_topic": "startup_probe",
+    "question_en": "In Container Orchestration (Question 1), what is the primary architectural purpose of 'StartupProbe'?",
+    "question_kr": "컨테이너 오케스트레이션(문항 1)에서 'StartupProbe'의 주된 아키텍처 목적은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides disables liveness/readiness checks until slow-starting applications finish initial startup",
+        "text_kr": "disables liveness/readiness checks until slow-starting applications finish initial startup 기능을 제공한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It is used solely for backing up Git source code repositories",
+        "text_kr": "오직 Git 소스 코드 저장소를 백업하기 위해서만 사용된다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all container images into monolithic virtual machines",
+        "text_kr": "모든 컨테이너 이미지를 모놀리식 가상 머신으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It disables network policies across the entire cluster",
+        "text_kr": "클러스터 전체의 네트워크 정책을 일괄 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• StartupProbe은(는) disables liveness/readiness checks until slow-starting applications finish initial startup 목적으로 쿠버네티스 및 CNCF 표준에서 사용됩니다.",
+    "key_concept": "StartupProbe"
+  },
+  {
+    "id": "kcna-d3-042",
+    "domain": "Domain 3",
+    "domain_name": "Container Orchestration (22%)",
+    "sub_topic": "startup_probe",
+    "question_en": "In Container Orchestration (Question 2), what is the primary architectural purpose of 'StartupProbe'?",
+    "question_kr": "컨테이너 오케스트레이션(문항 2)에서 'StartupProbe'의 주된 아키텍처 목적은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides disables liveness/readiness checks until slow-starting applications finish initial startup",
+        "text_kr": "disables liveness/readiness checks until slow-starting applications finish initial startup 기능을 제공한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It is used solely for backing up Git source code repositories",
+        "text_kr": "오직 Git 소스 코드 저장소를 백업하기 위해서만 사용된다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all container images into monolithic virtual machines",
+        "text_kr": "모든 컨테이너 이미지를 모놀리식 가상 머신으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It disables network policies across the entire cluster",
+        "text_kr": "클러스터 전체의 네트워크 정책을 일괄 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• StartupProbe은(는) disables liveness/readiness checks until slow-starting applications finish initial startup 목적으로 쿠버네티스 및 CNCF 표준에서 사용됩니다.",
+    "key_concept": "StartupProbe"
+  },
+  {
+    "id": "kcna-d3-043",
+    "domain": "Domain 3",
+    "domain_name": "Container Orchestration (22%)",
+    "sub_topic": "startup_probe",
+    "question_en": "In Container Orchestration (Question 3), what is the primary architectural purpose of 'StartupProbe'?",
+    "question_kr": "컨테이너 오케스트레이션(문항 3)에서 'StartupProbe'의 주된 아키텍처 목적은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides disables liveness/readiness checks until slow-starting applications finish initial startup",
+        "text_kr": "disables liveness/readiness checks until slow-starting applications finish initial startup 기능을 제공한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It is used solely for backing up Git source code repositories",
+        "text_kr": "오직 Git 소스 코드 저장소를 백업하기 위해서만 사용된다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all container images into monolithic virtual machines",
+        "text_kr": "모든 컨테이너 이미지를 모놀리식 가상 머신으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It disables network policies across the entire cluster",
+        "text_kr": "클러스터 전체의 네트워크 정책을 일괄 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• StartupProbe은(는) disables liveness/readiness checks until slow-starting applications finish initial startup 목적으로 쿠버네티스 및 CNCF 표준에서 사용됩니다.",
+    "key_concept": "StartupProbe"
+  },
+  {
+    "id": "kcna-d3-044",
+    "domain": "Domain 3",
+    "domain_name": "Container Orchestration (22%)",
+    "sub_topic": "startup_probe",
+    "question_en": "In Container Orchestration (Question 4), what is the primary architectural purpose of 'StartupProbe'?",
+    "question_kr": "컨테이너 오케스트레이션(문항 4)에서 'StartupProbe'의 주된 아키텍처 목적은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides disables liveness/readiness checks until slow-starting applications finish initial startup",
+        "text_kr": "disables liveness/readiness checks until slow-starting applications finish initial startup 기능을 제공한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It is used solely for backing up Git source code repositories",
+        "text_kr": "오직 Git 소스 코드 저장소를 백업하기 위해서만 사용된다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all container images into monolithic virtual machines",
+        "text_kr": "모든 컨테이너 이미지를 모놀리식 가상 머신으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It disables network policies across the entire cluster",
+        "text_kr": "클러스터 전체의 네트워크 정책을 일괄 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• StartupProbe은(는) disables liveness/readiness checks until slow-starting applications finish initial startup 목적으로 쿠버네티스 및 CNCF 표준에서 사용됩니다.",
+    "key_concept": "StartupProbe"
+  },
+  {
+    "id": "kcna-d3-045",
+    "domain": "Domain 3",
+    "domain_name": "Container Orchestration (22%)",
+    "sub_topic": "startup_probe",
+    "question_en": "In Container Orchestration (Question 5), what is the primary architectural purpose of 'StartupProbe'?",
+    "question_kr": "컨테이너 오케스트레이션(문항 5)에서 'StartupProbe'의 주된 아키텍처 목적은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides disables liveness/readiness checks until slow-starting applications finish initial startup",
+        "text_kr": "disables liveness/readiness checks until slow-starting applications finish initial startup 기능을 제공한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It is used solely for backing up Git source code repositories",
+        "text_kr": "오직 Git 소스 코드 저장소를 백업하기 위해서만 사용된다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all container images into monolithic virtual machines",
+        "text_kr": "모든 컨테이너 이미지를 모놀리식 가상 머신으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It disables network policies across the entire cluster",
+        "text_kr": "클러스터 전체의 네트워크 정책을 일괄 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• StartupProbe은(는) disables liveness/readiness checks until slow-starting applications finish initial startup 목적으로 쿠버네티스 및 CNCF 표준에서 사용됩니다.",
+    "key_concept": "StartupProbe"
+  },
+  {
+    "id": "kcna-d3-046",
+    "domain": "Domain 3",
+    "domain_name": "Container Orchestration (22%)",
+    "sub_topic": "containerd_runtime",
+    "question_en": "In Container Orchestration (Question 1), what is the primary architectural purpose of 'containerd Architecture'?",
+    "question_kr": "컨테이너 오케스트레이션(문항 1)에서 'containerd Architecture'의 주된 아키텍처 목적은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides lightweight core container runtime managing image transfer, execution, and storage",
+        "text_kr": "lightweight core container runtime managing image transfer, execution, and storage 기능을 제공한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It is used solely for backing up Git source code repositories",
+        "text_kr": "오직 Git 소스 코드 저장소를 백업하기 위해서만 사용된다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all container images into monolithic virtual machines",
+        "text_kr": "모든 컨테이너 이미지를 모놀리식 가상 머신으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It disables network policies across the entire cluster",
+        "text_kr": "클러스터 전체의 네트워크 정책을 일괄 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• containerd Architecture은(는) lightweight core container runtime managing image transfer, execution, and storage 목적으로 쿠버네티스 및 CNCF 표준에서 사용됩니다.",
+    "key_concept": "containerd Architecture"
+  },
+  {
+    "id": "kcna-d3-047",
+    "domain": "Domain 3",
+    "domain_name": "Container Orchestration (22%)",
+    "sub_topic": "containerd_runtime",
+    "question_en": "In Container Orchestration (Question 2), what is the primary architectural purpose of 'containerd Architecture'?",
+    "question_kr": "컨테이너 오케스트레이션(문항 2)에서 'containerd Architecture'의 주된 아키텍처 목적은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides lightweight core container runtime managing image transfer, execution, and storage",
+        "text_kr": "lightweight core container runtime managing image transfer, execution, and storage 기능을 제공한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It is used solely for backing up Git source code repositories",
+        "text_kr": "오직 Git 소스 코드 저장소를 백업하기 위해서만 사용된다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all container images into monolithic virtual machines",
+        "text_kr": "모든 컨테이너 이미지를 모놀리식 가상 머신으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It disables network policies across the entire cluster",
+        "text_kr": "클러스터 전체의 네트워크 정책을 일괄 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• containerd Architecture은(는) lightweight core container runtime managing image transfer, execution, and storage 목적으로 쿠버네티스 및 CNCF 표준에서 사용됩니다.",
+    "key_concept": "containerd Architecture"
+  },
+  {
+    "id": "kcna-d3-048",
+    "domain": "Domain 3",
+    "domain_name": "Container Orchestration (22%)",
+    "sub_topic": "containerd_runtime",
+    "question_en": "In Container Orchestration (Question 3), what is the primary architectural purpose of 'containerd Architecture'?",
+    "question_kr": "컨테이너 오케스트레이션(문항 3)에서 'containerd Architecture'의 주된 아키텍처 목적은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides lightweight core container runtime managing image transfer, execution, and storage",
+        "text_kr": "lightweight core container runtime managing image transfer, execution, and storage 기능을 제공한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It is used solely for backing up Git source code repositories",
+        "text_kr": "오직 Git 소스 코드 저장소를 백업하기 위해서만 사용된다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all container images into monolithic virtual machines",
+        "text_kr": "모든 컨테이너 이미지를 모놀리식 가상 머신으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It disables network policies across the entire cluster",
+        "text_kr": "클러스터 전체의 네트워크 정책을 일괄 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• containerd Architecture은(는) lightweight core container runtime managing image transfer, execution, and storage 목적으로 쿠버네티스 및 CNCF 표준에서 사용됩니다.",
+    "key_concept": "containerd Architecture"
+  },
+  {
+    "id": "kcna-d3-049",
+    "domain": "Domain 3",
+    "domain_name": "Container Orchestration (22%)",
+    "sub_topic": "containerd_runtime",
+    "question_en": "In Container Orchestration (Question 4), what is the primary architectural purpose of 'containerd Architecture'?",
+    "question_kr": "컨테이너 오케스트레이션(문항 4)에서 'containerd Architecture'의 주된 아키텍처 목적은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides lightweight core container runtime managing image transfer, execution, and storage",
+        "text_kr": "lightweight core container runtime managing image transfer, execution, and storage 기능을 제공한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It is used solely for backing up Git source code repositories",
+        "text_kr": "오직 Git 소스 코드 저장소를 백업하기 위해서만 사용된다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all container images into monolithic virtual machines",
+        "text_kr": "모든 컨테이너 이미지를 모놀리식 가상 머신으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It disables network policies across the entire cluster",
+        "text_kr": "클러스터 전체의 네트워크 정책을 일괄 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• containerd Architecture은(는) lightweight core container runtime managing image transfer, execution, and storage 목적으로 쿠버네티스 및 CNCF 표준에서 사용됩니다.",
+    "key_concept": "containerd Architecture"
+  },
+  {
+    "id": "kcna-d3-050",
+    "domain": "Domain 3",
+    "domain_name": "Container Orchestration (22%)",
+    "sub_topic": "containerd_runtime",
+    "question_en": "In Container Orchestration (Question 5), what is the primary architectural purpose of 'containerd Architecture'?",
+    "question_kr": "컨테이너 오케스트레이션(문항 5)에서 'containerd Architecture'의 주된 아키텍처 목적은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides lightweight core container runtime managing image transfer, execution, and storage",
+        "text_kr": "lightweight core container runtime managing image transfer, execution, and storage 기능을 제공한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It is used solely for backing up Git source code repositories",
+        "text_kr": "오직 Git 소스 코드 저장소를 백업하기 위해서만 사용된다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all container images into monolithic virtual machines",
+        "text_kr": "모든 컨테이너 이미지를 모놀리식 가상 머신으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It disables network policies across the entire cluster",
+        "text_kr": "클러스터 전체의 네트워크 정책을 일괄 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• containerd Architecture은(는) lightweight core container runtime managing image transfer, execution, and storage 목적으로 쿠버네티스 및 CNCF 표준에서 사용됩니다.",
+    "key_concept": "containerd Architecture"
+  }
+]

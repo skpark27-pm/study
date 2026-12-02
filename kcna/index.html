@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kubernetes & Cloud Native Certification (CKA & KCNA) 포털</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="portal.css?v=20261202_1420">
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+  <!-- 상단 글로벌 고정 헤더 래퍼 -->
+  <div class="portal-header-wrapper">
+    <!-- 1. 최상단 브랜드 헤더 -->
+    <header class="portal-header">
+      <div class="header-left">
+        <a href="../" class="badge-k8s" style="text-decoration: none;" title="study.askpapa.net 메인 허브로 이동">← STUDY HUB</a>
+        <div class="title-group">
+          <h1 id="portal-title">Kubernetes & Cloud Native Certification Portal</h1>
+          <span class="portal-subtitle" id="portal-subtitle">한·영 듀얼트랙 학습 & 실전 CBT 시뮬레이션 포털</span>
+        </div>
+      </div>
+      <div class="header-right">
+        <div id="server-status-box" class="server-status-box">
+          <span class="status-indicator-dot online"></span>
+          <span id="server-status-text">로컬 서버 모드 (8080)</span>
+        </div>
+        <button class="nav-tab-btn highlight-cbt" data-tab="cbt" onclick="switchTab('cbt')">
+          <span id="cbt-quick-btn-label">💻 실전 CBT 모의고사</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 2. 자격증 트랙 선택 바 (CKA vs KCNA) -->
+    <div class="cert-track-bar">
+      <div class="track-container">
+        <button class="track-tab-btn active" data-track="cka" id="track-cka-btn" onclick="switchCertTrack('cka')">
+          <span class="track-icon">☸️</span>
+          <div class="track-title-wrap">
+            <span class="track-main-title">CKA 쿠버네티스 공인 관리자</span>
+            <span class="track-sub-title">Certified Kubernetes Administrator (실기형 핸즈온 · 1,250문항)</span>
+          </div>
+          <span class="track-badge cka">실기 실습</span>
+        </button>
+        <button class="track-tab-btn" data-track="kcna" id="track-kcna-btn" onclick="switchCertTrack('kcna')">
+          <span class="track-icon">☁️</span>
+          <div class="track-title-wrap">
+            <span class="track-main-title">KCNA 클라우드 네이티브 어소시에이트</span>
+            <span class="track-sub-title">Kubernetes and Cloud Native Associate (CNCF 필기 · 260문항)</span>
+          </div>
+          <span class="track-badge kcna">필기 객관식</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 3. 서브 네비게이션 탭 바 (CKA 전용) -->
+    <nav class="portal-nav track-nav-cka" id="nav-cka">
+      <div class="nav-container">
+        <button class="nav-tab active" data-tab="overview" onclick="switchTab('overview')">
+          <span class="tab-icon">🏠</span> CKA 개요 & 로드맵
+        </button>
+        <button class="nav-tab" data-tab="glossary" onclick="switchTab('glossary')">
+          <span class="tab-icon">🔤</span> 한·영 필수 용어사전
+        </button>
+        <button class="nav-tab" data-tab="domain1" onclick="switchTab('domain1')">
+          <span class="tab-icon">🏗️</span> 도메인 1: 아키텍처 & 설치 (25%)
+        </button>
+        <button class="nav-tab" data-tab="domain2" onclick="switchTab('domain2')">
+          <span class="tab-icon">📦</span> 도메인 2: 워크로드 & 스케줄링 (15%)
+        </button>
+        <button class="nav-tab" data-tab="domain3" onclick="switchTab('domain3')">
+          <span class="tab-icon">🌐</span> 도메인 3: 서비스 & 네트워크 (20%)
+        </button>
+        <button class="nav-tab" data-tab="domain4" onclick="switchTab('domain4')">
+          <span class="tab-icon">💾</span> 도메인 4: 스토리지 (10%)
+        </button>
+        <button class="nav-tab" data-tab="domain5" onclick="switchTab('domain5')">
+          <span class="tab-icon">🔧</span> 도메인 5: 문제 해결 (30%)
+        </button>
+        <button class="nav-tab" data-tab="kubectl_cheat" onclick="switchTab('kubectl_cheat')">
+          <span class="tab-icon">⚡</span> Kubectl 치트시트
+        </button>
+        <button class="nav-tab" data-tab="cbt" onclick="switchTab('cbt')">
+          <span class="tab-icon">💻</span> CKA 실전 CBT
+        </button>
+      </div>
+    </nav>
+
+    <!-- 4. 서브 네비게이션 탭 바 (KCNA 전용, 초기 숨김) -->
+    <nav class="portal-nav track-nav-kcna" id="nav-kcna" style="display: none;">
+      <div class="nav-container">
+        <button class="nav-tab active" data-tab="kcna_overview" onclick="switchTab('kcna_overview')">
+          <span class="tab-icon">🏠</span> KCNA 시험 안내 & 전략
+        </button>
+        <button class="nav-tab" data-tab="kcna_glossary" onclick="switchTab('kcna_glossary')">
+          <span class="tab-icon">🔤</span> CNCF & KCNA 용어사전
+        </button>
+        <button class="nav-tab" data-tab="kcna_domain1" onclick="switchTab('kcna_domain1')">
+          <span class="tab-icon">☁️</span> 영역 1: 클라우드 네이티브 아키텍처 (16%)
+        </button>
+        <button class="nav-tab" data-tab="kcna_domain2" onclick="switchTab('kcna_domain2')">
+          <span class="tab-icon">☸️</span> 영역 2: 쿠버네티스 기본 원리 (46%)
+        </button>
+        <button class="nav-tab" data-tab="kcna_domain3" onclick="switchTab('kcna_domain3')">
+          <span class="tab-icon">📦</span> 영역 3: 컨테이너 오케스트레이션 (22%)
+        </button>
+        <button class="nav-tab" data-tab="kcna_domain4" onclick="switchTab('kcna_domain4')">
+          <span class="tab-icon">📊</span> 영역 4: 관측 가능성 (8%)
+        </button>
+        <button class="nav-tab" data-tab="kcna_domain5" onclick="switchTab('kcna_domain5')">
+          <span class="tab-icon">🚀</span> 영역 5: 배포 & GitOps (8%)
+        </button>
+        <button class="nav-tab" data-tab="cbt" onclick="switchTab('cbt')">
+          <span class="tab-icon">💻</span> KCNA 실전 CBT
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- 메인 콘텐츠 영역 -->
+  <main class="portal-content">
+
+    <!-- ==================== CKA 패널들 ==================== -->
+    <section id="tab-overview" class="tab-panel active">
+      <div class="content-wrapper">
+        <div id="overview-content" class="markdown-body"></div>
+      </div>
+    </section>
+
+    <section id="tab-glossary" class="tab-panel">
+      <div class="content-wrapper">
+        <div class="search-banner">
+          <h2>📖 CKA 쿠버네티스 완전 정복 대백과 교재 &amp; 용어사전</h2>
+          <p>8개 챕터 · 120+ 핵심 기술 심층 해부 · 7종 아키텍처 삽화 포함 (그림 클릭 시 확대 🔍)</p>
+          <div class="search-input-box">
+            <label for="glossary-search" class="visually-hidden">CKA 대백과 교재 및 용어사전 검색</label>
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input type="text" id="glossary-search" placeholder="키워드 검색 (예: etcd, Raft, Static Pod, Headless, Ingress, WaitForFirstConsumer, 137, RBAC)...">
+            <button type="button" id="glossary-clear-btn" class="clear-btn" aria-label="검색어 지우기">✕</button>
+          </div>
+          <div id="glossary-search-status" class="search-status-bar" aria-live="polite"></div>
+        </div>
+        <div id="glossary-content" class="markdown-body textbook-body"></div>
+      </div>
+    </section>
+
+    <section id="tab-domain1" class="tab-panel">
+      <div class="content-wrapper">
+        <div id="domain1-content" class="markdown-body"></div>
+      </div>
+    </section>
+
+    <section id="tab-domain2" class="tab-panel">
+      <div class="content-wrapper">
+        <div id="domain2-content" class="markdown-body"></div>
+      </div>
+    </section>
+
+    <section id="tab-domain3" class="tab-panel">
+      <div class="content-wrapper">
+        <div id="domain3-content" class="markdown-body"></div>
+      </div>
+    </section>
+
+    <section id="tab-domain4" class="tab-panel">
+      <div class="content-wrapper">
+        <div id="domain4-content" class="markdown-body"></div>
+      </div>
+    </section>
+
+    <section id="tab-domain5" class="tab-panel">
+      <div class="content-wrapper">
+        <div id="domain5-content" class="markdown-body"></div>
+      </div>
+    </section>
+
+    <section id="tab-kubectl_cheat" class="tab-panel">
+      <div class="content-wrapper">
+        <div id="kubectl_cheat-content" class="markdown-body"></div>
+      </div>
+    </section>
+
+    <!-- ==================== KCNA 패널들 ==================== -->
+    <section id="tab-kcna_overview" class="tab-panel">
+      <div class="content-wrapper">
+        <div id="kcna_overview-content" class="markdown-body"></div>
+      </div>
+    </section>
+
+    <section id="tab-kcna_glossary" class="tab-panel">
+      <div class="content-wrapper">
+        <div class="search-banner kcna-search-banner">
+          <h2>📖 CNCF &amp; KCNA 클라우드 네이티브 대백과 교재 &amp; 용어사전</h2>
+          <p>6개 챕터 · 75+ 클라우드 네이티브 핵심 원리 · 6종 아키텍처 삽화 포함 (그림 클릭 시 확대 🔍)</p>
+          <div class="search-input-box">
+            <label for="kcna-glossary-search" class="visually-hidden">KCNA 대백과 교재 및 용어사전 검색</label>
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input type="text" id="kcna-glossary-search" placeholder="키워드 검색 (예: 12-Factor, CRI, OCI, cgroups, Prometheus, GitOps, Jaeger, Argo CD, Helm)...">
+            <button type="button" id="kcna-glossary-clear-btn" class="clear-btn" aria-label="검색어 지우기">✕</button>
+          </div>
+          <div id="kcna-glossary-search-status" class="search-status-bar" aria-live="polite"></div>
+        </div>
+        <div id="kcna_glossary-content" class="markdown-body textbook-body"></div>
+      </div>
+    </section>
+
+    <section id="tab-kcna_domain1" class="tab-panel">
+      <div class="content-wrapper">
+        <div id="kcna_domain1-content" class="markdown-body"></div>
+      </div>
+    </section>
+
+    <section id="tab-kcna_domain2" class="tab-panel">
+      <div class="content-wrapper">
+        <div id="kcna_domain2-content" class="markdown-body"></div>
+      </div>
+    </section>
+
+    <section id="tab-kcna_domain3" class="tab-panel">
+      <div class="content-wrapper">
+        <div id="kcna_domain3-content" class="markdown-body"></div>
+      </div>
+    </section>
+
+    <section id="tab-kcna_domain4" class="tab-panel">
+      <div class="content-wrapper">
+        <div id="kcna_domain4-content" class="markdown-body"></div>
+      </div>
+    </section>
+
+    <section id="tab-kcna_domain5" class="tab-panel">
+      <div class="content-wrapper">
+        <div id="kcna_domain5-content" class="markdown-body"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 공통 CBT 가상 실습 탭 ==================== -->
+    <section id="tab-cbt" class="tab-panel">
+      <div class="cbt-top-toolbar">
+        <div class="cbt-toolbar-info">
+          <span class="cbt-live-badge">🔴 LIVE CBT ENGINE</span>
+          <h2 id="cbt-toolbar-title">Kubernetes Administrator (CKA) & KCNA 실전 CBT 시뮬레이터</h2>
+          <p id="cbt-toolbar-desc">총 1,510문항 무작위 문제은행 · 한/영 동시 번역 · 학습 모드 즉시 해설 · 120분 실전 타이머</p>
+        </div>
+        <div class="cbt-toolbar-actions">
+          <a id="cbt-fullscreen-link" href="./cbt-app/index.html?v=20261202_1420" target="_blank" class="btn-fullscreen-cbt">
+            🚀 새 탭 전체 화면으로 열기 ↗
+          </a>
+        </div>
+      </div>
+      <div class="cbt-frame-container">
+        <iframe id="cbt-iframe" class="cbt-iframe" src="./cbt-app/index.html?v=20261202_1420" title="K8S & KCNA CBT Simulator" allow="clipboard-read; clipboard-write"></iframe>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 교재 아키텍처 삽화 확대 보기 네이티브 모달 -->
+  <dialog id="lightbox-dialog" class="lightbox-dialog" aria-labelledby="lightbox-caption">
+    <div class="lightbox-inner">
+      <div class="lightbox-header">
+        <span class="lightbox-badge">📐 아키텍처 삽화 크게 보기</span>
+        <button type="button" id="lightbox-close-btn" class="lightbox-close-btn" aria-label="삽화 닫기">✕ 닫기</button>
+      </div>
+      <div class="lightbox-media-wrap">
+        <img id="lightbox-img" src="" alt="">
+      </div>
+      <p id="lightbox-caption" class="lightbox-caption"></p>
+    </div>
+  </dialog>
+
+  <!-- 데이터 스크립트 로드 (캐시 버스팅 적용) -->
+  <script src="portal-docs-data.js?v=20261202_1420"></script>
+  <script src="portal.js?v=20261202_1420"></script>
+</body>
+</html>

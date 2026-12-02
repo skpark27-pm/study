@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" role="img" aria-label="Fig 7. CKA 실전 트러블슈팅 의사결정 트리 (30% 최다 배점 영역)">
+  <defs>
+    <style>
+      .font-sans { font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif; }
+      .font-mono { font-family: 'JetBrains Mono', 'Fira Code', Menlo, monospace; }
+      .title { font-size: 23px; font-weight: 800; fill: #0f172a; }
+      .subtitle { font-size: 13.5px; font-weight: 500; fill: #475569; }
+      .sec-title { font-size: 14px; font-weight: 800; letter-spacing: 0.04em; }
+      .card-title { font-size: 14.5px; font-weight: 700; fill: #0f172a; }
+      .card-sub { font-size: 12px; font-weight: 500; fill: #475569; }
+      .mono-lbl { font-size: 11.5px; font-weight: 600; }
+      .badge-txt { font-size: 11px; font-weight: 700; }
+      .small-txt { font-size: 11.5px; font-weight: 500; fill: #334155; }
+    </style>
+    <filter id="shadow-sm" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.07"/>
+    </filter>
+    <filter id="shadow-md" x="-5%" y="-5%" width="110%" height="114%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.10"/>
+    </filter>
+    <linearGradient id="bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#f1f5f9"/>
+    </linearGradient>
+    <linearGradient id="k8s-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#326ce5"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <linearGradient id="teal-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0d9488"/>
+      <stop offset="100%" stop-color="#0f766e"/>
+    </linearGradient>
+    <linearGradient id="indigo-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4f46e5"/>
+      <stop offset="100%" stop-color="#4338ca"/>
+    </linearGradient>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#326ce5"/>
+    </marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#059669"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#d97706"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#7c3aed"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1200" height="720" rx="16" fill="url(#bg-grad)"/>
+  <rect x="0.5" y="0.5" width="1199" height="719" rx="16" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+
+  <!-- Top Header Banner -->
+  <rect x="24" y="20" width="1152" height="68" rx="12" fill="#ffffff" stroke="#e2e8f0" filter="url(#shadow-sm)"/>
+  <rect x="24" y="20" width="8" height="68" rx="4" fill="url(#k8s-grad)"/>
+  <text x="48" y="48" class="font-sans title">Fig 7. CKA 실전 트러블슈팅 의사결정 트리 (30% 최다 배점 영역)</text>
+  <text x="48" y="72" class="font-sans subtitle">파드 상태별(Pending / ImagePull / CrashLoop / OOMKilled) ➔ 노드 NotReady ➔ 제어 평면 장애(crictl) 진단 절차</text>
+
+  <!-- 4 Main Diagnostic Columns -->
+  <!-- 1. Pending -->
+  <rect x="28" y="108" width="272" height="410" rx="14" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.8"/>
+  <rect x="44" y="122" width="240" height="32" rx="8" fill="#d97706"/>
+  <text x="164" y="143" text-anchor="middle" class="font-sans sec-title" fill="#ffffff">1. Pod: Pending</text>
+
+  <rect x="44" y="170" width="240" height="68" rx="8" fill="#ffffff" stroke="#fcd34d"/>
+  <text x="164" y="194" text-anchor="middle" class="font-sans card-title">1차 점검 명령</text>
+  <text x="164" y="218" text-anchor="middle" class="font-mono mono-lbl" fill="#b45309">kubectl describe pod &lt;name&gt;</text>
+
+  <line x1="164" y1="238" x2="164" y2="262" stroke="#d97706" stroke-width="2" marker-end="url(#arrow-amber)"/>
+
+  <rect x="44" y="266" width="240" height="234" rx="8" fill="#ffffff" stroke="#fde68a"/>
+  <text x="58" y="290" class="font-sans badge-txt" fill="#92400e">핵심 원인 4가지 (Events 확인):</text>
+  <text x="58" y="316" class="font-sans small-txt">① Insufficient cpu / memory</text>
+  <text x="68" y="334" class="font-sans small-txt" fill="#64748b">➔ Requests 하향 또는 노드 증설</text>
+  <text x="58" y="362" class="font-sans small-txt">② node(s) had untolerated taint</text>
+  <text x="68" y="380" class="font-sans small-txt" fill="#64748b">➔ Toleration 추가 / Taint 제거</text>
+  <text x="58" y="408" class="font-sans small-txt">③ nodeSelector / PVC 미바인딩</text>
+  <text x="68" y="426" class="font-sans small-txt" fill="#64748b">➔ 노드 라벨 / PVC Bound 확인</text>
+  <text x="58" y="454" class="font-sans small-txt">④ kube-scheduler 다운</text>
+  <text x="68" y="472" class="font-mono mono-lbl" fill="#b91c1c">k get pods -n kube-system</text>
+
+  <!-- 2. ImagePullBackOff -->
+  <rect x="318" y="108" width="272" height="410" rx="14" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.8"/>
+  <rect x="334" y="122" width="240" height="32" rx="8" fill="#2563eb"/>
+  <text x="454" y="143" text-anchor="middle" class="font-sans sec-title" fill="#ffffff">2. ImagePullBackOff</text>
+
+  <rect x="334" y="170" width="240" height="68" rx="8" fill="#ffffff" stroke="#93c5fd"/>
+  <text x="454" y="194" text-anchor="middle" class="font-sans card-title">1차 점검 명령</text>
+  <text x="454" y="218" text-anchor="middle" class="font-mono mono-lbl" fill="#1e40af">describe pod ➔ Events</text>
+
+  <line x1="454" y1="238" x2="454" y2="262" stroke="#326ce5" stroke-width="2" marker-end="url(#arrow-blue)"/>
+
+  <rect x="334" y="266" width="240" height="234" rx="8" fill="#ffffff" stroke="#bfdbfe"/>
+  <text x="348" y="290" class="font-sans badge-txt" fill="#1e40af">핵심 원인 3가지:</text>
+  <text x="348" y="318" class="font-sans small-txt">① 이미지 이름 / 태그 오탈자</text>
+  <text x="358" y="336" class="font-mono mono-lbl" fill="#64748b">nginx:1.999 ➔ 404 Not Found</text>
+  <text x="348" y="368" class="font-sans small-txt">② 프라이빗 레지스트리 인증 누락</text>
+  <text x="358" y="386" class="font-mono mono-lbl" fill="#065f46">spec.imagePullSecrets 추가</text>
+  <text x="348" y="418" class="font-sans small-txt">③ 네트워크 / DNS 방화벽 차단</text>
+  <text x="358" y="436" class="font-sans small-txt" fill="#64748b">노드에서 crictl pull 직접 테스트</text>
+  <text x="348" y="472" class="font-mono mono-lbl" fill="#1e40af">k create secret docker-registry</text>
+
+  <!-- 3. CrashLoopBackOff / OOMKilled -->
+  <rect x="608" y="108" width="272" height="410" rx="14" fill="#fef2f2" stroke="#ef4444" stroke-width="1.8"/>
+  <rect x="624" y="122" width="240" height="32" rx="8" fill="#dc2626"/>
+  <text x="744" y="143" text-anchor="middle" class="font-sans sec-title" fill="#ffffff">3. CrashLoop / OOM(137)</text>
+
+  <rect x="624" y="170" width="240" height="68" rx="8" fill="#ffffff" stroke="#fca5a5"/>
+  <text x="744" y="194" text-anchor="middle" class="font-sans card-title">필수 직전 로그 (-p!)</text>
+  <text x="744" y="218" text-anchor="middle" class="font-mono mono-lbl" fill="#b91c1c">kubectl logs &lt;pod&gt; -p</text>
+
+  <line x1="744" y1="238" x2="744" y2="262" stroke="#dc2626" stroke-width="2" marker-end="url(#arrow-red)"/>
+
+  <rect x="624" y="266" width="240" height="234" rx="8" fill="#ffffff" stroke="#fecaca"/>
+  <text x="638" y="290" class="font-sans badge-txt" fill="#b91c1c">Exit Code별 해독:</text>
+  <text x="638" y="318" class="font-sans small-txt">• <tspan class="font-mono" fill="#b91c1c">Exit 137 (OOMKilled)</tspan>:</text>
+  <text x="648" y="336" class="font-sans small-txt" fill="#64748b">메모리 Limit 초과 ➔ Limit 상향</text>
+  <text x="638" y="366" class="font-sans small-txt">• <tspan class="font-mono" fill="#b45309">Exit 1 / 2</tspan>: 앱 설정/명령 오류</text>
+  <text x="648" y="384" class="font-sans small-txt" fill="#64748b">command/args/환경변수 누락</text>
+  <text x="638" y="414" class="font-sans small-txt">• <tspan class="font-mono" fill="#1e40af">LivenessProbe 실패</tspan>:</text>
+  <text x="648" y="432" class="font-sans small-txt" fill="#64748b">기동 지연 시 StartupProbe 추가</text>
+  <text x="638" y="468" class="font-sans small-txt" fill="#065f46">• Ephemeral Storage 초과 시 Evict</text>
+
+  <!-- 4. Node NotReady & Control Plane Down -->
+  <rect x="898" y="108" width="274" height="410" rx="14" fill="#faf5ff" stroke="#8b5cf6" stroke-width="1.8"/>
+  <rect x="914" y="122" width="242" height="32" rx="8" fill="#6d28d9"/>
+  <text x="1035" y="143" text-anchor="middle" class="font-sans sec-title" fill="#ffffff">4. Node NotReady / API 다운</text>
+
+  <rect x="914" y="170" width="242" height="68" rx="8" fill="#ffffff" stroke="#c4b5fd"/>
+  <text x="1035" y="194" text-anchor="middle" class="font-sans card-title">노드 SSH 직접 진단</text>
+  <text x="1035" y="218" text-anchor="middle" class="font-mono mono-lbl" fill="#6d28d9">systemctl status kubelet</text>
+
+  <line x1="1035" y1="238" x2="1035" y2="262" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrow-purple)"/>
+
+  <rect x="914" y="266" width="242" height="234" rx="8" fill="#ffffff" stroke="#ddd6fe"/>
+  <text x="928" y="290" class="font-sans badge-txt" fill="#5b21b6">OS &amp; 런타임 복구 절차:</text>
+  <text x="928" y="316" class="font-mono mono-lbl" fill="#0f172a">journalctl -u kubelet -n 100</text>
+  <text x="928" y="338" class="font-sans small-txt">• /var/lib/kubelet/config.yaml 오타</text>
+  <text x="928" y="358" class="font-sans small-txt">• x509 인증서 만료 / CNI 장애</text>
+  <text x="928" y="384" class="font-sans small-txt">• API 서버 다운(kubectl 불가):</text>
+  <text x="936" y="404" class="font-mono mono-lbl" fill="#b91c1c">crictl ps -a | crictl logs</text>
+  <text x="936" y="424" class="font-sans small-txt">/etc/kubernetes/manifests 점검</text>
+  <text x="928" y="454" class="font-sans small-txt">• DiskPressure / PIDPressure 확인</text>
+  <text x="928" y="474" class="font-mono mono-lbl" fill="#065f46">kubectl describe node</text>
+
+  <!-- Bottom Probe & Service Diagnostics Strip -->
+  <rect x="28" y="536" width="560" height="156" rx="12" fill="#ffffff" stroke="#cbd5e1" filter="url(#shadow-sm)"/>
+  <text x="48" y="564" class="font-sans card-title">3대 컨테이너 프로브(Probes) 장애 영향 비교</text>
+  <text x="48" y="590" class="font-sans small-txt">• <tspan class="font-mono" fill="#0284c7">StartupProbe</tspan>: 초기 기동 완료까지 Liveness/Readiness 보류 (느린 앱 보호)</text>
+  <text x="48" y="616" class="font-sans small-txt">• <tspan class="font-mono" fill="#059669">ReadinessProbe</tspan>: 실패 시 파드를 죽이지 않고 <tspan font-weight="700">Service Endpoints에서만 트래픽 차단</tspan></text>
+  <text x="48" y="642" class="font-sans small-txt">• <tspan class="font-mono" fill="#dc2626">LivenessProbe</tspan>: 실패 시 컨테이너가 멈춘 것으로 간주하고 <tspan font-weight="700">kubelet이 강제 재시작</tspan></text>
+  <text x="48" y="668" class="font-sans small-txt" fill="#64748b">※ timeoutSeconds 너무 짧으면 정상 앱도 재시작 루프에 빠짐</text>
+
+  <rect x="608" y="536" width="564" height="156" rx="12" fill="#ffffff" stroke="#cbd5e1" filter="url(#shadow-sm)"/>
+  <text x="628" y="564" class="font-sans card-title">서비스/DNS 타임아웃 &amp; 강제 삭제 치트키</text>
+  <text x="628" y="590" class="font-sans small-txt">• <tspan class="font-mono" fill="#1e40af">kubectl get ep &lt;svc&gt;</tspan>: 비어있으면 selector 라벨 불일치 or Readiness 실패</text>
+  <text x="628" y="616" class="font-sans small-txt">• <tspan class="font-mono" fill="#1e40af">targetPort 불일치</tspan>: 서비스 targetPort와 컨테이너 실제 리스닝 포트 대조</text>
+  <text x="628" y="642" class="font-sans small-txt">• <tspan class="font-mono" fill="#0d9488">임시 DNS/네트워크 테스트</tspan>: <tspan class="font-mono">k run tmp --rm -it --image=busybox:1.28 -- nslookup</tspan></text>
+  <text x="628" y="668" class="font-sans small-txt">• <tspan class="font-mono" fill="#dc2626">파드 즉시 강제 삭제</tspan>: <tspan class="font-mono">k delete pod &lt;name&gt; --force --grace-period=0</tspan></text>
+
+</svg>

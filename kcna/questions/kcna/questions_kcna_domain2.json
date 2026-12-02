@@ -1,0 +1,3302 @@
+[
+  {
+    "id": "kcna-d2-001",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "apiserver_gateway",
+    "question_en": "In Kubernetes Fundamentals (Variant 1), which statement correctly characterizes the role and architecture of 'kube-apiserver'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 1)에서 'kube-apiserver'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It acts as the central REST gatekeeper and the ONLY component communicating with etcd",
+        "text_kr": "acts as the central REST gatekeeper and the ONLY component communicating with etcd"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 kube-apiserver은(는) acts as the central REST gatekeeper and the ONLY component communicating with etcd 역할을 수행합니다.",
+    "key_concept": "kube-apiserver"
+  },
+  {
+    "id": "kcna-d2-002",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "apiserver_gateway",
+    "question_en": "In Kubernetes Fundamentals (Variant 2), which statement correctly characterizes the role and architecture of 'kube-apiserver'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 2)에서 'kube-apiserver'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It acts as the central REST gatekeeper and the ONLY component communicating with etcd",
+        "text_kr": "acts as the central REST gatekeeper and the ONLY component communicating with etcd"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 kube-apiserver은(는) acts as the central REST gatekeeper and the ONLY component communicating with etcd 역할을 수행합니다.",
+    "key_concept": "kube-apiserver"
+  },
+  {
+    "id": "kcna-d2-003",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "apiserver_gateway",
+    "question_en": "In Kubernetes Fundamentals (Variant 3), which statement correctly characterizes the role and architecture of 'kube-apiserver'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 3)에서 'kube-apiserver'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It acts as the central REST gatekeeper and the ONLY component communicating with etcd",
+        "text_kr": "acts as the central REST gatekeeper and the ONLY component communicating with etcd"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 kube-apiserver은(는) acts as the central REST gatekeeper and the ONLY component communicating with etcd 역할을 수행합니다.",
+    "key_concept": "kube-apiserver"
+  },
+  {
+    "id": "kcna-d2-004",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "apiserver_gateway",
+    "question_en": "In Kubernetes Fundamentals (Variant 4), which statement correctly characterizes the role and architecture of 'kube-apiserver'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 4)에서 'kube-apiserver'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It acts as the central REST gatekeeper and the ONLY component communicating with etcd",
+        "text_kr": "acts as the central REST gatekeeper and the ONLY component communicating with etcd"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 kube-apiserver은(는) acts as the central REST gatekeeper and the ONLY component communicating with etcd 역할을 수행합니다.",
+    "key_concept": "kube-apiserver"
+  },
+  {
+    "id": "kcna-d2-005",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "apiserver_gateway",
+    "question_en": "In Kubernetes Fundamentals (Variant 5), which statement correctly characterizes the role and architecture of 'kube-apiserver'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 5)에서 'kube-apiserver'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It acts as the central REST gatekeeper and the ONLY component communicating with etcd",
+        "text_kr": "acts as the central REST gatekeeper and the ONLY component communicating with etcd"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 kube-apiserver은(는) acts as the central REST gatekeeper and the ONLY component communicating with etcd 역할을 수행합니다.",
+    "key_concept": "kube-apiserver"
+  },
+  {
+    "id": "kcna-d2-006",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "apiserver_gateway",
+    "question_en": "In Kubernetes Fundamentals (Variant 6), which statement correctly characterizes the role and architecture of 'kube-apiserver'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 6)에서 'kube-apiserver'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It acts as the central REST gatekeeper and the ONLY component communicating with etcd",
+        "text_kr": "acts as the central REST gatekeeper and the ONLY component communicating with etcd"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 kube-apiserver은(는) acts as the central REST gatekeeper and the ONLY component communicating with etcd 역할을 수행합니다.",
+    "key_concept": "kube-apiserver"
+  },
+  {
+    "id": "kcna-d2-007",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "apiserver_gateway",
+    "question_en": "In Kubernetes Fundamentals (Variant 7), which statement correctly characterizes the role and architecture of 'kube-apiserver'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 7)에서 'kube-apiserver'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It acts as the central REST gatekeeper and the ONLY component communicating with etcd",
+        "text_kr": "acts as the central REST gatekeeper and the ONLY component communicating with etcd"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 kube-apiserver은(는) acts as the central REST gatekeeper and the ONLY component communicating with etcd 역할을 수행합니다.",
+    "key_concept": "kube-apiserver"
+  },
+  {
+    "id": "kcna-d2-008",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "apiserver_gateway",
+    "question_en": "In Kubernetes Fundamentals (Variant 8), which statement correctly characterizes the role and architecture of 'kube-apiserver'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 8)에서 'kube-apiserver'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It acts as the central REST gatekeeper and the ONLY component communicating with etcd",
+        "text_kr": "acts as the central REST gatekeeper and the ONLY component communicating with etcd"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 kube-apiserver은(는) acts as the central REST gatekeeper and the ONLY component communicating with etcd 역할을 수행합니다.",
+    "key_concept": "kube-apiserver"
+  },
+  {
+    "id": "kcna-d2-009",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "apiserver_gateway",
+    "question_en": "In Kubernetes Fundamentals (Variant 9), which statement correctly characterizes the role and architecture of 'kube-apiserver'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 9)에서 'kube-apiserver'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It acts as the central REST gatekeeper and the ONLY component communicating with etcd",
+        "text_kr": "acts as the central REST gatekeeper and the ONLY component communicating with etcd"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 kube-apiserver은(는) acts as the central REST gatekeeper and the ONLY component communicating with etcd 역할을 수행합니다.",
+    "key_concept": "kube-apiserver"
+  },
+  {
+    "id": "kcna-d2-010",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "apiserver_gateway",
+    "question_en": "In Kubernetes Fundamentals (Variant 10), which statement correctly characterizes the role and architecture of 'kube-apiserver'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 10)에서 'kube-apiserver'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It acts as the central REST gatekeeper and the ONLY component communicating with etcd",
+        "text_kr": "acts as the central REST gatekeeper and the ONLY component communicating with etcd"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 kube-apiserver은(는) acts as the central REST gatekeeper and the ONLY component communicating with etcd 역할을 수행합니다.",
+    "key_concept": "kube-apiserver"
+  },
+  {
+    "id": "kcna-d2-011",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "etcd_raft_consensus",
+    "question_en": "In Kubernetes Fundamentals (Variant 1), which statement correctly characterizes the role and architecture of 'etcd Distributed Key-Value Store'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 1)에서 'etcd Distributed Key-Value Store'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It uses Raft consensus algorithm requiring quorum Q = floor(N/2) + 1",
+        "text_kr": "uses Raft consensus algorithm requiring quorum Q = floor(N/2) + 1"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 etcd Distributed Key-Value Store은(는) uses Raft consensus algorithm requiring quorum Q = floor(N/2) + 1 역할을 수행합니다.",
+    "key_concept": "etcd Distributed Key-Value Store"
+  },
+  {
+    "id": "kcna-d2-012",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "etcd_raft_consensus",
+    "question_en": "In Kubernetes Fundamentals (Variant 2), which statement correctly characterizes the role and architecture of 'etcd Distributed Key-Value Store'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 2)에서 'etcd Distributed Key-Value Store'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It uses Raft consensus algorithm requiring quorum Q = floor(N/2) + 1",
+        "text_kr": "uses Raft consensus algorithm requiring quorum Q = floor(N/2) + 1"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 etcd Distributed Key-Value Store은(는) uses Raft consensus algorithm requiring quorum Q = floor(N/2) + 1 역할을 수행합니다.",
+    "key_concept": "etcd Distributed Key-Value Store"
+  },
+  {
+    "id": "kcna-d2-013",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "etcd_raft_consensus",
+    "question_en": "In Kubernetes Fundamentals (Variant 3), which statement correctly characterizes the role and architecture of 'etcd Distributed Key-Value Store'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 3)에서 'etcd Distributed Key-Value Store'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It uses Raft consensus algorithm requiring quorum Q = floor(N/2) + 1",
+        "text_kr": "uses Raft consensus algorithm requiring quorum Q = floor(N/2) + 1"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 etcd Distributed Key-Value Store은(는) uses Raft consensus algorithm requiring quorum Q = floor(N/2) + 1 역할을 수행합니다.",
+    "key_concept": "etcd Distributed Key-Value Store"
+  },
+  {
+    "id": "kcna-d2-014",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "etcd_raft_consensus",
+    "question_en": "In Kubernetes Fundamentals (Variant 4), which statement correctly characterizes the role and architecture of 'etcd Distributed Key-Value Store'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 4)에서 'etcd Distributed Key-Value Store'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It uses Raft consensus algorithm requiring quorum Q = floor(N/2) + 1",
+        "text_kr": "uses Raft consensus algorithm requiring quorum Q = floor(N/2) + 1"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 etcd Distributed Key-Value Store은(는) uses Raft consensus algorithm requiring quorum Q = floor(N/2) + 1 역할을 수행합니다.",
+    "key_concept": "etcd Distributed Key-Value Store"
+  },
+  {
+    "id": "kcna-d2-015",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "etcd_raft_consensus",
+    "question_en": "In Kubernetes Fundamentals (Variant 5), which statement correctly characterizes the role and architecture of 'etcd Distributed Key-Value Store'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 5)에서 'etcd Distributed Key-Value Store'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It uses Raft consensus algorithm requiring quorum Q = floor(N/2) + 1",
+        "text_kr": "uses Raft consensus algorithm requiring quorum Q = floor(N/2) + 1"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 etcd Distributed Key-Value Store은(는) uses Raft consensus algorithm requiring quorum Q = floor(N/2) + 1 역할을 수행합니다.",
+    "key_concept": "etcd Distributed Key-Value Store"
+  },
+  {
+    "id": "kcna-d2-016",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "etcd_raft_consensus",
+    "question_en": "In Kubernetes Fundamentals (Variant 6), which statement correctly characterizes the role and architecture of 'etcd Distributed Key-Value Store'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 6)에서 'etcd Distributed Key-Value Store'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It uses Raft consensus algorithm requiring quorum Q = floor(N/2) + 1",
+        "text_kr": "uses Raft consensus algorithm requiring quorum Q = floor(N/2) + 1"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 etcd Distributed Key-Value Store은(는) uses Raft consensus algorithm requiring quorum Q = floor(N/2) + 1 역할을 수행합니다.",
+    "key_concept": "etcd Distributed Key-Value Store"
+  },
+  {
+    "id": "kcna-d2-017",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "etcd_raft_consensus",
+    "question_en": "In Kubernetes Fundamentals (Variant 7), which statement correctly characterizes the role and architecture of 'etcd Distributed Key-Value Store'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 7)에서 'etcd Distributed Key-Value Store'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It uses Raft consensus algorithm requiring quorum Q = floor(N/2) + 1",
+        "text_kr": "uses Raft consensus algorithm requiring quorum Q = floor(N/2) + 1"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 etcd Distributed Key-Value Store은(는) uses Raft consensus algorithm requiring quorum Q = floor(N/2) + 1 역할을 수행합니다.",
+    "key_concept": "etcd Distributed Key-Value Store"
+  },
+  {
+    "id": "kcna-d2-018",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "etcd_raft_consensus",
+    "question_en": "In Kubernetes Fundamentals (Variant 8), which statement correctly characterizes the role and architecture of 'etcd Distributed Key-Value Store'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 8)에서 'etcd Distributed Key-Value Store'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It uses Raft consensus algorithm requiring quorum Q = floor(N/2) + 1",
+        "text_kr": "uses Raft consensus algorithm requiring quorum Q = floor(N/2) + 1"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 etcd Distributed Key-Value Store은(는) uses Raft consensus algorithm requiring quorum Q = floor(N/2) + 1 역할을 수행합니다.",
+    "key_concept": "etcd Distributed Key-Value Store"
+  },
+  {
+    "id": "kcna-d2-019",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "etcd_raft_consensus",
+    "question_en": "In Kubernetes Fundamentals (Variant 9), which statement correctly characterizes the role and architecture of 'etcd Distributed Key-Value Store'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 9)에서 'etcd Distributed Key-Value Store'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It uses Raft consensus algorithm requiring quorum Q = floor(N/2) + 1",
+        "text_kr": "uses Raft consensus algorithm requiring quorum Q = floor(N/2) + 1"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 etcd Distributed Key-Value Store은(는) uses Raft consensus algorithm requiring quorum Q = floor(N/2) + 1 역할을 수행합니다.",
+    "key_concept": "etcd Distributed Key-Value Store"
+  },
+  {
+    "id": "kcna-d2-020",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "etcd_raft_consensus",
+    "question_en": "In Kubernetes Fundamentals (Variant 10), which statement correctly characterizes the role and architecture of 'etcd Distributed Key-Value Store'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 10)에서 'etcd Distributed Key-Value Store'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It uses Raft consensus algorithm requiring quorum Q = floor(N/2) + 1",
+        "text_kr": "uses Raft consensus algorithm requiring quorum Q = floor(N/2) + 1"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 etcd Distributed Key-Value Store은(는) uses Raft consensus algorithm requiring quorum Q = floor(N/2) + 1 역할을 수행합니다.",
+    "key_concept": "etcd Distributed Key-Value Store"
+  },
+  {
+    "id": "kcna-d2-021",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "kube_scheduler_binding",
+    "question_en": "In Kubernetes Fundamentals (Variant 1), which statement correctly characterizes the role and architecture of 'kube-scheduler'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 1)에서 'kube-scheduler'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It evaluates filtering and scoring predicates to bind unscheduled pods to nodes",
+        "text_kr": "evaluates filtering and scoring predicates to bind unscheduled pods to nodes"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 kube-scheduler은(는) evaluates filtering and scoring predicates to bind unscheduled pods to nodes 역할을 수행합니다.",
+    "key_concept": "kube-scheduler"
+  },
+  {
+    "id": "kcna-d2-022",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "kube_scheduler_binding",
+    "question_en": "In Kubernetes Fundamentals (Variant 2), which statement correctly characterizes the role and architecture of 'kube-scheduler'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 2)에서 'kube-scheduler'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It evaluates filtering and scoring predicates to bind unscheduled pods to nodes",
+        "text_kr": "evaluates filtering and scoring predicates to bind unscheduled pods to nodes"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 kube-scheduler은(는) evaluates filtering and scoring predicates to bind unscheduled pods to nodes 역할을 수행합니다.",
+    "key_concept": "kube-scheduler"
+  },
+  {
+    "id": "kcna-d2-023",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "kube_scheduler_binding",
+    "question_en": "In Kubernetes Fundamentals (Variant 3), which statement correctly characterizes the role and architecture of 'kube-scheduler'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 3)에서 'kube-scheduler'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It evaluates filtering and scoring predicates to bind unscheduled pods to nodes",
+        "text_kr": "evaluates filtering and scoring predicates to bind unscheduled pods to nodes"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 kube-scheduler은(는) evaluates filtering and scoring predicates to bind unscheduled pods to nodes 역할을 수행합니다.",
+    "key_concept": "kube-scheduler"
+  },
+  {
+    "id": "kcna-d2-024",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "kube_scheduler_binding",
+    "question_en": "In Kubernetes Fundamentals (Variant 4), which statement correctly characterizes the role and architecture of 'kube-scheduler'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 4)에서 'kube-scheduler'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It evaluates filtering and scoring predicates to bind unscheduled pods to nodes",
+        "text_kr": "evaluates filtering and scoring predicates to bind unscheduled pods to nodes"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 kube-scheduler은(는) evaluates filtering and scoring predicates to bind unscheduled pods to nodes 역할을 수행합니다.",
+    "key_concept": "kube-scheduler"
+  },
+  {
+    "id": "kcna-d2-025",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "kube_scheduler_binding",
+    "question_en": "In Kubernetes Fundamentals (Variant 5), which statement correctly characterizes the role and architecture of 'kube-scheduler'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 5)에서 'kube-scheduler'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It evaluates filtering and scoring predicates to bind unscheduled pods to nodes",
+        "text_kr": "evaluates filtering and scoring predicates to bind unscheduled pods to nodes"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 kube-scheduler은(는) evaluates filtering and scoring predicates to bind unscheduled pods to nodes 역할을 수행합니다.",
+    "key_concept": "kube-scheduler"
+  },
+  {
+    "id": "kcna-d2-026",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "kube_scheduler_binding",
+    "question_en": "In Kubernetes Fundamentals (Variant 6), which statement correctly characterizes the role and architecture of 'kube-scheduler'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 6)에서 'kube-scheduler'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It evaluates filtering and scoring predicates to bind unscheduled pods to nodes",
+        "text_kr": "evaluates filtering and scoring predicates to bind unscheduled pods to nodes"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 kube-scheduler은(는) evaluates filtering and scoring predicates to bind unscheduled pods to nodes 역할을 수행합니다.",
+    "key_concept": "kube-scheduler"
+  },
+  {
+    "id": "kcna-d2-027",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "kube_scheduler_binding",
+    "question_en": "In Kubernetes Fundamentals (Variant 7), which statement correctly characterizes the role and architecture of 'kube-scheduler'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 7)에서 'kube-scheduler'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It evaluates filtering and scoring predicates to bind unscheduled pods to nodes",
+        "text_kr": "evaluates filtering and scoring predicates to bind unscheduled pods to nodes"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 kube-scheduler은(는) evaluates filtering and scoring predicates to bind unscheduled pods to nodes 역할을 수행합니다.",
+    "key_concept": "kube-scheduler"
+  },
+  {
+    "id": "kcna-d2-028",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "kube_scheduler_binding",
+    "question_en": "In Kubernetes Fundamentals (Variant 8), which statement correctly characterizes the role and architecture of 'kube-scheduler'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 8)에서 'kube-scheduler'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It evaluates filtering and scoring predicates to bind unscheduled pods to nodes",
+        "text_kr": "evaluates filtering and scoring predicates to bind unscheduled pods to nodes"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 kube-scheduler은(는) evaluates filtering and scoring predicates to bind unscheduled pods to nodes 역할을 수행합니다.",
+    "key_concept": "kube-scheduler"
+  },
+  {
+    "id": "kcna-d2-029",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "kube_scheduler_binding",
+    "question_en": "In Kubernetes Fundamentals (Variant 9), which statement correctly characterizes the role and architecture of 'kube-scheduler'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 9)에서 'kube-scheduler'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It evaluates filtering and scoring predicates to bind unscheduled pods to nodes",
+        "text_kr": "evaluates filtering and scoring predicates to bind unscheduled pods to nodes"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 kube-scheduler은(는) evaluates filtering and scoring predicates to bind unscheduled pods to nodes 역할을 수행합니다.",
+    "key_concept": "kube-scheduler"
+  },
+  {
+    "id": "kcna-d2-030",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "kube_scheduler_binding",
+    "question_en": "In Kubernetes Fundamentals (Variant 10), which statement correctly characterizes the role and architecture of 'kube-scheduler'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 10)에서 'kube-scheduler'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It evaluates filtering and scoring predicates to bind unscheduled pods to nodes",
+        "text_kr": "evaluates filtering and scoring predicates to bind unscheduled pods to nodes"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 kube-scheduler은(는) evaluates filtering and scoring predicates to bind unscheduled pods to nodes 역할을 수행합니다.",
+    "key_concept": "kube-scheduler"
+  },
+  {
+    "id": "kcna-d2-031",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "controller_manager_loop",
+    "question_en": "In Kubernetes Fundamentals (Variant 1), which statement correctly characterizes the role and architecture of 'kube-controller-manager'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 1)에서 'kube-controller-manager'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It runs reconciliation control loops driving current state toward desired state",
+        "text_kr": "runs reconciliation control loops driving current state toward desired state"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 kube-controller-manager은(는) runs reconciliation control loops driving current state toward desired state 역할을 수행합니다.",
+    "key_concept": "kube-controller-manager"
+  },
+  {
+    "id": "kcna-d2-032",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "controller_manager_loop",
+    "question_en": "In Kubernetes Fundamentals (Variant 2), which statement correctly characterizes the role and architecture of 'kube-controller-manager'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 2)에서 'kube-controller-manager'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It runs reconciliation control loops driving current state toward desired state",
+        "text_kr": "runs reconciliation control loops driving current state toward desired state"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 kube-controller-manager은(는) runs reconciliation control loops driving current state toward desired state 역할을 수행합니다.",
+    "key_concept": "kube-controller-manager"
+  },
+  {
+    "id": "kcna-d2-033",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "controller_manager_loop",
+    "question_en": "In Kubernetes Fundamentals (Variant 3), which statement correctly characterizes the role and architecture of 'kube-controller-manager'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 3)에서 'kube-controller-manager'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It runs reconciliation control loops driving current state toward desired state",
+        "text_kr": "runs reconciliation control loops driving current state toward desired state"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 kube-controller-manager은(는) runs reconciliation control loops driving current state toward desired state 역할을 수행합니다.",
+    "key_concept": "kube-controller-manager"
+  },
+  {
+    "id": "kcna-d2-034",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "controller_manager_loop",
+    "question_en": "In Kubernetes Fundamentals (Variant 4), which statement correctly characterizes the role and architecture of 'kube-controller-manager'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 4)에서 'kube-controller-manager'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It runs reconciliation control loops driving current state toward desired state",
+        "text_kr": "runs reconciliation control loops driving current state toward desired state"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 kube-controller-manager은(는) runs reconciliation control loops driving current state toward desired state 역할을 수행합니다.",
+    "key_concept": "kube-controller-manager"
+  },
+  {
+    "id": "kcna-d2-035",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "controller_manager_loop",
+    "question_en": "In Kubernetes Fundamentals (Variant 5), which statement correctly characterizes the role and architecture of 'kube-controller-manager'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 5)에서 'kube-controller-manager'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It runs reconciliation control loops driving current state toward desired state",
+        "text_kr": "runs reconciliation control loops driving current state toward desired state"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 kube-controller-manager은(는) runs reconciliation control loops driving current state toward desired state 역할을 수행합니다.",
+    "key_concept": "kube-controller-manager"
+  },
+  {
+    "id": "kcna-d2-036",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "controller_manager_loop",
+    "question_en": "In Kubernetes Fundamentals (Variant 6), which statement correctly characterizes the role and architecture of 'kube-controller-manager'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 6)에서 'kube-controller-manager'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It runs reconciliation control loops driving current state toward desired state",
+        "text_kr": "runs reconciliation control loops driving current state toward desired state"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 kube-controller-manager은(는) runs reconciliation control loops driving current state toward desired state 역할을 수행합니다.",
+    "key_concept": "kube-controller-manager"
+  },
+  {
+    "id": "kcna-d2-037",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "controller_manager_loop",
+    "question_en": "In Kubernetes Fundamentals (Variant 7), which statement correctly characterizes the role and architecture of 'kube-controller-manager'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 7)에서 'kube-controller-manager'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It runs reconciliation control loops driving current state toward desired state",
+        "text_kr": "runs reconciliation control loops driving current state toward desired state"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 kube-controller-manager은(는) runs reconciliation control loops driving current state toward desired state 역할을 수행합니다.",
+    "key_concept": "kube-controller-manager"
+  },
+  {
+    "id": "kcna-d2-038",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "controller_manager_loop",
+    "question_en": "In Kubernetes Fundamentals (Variant 8), which statement correctly characterizes the role and architecture of 'kube-controller-manager'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 8)에서 'kube-controller-manager'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It runs reconciliation control loops driving current state toward desired state",
+        "text_kr": "runs reconciliation control loops driving current state toward desired state"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 kube-controller-manager은(는) runs reconciliation control loops driving current state toward desired state 역할을 수행합니다.",
+    "key_concept": "kube-controller-manager"
+  },
+  {
+    "id": "kcna-d2-039",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "controller_manager_loop",
+    "question_en": "In Kubernetes Fundamentals (Variant 9), which statement correctly characterizes the role and architecture of 'kube-controller-manager'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 9)에서 'kube-controller-manager'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It runs reconciliation control loops driving current state toward desired state",
+        "text_kr": "runs reconciliation control loops driving current state toward desired state"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 kube-controller-manager은(는) runs reconciliation control loops driving current state toward desired state 역할을 수행합니다.",
+    "key_concept": "kube-controller-manager"
+  },
+  {
+    "id": "kcna-d2-040",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "controller_manager_loop",
+    "question_en": "In Kubernetes Fundamentals (Variant 10), which statement correctly characterizes the role and architecture of 'kube-controller-manager'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 10)에서 'kube-controller-manager'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It runs reconciliation control loops driving current state toward desired state",
+        "text_kr": "runs reconciliation control loops driving current state toward desired state"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 kube-controller-manager은(는) runs reconciliation control loops driving current state toward desired state 역할을 수행합니다.",
+    "key_concept": "kube-controller-manager"
+  },
+  {
+    "id": "kcna-d2-041",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "kubelet_agent",
+    "question_en": "In Kubernetes Fundamentals (Variant 1), which statement correctly characterizes the role and architecture of 'kubelet Node Daemon'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 1)에서 'kubelet Node Daemon'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It runs as a systemd service executing PodSpecs via container runtime",
+        "text_kr": "runs as a systemd service executing PodSpecs via container runtime"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 kubelet Node Daemon은(는) runs as a systemd service executing PodSpecs via container runtime 역할을 수행합니다.",
+    "key_concept": "kubelet Node Daemon"
+  },
+  {
+    "id": "kcna-d2-042",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "kubelet_agent",
+    "question_en": "In Kubernetes Fundamentals (Variant 2), which statement correctly characterizes the role and architecture of 'kubelet Node Daemon'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 2)에서 'kubelet Node Daemon'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It runs as a systemd service executing PodSpecs via container runtime",
+        "text_kr": "runs as a systemd service executing PodSpecs via container runtime"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 kubelet Node Daemon은(는) runs as a systemd service executing PodSpecs via container runtime 역할을 수행합니다.",
+    "key_concept": "kubelet Node Daemon"
+  },
+  {
+    "id": "kcna-d2-043",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "kubelet_agent",
+    "question_en": "In Kubernetes Fundamentals (Variant 3), which statement correctly characterizes the role and architecture of 'kubelet Node Daemon'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 3)에서 'kubelet Node Daemon'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It runs as a systemd service executing PodSpecs via container runtime",
+        "text_kr": "runs as a systemd service executing PodSpecs via container runtime"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 kubelet Node Daemon은(는) runs as a systemd service executing PodSpecs via container runtime 역할을 수행합니다.",
+    "key_concept": "kubelet Node Daemon"
+  },
+  {
+    "id": "kcna-d2-044",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "kubelet_agent",
+    "question_en": "In Kubernetes Fundamentals (Variant 4), which statement correctly characterizes the role and architecture of 'kubelet Node Daemon'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 4)에서 'kubelet Node Daemon'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It runs as a systemd service executing PodSpecs via container runtime",
+        "text_kr": "runs as a systemd service executing PodSpecs via container runtime"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 kubelet Node Daemon은(는) runs as a systemd service executing PodSpecs via container runtime 역할을 수행합니다.",
+    "key_concept": "kubelet Node Daemon"
+  },
+  {
+    "id": "kcna-d2-045",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "kubelet_agent",
+    "question_en": "In Kubernetes Fundamentals (Variant 5), which statement correctly characterizes the role and architecture of 'kubelet Node Daemon'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 5)에서 'kubelet Node Daemon'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It runs as a systemd service executing PodSpecs via container runtime",
+        "text_kr": "runs as a systemd service executing PodSpecs via container runtime"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 kubelet Node Daemon은(는) runs as a systemd service executing PodSpecs via container runtime 역할을 수행합니다.",
+    "key_concept": "kubelet Node Daemon"
+  },
+  {
+    "id": "kcna-d2-046",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "kubelet_agent",
+    "question_en": "In Kubernetes Fundamentals (Variant 6), which statement correctly characterizes the role and architecture of 'kubelet Node Daemon'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 6)에서 'kubelet Node Daemon'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It runs as a systemd service executing PodSpecs via container runtime",
+        "text_kr": "runs as a systemd service executing PodSpecs via container runtime"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 kubelet Node Daemon은(는) runs as a systemd service executing PodSpecs via container runtime 역할을 수행합니다.",
+    "key_concept": "kubelet Node Daemon"
+  },
+  {
+    "id": "kcna-d2-047",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "kubelet_agent",
+    "question_en": "In Kubernetes Fundamentals (Variant 7), which statement correctly characterizes the role and architecture of 'kubelet Node Daemon'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 7)에서 'kubelet Node Daemon'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It runs as a systemd service executing PodSpecs via container runtime",
+        "text_kr": "runs as a systemd service executing PodSpecs via container runtime"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 kubelet Node Daemon은(는) runs as a systemd service executing PodSpecs via container runtime 역할을 수행합니다.",
+    "key_concept": "kubelet Node Daemon"
+  },
+  {
+    "id": "kcna-d2-048",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "kubelet_agent",
+    "question_en": "In Kubernetes Fundamentals (Variant 8), which statement correctly characterizes the role and architecture of 'kubelet Node Daemon'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 8)에서 'kubelet Node Daemon'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It runs as a systemd service executing PodSpecs via container runtime",
+        "text_kr": "runs as a systemd service executing PodSpecs via container runtime"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 kubelet Node Daemon은(는) runs as a systemd service executing PodSpecs via container runtime 역할을 수행합니다.",
+    "key_concept": "kubelet Node Daemon"
+  },
+  {
+    "id": "kcna-d2-049",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "kubelet_agent",
+    "question_en": "In Kubernetes Fundamentals (Variant 9), which statement correctly characterizes the role and architecture of 'kubelet Node Daemon'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 9)에서 'kubelet Node Daemon'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It runs as a systemd service executing PodSpecs via container runtime",
+        "text_kr": "runs as a systemd service executing PodSpecs via container runtime"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 kubelet Node Daemon은(는) runs as a systemd service executing PodSpecs via container runtime 역할을 수행합니다.",
+    "key_concept": "kubelet Node Daemon"
+  },
+  {
+    "id": "kcna-d2-050",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "kubelet_agent",
+    "question_en": "In Kubernetes Fundamentals (Variant 10), which statement correctly characterizes the role and architecture of 'kubelet Node Daemon'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 10)에서 'kubelet Node Daemon'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It runs as a systemd service executing PodSpecs via container runtime",
+        "text_kr": "runs as a systemd service executing PodSpecs via container runtime"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 kubelet Node Daemon은(는) runs as a systemd service executing PodSpecs via container runtime 역할을 수행합니다.",
+    "key_concept": "kubelet Node Daemon"
+  },
+  {
+    "id": "kcna-d2-051",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "kube_proxy_iptables",
+    "question_en": "In Kubernetes Fundamentals (Variant 1), which statement correctly characterizes the role and architecture of 'kube-proxy Network Component'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 1)에서 'kube-proxy Network Component'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It manages iptables and IPVS rules to load balance traffic destined for Service VIPs",
+        "text_kr": "manages iptables and IPVS rules to load balance traffic destined for Service VIPs"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 kube-proxy Network Component은(는) manages iptables and IPVS rules to load balance traffic destined for Service VIPs 역할을 수행합니다.",
+    "key_concept": "kube-proxy Network Component"
+  },
+  {
+    "id": "kcna-d2-052",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "kube_proxy_iptables",
+    "question_en": "In Kubernetes Fundamentals (Variant 2), which statement correctly characterizes the role and architecture of 'kube-proxy Network Component'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 2)에서 'kube-proxy Network Component'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It manages iptables and IPVS rules to load balance traffic destined for Service VIPs",
+        "text_kr": "manages iptables and IPVS rules to load balance traffic destined for Service VIPs"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 kube-proxy Network Component은(는) manages iptables and IPVS rules to load balance traffic destined for Service VIPs 역할을 수행합니다.",
+    "key_concept": "kube-proxy Network Component"
+  },
+  {
+    "id": "kcna-d2-053",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "kube_proxy_iptables",
+    "question_en": "In Kubernetes Fundamentals (Variant 3), which statement correctly characterizes the role and architecture of 'kube-proxy Network Component'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 3)에서 'kube-proxy Network Component'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It manages iptables and IPVS rules to load balance traffic destined for Service VIPs",
+        "text_kr": "manages iptables and IPVS rules to load balance traffic destined for Service VIPs"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 kube-proxy Network Component은(는) manages iptables and IPVS rules to load balance traffic destined for Service VIPs 역할을 수행합니다.",
+    "key_concept": "kube-proxy Network Component"
+  },
+  {
+    "id": "kcna-d2-054",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "kube_proxy_iptables",
+    "question_en": "In Kubernetes Fundamentals (Variant 4), which statement correctly characterizes the role and architecture of 'kube-proxy Network Component'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 4)에서 'kube-proxy Network Component'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It manages iptables and IPVS rules to load balance traffic destined for Service VIPs",
+        "text_kr": "manages iptables and IPVS rules to load balance traffic destined for Service VIPs"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 kube-proxy Network Component은(는) manages iptables and IPVS rules to load balance traffic destined for Service VIPs 역할을 수행합니다.",
+    "key_concept": "kube-proxy Network Component"
+  },
+  {
+    "id": "kcna-d2-055",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "kube_proxy_iptables",
+    "question_en": "In Kubernetes Fundamentals (Variant 5), which statement correctly characterizes the role and architecture of 'kube-proxy Network Component'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 5)에서 'kube-proxy Network Component'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It manages iptables and IPVS rules to load balance traffic destined for Service VIPs",
+        "text_kr": "manages iptables and IPVS rules to load balance traffic destined for Service VIPs"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 kube-proxy Network Component은(는) manages iptables and IPVS rules to load balance traffic destined for Service VIPs 역할을 수행합니다.",
+    "key_concept": "kube-proxy Network Component"
+  },
+  {
+    "id": "kcna-d2-056",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "kube_proxy_iptables",
+    "question_en": "In Kubernetes Fundamentals (Variant 6), which statement correctly characterizes the role and architecture of 'kube-proxy Network Component'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 6)에서 'kube-proxy Network Component'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It manages iptables and IPVS rules to load balance traffic destined for Service VIPs",
+        "text_kr": "manages iptables and IPVS rules to load balance traffic destined for Service VIPs"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 kube-proxy Network Component은(는) manages iptables and IPVS rules to load balance traffic destined for Service VIPs 역할을 수행합니다.",
+    "key_concept": "kube-proxy Network Component"
+  },
+  {
+    "id": "kcna-d2-057",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "kube_proxy_iptables",
+    "question_en": "In Kubernetes Fundamentals (Variant 7), which statement correctly characterizes the role and architecture of 'kube-proxy Network Component'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 7)에서 'kube-proxy Network Component'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It manages iptables and IPVS rules to load balance traffic destined for Service VIPs",
+        "text_kr": "manages iptables and IPVS rules to load balance traffic destined for Service VIPs"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 kube-proxy Network Component은(는) manages iptables and IPVS rules to load balance traffic destined for Service VIPs 역할을 수행합니다.",
+    "key_concept": "kube-proxy Network Component"
+  },
+  {
+    "id": "kcna-d2-058",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "kube_proxy_iptables",
+    "question_en": "In Kubernetes Fundamentals (Variant 8), which statement correctly characterizes the role and architecture of 'kube-proxy Network Component'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 8)에서 'kube-proxy Network Component'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It manages iptables and IPVS rules to load balance traffic destined for Service VIPs",
+        "text_kr": "manages iptables and IPVS rules to load balance traffic destined for Service VIPs"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 kube-proxy Network Component은(는) manages iptables and IPVS rules to load balance traffic destined for Service VIPs 역할을 수행합니다.",
+    "key_concept": "kube-proxy Network Component"
+  },
+  {
+    "id": "kcna-d2-059",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "kube_proxy_iptables",
+    "question_en": "In Kubernetes Fundamentals (Variant 9), which statement correctly characterizes the role and architecture of 'kube-proxy Network Component'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 9)에서 'kube-proxy Network Component'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It manages iptables and IPVS rules to load balance traffic destined for Service VIPs",
+        "text_kr": "manages iptables and IPVS rules to load balance traffic destined for Service VIPs"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 kube-proxy Network Component은(는) manages iptables and IPVS rules to load balance traffic destined for Service VIPs 역할을 수행합니다.",
+    "key_concept": "kube-proxy Network Component"
+  },
+  {
+    "id": "kcna-d2-060",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "kube_proxy_iptables",
+    "question_en": "In Kubernetes Fundamentals (Variant 10), which statement correctly characterizes the role and architecture of 'kube-proxy Network Component'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 10)에서 'kube-proxy Network Component'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It manages iptables and IPVS rules to load balance traffic destined for Service VIPs",
+        "text_kr": "manages iptables and IPVS rules to load balance traffic destined for Service VIPs"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 kube-proxy Network Component은(는) manages iptables and IPVS rules to load balance traffic destined for Service VIPs 역할을 수행합니다.",
+    "key_concept": "kube-proxy Network Component"
+  },
+  {
+    "id": "kcna-d2-061",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "pod_basic_unit",
+    "question_en": "In Kubernetes Fundamentals (Variant 1), which statement correctly characterizes the role and architecture of 'Kubernetes Pod'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 1)에서 'Kubernetes Pod'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It the smallest deployable computing unit sharing network namespace and storage",
+        "text_kr": "the smallest deployable computing unit sharing network namespace and storage"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 Kubernetes Pod은(는) the smallest deployable computing unit sharing network namespace and storage 역할을 수행합니다.",
+    "key_concept": "Kubernetes Pod"
+  },
+  {
+    "id": "kcna-d2-062",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "pod_basic_unit",
+    "question_en": "In Kubernetes Fundamentals (Variant 2), which statement correctly characterizes the role and architecture of 'Kubernetes Pod'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 2)에서 'Kubernetes Pod'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It the smallest deployable computing unit sharing network namespace and storage",
+        "text_kr": "the smallest deployable computing unit sharing network namespace and storage"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 Kubernetes Pod은(는) the smallest deployable computing unit sharing network namespace and storage 역할을 수행합니다.",
+    "key_concept": "Kubernetes Pod"
+  },
+  {
+    "id": "kcna-d2-063",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "pod_basic_unit",
+    "question_en": "In Kubernetes Fundamentals (Variant 3), which statement correctly characterizes the role and architecture of 'Kubernetes Pod'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 3)에서 'Kubernetes Pod'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It the smallest deployable computing unit sharing network namespace and storage",
+        "text_kr": "the smallest deployable computing unit sharing network namespace and storage"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 Kubernetes Pod은(는) the smallest deployable computing unit sharing network namespace and storage 역할을 수행합니다.",
+    "key_concept": "Kubernetes Pod"
+  },
+  {
+    "id": "kcna-d2-064",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "pod_basic_unit",
+    "question_en": "In Kubernetes Fundamentals (Variant 4), which statement correctly characterizes the role and architecture of 'Kubernetes Pod'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 4)에서 'Kubernetes Pod'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It the smallest deployable computing unit sharing network namespace and storage",
+        "text_kr": "the smallest deployable computing unit sharing network namespace and storage"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 Kubernetes Pod은(는) the smallest deployable computing unit sharing network namespace and storage 역할을 수행합니다.",
+    "key_concept": "Kubernetes Pod"
+  },
+  {
+    "id": "kcna-d2-065",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "pod_basic_unit",
+    "question_en": "In Kubernetes Fundamentals (Variant 5), which statement correctly characterizes the role and architecture of 'Kubernetes Pod'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 5)에서 'Kubernetes Pod'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It the smallest deployable computing unit sharing network namespace and storage",
+        "text_kr": "the smallest deployable computing unit sharing network namespace and storage"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 Kubernetes Pod은(는) the smallest deployable computing unit sharing network namespace and storage 역할을 수행합니다.",
+    "key_concept": "Kubernetes Pod"
+  },
+  {
+    "id": "kcna-d2-066",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "pod_basic_unit",
+    "question_en": "In Kubernetes Fundamentals (Variant 6), which statement correctly characterizes the role and architecture of 'Kubernetes Pod'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 6)에서 'Kubernetes Pod'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It the smallest deployable computing unit sharing network namespace and storage",
+        "text_kr": "the smallest deployable computing unit sharing network namespace and storage"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 Kubernetes Pod은(는) the smallest deployable computing unit sharing network namespace and storage 역할을 수행합니다.",
+    "key_concept": "Kubernetes Pod"
+  },
+  {
+    "id": "kcna-d2-067",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "pod_basic_unit",
+    "question_en": "In Kubernetes Fundamentals (Variant 7), which statement correctly characterizes the role and architecture of 'Kubernetes Pod'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 7)에서 'Kubernetes Pod'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It the smallest deployable computing unit sharing network namespace and storage",
+        "text_kr": "the smallest deployable computing unit sharing network namespace and storage"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 Kubernetes Pod은(는) the smallest deployable computing unit sharing network namespace and storage 역할을 수행합니다.",
+    "key_concept": "Kubernetes Pod"
+  },
+  {
+    "id": "kcna-d2-068",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "pod_basic_unit",
+    "question_en": "In Kubernetes Fundamentals (Variant 8), which statement correctly characterizes the role and architecture of 'Kubernetes Pod'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 8)에서 'Kubernetes Pod'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It the smallest deployable computing unit sharing network namespace and storage",
+        "text_kr": "the smallest deployable computing unit sharing network namespace and storage"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 Kubernetes Pod은(는) the smallest deployable computing unit sharing network namespace and storage 역할을 수행합니다.",
+    "key_concept": "Kubernetes Pod"
+  },
+  {
+    "id": "kcna-d2-069",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "pod_basic_unit",
+    "question_en": "In Kubernetes Fundamentals (Variant 9), which statement correctly characterizes the role and architecture of 'Kubernetes Pod'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 9)에서 'Kubernetes Pod'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It the smallest deployable computing unit sharing network namespace and storage",
+        "text_kr": "the smallest deployable computing unit sharing network namespace and storage"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 Kubernetes Pod은(는) the smallest deployable computing unit sharing network namespace and storage 역할을 수행합니다.",
+    "key_concept": "Kubernetes Pod"
+  },
+  {
+    "id": "kcna-d2-070",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "pod_basic_unit",
+    "question_en": "In Kubernetes Fundamentals (Variant 10), which statement correctly characterizes the role and architecture of 'Kubernetes Pod'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 10)에서 'Kubernetes Pod'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It the smallest deployable computing unit sharing network namespace and storage",
+        "text_kr": "the smallest deployable computing unit sharing network namespace and storage"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 Kubernetes Pod은(는) the smallest deployable computing unit sharing network namespace and storage 역할을 수행합니다.",
+    "key_concept": "Kubernetes Pod"
+  },
+  {
+    "id": "kcna-d2-071",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "deployment_stateless",
+    "question_en": "In Kubernetes Fundamentals (Variant 1), which statement correctly characterizes the role and architecture of 'Deployment Controller'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 1)에서 'Deployment Controller'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It manages stateless declarative rolling updates and rollbacks via ReplicaSets",
+        "text_kr": "manages stateless declarative rolling updates and rollbacks via ReplicaSets"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 Deployment Controller은(는) manages stateless declarative rolling updates and rollbacks via ReplicaSets 역할을 수행합니다.",
+    "key_concept": "Deployment Controller"
+  },
+  {
+    "id": "kcna-d2-072",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "deployment_stateless",
+    "question_en": "In Kubernetes Fundamentals (Variant 2), which statement correctly characterizes the role and architecture of 'Deployment Controller'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 2)에서 'Deployment Controller'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It manages stateless declarative rolling updates and rollbacks via ReplicaSets",
+        "text_kr": "manages stateless declarative rolling updates and rollbacks via ReplicaSets"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 Deployment Controller은(는) manages stateless declarative rolling updates and rollbacks via ReplicaSets 역할을 수행합니다.",
+    "key_concept": "Deployment Controller"
+  },
+  {
+    "id": "kcna-d2-073",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "deployment_stateless",
+    "question_en": "In Kubernetes Fundamentals (Variant 3), which statement correctly characterizes the role and architecture of 'Deployment Controller'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 3)에서 'Deployment Controller'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It manages stateless declarative rolling updates and rollbacks via ReplicaSets",
+        "text_kr": "manages stateless declarative rolling updates and rollbacks via ReplicaSets"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 Deployment Controller은(는) manages stateless declarative rolling updates and rollbacks via ReplicaSets 역할을 수행합니다.",
+    "key_concept": "Deployment Controller"
+  },
+  {
+    "id": "kcna-d2-074",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "deployment_stateless",
+    "question_en": "In Kubernetes Fundamentals (Variant 4), which statement correctly characterizes the role and architecture of 'Deployment Controller'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 4)에서 'Deployment Controller'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It manages stateless declarative rolling updates and rollbacks via ReplicaSets",
+        "text_kr": "manages stateless declarative rolling updates and rollbacks via ReplicaSets"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 Deployment Controller은(는) manages stateless declarative rolling updates and rollbacks via ReplicaSets 역할을 수행합니다.",
+    "key_concept": "Deployment Controller"
+  },
+  {
+    "id": "kcna-d2-075",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "deployment_stateless",
+    "question_en": "In Kubernetes Fundamentals (Variant 5), which statement correctly characterizes the role and architecture of 'Deployment Controller'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 5)에서 'Deployment Controller'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It manages stateless declarative rolling updates and rollbacks via ReplicaSets",
+        "text_kr": "manages stateless declarative rolling updates and rollbacks via ReplicaSets"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 Deployment Controller은(는) manages stateless declarative rolling updates and rollbacks via ReplicaSets 역할을 수행합니다.",
+    "key_concept": "Deployment Controller"
+  },
+  {
+    "id": "kcna-d2-076",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "deployment_stateless",
+    "question_en": "In Kubernetes Fundamentals (Variant 6), which statement correctly characterizes the role and architecture of 'Deployment Controller'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 6)에서 'Deployment Controller'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It manages stateless declarative rolling updates and rollbacks via ReplicaSets",
+        "text_kr": "manages stateless declarative rolling updates and rollbacks via ReplicaSets"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 Deployment Controller은(는) manages stateless declarative rolling updates and rollbacks via ReplicaSets 역할을 수행합니다.",
+    "key_concept": "Deployment Controller"
+  },
+  {
+    "id": "kcna-d2-077",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "deployment_stateless",
+    "question_en": "In Kubernetes Fundamentals (Variant 7), which statement correctly characterizes the role and architecture of 'Deployment Controller'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 7)에서 'Deployment Controller'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It manages stateless declarative rolling updates and rollbacks via ReplicaSets",
+        "text_kr": "manages stateless declarative rolling updates and rollbacks via ReplicaSets"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 Deployment Controller은(는) manages stateless declarative rolling updates and rollbacks via ReplicaSets 역할을 수행합니다.",
+    "key_concept": "Deployment Controller"
+  },
+  {
+    "id": "kcna-d2-078",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "deployment_stateless",
+    "question_en": "In Kubernetes Fundamentals (Variant 8), which statement correctly characterizes the role and architecture of 'Deployment Controller'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 8)에서 'Deployment Controller'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It manages stateless declarative rolling updates and rollbacks via ReplicaSets",
+        "text_kr": "manages stateless declarative rolling updates and rollbacks via ReplicaSets"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 Deployment Controller은(는) manages stateless declarative rolling updates and rollbacks via ReplicaSets 역할을 수행합니다.",
+    "key_concept": "Deployment Controller"
+  },
+  {
+    "id": "kcna-d2-079",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "deployment_stateless",
+    "question_en": "In Kubernetes Fundamentals (Variant 9), which statement correctly characterizes the role and architecture of 'Deployment Controller'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 9)에서 'Deployment Controller'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It manages stateless declarative rolling updates and rollbacks via ReplicaSets",
+        "text_kr": "manages stateless declarative rolling updates and rollbacks via ReplicaSets"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 Deployment Controller은(는) manages stateless declarative rolling updates and rollbacks via ReplicaSets 역할을 수행합니다.",
+    "key_concept": "Deployment Controller"
+  },
+  {
+    "id": "kcna-d2-080",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "deployment_stateless",
+    "question_en": "In Kubernetes Fundamentals (Variant 10), which statement correctly characterizes the role and architecture of 'Deployment Controller'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 10)에서 'Deployment Controller'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It manages stateless declarative rolling updates and rollbacks via ReplicaSets",
+        "text_kr": "manages stateless declarative rolling updates and rollbacks via ReplicaSets"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 Deployment Controller은(는) manages stateless declarative rolling updates and rollbacks via ReplicaSets 역할을 수행합니다.",
+    "key_concept": "Deployment Controller"
+  },
+  {
+    "id": "kcna-d2-081",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "statefulset_identity",
+    "question_en": "In Kubernetes Fundamentals (Variant 1), which statement correctly characterizes the role and architecture of 'StatefulSet Controller'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 1)에서 'StatefulSet Controller'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides stable unique network identifiers (web-0) and persistent storage per replica",
+        "text_kr": "provides stable unique network identifiers (web-0) and persistent storage per replica"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 StatefulSet Controller은(는) provides stable unique network identifiers (web-0) and persistent storage per replica 역할을 수행합니다.",
+    "key_concept": "StatefulSet Controller"
+  },
+  {
+    "id": "kcna-d2-082",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "statefulset_identity",
+    "question_en": "In Kubernetes Fundamentals (Variant 2), which statement correctly characterizes the role and architecture of 'StatefulSet Controller'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 2)에서 'StatefulSet Controller'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides stable unique network identifiers (web-0) and persistent storage per replica",
+        "text_kr": "provides stable unique network identifiers (web-0) and persistent storage per replica"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 StatefulSet Controller은(는) provides stable unique network identifiers (web-0) and persistent storage per replica 역할을 수행합니다.",
+    "key_concept": "StatefulSet Controller"
+  },
+  {
+    "id": "kcna-d2-083",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "statefulset_identity",
+    "question_en": "In Kubernetes Fundamentals (Variant 3), which statement correctly characterizes the role and architecture of 'StatefulSet Controller'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 3)에서 'StatefulSet Controller'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides stable unique network identifiers (web-0) and persistent storage per replica",
+        "text_kr": "provides stable unique network identifiers (web-0) and persistent storage per replica"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 StatefulSet Controller은(는) provides stable unique network identifiers (web-0) and persistent storage per replica 역할을 수행합니다.",
+    "key_concept": "StatefulSet Controller"
+  },
+  {
+    "id": "kcna-d2-084",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "statefulset_identity",
+    "question_en": "In Kubernetes Fundamentals (Variant 4), which statement correctly characterizes the role and architecture of 'StatefulSet Controller'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 4)에서 'StatefulSet Controller'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides stable unique network identifiers (web-0) and persistent storage per replica",
+        "text_kr": "provides stable unique network identifiers (web-0) and persistent storage per replica"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 StatefulSet Controller은(는) provides stable unique network identifiers (web-0) and persistent storage per replica 역할을 수행합니다.",
+    "key_concept": "StatefulSet Controller"
+  },
+  {
+    "id": "kcna-d2-085",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "statefulset_identity",
+    "question_en": "In Kubernetes Fundamentals (Variant 5), which statement correctly characterizes the role and architecture of 'StatefulSet Controller'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 5)에서 'StatefulSet Controller'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides stable unique network identifiers (web-0) and persistent storage per replica",
+        "text_kr": "provides stable unique network identifiers (web-0) and persistent storage per replica"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 StatefulSet Controller은(는) provides stable unique network identifiers (web-0) and persistent storage per replica 역할을 수행합니다.",
+    "key_concept": "StatefulSet Controller"
+  },
+  {
+    "id": "kcna-d2-086",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "statefulset_identity",
+    "question_en": "In Kubernetes Fundamentals (Variant 6), which statement correctly characterizes the role and architecture of 'StatefulSet Controller'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 6)에서 'StatefulSet Controller'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides stable unique network identifiers (web-0) and persistent storage per replica",
+        "text_kr": "provides stable unique network identifiers (web-0) and persistent storage per replica"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 StatefulSet Controller은(는) provides stable unique network identifiers (web-0) and persistent storage per replica 역할을 수행합니다.",
+    "key_concept": "StatefulSet Controller"
+  },
+  {
+    "id": "kcna-d2-087",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "statefulset_identity",
+    "question_en": "In Kubernetes Fundamentals (Variant 7), which statement correctly characterizes the role and architecture of 'StatefulSet Controller'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 7)에서 'StatefulSet Controller'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides stable unique network identifiers (web-0) and persistent storage per replica",
+        "text_kr": "provides stable unique network identifiers (web-0) and persistent storage per replica"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 StatefulSet Controller은(는) provides stable unique network identifiers (web-0) and persistent storage per replica 역할을 수행합니다.",
+    "key_concept": "StatefulSet Controller"
+  },
+  {
+    "id": "kcna-d2-088",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "statefulset_identity",
+    "question_en": "In Kubernetes Fundamentals (Variant 8), which statement correctly characterizes the role and architecture of 'StatefulSet Controller'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 8)에서 'StatefulSet Controller'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides stable unique network identifiers (web-0) and persistent storage per replica",
+        "text_kr": "provides stable unique network identifiers (web-0) and persistent storage per replica"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 StatefulSet Controller은(는) provides stable unique network identifiers (web-0) and persistent storage per replica 역할을 수행합니다.",
+    "key_concept": "StatefulSet Controller"
+  },
+  {
+    "id": "kcna-d2-089",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "statefulset_identity",
+    "question_en": "In Kubernetes Fundamentals (Variant 9), which statement correctly characterizes the role and architecture of 'StatefulSet Controller'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 9)에서 'StatefulSet Controller'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides stable unique network identifiers (web-0) and persistent storage per replica",
+        "text_kr": "provides stable unique network identifiers (web-0) and persistent storage per replica"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 StatefulSet Controller은(는) provides stable unique network identifiers (web-0) and persistent storage per replica 역할을 수행합니다.",
+    "key_concept": "StatefulSet Controller"
+  },
+  {
+    "id": "kcna-d2-090",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "statefulset_identity",
+    "question_en": "In Kubernetes Fundamentals (Variant 10), which statement correctly characterizes the role and architecture of 'StatefulSet Controller'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 10)에서 'StatefulSet Controller'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It provides stable unique network identifiers (web-0) and persistent storage per replica",
+        "text_kr": "provides stable unique network identifiers (web-0) and persistent storage per replica"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 StatefulSet Controller은(는) provides stable unique network identifiers (web-0) and persistent storage per replica 역할을 수행합니다.",
+    "key_concept": "StatefulSet Controller"
+  },
+  {
+    "id": "kcna-d2-091",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "daemonset_all_nodes",
+    "question_en": "In Kubernetes Fundamentals (Variant 1), which statement correctly characterizes the role and architecture of 'DaemonSet Controller'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 1)에서 'DaemonSet Controller'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It guarantees that all or selected nodes run exactly one copy of a pod",
+        "text_kr": "guarantees that all or selected nodes run exactly one copy of a pod"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 DaemonSet Controller은(는) guarantees that all or selected nodes run exactly one copy of a pod 역할을 수행합니다.",
+    "key_concept": "DaemonSet Controller"
+  },
+  {
+    "id": "kcna-d2-092",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "daemonset_all_nodes",
+    "question_en": "In Kubernetes Fundamentals (Variant 2), which statement correctly characterizes the role and architecture of 'DaemonSet Controller'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 2)에서 'DaemonSet Controller'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It guarantees that all or selected nodes run exactly one copy of a pod",
+        "text_kr": "guarantees that all or selected nodes run exactly one copy of a pod"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 DaemonSet Controller은(는) guarantees that all or selected nodes run exactly one copy of a pod 역할을 수행합니다.",
+    "key_concept": "DaemonSet Controller"
+  },
+  {
+    "id": "kcna-d2-093",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "daemonset_all_nodes",
+    "question_en": "In Kubernetes Fundamentals (Variant 3), which statement correctly characterizes the role and architecture of 'DaemonSet Controller'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 3)에서 'DaemonSet Controller'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It guarantees that all or selected nodes run exactly one copy of a pod",
+        "text_kr": "guarantees that all or selected nodes run exactly one copy of a pod"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 DaemonSet Controller은(는) guarantees that all or selected nodes run exactly one copy of a pod 역할을 수행합니다.",
+    "key_concept": "DaemonSet Controller"
+  },
+  {
+    "id": "kcna-d2-094",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "daemonset_all_nodes",
+    "question_en": "In Kubernetes Fundamentals (Variant 4), which statement correctly characterizes the role and architecture of 'DaemonSet Controller'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 4)에서 'DaemonSet Controller'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It guarantees that all or selected nodes run exactly one copy of a pod",
+        "text_kr": "guarantees that all or selected nodes run exactly one copy of a pod"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 DaemonSet Controller은(는) guarantees that all or selected nodes run exactly one copy of a pod 역할을 수행합니다.",
+    "key_concept": "DaemonSet Controller"
+  },
+  {
+    "id": "kcna-d2-095",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "daemonset_all_nodes",
+    "question_en": "In Kubernetes Fundamentals (Variant 5), which statement correctly characterizes the role and architecture of 'DaemonSet Controller'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 5)에서 'DaemonSet Controller'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It guarantees that all or selected nodes run exactly one copy of a pod",
+        "text_kr": "guarantees that all or selected nodes run exactly one copy of a pod"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 DaemonSet Controller은(는) guarantees that all or selected nodes run exactly one copy of a pod 역할을 수행합니다.",
+    "key_concept": "DaemonSet Controller"
+  },
+  {
+    "id": "kcna-d2-096",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "daemonset_all_nodes",
+    "question_en": "In Kubernetes Fundamentals (Variant 6), which statement correctly characterizes the role and architecture of 'DaemonSet Controller'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 6)에서 'DaemonSet Controller'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It guarantees that all or selected nodes run exactly one copy of a pod",
+        "text_kr": "guarantees that all or selected nodes run exactly one copy of a pod"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 DaemonSet Controller은(는) guarantees that all or selected nodes run exactly one copy of a pod 역할을 수행합니다.",
+    "key_concept": "DaemonSet Controller"
+  },
+  {
+    "id": "kcna-d2-097",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "daemonset_all_nodes",
+    "question_en": "In Kubernetes Fundamentals (Variant 7), which statement correctly characterizes the role and architecture of 'DaemonSet Controller'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 7)에서 'DaemonSet Controller'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It guarantees that all or selected nodes run exactly one copy of a pod",
+        "text_kr": "guarantees that all or selected nodes run exactly one copy of a pod"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 DaemonSet Controller은(는) guarantees that all or selected nodes run exactly one copy of a pod 역할을 수행합니다.",
+    "key_concept": "DaemonSet Controller"
+  },
+  {
+    "id": "kcna-d2-098",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "daemonset_all_nodes",
+    "question_en": "In Kubernetes Fundamentals (Variant 8), which statement correctly characterizes the role and architecture of 'DaemonSet Controller'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 8)에서 'DaemonSet Controller'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It guarantees that all or selected nodes run exactly one copy of a pod",
+        "text_kr": "guarantees that all or selected nodes run exactly one copy of a pod"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 DaemonSet Controller은(는) guarantees that all or selected nodes run exactly one copy of a pod 역할을 수행합니다.",
+    "key_concept": "DaemonSet Controller"
+  },
+  {
+    "id": "kcna-d2-099",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "daemonset_all_nodes",
+    "question_en": "In Kubernetes Fundamentals (Variant 9), which statement correctly characterizes the role and architecture of 'DaemonSet Controller'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 9)에서 'DaemonSet Controller'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It guarantees that all or selected nodes run exactly one copy of a pod",
+        "text_kr": "guarantees that all or selected nodes run exactly one copy of a pod"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 DaemonSet Controller은(는) guarantees that all or selected nodes run exactly one copy of a pod 역할을 수행합니다.",
+    "key_concept": "DaemonSet Controller"
+  },
+  {
+    "id": "kcna-d2-100",
+    "domain": "Domain 2",
+    "domain_name": "Kubernetes Fundamentals (46%)",
+    "sub_topic": "daemonset_all_nodes",
+    "question_en": "In Kubernetes Fundamentals (Variant 10), which statement correctly characterizes the role and architecture of 'DaemonSet Controller'?",
+    "question_kr": "쿠버네티스 핵심 원리(변형 10)에서 'DaemonSet Controller'의 역할과 아키텍처 특성을 가장 올바르게 기술한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It guarantees that all or selected nodes run exactly one copy of a pod",
+        "text_kr": "guarantees that all or selected nodes run exactly one copy of a pod"
+      },
+      {
+        "key": "B",
+        "text_en": "It is an optional third-party tool not part of the standard Kubernetes architecture",
+        "text_kr": "표준 쿠버네티스 아키텍처에 포함되지 않는 선택적 서드파티 도구이다"
+      },
+      {
+        "key": "C",
+        "text_en": "It is executed exclusively inside user browser sessions",
+        "text_kr": "오직 사용자 웹 브라우저 세션 내부에서만 실행된다"
+      },
+      {
+        "key": "D",
+        "text_en": "It requires manual intervention for every pod scheduling decision",
+        "text_kr": "모든 파드 스케줄링 결정마다 수동 개입을 필수로 요구한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 핵심 아키텍처에서 DaemonSet Controller은(는) guarantees that all or selected nodes run exactly one copy of a pod 역할을 수행합니다.",
+    "key_concept": "DaemonSet Controller"
+  }
+]

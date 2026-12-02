@@ -1,0 +1,827 @@
+[
+  {
+    "id": "D1-Q001",
+    "domain": "Domain 1",
+    "domain_name": "클러스터 아키텍처, 설치 및 구성 (Cluster Architecture, Installation & Configuration)",
+    "sub_topic": "etcd_snapshot_save",
+    "question_en": "You are tasked with backing up the production etcd instance etcd cluster. The endpoint is 'https://127.0.0.1:2379' and the TLS certificates are stored in '/etc/kubernetes/pki/etcd'. Which command correctly saves the snapshot to '/var/lib/etcd-backup-prod.db'?",
+    "question_kr": "당신은 production etcd instance의 etcd 클러스터를 백업해야 합니다. 엔드포인트는 'https://127.0.0.1:2379'이고 TLS 인증서는 '/etc/kubernetes/pki/etcd'에 위치합니다. '/var/lib/etcd-backup-prod.db' 경로에 스냅샷을 올바르게 저장하는 명령어는 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "etcdctl snapshot save /var/lib/etcd-backup-prod.db --no-tls",
+        "text_kr": "etcdctl snapshot save /var/lib/etcd-backup-prod.db --no-tls"
+      },
+      {
+        "key": "B",
+        "text_en": "ETCDCTL_API=3 etcdctl --endpoints=https://127.0.0.1:2379 --cacert=/etc/kubernetes/pki/etcd/ca.crt --cert=/etc/kubernetes/pki/etcd/server.crt --key=/etc/kubernetes/pki/etcd/server.key snapshot save /var/lib/etcd-backup-prod.db",
+        "text_kr": "ETCDCTL_API=3 etcdctl --endpoints=https://127.0.0.1:2379 --cacert=/etc/kubernetes/pki/etcd/ca.crt --cert=/etc/kubernetes/pki/etcd/server.crt --key=/etc/kubernetes/pki/etcd/server.key snapshot save /var/lib/etcd-backup-prod.db"
+      },
+      {
+        "key": "C",
+        "text_en": "kubectl snapshot etcd /var/lib/etcd-backup-prod.db --endpoint=https://127.0.0.1:2379",
+        "text_kr": "kubectl snapshot etcd /var/lib/etcd-backup-prod.db --endpoint=https://127.0.0.1:2379"
+      },
+      {
+        "key": "D",
+        "text_en": "kubeadm backup etcd --output=/var/lib/etcd-backup-prod.db --endpoints=https://127.0.0.1:2379",
+        "text_kr": "kubeadm backup etcd --output=/var/lib/etcd-backup-prod.db --endpoints=https://127.0.0.1:2379"
+      }
+    ],
+    "correct_answer": "B",
+    "explanation_kr": "정답은 B입니다.\n\n• etcd v3 API 사용 시 환경변수 `ETCDCTL_API=3`이 필수이며, TLS 보안 연결을 위해 `--cacert`, `--cert`, `--key`, `--endpoints` 옵션이 명시되어야 합니다.\n• A는 TLS 인증서가 누락되었으며, C와 D는 존재하지 않는 명령어입니다.",
+    "key_concept": "etcdctl snapshot save & TLS flags"
+  },
+  {
+    "id": "D1-Q002",
+    "domain": "Domain 1",
+    "domain_name": "클러스터 아키텍처, 설치 및 구성 (Cluster Architecture, Installation & Configuration)",
+    "sub_topic": "etcd_snapshot_save",
+    "question_en": "You are tasked with backing up the staging cluster etcd etcd cluster. The endpoint is 'https://10.0.0.10:2379' and the TLS certificates are stored in '/etc/kubernetes/pki/etcd'. Which command correctly saves the snapshot to '/tmp/backup-staging.db'?",
+    "question_kr": "당신은 staging cluster etcd의 etcd 클러스터를 백업해야 합니다. 엔드포인트는 'https://10.0.0.10:2379'이고 TLS 인증서는 '/etc/kubernetes/pki/etcd'에 위치합니다. '/tmp/backup-staging.db' 경로에 스냅샷을 올바르게 저장하는 명령어는 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "etcdctl snapshot save /tmp/backup-staging.db --no-tls",
+        "text_kr": "etcdctl snapshot save /tmp/backup-staging.db --no-tls"
+      },
+      {
+        "key": "B",
+        "text_en": "ETCDCTL_API=3 etcdctl --endpoints=https://10.0.0.10:2379 --cacert=/etc/kubernetes/pki/etcd/ca.crt --cert=/etc/kubernetes/pki/etcd/server.crt --key=/etc/kubernetes/pki/etcd/server.key snapshot save /tmp/backup-staging.db",
+        "text_kr": "ETCDCTL_API=3 etcdctl --endpoints=https://10.0.0.10:2379 --cacert=/etc/kubernetes/pki/etcd/ca.crt --cert=/etc/kubernetes/pki/etcd/server.crt --key=/etc/kubernetes/pki/etcd/server.key snapshot save /tmp/backup-staging.db"
+      },
+      {
+        "key": "C",
+        "text_en": "kubectl snapshot etcd /tmp/backup-staging.db --endpoint=https://10.0.0.10:2379",
+        "text_kr": "kubectl snapshot etcd /tmp/backup-staging.db --endpoint=https://10.0.0.10:2379"
+      },
+      {
+        "key": "D",
+        "text_en": "kubeadm backup etcd --output=/tmp/backup-staging.db --endpoints=https://10.0.0.10:2379",
+        "text_kr": "kubeadm backup etcd --output=/tmp/backup-staging.db --endpoints=https://10.0.0.10:2379"
+      }
+    ],
+    "correct_answer": "B",
+    "explanation_kr": "정답은 B입니다.\n\n• etcd v3 API 사용 시 환경변수 `ETCDCTL_API=3`이 필수이며, TLS 보안 연결을 위해 `--cacert`, `--cert`, `--key`, `--endpoints` 옵션이 명시되어야 합니다.\n• A는 TLS 인증서가 누락되었으며, C와 D는 존재하지 않는 명령어입니다.",
+    "key_concept": "etcdctl snapshot save & TLS flags"
+  },
+  {
+    "id": "D1-Q003",
+    "domain": "Domain 1",
+    "domain_name": "클러스터 아키텍처, 설치 및 구성 (Cluster Architecture, Installation & Configuration)",
+    "sub_topic": "etcd_snapshot_save",
+    "question_en": "You are tasked with backing up the HA control plane member 1 etcd cluster. The endpoint is 'https://192.168.1.11:2379' and the TLS certificates are stored in '/etc/kubernetes/pki/etcd'. Which command correctly saves the snapshot to '/opt/backups/etcd-node1.db'?",
+    "question_kr": "당신은 HA control plane member 1의 etcd 클러스터를 백업해야 합니다. 엔드포인트는 'https://192.168.1.11:2379'이고 TLS 인증서는 '/etc/kubernetes/pki/etcd'에 위치합니다. '/opt/backups/etcd-node1.db' 경로에 스냅샷을 올바르게 저장하는 명령어는 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "etcdctl snapshot save /opt/backups/etcd-node1.db --no-tls",
+        "text_kr": "etcdctl snapshot save /opt/backups/etcd-node1.db --no-tls"
+      },
+      {
+        "key": "B",
+        "text_en": "ETCDCTL_API=3 etcdctl --endpoints=https://192.168.1.11:2379 --cacert=/etc/kubernetes/pki/etcd/ca.crt --cert=/etc/kubernetes/pki/etcd/server.crt --key=/etc/kubernetes/pki/etcd/server.key snapshot save /opt/backups/etcd-node1.db",
+        "text_kr": "ETCDCTL_API=3 etcdctl --endpoints=https://192.168.1.11:2379 --cacert=/etc/kubernetes/pki/etcd/ca.crt --cert=/etc/kubernetes/pki/etcd/server.crt --key=/etc/kubernetes/pki/etcd/server.key snapshot save /opt/backups/etcd-node1.db"
+      },
+      {
+        "key": "C",
+        "text_en": "kubectl snapshot etcd /opt/backups/etcd-node1.db --endpoint=https://192.168.1.11:2379",
+        "text_kr": "kubectl snapshot etcd /opt/backups/etcd-node1.db --endpoint=https://192.168.1.11:2379"
+      },
+      {
+        "key": "D",
+        "text_en": "kubeadm backup etcd --output=/opt/backups/etcd-node1.db --endpoints=https://192.168.1.11:2379",
+        "text_kr": "kubeadm backup etcd --output=/opt/backups/etcd-node1.db --endpoints=https://192.168.1.11:2379"
+      }
+    ],
+    "correct_answer": "B",
+    "explanation_kr": "정답은 B입니다.\n\n• etcd v3 API 사용 시 환경변수 `ETCDCTL_API=3`이 필수이며, TLS 보안 연결을 위해 `--cacert`, `--cert`, `--key`, `--endpoints` 옵션이 명시되어야 합니다.\n• A는 TLS 인증서가 누락되었으며, C와 D는 존재하지 않는 명령어입니다.",
+    "key_concept": "etcdctl snapshot save & TLS flags"
+  },
+  {
+    "id": "D1-Q004",
+    "domain": "Domain 1",
+    "domain_name": "클러스터 아키텍처, 설치 및 구성 (Cluster Architecture, Installation & Configuration)",
+    "sub_topic": "etcd_snapshot_save",
+    "question_en": "You are tasked with backing up the dr disaster recovery drill etcd cluster. The endpoint is 'https://127.0.0.1:2379' and the TLS certificates are stored in '/etc/kubernetes/pki/etcd'. Which command correctly saves the snapshot to '/var/backup/etcd-dr-test.db'?",
+    "question_kr": "당신은 dr disaster recovery drill의 etcd 클러스터를 백업해야 합니다. 엔드포인트는 'https://127.0.0.1:2379'이고 TLS 인증서는 '/etc/kubernetes/pki/etcd'에 위치합니다. '/var/backup/etcd-dr-test.db' 경로에 스냅샷을 올바르게 저장하는 명령어는 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "etcdctl snapshot save /var/backup/etcd-dr-test.db --no-tls",
+        "text_kr": "etcdctl snapshot save /var/backup/etcd-dr-test.db --no-tls"
+      },
+      {
+        "key": "B",
+        "text_en": "ETCDCTL_API=3 etcdctl --endpoints=https://127.0.0.1:2379 --cacert=/etc/kubernetes/pki/etcd/ca.crt --cert=/etc/kubernetes/pki/etcd/server.crt --key=/etc/kubernetes/pki/etcd/server.key snapshot save /var/backup/etcd-dr-test.db",
+        "text_kr": "ETCDCTL_API=3 etcdctl --endpoints=https://127.0.0.1:2379 --cacert=/etc/kubernetes/pki/etcd/ca.crt --cert=/etc/kubernetes/pki/etcd/server.crt --key=/etc/kubernetes/pki/etcd/server.key snapshot save /var/backup/etcd-dr-test.db"
+      },
+      {
+        "key": "C",
+        "text_en": "kubectl snapshot etcd /var/backup/etcd-dr-test.db --endpoint=https://127.0.0.1:2379",
+        "text_kr": "kubectl snapshot etcd /var/backup/etcd-dr-test.db --endpoint=https://127.0.0.1:2379"
+      },
+      {
+        "key": "D",
+        "text_en": "kubeadm backup etcd --output=/var/backup/etcd-dr-test.db --endpoints=https://127.0.0.1:2379",
+        "text_kr": "kubeadm backup etcd --output=/var/backup/etcd-dr-test.db --endpoints=https://127.0.0.1:2379"
+      }
+    ],
+    "correct_answer": "B",
+    "explanation_kr": "정답은 B입니다.\n\n• etcd v3 API 사용 시 환경변수 `ETCDCTL_API=3`이 필수이며, TLS 보안 연결을 위해 `--cacert`, `--cert`, `--key`, `--endpoints` 옵션이 명시되어야 합니다.\n• A는 TLS 인증서가 누락되었으며, C와 D는 존재하지 않는 명령어입니다.",
+    "key_concept": "etcdctl snapshot save & TLS flags"
+  },
+  {
+    "id": "D1-Q005",
+    "domain": "Domain 1",
+    "domain_name": "클러스터 아키텍처, 설치 및 구성 (Cluster Architecture, Installation & Configuration)",
+    "sub_topic": "etcd_snapshot_save",
+    "question_en": "You are tasked with backing up the nightly scheduled etcd snapshot etcd cluster. The endpoint is 'https://127.0.0.1:2379' and the TLS certificates are stored in '/etc/kubernetes/pki/etcd'. Which command correctly saves the snapshot to '/backups/nightly-etcd.db'?",
+    "question_kr": "당신은 nightly scheduled etcd snapshot의 etcd 클러스터를 백업해야 합니다. 엔드포인트는 'https://127.0.0.1:2379'이고 TLS 인증서는 '/etc/kubernetes/pki/etcd'에 위치합니다. '/backups/nightly-etcd.db' 경로에 스냅샷을 올바르게 저장하는 명령어는 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "etcdctl snapshot save /backups/nightly-etcd.db --no-tls",
+        "text_kr": "etcdctl snapshot save /backups/nightly-etcd.db --no-tls"
+      },
+      {
+        "key": "B",
+        "text_en": "ETCDCTL_API=3 etcdctl --endpoints=https://127.0.0.1:2379 --cacert=/etc/kubernetes/pki/etcd/ca.crt --cert=/etc/kubernetes/pki/etcd/server.crt --key=/etc/kubernetes/pki/etcd/server.key snapshot save /backups/nightly-etcd.db",
+        "text_kr": "ETCDCTL_API=3 etcdctl --endpoints=https://127.0.0.1:2379 --cacert=/etc/kubernetes/pki/etcd/ca.crt --cert=/etc/kubernetes/pki/etcd/server.crt --key=/etc/kubernetes/pki/etcd/server.key snapshot save /backups/nightly-etcd.db"
+      },
+      {
+        "key": "C",
+        "text_en": "kubectl snapshot etcd /backups/nightly-etcd.db --endpoint=https://127.0.0.1:2379",
+        "text_kr": "kubectl snapshot etcd /backups/nightly-etcd.db --endpoint=https://127.0.0.1:2379"
+      },
+      {
+        "key": "D",
+        "text_en": "kubeadm backup etcd --output=/backups/nightly-etcd.db --endpoints=https://127.0.0.1:2379",
+        "text_kr": "kubeadm backup etcd --output=/backups/nightly-etcd.db --endpoints=https://127.0.0.1:2379"
+      }
+    ],
+    "correct_answer": "B",
+    "explanation_kr": "정답은 B입니다.\n\n• etcd v3 API 사용 시 환경변수 `ETCDCTL_API=3`이 필수이며, TLS 보안 연결을 위해 `--cacert`, `--cert`, `--key`, `--endpoints` 옵션이 명시되어야 합니다.\n• A는 TLS 인증서가 누락되었으며, C와 D는 존재하지 않는 명령어입니다.",
+    "key_concept": "etcdctl snapshot save & TLS flags"
+  },
+  {
+    "id": "D1-Q006",
+    "domain": "Domain 1",
+    "domain_name": "클러스터 아키텍처, 설치 및 구성 (Cluster Architecture, Installation & Configuration)",
+    "sub_topic": "etcd_snapshot_save",
+    "question_en": "You are tasked with backing up the pre-upgrade snapshot safety etcd cluster. The endpoint is 'https://10.10.0.5:2379' and the TLS certificates are stored in '/etc/kubernetes/pki/etcd'. Which command correctly saves the snapshot to '/tmp/pre-upgrade-k8s.db'?",
+    "question_kr": "당신은 pre-upgrade snapshot safety의 etcd 클러스터를 백업해야 합니다. 엔드포인트는 'https://10.10.0.5:2379'이고 TLS 인증서는 '/etc/kubernetes/pki/etcd'에 위치합니다. '/tmp/pre-upgrade-k8s.db' 경로에 스냅샷을 올바르게 저장하는 명령어는 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "etcdctl snapshot save /tmp/pre-upgrade-k8s.db --no-tls",
+        "text_kr": "etcdctl snapshot save /tmp/pre-upgrade-k8s.db --no-tls"
+      },
+      {
+        "key": "B",
+        "text_en": "ETCDCTL_API=3 etcdctl --endpoints=https://10.10.0.5:2379 --cacert=/etc/kubernetes/pki/etcd/ca.crt --cert=/etc/kubernetes/pki/etcd/server.crt --key=/etc/kubernetes/pki/etcd/server.key snapshot save /tmp/pre-upgrade-k8s.db",
+        "text_kr": "ETCDCTL_API=3 etcdctl --endpoints=https://10.10.0.5:2379 --cacert=/etc/kubernetes/pki/etcd/ca.crt --cert=/etc/kubernetes/pki/etcd/server.crt --key=/etc/kubernetes/pki/etcd/server.key snapshot save /tmp/pre-upgrade-k8s.db"
+      },
+      {
+        "key": "C",
+        "text_en": "kubectl snapshot etcd /tmp/pre-upgrade-k8s.db --endpoint=https://10.10.0.5:2379",
+        "text_kr": "kubectl snapshot etcd /tmp/pre-upgrade-k8s.db --endpoint=https://10.10.0.5:2379"
+      },
+      {
+        "key": "D",
+        "text_en": "kubeadm backup etcd --output=/tmp/pre-upgrade-k8s.db --endpoints=https://10.10.0.5:2379",
+        "text_kr": "kubeadm backup etcd --output=/tmp/pre-upgrade-k8s.db --endpoints=https://10.10.0.5:2379"
+      }
+    ],
+    "correct_answer": "B",
+    "explanation_kr": "정답은 B입니다.\n\n• etcd v3 API 사용 시 환경변수 `ETCDCTL_API=3`이 필수이며, TLS 보안 연결을 위해 `--cacert`, `--cert`, `--key`, `--endpoints` 옵션이 명시되어야 합니다.\n• A는 TLS 인증서가 누락되었으며, C와 D는 존재하지 않는 명령어입니다.",
+    "key_concept": "etcdctl snapshot save & TLS flags"
+  },
+  {
+    "id": "D2-Q001",
+    "domain": "Domain 2",
+    "domain_name": "워크로드 & 스케줄링 (Workloads & Scheduling)",
+    "sub_topic": "deploy_rolling_strategy",
+    "question_en": "A Deployment named 'web-frontend' has 'replicas: 4', 'maxSurge: 25%', and 'maxUnavailable: 25%'. When a rolling update is triggered, what are the maximum and minimum number of pods allowed during the rollout?",
+    "question_kr": "Deployment 'web-frontend'이(가) 'replicas: 4', 'maxSurge: 25%', 'maxUnavailable: 25%'로 구성되어 있습니다. 롤링 업데이트가 트리거되었을 때 롤아웃 도중 허용되는 최대 파드 수와 최소 가용 파드 수는 각각 얼마입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Max allowed is replicas + maxSurge, and min available is replicas - maxUnavailable",
+        "text_kr": "최대 허용 파드 수는 replicas + maxSurge 이며, 최소 가용 파드 수는 replicas - maxUnavailable 이다"
+      },
+      {
+        "key": "B",
+        "text_en": "All 4 pods are terminated first before creating new pods",
+        "text_kr": "신규 파드를 생성하기 전에 기존 4개의 파드가 모두 먼저 종료된다"
+      },
+      {
+        "key": "C",
+        "text_en": "The maximum number of pods is strictly fixed at 4 at all times",
+        "text_kr": "파드의 최대 개수는 항상 정확히 4개로 고정된다"
+      },
+      {
+        "key": "D",
+        "text_en": "maxUnavailable specifies the number of extra pods created in advance",
+        "text_kr": "maxUnavailable은 사전에 미리 초과 생성되는 파드의 개수를 지정한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• `maxSurge`는 롤링 업데이트 도중 의도한 replicas 대비 초과하여 생성될 수 있는 최대 파드 수/비율입니다.\n• `maxUnavailable`은 롤링 업데이트 도중 일시적으로 사용할 수 없는 상태가 허용되는 최대 파드 수/비율입니다.",
+    "key_concept": "Deployment RollingUpdate maxSurge & maxUnavailable"
+  },
+  {
+    "id": "D2-Q002",
+    "domain": "Domain 2",
+    "domain_name": "워크로드 & 스케줄링 (Workloads & Scheduling)",
+    "sub_topic": "deploy_rolling_strategy",
+    "question_en": "A Deployment named 'api-gateway' has 'replicas: 8', 'maxSurge: 50%', and 'maxUnavailable: 0'. When a rolling update is triggered, what are the maximum and minimum number of pods allowed during the rollout?",
+    "question_kr": "Deployment 'api-gateway'이(가) 'replicas: 8', 'maxSurge: 50%', 'maxUnavailable: 0'로 구성되어 있습니다. 롤링 업데이트가 트리거되었을 때 롤아웃 도중 허용되는 최대 파드 수와 최소 가용 파드 수는 각각 얼마입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Max allowed is replicas + maxSurge, and min available is replicas - maxUnavailable",
+        "text_kr": "최대 허용 파드 수는 replicas + maxSurge 이며, 최소 가용 파드 수는 replicas - maxUnavailable 이다"
+      },
+      {
+        "key": "B",
+        "text_en": "All 8 pods are terminated first before creating new pods",
+        "text_kr": "신규 파드를 생성하기 전에 기존 8개의 파드가 모두 먼저 종료된다"
+      },
+      {
+        "key": "C",
+        "text_en": "The maximum number of pods is strictly fixed at 8 at all times",
+        "text_kr": "파드의 최대 개수는 항상 정확히 8개로 고정된다"
+      },
+      {
+        "key": "D",
+        "text_en": "maxUnavailable specifies the number of extra pods created in advance",
+        "text_kr": "maxUnavailable은 사전에 미리 초과 생성되는 파드의 개수를 지정한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• `maxSurge`는 롤링 업데이트 도중 의도한 replicas 대비 초과하여 생성될 수 있는 최대 파드 수/비율입니다.\n• `maxUnavailable`은 롤링 업데이트 도중 일시적으로 사용할 수 없는 상태가 허용되는 최대 파드 수/비율입니다.",
+    "key_concept": "Deployment RollingUpdate maxSurge & maxUnavailable"
+  },
+  {
+    "id": "D2-Q003",
+    "domain": "Domain 2",
+    "domain_name": "워크로드 & 스케줄링 (Workloads & Scheduling)",
+    "sub_topic": "deploy_rolling_strategy",
+    "question_en": "A Deployment named 'payment-srv' has 'replicas: 10', 'maxSurge: 1', and 'maxUnavailable: 1'. When a rolling update is triggered, what are the maximum and minimum number of pods allowed during the rollout?",
+    "question_kr": "Deployment 'payment-srv'이(가) 'replicas: 10', 'maxSurge: 1', 'maxUnavailable: 1'로 구성되어 있습니다. 롤링 업데이트가 트리거되었을 때 롤아웃 도중 허용되는 최대 파드 수와 최소 가용 파드 수는 각각 얼마입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Max allowed is replicas + maxSurge, and min available is replicas - maxUnavailable",
+        "text_kr": "최대 허용 파드 수는 replicas + maxSurge 이며, 최소 가용 파드 수는 replicas - maxUnavailable 이다"
+      },
+      {
+        "key": "B",
+        "text_en": "All 10 pods are terminated first before creating new pods",
+        "text_kr": "신규 파드를 생성하기 전에 기존 10개의 파드가 모두 먼저 종료된다"
+      },
+      {
+        "key": "C",
+        "text_en": "The maximum number of pods is strictly fixed at 10 at all times",
+        "text_kr": "파드의 최대 개수는 항상 정확히 10개로 고정된다"
+      },
+      {
+        "key": "D",
+        "text_en": "maxUnavailable specifies the number of extra pods created in advance",
+        "text_kr": "maxUnavailable은 사전에 미리 초과 생성되는 파드의 개수를 지정한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• `maxSurge`는 롤링 업데이트 도중 의도한 replicas 대비 초과하여 생성될 수 있는 최대 파드 수/비율입니다.\n• `maxUnavailable`은 롤링 업데이트 도중 일시적으로 사용할 수 없는 상태가 허용되는 최대 파드 수/비율입니다.",
+    "key_concept": "Deployment RollingUpdate maxSurge & maxUnavailable"
+  },
+  {
+    "id": "D2-Q004",
+    "domain": "Domain 2",
+    "domain_name": "워크로드 & 스케줄링 (Workloads & Scheduling)",
+    "sub_topic": "deploy_rolling_strategy",
+    "question_en": "A Deployment named 'auth-service' has 'replicas: 6', 'maxSurge: 20%', and 'maxUnavailable: 20%'. When a rolling update is triggered, what are the maximum and minimum number of pods allowed during the rollout?",
+    "question_kr": "Deployment 'auth-service'이(가) 'replicas: 6', 'maxSurge: 20%', 'maxUnavailable: 20%'로 구성되어 있습니다. 롤링 업데이트가 트리거되었을 때 롤아웃 도중 허용되는 최대 파드 수와 최소 가용 파드 수는 각각 얼마입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Max allowed is replicas + maxSurge, and min available is replicas - maxUnavailable",
+        "text_kr": "최대 허용 파드 수는 replicas + maxSurge 이며, 최소 가용 파드 수는 replicas - maxUnavailable 이다"
+      },
+      {
+        "key": "B",
+        "text_en": "All 6 pods are terminated first before creating new pods",
+        "text_kr": "신규 파드를 생성하기 전에 기존 6개의 파드가 모두 먼저 종료된다"
+      },
+      {
+        "key": "C",
+        "text_en": "The maximum number of pods is strictly fixed at 6 at all times",
+        "text_kr": "파드의 최대 개수는 항상 정확히 6개로 고정된다"
+      },
+      {
+        "key": "D",
+        "text_en": "maxUnavailable specifies the number of extra pods created in advance",
+        "text_kr": "maxUnavailable은 사전에 미리 초과 생성되는 파드의 개수를 지정한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• `maxSurge`는 롤링 업데이트 도중 의도한 replicas 대비 초과하여 생성될 수 있는 최대 파드 수/비율입니다.\n• `maxUnavailable`은 롤링 업데이트 도중 일시적으로 사용할 수 없는 상태가 허용되는 최대 파드 수/비율입니다.",
+    "key_concept": "Deployment RollingUpdate maxSurge & maxUnavailable"
+  },
+  {
+    "id": "D3-Q001",
+    "domain": "Domain 3",
+    "domain_name": "서비스 & 네트워크 (Services & Networking)",
+    "sub_topic": "service_types_overview",
+    "question_en": "Regarding Service Types: ClusterIP vs NodePort vs LoadBalancer in Kubernetes, when managing 'web-svc', which statement accurately reflects the standard network architecture?",
+    "question_kr": "쿠버네티스 네트워킹에서 Service Types: ClusterIP vs NodePort vs LoadBalancer와 관련하여 'web-svc' 구성 시 공식 표준 동작을 가장 정확하게 설명한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It complies with the Kubernetes networking model for Service Types: ClusterIP vs NodePort vs LoadBalancer and routes traffic predictably",
+        "text_kr": "Service Types: ClusterIP vs NodePort vs LoadBalancer에 대한 쿠버네티스 네트워크 표준 모델을 준수하여 트래픽을 예측 가능하게 라우팅한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It requires disablement of CoreDNS and manual host file edits",
+        "text_kr": "CoreDNS를 비활성화하고 노드마다 수동 host 파일 편집이 필요하다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all TCP traffic into unencrypted UDP packets unconditionally",
+        "text_kr": "모든 TCP 트래픽을 무조건 암호화되지 않은 UDP 패킷으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It completely prevents all pods from communicating across nodes",
+        "text_kr": "모든 파드가 노드 간 통신을 수행하지 못하도록 완전히 차단한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 네트워크 모델은 모든 파드가 NAT 없이 서로 고유한 IP로 통신할 수 있는 플랫 네트워크(Flat Network)를 제공합니다.",
+    "key_concept": "Service Types: ClusterIP vs NodePort vs LoadBalancer"
+  },
+  {
+    "id": "D3-Q002",
+    "domain": "Domain 3",
+    "domain_name": "서비스 & 네트워크 (Services & Networking)",
+    "sub_topic": "service_types_overview",
+    "question_en": "Regarding Service Types: ClusterIP vs NodePort vs LoadBalancer in Kubernetes, when managing 'node-proxy-svc', which statement accurately reflects the standard network architecture?",
+    "question_kr": "쿠버네티스 네트워킹에서 Service Types: ClusterIP vs NodePort vs LoadBalancer와 관련하여 'node-proxy-svc' 구성 시 공식 표준 동작을 가장 정확하게 설명한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It complies with the Kubernetes networking model for Service Types: ClusterIP vs NodePort vs LoadBalancer and routes traffic predictably",
+        "text_kr": "Service Types: ClusterIP vs NodePort vs LoadBalancer에 대한 쿠버네티스 네트워크 표준 모델을 준수하여 트래픽을 예측 가능하게 라우팅한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It requires disablement of CoreDNS and manual host file edits",
+        "text_kr": "CoreDNS를 비활성화하고 노드마다 수동 host 파일 편집이 필요하다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all TCP traffic into unencrypted UDP packets unconditionally",
+        "text_kr": "모든 TCP 트래픽을 무조건 암호화되지 않은 UDP 패킷으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It completely prevents all pods from communicating across nodes",
+        "text_kr": "모든 파드가 노드 간 통신을 수행하지 못하도록 완전히 차단한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 네트워크 모델은 모든 파드가 NAT 없이 서로 고유한 IP로 통신할 수 있는 플랫 네트워크(Flat Network)를 제공합니다.",
+    "key_concept": "Service Types: ClusterIP vs NodePort vs LoadBalancer"
+  },
+  {
+    "id": "D3-Q003",
+    "domain": "Domain 3",
+    "domain_name": "서비스 & 네트워크 (Services & Networking)",
+    "sub_topic": "service_types_overview",
+    "question_en": "Regarding Service Types: ClusterIP vs NodePort vs LoadBalancer in Kubernetes, when managing 'cloud-lb-svc', which statement accurately reflects the standard network architecture?",
+    "question_kr": "쿠버네티스 네트워킹에서 Service Types: ClusterIP vs NodePort vs LoadBalancer와 관련하여 'cloud-lb-svc' 구성 시 공식 표준 동작을 가장 정확하게 설명한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It complies with the Kubernetes networking model for Service Types: ClusterIP vs NodePort vs LoadBalancer and routes traffic predictably",
+        "text_kr": "Service Types: ClusterIP vs NodePort vs LoadBalancer에 대한 쿠버네티스 네트워크 표준 모델을 준수하여 트래픽을 예측 가능하게 라우팅한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It requires disablement of CoreDNS and manual host file edits",
+        "text_kr": "CoreDNS를 비활성화하고 노드마다 수동 host 파일 편집이 필요하다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all TCP traffic into unencrypted UDP packets unconditionally",
+        "text_kr": "모든 TCP 트래픽을 무조건 암호화되지 않은 UDP 패킷으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It completely prevents all pods from communicating across nodes",
+        "text_kr": "모든 파드가 노드 간 통신을 수행하지 못하도록 완전히 차단한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 네트워크 모델은 모든 파드가 NAT 없이 서로 고유한 IP로 통신할 수 있는 플랫 네트워크(Flat Network)를 제공합니다.",
+    "key_concept": "Service Types: ClusterIP vs NodePort vs LoadBalancer"
+  },
+  {
+    "id": "D3-Q004",
+    "domain": "Domain 3",
+    "domain_name": "서비스 & 네트워크 (Services & Networking)",
+    "sub_topic": "service_types_overview",
+    "question_en": "Regarding Service Types: ClusterIP vs NodePort vs LoadBalancer in Kubernetes, when managing 'db-external-cname', which statement accurately reflects the standard network architecture?",
+    "question_kr": "쿠버네티스 네트워킹에서 Service Types: ClusterIP vs NodePort vs LoadBalancer와 관련하여 'db-external-cname' 구성 시 공식 표준 동작을 가장 정확하게 설명한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It complies with the Kubernetes networking model for Service Types: ClusterIP vs NodePort vs LoadBalancer and routes traffic predictably",
+        "text_kr": "Service Types: ClusterIP vs NodePort vs LoadBalancer에 대한 쿠버네티스 네트워크 표준 모델을 준수하여 트래픽을 예측 가능하게 라우팅한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It requires disablement of CoreDNS and manual host file edits",
+        "text_kr": "CoreDNS를 비활성화하고 노드마다 수동 host 파일 편집이 필요하다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all TCP traffic into unencrypted UDP packets unconditionally",
+        "text_kr": "모든 TCP 트래픽을 무조건 암호화되지 않은 UDP 패킷으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It completely prevents all pods from communicating across nodes",
+        "text_kr": "모든 파드가 노드 간 통신을 수행하지 못하도록 완전히 차단한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 네트워크 모델은 모든 파드가 NAT 없이 서로 고유한 IP로 통신할 수 있는 플랫 네트워크(Flat Network)를 제공합니다.",
+    "key_concept": "Service Types: ClusterIP vs NodePort vs LoadBalancer"
+  },
+  {
+    "id": "D3-Q005",
+    "domain": "Domain 3",
+    "domain_name": "서비스 & 네트워크 (Services & Networking)",
+    "sub_topic": "service_types_overview",
+    "question_en": "Regarding Service Types: ClusterIP vs NodePort vs LoadBalancer in Kubernetes, when managing 'internal-api-svc', which statement accurately reflects the standard network architecture?",
+    "question_kr": "쿠버네티스 네트워킹에서 Service Types: ClusterIP vs NodePort vs LoadBalancer와 관련하여 'internal-api-svc' 구성 시 공식 표준 동작을 가장 정확하게 설명한 것은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "It complies with the Kubernetes networking model for Service Types: ClusterIP vs NodePort vs LoadBalancer and routes traffic predictably",
+        "text_kr": "Service Types: ClusterIP vs NodePort vs LoadBalancer에 대한 쿠버네티스 네트워크 표준 모델을 준수하여 트래픽을 예측 가능하게 라우팅한다"
+      },
+      {
+        "key": "B",
+        "text_en": "It requires disablement of CoreDNS and manual host file edits",
+        "text_kr": "CoreDNS를 비활성화하고 노드마다 수동 host 파일 편집이 필요하다"
+      },
+      {
+        "key": "C",
+        "text_en": "It converts all TCP traffic into unencrypted UDP packets unconditionally",
+        "text_kr": "모든 TCP 트래픽을 무조건 암호화되지 않은 UDP 패킷으로 변환한다"
+      },
+      {
+        "key": "D",
+        "text_en": "It completely prevents all pods from communicating across nodes",
+        "text_kr": "모든 파드가 노드 간 통신을 수행하지 못하도록 완전히 차단한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 쿠버네티스 네트워크 모델은 모든 파드가 NAT 없이 서로 고유한 IP로 통신할 수 있는 플랫 네트워크(Flat Network)를 제공합니다.",
+    "key_concept": "Service Types: ClusterIP vs NodePort vs LoadBalancer"
+  },
+  {
+    "id": "D4-Q001",
+    "domain": "Domain 4",
+    "domain_name": "스토리지 (Storage)",
+    "sub_topic": "pv_pvc_binding_criteria",
+    "question_en": "A PersistentVolume named 'pv-prod-data' has 'capacity: 100Gi', 'accessModes: [ReadWriteOnce]', and 'storageClassName: fast-ssd'. Which PersistentVolumeClaim (PVC) will successfully bind to this PV?",
+    "question_kr": "PersistentVolume 'pv-prod-data'이(가) 'capacity: 100Gi', 'accessModes: [ReadWriteOnce]', 'storageClassName: fast-ssd' 속성으로 생성되어 있습니다. 어떤 PersistentVolumeClaim(PVC)이 이 PV에 정상적으로 바인딩될 수 있습니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "A PVC requesting accessMode 'ReadWriteOnce', storageClassName 'fast-ssd', and capacity less than or equal to '100Gi'",
+        "text_kr": "accessMode 'ReadWriteOnce', storageClassName 'fast-ssd'을 요구하고 용량이 '100Gi' 이하인 PVC"
+      },
+      {
+        "key": "B",
+        "text_en": "A PVC requesting double the capacity of '100Gi' with any access mode",
+        "text_kr": "용량을 '100Gi'의 2배로 요청하고 임의의 접근 모드를 가진 PVC"
+      },
+      {
+        "key": "C",
+        "text_en": "A PVC with storageClassName: 'different-class' and capacity '100Gi'",
+        "text_kr": "storageClassName이 'different-class'이고 용량이 '100Gi'인 PVC"
+      },
+      {
+        "key": "D",
+        "text_en": "Any PVC regardless of accessModes as long as it is in the kube-system namespace",
+        "text_kr": "kube-system 네임스페이스에 있기만 하면 접근 모드와 무관하게 모든 PVC"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• PVC가 PV에 바인딩되기 위한 3대 필수 일치 조건은 다음과 같습니다:\n  1. `storageClassName`이 일치해야 합니다.\n  2. `accessModes`가 호환되어야 합니다.\n  3. PV의 용량이 PVC의 요청 용량 이상이어야 합니다 (PV $\\ge$ PVC).",
+    "key_concept": "PV & PVC Binding 3 Match Conditions"
+  },
+  {
+    "id": "D4-Q002",
+    "domain": "Domain 4",
+    "domain_name": "스토리지 (Storage)",
+    "sub_topic": "pv_pvc_binding_criteria",
+    "question_en": "A PersistentVolume named 'pv-shared-nfs' has 'capacity: 500Gi', 'accessModes: [ReadWriteMany]', and 'storageClassName: nfs-storage'. Which PersistentVolumeClaim (PVC) will successfully bind to this PV?",
+    "question_kr": "PersistentVolume 'pv-shared-nfs'이(가) 'capacity: 500Gi', 'accessModes: [ReadWriteMany]', 'storageClassName: nfs-storage' 속성으로 생성되어 있습니다. 어떤 PersistentVolumeClaim(PVC)이 이 PV에 정상적으로 바인딩될 수 있습니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "A PVC requesting accessMode 'ReadWriteMany', storageClassName 'nfs-storage', and capacity less than or equal to '500Gi'",
+        "text_kr": "accessMode 'ReadWriteMany', storageClassName 'nfs-storage'을 요구하고 용량이 '500Gi' 이하인 PVC"
+      },
+      {
+        "key": "B",
+        "text_en": "A PVC requesting double the capacity of '500Gi' with any access mode",
+        "text_kr": "용량을 '500Gi'의 2배로 요청하고 임의의 접근 모드를 가진 PVC"
+      },
+      {
+        "key": "C",
+        "text_en": "A PVC with storageClassName: 'different-class' and capacity '500Gi'",
+        "text_kr": "storageClassName이 'different-class'이고 용량이 '500Gi'인 PVC"
+      },
+      {
+        "key": "D",
+        "text_en": "Any PVC regardless of accessModes as long as it is in the kube-system namespace",
+        "text_kr": "kube-system 네임스페이스에 있기만 하면 접근 모드와 무관하게 모든 PVC"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• PVC가 PV에 바인딩되기 위한 3대 필수 일치 조건은 다음과 같습니다:\n  1. `storageClassName`이 일치해야 합니다.\n  2. `accessModes`가 호환되어야 합니다.\n  3. PV의 용량이 PVC의 요청 용량 이상이어야 합니다 (PV $\\ge$ PVC).",
+    "key_concept": "PV & PVC Binding 3 Match Conditions"
+  },
+  {
+    "id": "D4-Q003",
+    "domain": "Domain 4",
+    "domain_name": "스토리지 (Storage)",
+    "sub_topic": "pv_pvc_binding_criteria",
+    "question_en": "A PersistentVolume named 'pv-backup-vol' has 'capacity: 1Ti', 'accessModes: [ReadOnlyMany]', and 'storageClassName: cold-storage'. Which PersistentVolumeClaim (PVC) will successfully bind to this PV?",
+    "question_kr": "PersistentVolume 'pv-backup-vol'이(가) 'capacity: 1Ti', 'accessModes: [ReadOnlyMany]', 'storageClassName: cold-storage' 속성으로 생성되어 있습니다. 어떤 PersistentVolumeClaim(PVC)이 이 PV에 정상적으로 바인딩될 수 있습니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "A PVC requesting accessMode 'ReadOnlyMany', storageClassName 'cold-storage', and capacity less than or equal to '1Ti'",
+        "text_kr": "accessMode 'ReadOnlyMany', storageClassName 'cold-storage'을 요구하고 용량이 '1Ti' 이하인 PVC"
+      },
+      {
+        "key": "B",
+        "text_en": "A PVC requesting double the capacity of '1Ti' with any access mode",
+        "text_kr": "용량을 '1Ti'의 2배로 요청하고 임의의 접근 모드를 가진 PVC"
+      },
+      {
+        "key": "C",
+        "text_en": "A PVC with storageClassName: 'different-class' and capacity '1Ti'",
+        "text_kr": "storageClassName이 'different-class'이고 용량이 '1Ti'인 PVC"
+      },
+      {
+        "key": "D",
+        "text_en": "Any PVC regardless of accessModes as long as it is in the kube-system namespace",
+        "text_kr": "kube-system 네임스페이스에 있기만 하면 접근 모드와 무관하게 모든 PVC"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• PVC가 PV에 바인딩되기 위한 3대 필수 일치 조건은 다음과 같습니다:\n  1. `storageClassName`이 일치해야 합니다.\n  2. `accessModes`가 호환되어야 합니다.\n  3. PV의 용량이 PVC의 요청 용량 이상이어야 합니다 (PV $\\ge$ PVC).",
+    "key_concept": "PV & PVC Binding 3 Match Conditions"
+  },
+  {
+    "id": "D5-Q001",
+    "domain": "Domain 5",
+    "domain_name": "문제 해결 (Troubleshooting)",
+    "sub_topic": "troubleshoot_crashloopbackoff",
+    "question_en": "A pod named 'web-frontend-pod' is trapped in 'CrashLoopBackOff' (exit code 1). The container restarts immediately after starting. Which command allows you to view the logs of the container from its PREVIOUS crashed instance?",
+    "question_kr": "파드 'web-frontend-pod'이(가) 'CrashLoopBackOff'(exit code 1) 상태에 빠져 기동 직후 즉시 재시작을 반복하고 있습니다. 직전에 크래시가 발생했던 인스턴스의 에러 로그를 확인하기 위한 올바른 명령어는 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "kubectl logs web-frontend-pod --previous (or -p)",
+        "text_kr": "kubectl logs web-frontend-pod --previous (또는 -p)"
+      },
+      {
+        "key": "B",
+        "text_en": "kubectl describe pod web-frontend-pod --show-logs",
+        "text_kr": "kubectl describe pod web-frontend-pod --show-logs"
+      },
+      {
+        "key": "C",
+        "text_en": "kubectl get pod web-frontend-pod --status=crashed",
+        "text_kr": "kubectl get pod web-frontend-pod --status=crashed"
+      },
+      {
+        "key": "D",
+        "text_en": "kubectl exec -it web-frontend-pod -- cat /var/log/last-crash.log",
+        "text_kr": "kubectl exec -it web-frontend-pod -- cat /var/log/last-crash.log"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 컨테이너가 기동 직후 종료되어 재시작 루프에 빠진 경우, 현재 실행 중인 컨테이너 로그는 비어있을 수 있습니다.\n• 따라서 `kubectl logs <파드명> -p` (또는 `--previous`) 플래그를 사용하여 직전에 비정상 종료된 컨테이너의 마지막 출력 로그를 확인해야 근본 원인(syntax error in server configuration)을 파악할 수 있습니다.",
+    "key_concept": "CrashLoopBackOff & previous logs kubectl logs -p"
+  },
+  {
+    "id": "D5-Q002",
+    "domain": "Domain 5",
+    "domain_name": "문제 해결 (Troubleshooting)",
+    "sub_topic": "troubleshoot_crashloopbackoff",
+    "question_en": "A pod named 'payment-gateway' is trapped in 'CrashLoopBackOff' (exit code 2). The container restarts immediately after starting. Which command allows you to view the logs of the container from its PREVIOUS crashed instance?",
+    "question_kr": "파드 'payment-gateway'이(가) 'CrashLoopBackOff'(exit code 2) 상태에 빠져 기동 직후 즉시 재시작을 반복하고 있습니다. 직전에 크래시가 발생했던 인스턴스의 에러 로그를 확인하기 위한 올바른 명령어는 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "kubectl logs payment-gateway --previous (or -p)",
+        "text_kr": "kubectl logs payment-gateway --previous (또는 -p)"
+      },
+      {
+        "key": "B",
+        "text_en": "kubectl describe pod payment-gateway --show-logs",
+        "text_kr": "kubectl describe pod payment-gateway --show-logs"
+      },
+      {
+        "key": "C",
+        "text_en": "kubectl get pod payment-gateway --status=crashed",
+        "text_kr": "kubectl get pod payment-gateway --status=crashed"
+      },
+      {
+        "key": "D",
+        "text_en": "kubectl exec -it payment-gateway -- cat /var/log/last-crash.log",
+        "text_kr": "kubectl exec -it payment-gateway -- cat /var/log/last-crash.log"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 컨테이너가 기동 직후 종료되어 재시작 루프에 빠진 경우, 현재 실행 중인 컨테이너 로그는 비어있을 수 있습니다.\n• 따라서 `kubectl logs <파드명> -p` (또는 `--previous`) 플래그를 사용하여 직전에 비정상 종료된 컨테이너의 마지막 출력 로그를 확인해야 근본 원인(missing database connection string)을 파악할 수 있습니다.",
+    "key_concept": "CrashLoopBackOff & previous logs kubectl logs -p"
+  },
+  {
+    "id": "D5-Q003",
+    "domain": "Domain 5",
+    "domain_name": "문제 해결 (Troubleshooting)",
+    "sub_topic": "troubleshoot_crashloopbackoff",
+    "question_en": "A pod named 'auth-core-pod' is trapped in 'CrashLoopBackOff' (exit code 137). The container restarts immediately after starting. Which command allows you to view the logs of the container from its PREVIOUS crashed instance?",
+    "question_kr": "파드 'auth-core-pod'이(가) 'CrashLoopBackOff'(exit code 137) 상태에 빠져 기동 직후 즉시 재시작을 반복하고 있습니다. 직전에 크래시가 발생했던 인스턴스의 에러 로그를 확인하기 위한 올바른 명령어는 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "kubectl logs auth-core-pod --previous (or -p)",
+        "text_kr": "kubectl logs auth-core-pod --previous (또는 -p)"
+      },
+      {
+        "key": "B",
+        "text_en": "kubectl describe pod auth-core-pod --show-logs",
+        "text_kr": "kubectl describe pod auth-core-pod --show-logs"
+      },
+      {
+        "key": "C",
+        "text_en": "kubectl get pod auth-core-pod --status=crashed",
+        "text_kr": "kubectl get pod auth-core-pod --status=crashed"
+      },
+      {
+        "key": "D",
+        "text_en": "kubectl exec -it auth-core-pod -- cat /var/log/last-crash.log",
+        "text_kr": "kubectl exec -it auth-core-pod -- cat /var/log/last-crash.log"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 컨테이너가 기동 직후 종료되어 재시작 루프에 빠진 경우, 현재 실행 중인 컨테이너 로그는 비어있을 수 있습니다.\n• 따라서 `kubectl logs <파드명> -p` (또는 `--previous`) 플래그를 사용하여 직전에 비정상 종료된 컨테이너의 마지막 출력 로그를 확인해야 근본 원인(out of memory during initialization)을 파악할 수 있습니다.",
+    "key_concept": "CrashLoopBackOff & previous logs kubectl logs -p"
+  },
+  {
+    "id": "D5-Q004",
+    "domain": "Domain 5",
+    "domain_name": "문제 해결 (Troubleshooting)",
+    "sub_topic": "troubleshoot_crashloopbackoff",
+    "question_en": "A pod named 'api-backend' is trapped in 'CrashLoopBackOff' (exit code 1). The container restarts immediately after starting. Which command allows you to view the logs of the container from its PREVIOUS crashed instance?",
+    "question_kr": "파드 'api-backend'이(가) 'CrashLoopBackOff'(exit code 1) 상태에 빠져 기동 직후 즉시 재시작을 반복하고 있습니다. 직전에 크래시가 발생했던 인스턴스의 에러 로그를 확인하기 위한 올바른 명령어는 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "kubectl logs api-backend --previous (or -p)",
+        "text_kr": "kubectl logs api-backend --previous (또는 -p)"
+      },
+      {
+        "key": "B",
+        "text_en": "kubectl describe pod api-backend --show-logs",
+        "text_kr": "kubectl describe pod api-backend --show-logs"
+      },
+      {
+        "key": "C",
+        "text_en": "kubectl get pod api-backend --status=crashed",
+        "text_kr": "kubectl get pod api-backend --status=crashed"
+      },
+      {
+        "key": "D",
+        "text_en": "kubectl exec -it api-backend -- cat /var/log/last-crash.log",
+        "text_kr": "kubectl exec -it api-backend -- cat /var/log/last-crash.log"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 컨테이너가 기동 직후 종료되어 재시작 루프에 빠진 경우, 현재 실행 중인 컨테이너 로그는 비어있을 수 있습니다.\n• 따라서 `kubectl logs <파드명> -p` (또는 `--previous`) 플래그를 사용하여 직전에 비정상 종료된 컨테이너의 마지막 출력 로그를 확인해야 근본 원인(port already in use by another process)을 파악할 수 있습니다.",
+    "key_concept": "CrashLoopBackOff & previous logs kubectl logs -p"
+  },
+  {
+    "id": "D5-Q005",
+    "domain": "Domain 5",
+    "domain_name": "문제 해결 (Troubleshooting)",
+    "sub_topic": "troubleshoot_crashloopbackoff",
+    "question_en": "A pod named 'worker-daemon' is trapped in 'CrashLoopBackOff' (exit code 255). The container restarts immediately after starting. Which command allows you to view the logs of the container from its PREVIOUS crashed instance?",
+    "question_kr": "파드 'worker-daemon'이(가) 'CrashLoopBackOff'(exit code 255) 상태에 빠져 기동 직후 즉시 재시작을 반복하고 있습니다. 직전에 크래시가 발생했던 인스턴스의 에러 로그를 확인하기 위한 올바른 명령어는 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "kubectl logs worker-daemon --previous (or -p)",
+        "text_kr": "kubectl logs worker-daemon --previous (또는 -p)"
+      },
+      {
+        "key": "B",
+        "text_en": "kubectl describe pod worker-daemon --show-logs",
+        "text_kr": "kubectl describe pod worker-daemon --show-logs"
+      },
+      {
+        "key": "C",
+        "text_en": "kubectl get pod worker-daemon --status=crashed",
+        "text_kr": "kubectl get pod worker-daemon --status=crashed"
+      },
+      {
+        "key": "D",
+        "text_en": "kubectl exec -it worker-daemon -- cat /var/log/last-crash.log",
+        "text_kr": "kubectl exec -it worker-daemon -- cat /var/log/last-crash.log"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 컨테이너가 기동 직후 종료되어 재시작 루프에 빠진 경우, 현재 실행 중인 컨테이너 로그는 비어있을 수 있습니다.\n• 따라서 `kubectl logs <파드명> -p` (또는 `--previous`) 플래그를 사용하여 직전에 비정상 종료된 컨테이너의 마지막 출력 로그를 확인해야 근본 원인(failed to acquire distributed redis lock)을 파악할 수 있습니다.",
+    "key_concept": "CrashLoopBackOff & previous logs kubectl logs -p"
+  },
+  {
+    "id": "D5-Q006",
+    "domain": "Domain 5",
+    "domain_name": "문제 해결 (Troubleshooting)",
+    "sub_topic": "troubleshoot_crashloopbackoff",
+    "question_en": "A pod named 'catalog-indexer' is trapped in 'CrashLoopBackOff' (exit code 1). The container restarts immediately after starting. Which command allows you to view the logs of the container from its PREVIOUS crashed instance?",
+    "question_kr": "파드 'catalog-indexer'이(가) 'CrashLoopBackOff'(exit code 1) 상태에 빠져 기동 직후 즉시 재시작을 반복하고 있습니다. 직전에 크래시가 발생했던 인스턴스의 에러 로그를 확인하기 위한 올바른 명령어는 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "kubectl logs catalog-indexer --previous (or -p)",
+        "text_kr": "kubectl logs catalog-indexer --previous (또는 -p)"
+      },
+      {
+        "key": "B",
+        "text_en": "kubectl describe pod catalog-indexer --show-logs",
+        "text_kr": "kubectl describe pod catalog-indexer --show-logs"
+      },
+      {
+        "key": "C",
+        "text_en": "kubectl get pod catalog-indexer --status=crashed",
+        "text_kr": "kubectl get pod catalog-indexer --status=crashed"
+      },
+      {
+        "key": "D",
+        "text_en": "kubectl exec -it catalog-indexer -- cat /var/log/last-crash.log",
+        "text_kr": "kubectl exec -it catalog-indexer -- cat /var/log/last-crash.log"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 컨테이너가 기동 직후 종료되어 재시작 루프에 빠진 경우, 현재 실행 중인 컨테이너 로그는 비어있을 수 있습니다.\n• 따라서 `kubectl logs <파드명> -p` (또는 `--previous`) 플래그를 사용하여 직전에 비정상 종료된 컨테이너의 마지막 출력 로그를 확인해야 근본 원인(corrupt local Lucene index file)을 파악할 수 있습니다.",
+    "key_concept": "CrashLoopBackOff & previous logs kubectl logs -p"
+  },
+  {
+    "id": "D5-Q007",
+    "domain": "Domain 5",
+    "domain_name": "문제 해결 (Troubleshooting)",
+    "sub_topic": "troubleshoot_crashloopbackoff",
+    "question_en": "A pod named 'notification-hub' is trapped in 'CrashLoopBackOff' (exit code 1). The container restarts immediately after starting. Which command allows you to view the logs of the container from its PREVIOUS crashed instance?",
+    "question_kr": "파드 'notification-hub'이(가) 'CrashLoopBackOff'(exit code 1) 상태에 빠져 기동 직후 즉시 재시작을 반복하고 있습니다. 직전에 크래시가 발생했던 인스턴스의 에러 로그를 확인하기 위한 올바른 명령어는 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "kubectl logs notification-hub --previous (or -p)",
+        "text_kr": "kubectl logs notification-hub --previous (또는 -p)"
+      },
+      {
+        "key": "B",
+        "text_en": "kubectl describe pod notification-hub --show-logs",
+        "text_kr": "kubectl describe pod notification-hub --show-logs"
+      },
+      {
+        "key": "C",
+        "text_en": "kubectl get pod notification-hub --status=crashed",
+        "text_kr": "kubectl get pod notification-hub --status=crashed"
+      },
+      {
+        "key": "D",
+        "text_en": "kubectl exec -it notification-hub -- cat /var/log/last-crash.log",
+        "text_kr": "kubectl exec -it notification-hub -- cat /var/log/last-crash.log"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• 컨테이너가 기동 직후 종료되어 재시작 루프에 빠진 경우, 현재 실행 중인 컨테이너 로그는 비어있을 수 있습니다.\n• 따라서 `kubectl logs <파드명> -p` (또는 `--previous`) 플래그를 사용하여 직전에 비정상 종료된 컨테이너의 마지막 출력 로그를 확인해야 근본 원인(invalid SSL certificate path)을 파악할 수 있습니다.",
+    "key_concept": "CrashLoopBackOff & previous logs kubectl logs -p"
+  }
+]

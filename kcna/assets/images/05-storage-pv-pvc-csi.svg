@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" role="img" aria-label="Fig 5. 스토리지 수명주기: StorageClass 동적 프로비저닝 · PV/PVC 바인딩 · CSI">
+  <defs>
+    <style>
+      .font-sans { font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif; }
+      .font-mono { font-family: 'JetBrains Mono', 'Fira Code', Menlo, monospace; }
+      .title { font-size: 23px; font-weight: 800; fill: #0f172a; }
+      .subtitle { font-size: 13.5px; font-weight: 500; fill: #475569; }
+      .sec-title { font-size: 14px; font-weight: 800; letter-spacing: 0.04em; }
+      .card-title { font-size: 14.5px; font-weight: 700; fill: #0f172a; }
+      .card-sub { font-size: 12px; font-weight: 500; fill: #475569; }
+      .mono-lbl { font-size: 11.5px; font-weight: 600; }
+      .badge-txt { font-size: 11px; font-weight: 700; }
+      .small-txt { font-size: 11.5px; font-weight: 500; fill: #334155; }
+    </style>
+    <filter id="shadow-sm" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.07"/>
+    </filter>
+    <filter id="shadow-md" x="-5%" y="-5%" width="110%" height="114%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.10"/>
+    </filter>
+    <linearGradient id="bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#f1f5f9"/>
+    </linearGradient>
+    <linearGradient id="k8s-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#326ce5"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <linearGradient id="teal-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0d9488"/>
+      <stop offset="100%" stop-color="#0f766e"/>
+    </linearGradient>
+    <linearGradient id="indigo-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4f46e5"/>
+      <stop offset="100%" stop-color="#4338ca"/>
+    </linearGradient>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#326ce5"/>
+    </marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#059669"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#d97706"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#7c3aed"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1200" height="720" rx="16" fill="url(#bg-grad)"/>
+  <rect x="0.5" y="0.5" width="1199" height="719" rx="16" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+
+  <!-- Top Header Banner -->
+  <rect x="24" y="20" width="1152" height="68" rx="12" fill="#ffffff" stroke="#e2e8f0" filter="url(#shadow-sm)"/>
+  <rect x="24" y="20" width="8" height="68" rx="4" fill="url(#k8s-grad)"/>
+  <text x="48" y="48" class="font-sans title">Fig 5. 스토리지 수명주기: StorageClass 동적 프로비저닝 · PV/PVC 바인딩 · CSI</text>
+  <text x="48" y="72" class="font-sans subtitle">WaitForFirstConsumer 토폴로지 안전 바인딩 · AccessModes(RWO/ROX/RWX) · ReclaimPolicy(Retain/Delete) · subPath &amp; Finalizer</text>
+
+  <!-- Top: Dynamic Provisioning Flow -->
+  <rect x="28" y="108" width="1144" height="248" rx="14" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.8"/>
+  <rect x="48" y="122" width="350" height="28" rx="8" fill="#1e3a8a"/>
+  <text x="223" y="141" text-anchor="middle" class="font-sans sec-title" fill="#ffffff">동적 프로비저닝 &amp; WaitForFirstConsumer</text>
+
+    <rect x="48" y="168" width="240" height="164" rx="10" fill="#ffffff" stroke="#3b82f6" stroke-width="1.5" filter="url(#shadow-sm)"/>
+  <rect x="48" y="168" width="240" height="5" rx="3" fill="#326ce5"/>
+  <text x="62" y="196" class="font-sans card-title">1. PVC (사용자 요청서)</text>
+  <text x="62" y="216" class="font-sans card-sub">네임스페이스 단위 리소스</text>
+  <text x="62" y="234" class="font-sans small-txt">용량(storage) &amp; 접근모드 요청</text>
+  <rect x="62" y="302" width="212" height="20" rx="5" fill="#f1f5f9"/>
+  <text x="70" y="316" class="font-mono mono-lbl" fill="#0f172a">storageClassName: fast-ssd</text>
+  <line x1="288" y1="250" x2="334" y2="250" stroke="#326ce5" stroke-width="2.5" marker-end="url(#arrow-blue)"/>
+
+    <rect x="340" y="168" width="255" height="164" rx="10" fill="#ffffff" stroke="#6366f1" stroke-width="1.5" filter="url(#shadow-sm)"/>
+  <rect x="340" y="168" width="255" height="5" rx="3" fill="#4f46e5"/>
+  <text x="354" y="196" class="font-sans card-title">2. StorageClass (템플릿)</text>
+  <text x="354" y="216" class="font-sans card-sub">provisioner &amp; 파라미터 정의</text>
+  <text x="354" y="234" class="font-sans small-txt">WaitForFirstConsumer 권장:</text>
+  <rect x="354" y="302" width="227" height="20" rx="5" fill="#f1f5f9"/>
+  <text x="362" y="316" class="font-mono mono-lbl" fill="#0f172a">allowVolumeExpansion: true</text>
+  <text x="354" y="264" class="font-sans small-txt" fill="#4338ca">파드가 노드에 스케줄될 때까지</text>
+  <text x="354" y="282" class="font-sans small-txt" fill="#4338ca">디스크 생성을 지연해 AZ 불일치 방지</text>
+
+  <line x1="595" y1="250" x2="640" y2="250" stroke="#4f46e5" stroke-width="2.5" marker-end="url(#arrow-purple)"/>
+
+    <rect x="646" y="168" width="235" height="164" rx="10" fill="#ffffff" stroke="#14b8a6" stroke-width="1.5" filter="url(#shadow-sm)"/>
+  <rect x="646" y="168" width="235" height="5" rx="3" fill="#0d9488"/>
+  <text x="660" y="196" class="font-sans card-title">3. CSI Driver / Provisioner</text>
+  <text x="660" y="216" class="font-sans card-sub">Out-of-tree 스토리지 표준</text>
+  <text x="660" y="234" class="font-sans small-txt">클라우드 볼륨 API 자동 호출</text>
+  <rect x="660" y="302" width="207" height="20" rx="5" fill="#f1f5f9"/>
+  <text x="668" y="316" class="font-mono mono-lbl" fill="#0f172a">Controller + Node DaemonSet</text>
+  <line x1="881" y1="250" x2="926" y2="250" stroke="#0d9488" stroke-width="2.5" marker-end="url(#arrow-emerald)"/>
+
+    <rect x="932" y="168" width="220" height="164" rx="10" fill="#ffffff" stroke="#10b981" stroke-width="1.5" filter="url(#shadow-sm)"/>
+  <rect x="932" y="168" width="220" height="5" rx="3" fill="#059669"/>
+  <text x="946" y="196" class="font-sans card-title">4. PersistentVolume (PV)</text>
+  <text x="946" y="216" class="font-sans card-sub">클러스터 전역 실제 디스크</text>
+  <text x="946" y="234" class="font-sans small-txt">1:1 Bound 상태로 연결 완료</text>
+  <rect x="946" y="302" width="192" height="20" rx="5" fill="#f1f5f9"/>
+  <text x="954" y="316" class="font-mono mono-lbl" fill="#0f172a">Available ➔ Bound ➔ Released</text>
+
+  <!-- Bottom Left: Binding Criteria & AccessModes -->
+  <rect x="28" y="376" width="560" height="316" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8" filter="url(#shadow-sm)"/>
+  <text x="48" y="406" class="font-sans card-title">PV ↔ PVC 바인딩 3대 필수 조건 &amp; AccessModes</text>
+
+  <rect x="48" y="422" width="520" height="72" rx="8" fill="#f8fafc" stroke="#94a3b8"/>
+  <text x="64" y="446" class="font-sans badge-txt" fill="#1e40af">✅ 바인딩 매칭 3원칙 (1개라도 불일치 시 PVC Pending!)</text>
+  <text x="64" y="470" class="font-sans small-txt">① <tspan class="font-mono">storageClassName</tspan> 완전 일치   ② <tspan class="font-mono">accessModes</tspan> 호환   ③ <tspan class="font-mono">PV 용량 ≥ PVC 요청량</tspan></text>
+
+  <rect x="48" y="510" width="252" height="74" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="64" y="534" class="font-sans card-title">RWO (ReadWriteOnce)</text>
+  <text x="64" y="554" class="font-sans small-txt">단일 노드에서만 읽기/쓰기 마운트</text>
+  <text x="64" y="572" class="font-mono mono-lbl" fill="#1e40af">AWS EBS / GCE PD (블록)</text>
+
+  <rect x="316" y="510" width="252" height="74" rx="8" fill="#f0fdfa" stroke="#5eead4"/>
+  <text x="332" y="534" class="font-sans card-title">RWX (ReadWriteMany)</text>
+  <text x="332" y="554" class="font-sans small-txt">여러 노드가 동시에 읽기/쓰기 공유</text>
+  <text x="332" y="572" class="font-mono mono-lbl" fill="#0f766e">NFS / AWS EFS / CephFS</text>
+
+  <rect x="48" y="596" width="252" height="74" rx="8" fill="#f5f3ff" stroke="#c4b5fd"/>
+  <text x="64" y="620" class="font-sans card-title">ROX &amp; RWOP</text>
+  <text x="64" y="640" class="font-sans small-txt">ROX: 다수 노드 읽기전용</text>
+  <text x="64" y="658" class="font-sans small-txt">RWOP: 클러스터 내 단 1개 파드 전용</text>
+
+  <rect x="316" y="596" width="252" height="74" rx="8" fill="#fffbeb" stroke="#fcd34d"/>
+  <text x="332" y="620" class="font-sans card-title">온라인 용량 확장 &amp; 스냅샷</text>
+  <text x="332" y="640" class="font-sans small-txt">PVC 용량 상향만 가능 (축소 불가!)</text>
+  <text x="332" y="658" class="font-mono mono-lbl" fill="#b45309">VolumeSnapshot 복원 지원</text>
+
+  <!-- Bottom Right: ReclaimPolicy, subPath, Finalizer -->
+  <rect x="608" y="376" width="564" height="316" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8" filter="url(#shadow-sm)"/>
+  <text x="628" y="406" class="font-sans card-title">ReclaimPolicy · subPath 마운트 · PVC 보호(Finalizer)</text>
+
+  <rect x="628" y="422" width="254" height="122" rx="10" fill="#f0fdf4" stroke="#10b981"/>
+  <text x="644" y="446" class="font-sans card-title" fill="#065f46">Retain (데이터 보존)</text>
+  <text x="644" y="468" class="font-sans small-txt">PVC 삭제 시 PV가 <tspan class="font-mono">Released</tspan></text>
+  <text x="644" y="486" class="font-sans small-txt">상태로 전환되어 데이터 유지.</text>
+  <text x="644" y="506" class="font-sans small-txt">재사용하려면 <tspan class="font-mono">claimRef</tspan> 삭제.</text>
+  <text x="644" y="528" class="font-mono mono-lbl" fill="#065f46">정적 PV 기본 정책</text>
+
+  <rect x="898" y="422" width="254" height="122" rx="10" fill="#fef2f2" stroke="#f87171"/>
+  <text x="914" y="446" class="font-sans card-title" fill="#b91c1c">Delete (자동 영구 삭제)</text>
+  <text x="914" y="468" class="font-sans small-txt">PVC 삭제 즉시 PV 객체와</text>
+  <text x="914" y="486" class="font-sans small-txt">실제 클라우드 볼륨까지 삭제.</text>
+  <text x="914" y="528" class="font-mono mono-lbl" fill="#b91c1c">StorageClass 동적 기본값</text>
+
+  <rect x="628" y="558" width="524" height="114" rx="10" fill="#f8fafc" stroke="#94a3b8"/>
+  <text x="644" y="582" class="font-sans card-title">실전 파드 마운트 &amp; 보호 메커니즘</text>
+  <text x="644" y="606" class="font-sans small-txt">• <tspan class="font-mono" fill="#1e40af">subPath</tspan>: 기존 디렉토리 파일 가리지 않고 단일 파일만 마운트 (<tspan class="font-mono">mountPath: /etc/app/a.conf, subPath: a.conf</tspan>)</text>
+  <text x="644" y="628" class="font-sans small-txt">• <tspan class="font-mono" fill="#7c3aed">defaultMode: 0400</tspan>: ConfigMap / Secret 마운트 파일 읽기 전용 권한 제한 (Projected Volume 지원)</text>
+  <text x="644" y="650" class="font-sans small-txt">• <tspan class="font-mono" fill="#b91c1c">kubernetes.io/pvc-protection</tspan>: 파드가 사용 중인 PVC 삭제 시 파드 종료까지 <tspan class="font-mono">Terminating</tspan> 보류</text>
+
+</svg>

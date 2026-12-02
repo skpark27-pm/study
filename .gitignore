@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# OS
+.DS_Store
+._*
+Thumbs.db
+
+# Logs & build artifacts
+*.log
+dist/
+scratch/

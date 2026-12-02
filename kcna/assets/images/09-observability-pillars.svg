@@ -1,0 +1,167 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" role="img" aria-label="Fig 9. 클라우드 네이티브 관측 가능성(Observability) 3대 기둥 파이프라인">
+  <defs>
+    <style>
+      .font-sans { font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif; }
+      .font-mono { font-family: 'JetBrains Mono', 'Fira Code', Menlo, monospace; }
+      .title { font-size: 23px; font-weight: 800; fill: #0f172a; }
+      .subtitle { font-size: 13.5px; font-weight: 500; fill: #475569; }
+      .sec-title { font-size: 14px; font-weight: 800; letter-spacing: 0.04em; }
+      .card-title { font-size: 14.5px; font-weight: 700; fill: #0f172a; }
+      .card-sub { font-size: 12px; font-weight: 500; fill: #475569; }
+      .mono-lbl { font-size: 11.5px; font-weight: 600; }
+      .badge-txt { font-size: 11px; font-weight: 700; }
+      .small-txt { font-size: 11.5px; font-weight: 500; fill: #334155; }
+    </style>
+    <filter id="shadow-sm" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.07"/>
+    </filter>
+    <filter id="shadow-md" x="-5%" y="-5%" width="110%" height="114%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.10"/>
+    </filter>
+    <linearGradient id="bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#f1f5f9"/>
+    </linearGradient>
+    <linearGradient id="k8s-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#326ce5"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <linearGradient id="teal-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0d9488"/>
+      <stop offset="100%" stop-color="#0f766e"/>
+    </linearGradient>
+    <linearGradient id="indigo-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4f46e5"/>
+      <stop offset="100%" stop-color="#4338ca"/>
+    </linearGradient>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#326ce5"/>
+    </marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#059669"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#d97706"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#7c3aed"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1200" height="720" rx="16" fill="url(#bg-grad)"/>
+  <rect x="0.5" y="0.5" width="1199" height="719" rx="16" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+
+  <!-- Top Header Banner -->
+  <rect x="24" y="20" width="1152" height="68" rx="12" fill="#ffffff" stroke="#e2e8f0" filter="url(#shadow-sm)"/>
+  <rect x="24" y="20" width="8" height="68" rx="4" fill="url(#k8s-grad)"/>
+  <text x="48" y="48" class="font-sans title">Fig 9. 클라우드 네이티브 관측 가능성(Observability) 3대 기둥 파이프라인</text>
+  <text x="48" y="72" class="font-sans subtitle">Metrics(Prometheus Pull &amp; PromQL) · Logs(Fluentd/Bit &amp; Loki) · Distributed Tracing(OpenTelemetry &amp; Jaeger) + Grafana</text>
+
+  <!-- Left Source: Workloads -->
+  <rect x="28" y="130" width="195" height="430" rx="14" fill="#ffffff" stroke="#326ce5" stroke-width="2" filter="url(#shadow-md)"/>
+  <rect x="28" y="130" width="195" height="34" rx="10" fill="url(#k8s-grad)"/>
+  <text x="125" y="152" text-anchor="middle" class="font-sans sec-title" fill="#ffffff">TELEMETRY SOURCE</text>
+  <text x="125" y="192" text-anchor="middle" class="font-sans card-title">Kubernetes Cluster</text>
+  <text x="125" y="212" text-anchor="middle" class="font-sans small-txt">Microservices &amp; Nodes</text>
+
+  <rect x="46" y="236" width="159" height="72" rx="8" fill="#fff7ed" stroke="#fb923c"/>
+  <text x="125" y="262" text-anchor="middle" class="font-sans badge-txt" fill="#c2410c">/metrics Endpoint</text>
+  <text x="125" y="282" text-anchor="middle" class="font-mono mono-lbl" fill="#7c2d12">http_requests_total</text>
+
+  <rect x="46" y="328" width="159" height="72" rx="8" fill="#f0fdfa" stroke="#2dd4bf"/>
+  <text x="125" y="354" text-anchor="middle" class="font-sans badge-txt" fill="#0f766e">stdout / stderr Logs</text>
+  <text x="125" y="374" text-anchor="middle" class="font-mono mono-lbl" fill="#134e4a">/var/log/containers</text>
+
+  <rect x="46" y="420" width="159" height="72" rx="8" fill="#faf5ff" stroke="#c084fc"/>
+  <text x="125" y="446" text-anchor="middle" class="font-sans badge-txt" fill="#7e22ce">OTel Trace Context</text>
+  <text x="125" y="466" text-anchor="middle" class="font-mono mono-lbl" fill="#581c87">traceparent header</text>
+
+  <text x="125" y="532" text-anchor="middle" class="font-sans small-txt" fill="#475569">모니터링(이상 감지) vs</text>
+  <text x="125" y="548" text-anchor="middle" class="font-sans small-txt" fill="#475569">관측 가능성(근본 원인 추론)</text>
+
+  <!-- Stream 1: METRICS -->
+  <line x1="223" y1="272" x2="266" y2="205" stroke="#d97706" stroke-width="2.5" marker-end="url(#arrow-amber)"/>
+  <rect x="272" y="114" width="900" height="142" rx="14" fill="#fff7ed" stroke="#f97316" stroke-width="1.8"/>
+  <rect x="288" y="126" width="190" height="26" rx="6" fill="#ea580c"/>
+  <text x="383" y="144" text-anchor="middle" class="font-sans sec-title" fill="#ffffff">1. METRICS (수치 시계열)</text>
+
+    <rect x="288" y="162" width="270" height="82" rx="10" fill="#ffffff" stroke="#fdba74" stroke-width="1.5" filter="url(#shadow-sm)"/>
+  <rect x="288" y="162" width="270" height="5" rx="3" fill="#ea580c"/>
+  <text x="302" y="190" class="font-sans card-title">Prometheus (Pull 모델)</text>
+  <text x="302" y="210" class="font-sans card-sub">scrape_interval 주기별 HTTP GET 수집</text>
+  <text x="302" y="228" class="font-sans small-txt">배치 작업 예외 시 Pushgateway</text>
+  <line x1="558" y1="203" x2="594" y2="203" stroke="#d97706" stroke-width="2" marker-end="url(#arrow-amber)"/>
+    <rect x="600" y="162" width="260" height="82" rx="10" fill="#ffffff" stroke="#fcd34d" stroke-width="1.5" filter="url(#shadow-sm)"/>
+  <rect x="600" y="162" width="260" height="5" rx="3" fill="#f59e0b"/>
+  <text x="614" y="190" class="font-sans card-title">TSDB &amp;amp; PromQL 쿼리</text>
+  <text x="614" y="210" class="font-sans card-sub">다차원 레이블 필터링 및 집계 함수</text>
+  <text x="614" y="228" class="font-sans small-txt">rate(http_requests_total[5m])</text>
+  <line x1="860" y1="203" x2="896" y2="203" stroke="#d97706" stroke-width="2" marker-end="url(#arrow-amber)"/>
+    <rect x="902" y="162" width="250" height="82" rx="10" fill="#ffffff" stroke="#5eead4" stroke-width="1.5" filter="url(#shadow-sm)"/>
+  <rect x="902" y="162" width="250" height="5" rx="3" fill="#0f766e"/>
+  <text x="916" y="190" class="font-sans card-title">Grafana &amp;amp; Alertmanager</text>
+  <text x="916" y="210" class="font-sans card-sub">실시간 대시보드 시각화 및 경보</text>
+  <text x="916" y="228" class="font-sans small-txt">Slack / PagerDuty 알림 라우팅</text>
+
+  <!-- Stream 2: LOGS -->
+  <line x1="223" y1="364" x2="266" y2="352" stroke="#0d9488" stroke-width="2.5" marker-end="url(#arrow-emerald)"/>
+  <rect x="272" y="274" width="900" height="142" rx="14" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.8"/>
+  <rect x="288" y="286" width="190" height="26" rx="6" fill="#0d9488"/>
+  <text x="383" y="304" text-anchor="middle" class="font-sans sec-title" fill="#ffffff">2. LOGS (이벤트 기록)</text>
+
+    <rect x="288" y="322" width="270" height="82" rx="10" fill="#ffffff" stroke="#5eead4" stroke-width="1.5" filter="url(#shadow-sm)"/>
+  <rect x="288" y="322" width="270" height="5" rx="3" fill="#0d9488"/>
+  <text x="302" y="350" class="font-sans card-title">Fluentd / Fluent Bit</text>
+  <text x="302" y="370" class="font-sans card-sub">DaemonSet으로 노드 로그 수집·파싱</text>
+  <text x="302" y="388" class="font-sans small-txt">Fluent Bit: 경량 C기반 엣지 포워더</text>
+  <line x1="558" y1="363" x2="594" y2="363" stroke="#0d9488" stroke-width="2" marker-end="url(#arrow-emerald)"/>
+    <rect x="600" y="322" width="260" height="82" rx="10" fill="#ffffff" stroke="#7dd3fc" stroke-width="1.5" filter="url(#shadow-sm)"/>
+  <rect x="600" y="322" width="260" height="5" rx="3" fill="#0284c7"/>
+  <text x="614" y="350" class="font-sans card-title">중앙 로그 저장소</text>
+  <text x="614" y="370" class="font-sans card-sub">Grafana Loki (라벨 인덱싱) / OpenSearch</text>
+  <text x="614" y="388" class="font-sans small-txt">파드 삭제 후에도 로그 영구 보관</text>
+  <line x1="860" y1="363" x2="896" y2="363" stroke="#0d9488" stroke-width="2" marker-end="url(#arrow-emerald)"/>
+    <rect x="902" y="322" width="250" height="82" rx="10" fill="#ffffff" stroke="#5eead4" stroke-width="1.5" filter="url(#shadow-sm)"/>
+  <rect x="902" y="322" width="250" height="5" rx="3" fill="#0f766e"/>
+  <text x="916" y="350" class="font-sans card-title">LogQL / 통합 대시보드</text>
+  <text x="916" y="370" class="font-sans card-sub">메트릭 급등 시점의 에러 로그 연계</text>
+  <text x="916" y="388" class="font-sans small-txt">Trace ID 기반 상호 상관관계 분석</text>
+
+  <!-- Stream 3: TRACES -->
+  <line x1="223" y1="456" x2="266" y2="500" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#arrow-purple)"/>
+  <rect x="272" y="434" width="900" height="142" rx="14" fill="#faf5ff" stroke="#8b5cf6" stroke-width="1.8"/>
+  <rect x="288" y="446" width="225" height="26" rx="6" fill="#7c3aed"/>
+  <text x="400" y="464" text-anchor="middle" class="font-sans sec-title" fill="#ffffff">3. TRACES (분산 요청 추적)</text>
+
+    <rect x="288" y="482" width="270" height="82" rx="10" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.5" filter="url(#shadow-sm)"/>
+  <rect x="288" y="482" width="270" height="5" rx="3" fill="#7c3aed"/>
+  <text x="302" y="510" class="font-sans card-title">OpenTelemetry (OTel)</text>
+  <text x="302" y="530" class="font-sans card-sub">메트릭·로그·트레이스 통합 벤더중립 표준</text>
+  <text x="302" y="548" class="font-sans small-txt">SDK + OTel Collector 파이프라인</text>
+  <line x1="558" y1="523" x2="594" y2="523" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrow-purple)"/>
+    <rect x="600" y="482" width="260" height="82" rx="10" fill="#ffffff" stroke="#ddd6fe" stroke-width="1.5" filter="url(#shadow-sm)"/>
+  <rect x="600" y="482" width="260" height="5" rx="3" fill="#6d28d9"/>
+  <text x="614" y="510" class="font-sans card-title">Trace &amp;amp; Span 모델</text>
+  <text x="614" y="530" class="font-sans card-sub">Trace: 전체 여정 / Span: 개별 작업 단위</text>
+  <text x="614" y="548" class="font-sans small-txt">마이크로서비스 간 호출 지연(Latency) 분석</text>
+  <line x1="860" y1="523" x2="896" y2="523" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrow-purple)"/>
+    <rect x="902" y="482" width="250" height="82" rx="10" fill="#ffffff" stroke="#a5b4fc" stroke-width="1.5" filter="url(#shadow-sm)"/>
+  <rect x="902" y="482" width="250" height="5" rx="3" fill="#4f46e5"/>
+  <text x="916" y="510" class="font-sans card-title">Jaeger 분산 추적 UI</text>
+  <text x="916" y="530" class="font-sans card-sub">CNCF Graduated 워터폴 타임라인</text>
+  <text x="916" y="548" class="font-sans small-txt">병목 구간 및 실패 서비스 즉시 식별</text>
+
+  <!-- Bottom SRE SLI/SLO/SLA -->
+  <rect x="28" y="594" width="1144" height="98" rx="12" fill="#ffffff" stroke="#cbd5e1" filter="url(#shadow-sm)"/>
+  <text x="48" y="622" class="font-sans card-title">📊 SRE 신뢰성 지표 체계 (SLI ➔ SLO ➔ SLA) &amp; Error Budget</text>
+  <text x="48" y="648" class="font-sans small-txt">• <tspan font-weight="700" fill="#1e40af">SLI (지표)</tspan>: 실제 측정된 수치 (예: p99 응답시간 210ms)  ➔  <tspan font-weight="700" fill="#0f766e">SLO (목표)</tspan>: 내부 목표치 (예: 가용성 99.9%)  ➔  <tspan font-weight="700" fill="#b91c1c">SLA (협약)</tspan>: 고객 법적 계약</text>
+  <text x="48" y="672" class="font-sans small-txt">• <tspan font-weight="700" fill="#7c3aed">Error Budget (오류 예산)</tspan>: (100% - SLO) 만큼 허용되는 실패 여유분 (예: 99.9% SLO ➔ 월 약 43분). 소진 시 신규 배포 동결 및 안정화 집중.</text>
+
+</svg>

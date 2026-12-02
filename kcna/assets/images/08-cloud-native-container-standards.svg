@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" role="img" aria-label="Fig 8. 클라우드 네이티브 아키텍처 · 리눅스 커널 격리 · OCI / CRI / CNI / CSI 표준">
+  <defs>
+    <style>
+      .font-sans { font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif; }
+      .font-mono { font-family: 'JetBrains Mono', 'Fira Code', Menlo, monospace; }
+      .title { font-size: 23px; font-weight: 800; fill: #0f172a; }
+      .subtitle { font-size: 13.5px; font-weight: 500; fill: #475569; }
+      .sec-title { font-size: 14px; font-weight: 800; letter-spacing: 0.04em; }
+      .card-title { font-size: 14.5px; font-weight: 700; fill: #0f172a; }
+      .card-sub { font-size: 12px; font-weight: 500; fill: #475569; }
+      .mono-lbl { font-size: 11.5px; font-weight: 600; }
+      .badge-txt { font-size: 11px; font-weight: 700; }
+      .small-txt { font-size: 11.5px; font-weight: 500; fill: #334155; }
+    </style>
+    <filter id="shadow-sm" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.07"/>
+    </filter>
+    <filter id="shadow-md" x="-5%" y="-5%" width="110%" height="114%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.10"/>
+    </filter>
+    <linearGradient id="bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#f1f5f9"/>
+    </linearGradient>
+    <linearGradient id="k8s-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#326ce5"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <linearGradient id="teal-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0d9488"/>
+      <stop offset="100%" stop-color="#0f766e"/>
+    </linearGradient>
+    <linearGradient id="indigo-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4f46e5"/>
+      <stop offset="100%" stop-color="#4338ca"/>
+    </linearGradient>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#326ce5"/>
+    </marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#059669"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#d97706"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#7c3aed"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1200" height="720" rx="16" fill="url(#bg-grad)"/>
+  <rect x="0.5" y="0.5" width="1199" height="719" rx="16" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+
+  <!-- Top Header Banner -->
+  <rect x="24" y="20" width="1152" height="68" rx="12" fill="#ffffff" stroke="#e2e8f0" filter="url(#shadow-sm)"/>
+  <rect x="24" y="20" width="8" height="68" rx="4" fill="url(#k8s-grad)"/>
+  <text x="48" y="48" class="font-sans title">Fig 8. 클라우드 네이티브 아키텍처 · 리눅스 커널 격리 · OCI / CRI / CNI / CSI 표준</text>
+  <text x="48" y="72" class="font-sans subtitle">Namespaces(격리) &amp; cgroups(자원 제한) ➔ OCI 개방 표준 ➔ 쿠버네티스 3대 플러그인 ➔ 12-Factor &amp; 불변 인프라</text>
+
+  <!-- Left: Linux Container Anatomy -->
+  <rect x="28" y="108" width="366" height="420" rx="14" fill="#ecfeff" stroke="#06b6d4" stroke-width="1.8"/>
+  <rect x="46" y="122" width="250" height="28" rx="8" fill="#0e7490"/>
+  <text x="171" y="141" text-anchor="middle" class="font-sans sec-title" fill="#ffffff">1. LINUX KERNEL CONTAINER</text>
+
+    <rect x="48" y="168" width="326" height="160" rx="10" fill="#ffffff" stroke="#38bdf8" stroke-width="1.5" filter="url(#shadow-sm)"/>
+  <rect x="48" y="168" width="326" height="5" rx="3" fill="#0284c7"/>
+  <text x="62" y="196" class="font-sans card-title">Linux Namespaces (프로세스 격리)</text>
+  <text x="62" y="216" class="font-sans card-sub">각 컨테이너가 독립 머신처럼 보이게 뷰 격리</text>
+  <rect x="62" y="298" width="298" height="20" rx="5" fill="#f1f5f9"/>
+  <text x="70" y="312" class="font-mono mono-lbl" fill="#0f172a">PID / NET / MNT / IPC / UTS / User</text>
+  <text x="64" y="246" class="font-sans small-txt">• PID: 독립 프로세스 번호 · NET: 독립 IP/포트</text>
+  <text x="64" y="266" class="font-sans small-txt">• MNT: 독립 파일시스템 · UTS: 독립 호스트명</text>
+
+    <rect x="48" y="344" width="326" height="164" rx="10" fill="#ffffff" stroke="#2dd4bf" stroke-width="1.5" filter="url(#shadow-sm)"/>
+  <rect x="48" y="344" width="326" height="5" rx="3" fill="#0d9488"/>
+  <text x="62" y="372" class="font-sans card-title">Linux cgroups (자원 한도 제어)</text>
+  <text x="62" y="392" class="font-sans card-sub">이웃 시끄러움(Noisy Neighbor) 방지 &amp; 계측</text>
+  <rect x="62" y="478" width="298" height="20" rx="5" fill="#f1f5f9"/>
+  <text x="70" y="492" class="font-mono mono-lbl" fill="#0f172a">CPU Quota / Memory Limit / Block I/O</text>
+  <text x="64" y="422" class="font-sans small-txt">• CPU 초과는 Throttling, Memory 초과는 OOM</text>
+  <text x="64" y="442" class="font-sans small-txt">• kubelet과 containerd 모두 systemd 드라이버 일치</text>
+
+  <!-- Center: OCI Standards -->
+  <rect x="414" y="108" width="372" height="420" rx="14" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.8"/>
+  <rect x="432" y="122" width="235" height="28" rx="8" fill="#1d4ed8"/>
+  <text x="549" y="141" text-anchor="middle" class="font-sans sec-title" fill="#ffffff">2. OCI 개방형 표준 사양</text>
+
+    <rect x="434" y="168" width="332" height="134" rx="10" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5" filter="url(#shadow-sm)"/>
+  <rect x="434" y="168" width="332" height="5" rx="3" fill="#326ce5"/>
+  <text x="448" y="196" class="font-sans card-title">OCI Image Spec &amp; Distribution</text>
+  <text x="448" y="216" class="font-sans card-sub">벤더 중립적 레이어드 이미지 표준</text>
+  <text x="448" y="234" class="font-sans small-txt">Docker/Buildah/Podman 어디서나 빌드·호환</text>
+  <rect x="448" y="272" width="304" height="20" rx="5" fill="#f1f5f9"/>
+  <text x="456" y="286" class="font-mono mono-lbl" fill="#0f172a">Manifest + Config JSON + Tar Layers</text>
+    <rect x="434" y="318" width="332" height="190" rx="10" fill="#ffffff" stroke="#a5b4fc" stroke-width="1.5" filter="url(#shadow-sm)"/>
+  <rect x="434" y="318" width="332" height="5" rx="3" fill="#4f46e5"/>
+  <text x="448" y="346" class="font-sans card-title">OCI Runtime Spec (runc / crun)</text>
+  <text x="448" y="366" class="font-sans card-sub">컨테이너 생성·실행 저수준 표준 명세</text>
+  <text x="448" y="384" class="font-sans small-txt">config.json + rootfs ➔ 컨테이너 프로세스 구동</text>
+  <rect x="448" y="478" width="304" height="20" rx="5" fill="#f1f5f9"/>
+  <text x="456" y="492" class="font-mono mono-lbl" fill="#0f172a">containerd ➔ containerd-shim ➔ runc</text>
+  <text x="450" y="438" class="font-sans small-txt">• K8s 1.24에서 dockershim 완전 제거</text>
+  <text x="450" y="458" class="font-sans small-txt">• 고수준 런타임(containerd, CRI-O)이 표준화</text>
+
+  <!-- Right: K8s CRI / CNI / CSI -->
+  <rect x="806" y="108" width="366" height="420" rx="14" fill="#f0fdf4" stroke="#10b981" stroke-width="1.8"/>
+  <rect x="824" y="122" width="270" height="28" rx="8" fill="#047857"/>
+  <text x="959" y="141" text-anchor="middle" class="font-sans sec-title" fill="#ffffff">3. K8S 3대 PLUG-IN INTERFACE</text>
+
+    <rect x="826" y="168" width="326" height="104" rx="10" fill="#ffffff" stroke="#6ee7b7" stroke-width="1.5" filter="url(#shadow-sm)"/>
+  <rect x="826" y="168" width="326" height="5" rx="3" fill="#059669"/>
+  <text x="840" y="196" class="font-sans card-title">CRI (Container Runtime Interface)</text>
+  <text x="840" y="216" class="font-sans card-sub">kubelet ⇄ 런타임 gRPC 통신 표준</text>
+  <rect x="840" y="242" width="298" height="20" rx="5" fill="#f1f5f9"/>
+  <text x="848" y="256" class="font-mono mono-lbl" fill="#0f172a">containerd / CRI-O / Kata Containers</text>
+    <rect x="826" y="286" width="326" height="104" rx="10" fill="#ffffff" stroke="#7dd3fc" stroke-width="1.5" filter="url(#shadow-sm)"/>
+  <rect x="826" y="286" width="326" height="5" rx="3" fill="#0284c7"/>
+  <text x="840" y="314" class="font-sans card-title">CNI (Container Network Interface)</text>
+  <text x="840" y="334" class="font-sans card-sub">Pod IP 할당(IPAM) 및 오버레이 통신</text>
+  <rect x="840" y="360" width="298" height="20" rx="5" fill="#f1f5f9"/>
+  <text x="848" y="374" class="font-mono mono-lbl" fill="#0f172a">Calico / Flannel / Cilium (eBPF)</text>
+    <rect x="826" y="404" width="326" height="104" rx="10" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.5" filter="url(#shadow-sm)"/>
+  <rect x="826" y="404" width="326" height="5" rx="3" fill="#7c3aed"/>
+  <text x="840" y="432" class="font-sans card-title">CSI (Container Storage Interface)</text>
+  <text x="840" y="452" class="font-sans card-sub">외부 벤더 스토리지 볼륨 표준 드라이버</text>
+  <rect x="840" y="478" width="298" height="20" rx="5" fill="#f1f5f9"/>
+  <text x="848" y="492" class="font-mono mono-lbl" fill="#0f172a">AWS EBS / GCE PD / Ceph / NFS</text>
+
+  <!-- Bottom: 12-Factor & Cloud Native Principles -->
+  <rect x="28" y="546" width="1144" height="146" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8" filter="url(#shadow-sm)"/>
+  <text x="48" y="576" class="font-sans card-title">4. CNCF 클라우드 네이티브 핵심 철학 &amp; 12-Factor App 요약</text>
+  <text x="48" y="604" class="font-sans small-txt">• <tspan font-weight="700" fill="#1e40af">불변 인프라 (Immutable Infra)</tspan>: 운영 컨테이너 SSH 패치 금지 ➔ 새 이미지 빌드 후 전체 교체 (선언적 API · 회복성 · 관측성)</text>
+  <text x="48" y="628" class="font-sans small-txt">• <tspan font-weight="700" fill="#0f766e">12-Factor 핵심</tspan>: III. Config(환경변수/ConfigMap 분리) · IV. Backing Services(URL 교체) · VI. Stateless Processes · IX. Disposability(빠른 시작/SIGTERM 종료)</text>
+  <text x="48" y="652" class="font-sans small-txt">• <tspan font-weight="700" fill="#7c3aed">서버리스 &amp; Knative</tspan>: 이벤트 기반 실행(CloudEvents) 및 유휴 시 <tspan class="font-mono">Scale-to-Zero</tspan> (Knative Serving + Eventing)</text>
+  <text x="48" y="676" class="font-sans small-txt">• <tspan font-weight="700" fill="#d97706">서비스 메시 (Service Mesh)</tspan>: 비즈니스 코드 수정 없이 Envoy 사이드카로 mTLS 상호 인증 · 트래픽 분할 · 텔레메트리 제공 (Istio / Linkerd)</text>
+
+</svg>
