@@ -1,37 +1,20 @@
-# CKA (Certified Kubernetes Administrator) 종합 학습 가이드 & 실전 로드맵
+# ☸️ 쿠버네티스 실무 아키텍처 & 운영 심층 학습 개요 (CKA 커리큘럼 로드맵)
 
-> **Linux Foundation & CNCF 공식 커리큘럼 기준 5대 도메인 심층 분석**  
-> 실전 핸즈온 시험 대비 | 시험장 원격 환경 최적화 | 도메인별 세부 출제 영역 & 학습 체크리스트
-
----
-
-## 🔗 공식 시험 및 접수 링크 (Official Resources)
-
-| 구분 | 주요 내용 및 공식 링크 |
-| :--- | :--- |
-| **🌐 Linux Foundation 공식 포털** | [Linux Foundation CKA Certification ↗](https://training.linuxfoundation.org/certification/certified-kubernetes-administrator-cka/) |
-| **📝 CNCF 공식 CKA 안내 페이지** | [CNCF CKA Overview ↗](https://www.cncf.io/certification/cka/) |
-| **📖 쿠버네티스 공식 문서 (시험 중 열람 가능)** | [Kubernetes Official Documentation ↗](https://kubernetes.io/docs/) |
-| **📄 공식 CKA 커리큘럼 GitHub** | [CNCF Curriculum Repository ↗](https://github.com/cncf/curriculum) |
-| **🖥️ PSI 시험 예약 및 관리 대시보드** | [Linux Foundation Candidate Portal ↗](https://trainingportal.linuxfoundation.org/) |
+> **단순 시험 암기를 넘어, 프로덕션 쿠버네티스 클러스터의 구축 · 스케줄링 · 네트워킹 · 스토리지 · 장애 복구를 손끝으로 마스터하기 위한 실전 학습 개요**  
+> 5대 핵심 도메인 심층 교재 · 아키텍처 삽화 7종 · Kubectl 치트시트 · 1,250문항 무중복 CBT · 하단 CKA 공식 자격증 연계
 
 ---
 
-## 1. 시험 개요 및 최신 출제 경향 (Exam Overview)
+## 1. 왜 쿠버네티스 운영 & 트러블슈팅을 깊이 학습해야 하는가?
 
-* **시험 형태**: 100% 실기(Performance-based / Hands-on) 문제 해결형 시험
-* **시험 플랫폼**: PSI Secure Browser 기반 원격 데스크톱(XFCE GUI) 가상 머신 터미널
-* **시험 시간**: **120분 (2시간)**
-* **문항 수**: **15 ~ 17문항** (각 문항마다 배점이 4% ~ 9%로 상이)
-* **합격 기준**: **66% 이상** 득점 시 합격
-* **재응시 정책**: 시험 구매 시 **12개월 내 무료 1회 재응시(Free Retake)** 기본 제공
-* **인증 유효 기간**: 취득일로부터 **2년**
-* **열람 가능 리소스**: 시험 중 브라우저 탭 1개로 공식 문서 사이트 검색 가능
-  - 허용 도메인: `https://kubernetes.io/docs/`, `https://kubernetes.io/blog/`, `https://github.com/kubernetes/`
+쿠버네티스를 개념적으로 아는 것과, 실제 운영 클러스터에서 **`etcd` 스냅샷을 복원하고, `Node NotReady`와 `CrashLoopBackOff` 장애를 5분 안에 복구하며, `NetworkPolicy`와 `RBAC`로 제로 트러스트 보안을 설계하는 것**은 완전히 다른 차원의 역량입니다.
+
+* **실무 운영자·아키텍트 관점의 5대 도메인**: 클러스터 부트스트랩/업그레이드(25%), 워크로드/스케줄링(15%), 서비스/네트워킹(20%), 스토리지(10%), 그리고 **장애 진단 및 트러블슈팅(30%)** 을 프로덕션 YAML과 CLI 중심으로 체계화했습니다.
+* **단행본 교재 활용**: 우측 상단 **`🖨️ 전체 교재 PDF`** 버튼을 누르면 CKA 전체 도메인 가이드와 대백과 용어사전, 치트시트를 한 권의 PDF로 저장할 수 있습니다.
 
 ---
 
-## 2. 5대 도메인 세부 출제 요소 (Curriculum Breakdown)
+## 2. 5대 도메인 핵심 커리큘럼 & 학습 요소 (Curriculum Breakdown)
 
 ```
 ┌────────────────────────────────────────────────────────────────────────┐
@@ -197,3 +180,21 @@ EOF
   - 2회차: [실전 모드] 120분 타이머를 켜고 66% 이상 고득점 달성
   - 오답노트 복습 기능으로 취약 도메인 완벽 정복
 ```
+
+---
+
+## 5. 🎓 이어서 도전하는 공식 자격증 안내 (CNCF CKA Certification)
+
+위 5대 도메인 실무 학습을 마친 뒤에는 Linux Foundation & CNCF 공식 **CKA (Certified Kubernetes Administrator)** 실기 인증에 바로 도전할 수 있습니다.
+
+* **시험 형태 / 시간**: 100% 실기(Hands-on, 15~17문항) / **120분 (2시간)** / **합격 기준 66% 이상**
+* **응시 환경**: PSI Secure Browser 원격 데스크톱(XFCE GUI) 터미널 — 시험 중 공식 문서(`kubernetes.io/docs`) 열람 허용
+* **재응시 & 유효 기간**: 12개월 내 무료 1회 재응시(Free Retake) 포함 / 유효 기간 **2년**
+
+| 구분 | 공식 리소스 링크 |
+| :--- | :--- |
+| **🌐 Linux Foundation 공식 접수** | [Linux Foundation CKA Certification ↗](https://training.linuxfoundation.org/certification/certified-kubernetes-administrator-cka/) |
+| **📝 CNCF 공식 CKA 안내** | [CNCF CKA Overview ↗](https://www.cncf.io/certification/cka/) |
+| **📖 쿠버네티스 공식 문서 (시험 중 열람)** | [Kubernetes Official Documentation ↗](https://kubernetes.io/docs/) |
+| **📄 공식 커리큘럼 GitHub** | [CNCF Curriculum Repository ↗](https://github.com/cncf/curriculum) |
+| **🖥️ PSI 시험 예약 대시보드** | [Linux Foundation Candidate Portal ↗](https://trainingportal.linuxfoundation.org/) |
