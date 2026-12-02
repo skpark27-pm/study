@@ -852,6 +852,69 @@ body {
   line-height: 1.55;
 }
 
+.btn-print-book {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  padding: 0.48rem 0.95rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  white-space: nowrap;
+}
+
+.btn-print-book:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.print-book-root {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 16mm 14mm;
+  }
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  .portal-header-wrapper,
+  .portal-content,
+  #lightbox-dialog {
+    display: none !important;
+  }
+  .print-book-root {
+    display: block !important;
+  }
+  .print-cover-page {
+    min-height: 230mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 20mm 10mm;
+    border: 2px solid #326ce5;
+    border-radius: 12px;
+    break-after: page;
+  }
+  .print-chapter-break {
+    break-before: page;
+  }
+  .textbook-figure,
+  .glossary-entry,
+  pre,
+  blockquote {
+    break-inside: avoid;
+  }
+  .figure-zoom-hint,
+  .textbook-toc {
+    display: none !important;
+  }
+}
+
 /* ==========================================================================
    반응형 미디어 쿼리
    ========================================================================== */

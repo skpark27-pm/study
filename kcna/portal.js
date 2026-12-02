@@ -673,3 +673,46 @@ function filterGlossary(containerId, query, statusId) {
     }
   }
 }
+
+/**
+ * 6. 전체 교재 합본 PDF 인쇄 (현재 트랙 CKA / KCNA 전체 문서 통합 렌더링)
+ */
+window.printFullTextbook = function() {
+  const printRoot = document.getElementById('print-book-root');
+  if (!printRoot || !window.PORTAL_DOCS) {
+    window.print();
+    return;
+  }
+
+  const isKcna = activeTrack === 'kcna';
+  const keys = isKcna
+    ? ['kcna_guide', 'kcna_domain1', 'kcna_domain2', 'kcna_domain3', 'kcna_domain4', 'kcna_domain5', 'kcna_glossary']
+    : ['exam_guide', 'domain1', 'domain2', 'domain3', 'domain4', 'domain5', 'kubectl_cheat', 'glossary'];
+
+  const bookTitle = isKcna
+    ? 'KCNA 클라우드 네이티브 & 쿠버네티스 완전 정복 통합 교재'
+    : 'CKA 쿠버네티스 공인 관리자 완전 정복 통합 교재';
+  const bookSub = isKcna
+    ? 'CNCF 공식 5대 영역 심층 교재 · 실전 YAML/PromQL/GitOps 랩 · 아키텍처 삽화 & 대백과 용어사전'
+    : 'Linux Foundation & CNCF 5대 도메인 심층 교재 · 실전 CLI 치트시트 · 아키텍처 삽화 & 대백과 용어사전';
+
+  let html = `
+    <section class="print-cover-page">
+      <p style="font-size:1rem;font-weight:800;color:#326ce5;letter-spacing:0.08em;">STUDY.ASKPAPA.NET · MASTER TEXTBOOK EDITION</p>
+      <h1 style="font-size:2.4rem;margin:1rem 0;border:none;padding:0;">${bookTitle}</h1>
+      <p style="font-size:1.15rem;color:#334155;margin-bottom:2rem;">${bookSub}</p>
+      <hr style="margin:1.5rem 0;border:none;border-top:2px solid #cbd5e1;">
+      <p style="font-size:0.95rem;color:#475569;">포함 챕터 수: ${keys.length}개 공식 마스터 문서 | 출처: https://study.askpapa.net/kcna/</p>
+    </section>
+  `;
+
+  keys.forEach((key) => {
+    const md = window.PORTAL_DOCS[key];
+    if (!md) return;
+    html += `<article class="print-chapter-break">${renderMarkdown(md)}</article>`;
+  });
+
+  printRoot.innerHTML = html;
+  printRoot.querySelectorAll('img').forEach(img => img.removeAttribute('loading'));
+  setTimeout(() => window.print(), 250);
+};

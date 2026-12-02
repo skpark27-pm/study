@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="portal.css?v=20261202_1420">
+  <link rel="stylesheet" href="portal.css?v=20261202_1530">
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 </head>
 <body>
@@ -27,6 +27,9 @@
           <span class="status-indicator-dot online"></span>
           <span id="server-status-text">로컬 서버 모드 (8080)</span>
         </div>
+        <button type="button" id="print-textbook-btn" class="btn-print-book" onclick="printFullTextbook()" title="현재 트랙(CKA/KCNA)의 전체 교재를 한 권의 PDF로 인쇄/저장합니다">
+          <span>🖨️ 전체 교재 PDF</span>
+        </button>
         <button class="nav-tab-btn highlight-cbt" data-tab="cbt" onclick="switchTab('cbt')">
           <span id="cbt-quick-btn-label">💻 실전 CBT 모의고사</span>
         </button>
@@ -271,8 +274,11 @@
     </div>
   </dialog>
 
+  <!-- 전체 교재 PDF 인쇄 전용 컨테이너 -->
+  <div id="print-book-root" class="print-book-root markdown-body" aria-hidden="true"></div>
+
   <!-- 데이터 스크립트 로드 (캐시 버스팅 적용) -->
-  <script src="portal-docs-data.js?v=20261202_1420"></script>
-  <script src="portal.js?v=20261202_1420"></script>
+  <script src="portal-docs-data.js?v=20261202_1530"></script>
+  <script src="portal.js?v=20261202_1530"></script>
 </body>
 </html>
