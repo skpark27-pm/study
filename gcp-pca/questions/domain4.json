@@ -1,0 +1,427 @@
+[
+  {
+    "id": "GCP-D4-001",
+    "domain_key": "domain4",
+    "domain": "Domain 4: Vertex AI · 데이터 & 2026 사례 4종",
+    "sub_topic": "Vertex AI Model Garden",
+    "question_kr": "Google의 1st-party 모델(Gemini, Gemma, Imagen)과 파트너/오픈웨이트 모델(Anthropic Claude, Meta Llama)을 단일 플랫폼에서 탐색·비교·커스터마이징·배포하는 Vertex AI 허브는?",
+    "options": [
+      "A. Vertex AI Model Garden",
+      "B. Cloud SQL",
+      "C. Cloud DNS",
+      "D. Cloud Armor"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "Vertex AI Model Garden은 1st-party·파트너·오픈웨이트 모델을 한곳에서 관리하는 엔터프라이즈 모델 허브입니다.",
+    "key_concept": "Vertex AI Model Garden"
+  },
+  {
+    "id": "GCP-D4-002",
+    "domain_key": "domain4",
+    "domain": "Domain 4: Vertex AI · 데이터 & 2026 사례 4종",
+    "sub_topic": "Vertex AI Agent Builder",
+    "question_kr": "사내 Cloud Storage·BigQuery·웹 데이터를 기반으로 환각을 줄인 엔터프라이즈 검색·RAG 및 대화형 에이전트와 Google Search Grounding을 빠르게 구축하는 플랫폼은?",
+    "options": [
+      "A. Vertex AI Agent Builder",
+      "B. Filestore",
+      "C. Cloud NAT",
+      "D. Cloud Dataproc"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "Vertex AI Agent Builder는 관리형 RAG 검색, Google Search Grounding, 대화형 에이전트를 통합 제공합니다.",
+    "key_concept": "Vertex AI Agent Builder"
+  },
+  {
+    "id": "GCP-D4-003",
+    "domain_key": "domain4",
+    "domain": "Domain 4: Vertex AI · 데이터 & 2026 사례 4종",
+    "sub_topic": "BigQuery ML SQL",
+    "question_kr": "데이터 분석팀이 BigQuery에 이미 저장된 50TB 고객 데이터로 이탈 예측 모델과 Gemini 텍스트 요약을 별도 데이터 이동이나 Python 인프라 구축 없이 표준 SQL만으로 실행하려 합니다. 최적의 기능은?",
+    "options": [
+      "A. BigQuery ML (BQML)",
+      "B. Cloud Bigtable",
+      "C. Cloud CDN",
+      "D. Compute Engine 수동 학습"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "BigQuery ML은 데이터 이동 없이 BigQuery 내부에서 표준 SQL로 ML 학습·추론과 Vertex AI 원격 모델 호출을 실행합니다.",
+    "key_concept": "BigQuery ML SQL"
+  },
+  {
+    "id": "GCP-D4-004",
+    "domain_key": "domain4",
+    "domain": "Domain 4: Vertex AI · 데이터 & 2026 사례 4종",
+    "sub_topic": "GKE + Cloud TPUs AI Hypercomputer",
+    "question_kr": "대규모 파운데이션 모델 분산 학습을 위해 GKE 클러스터에 Cloud TPU 슬라이스와 NVIDIA GPU 노드풀을 오케스트레이션하고 Kueue/KubeRay로 학습 잡을 스케줄링하는 Google Cloud 아키텍처는?",
+    "options": [
+      "A. Cloud DNS",
+      "B. Cloud Run functions",
+      "C. AI Hypercomputer (GKE + Cloud TPU/GPU + Kueue/KubeRay + GCS FUSE)",
+      "D. Cloud SQL"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "AI Hypercomputer는 GKE, Cloud TPU, 고대역폭 네트워크, Kueue 스케줄러를 결합한 대규모 AI 학습 스택입니다.",
+    "key_concept": "GKE + Cloud TPUs AI Hypercomputer"
+  },
+  {
+    "id": "GCP-D4-005",
+    "domain_key": "domain4",
+    "domain": "Domain 4: Vertex AI · 데이터 & 2026 사례 4종",
+    "sub_topic": "Vertex AI Feature Store",
+    "question_kr": "BigQuery에 저장된 엔터프라이즈 피처 데이터를 기반으로 온라인 실시간 추론(저지연)과 오프라인 배치 학습에 일관된 피처를 서빙하는 Vertex AI 컴포넌트는?",
+    "options": [
+      "A. Cloud Armor",
+      "B. Vertex AI Feature Store (BigQuery 네이티브 연동)",
+      "C. Cloud Logging",
+      "D. Cloud Storage Archive"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "Vertex AI Feature Store는 BigQuery를 원천으로 저지연 온라인 피처 서빙과 학습-추론 일관성을 보장합니다.",
+    "key_concept": "Vertex AI Feature Store"
+  },
+  {
+    "id": "GCP-D4-006",
+    "domain_key": "domain4",
+    "domain": "Domain 4: Vertex AI · 데이터 & 2026 사례 4종",
+    "sub_topic": "Pub/Sub + Dataflow Streaming",
+    "question_kr": "수백만 IoT 센서에서 초당 수십만 건씩 들어오는 실시간 이벤트를 무손실 수집하고, 지연 도착 데이터(Late Data) 윈도잉 집계 후 BigQuery와 Bigtable에 동시 적재하는 GCP 표준 스트리밍 파이프라인은?",
+    "options": [
+      "A. IAP → Filestore",
+      "B. Cloud DNS → Cloud SQL",
+      "C. Cloud Pub/Sub → Cloud Dataflow (Apache Beam) → BigQuery / Cloud Bigtable",
+      "D. GCS Archive → Cloud Run functions"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Pub/Sub + Dataflow + BigQuery/Bigtable은 Google Cloud 실시간 스트리밍의 황금 표준입니다.",
+    "key_concept": "Pub/Sub + Dataflow Streaming"
+  },
+  {
+    "id": "GCP-D4-007",
+    "domain_key": "domain4",
+    "domain": "Domain 4: Vertex AI · 데이터 & 2026 사례 4종",
+    "sub_topic": "Altostrat Media Case Study",
+    "question_kr": "2026 공식 사례 연구 'Altostrat Media'의 글로벌 미디어 스트리밍 현대화, 대용량 영상 전달, 그리고 GenAI 기반 콘텐츠 분석·추천에 가장 적합한 아키텍처 조합은?",
+    "options": [
+      "A. Cloud Tasks만 사용",
+      "B. GKE + Global External ALB/Cloud CDN/Cloud Armor + Cloud Storage + Vertex AI (Gemini/Agent Builder)",
+      "C. 단일 존 GCE + Cloud SQL",
+      "D. Dedicated Interconnect만 사용"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "Altostrat Media는 GKE 현대화, 글로벌 CDN 스트리밍, Vertex AI 콘텐츠 분석/추천이 핵심입니다.",
+    "key_concept": "Altostrat Media Case Study"
+  },
+  {
+    "id": "GCP-D4-008",
+    "domain_key": "domain4",
+    "domain": "Domain 4: Vertex AI · 데이터 & 2026 사례 4종",
+    "sub_topic": "Cymbal Retail Case Study",
+    "question_kr": "2026 공식 사례 연구 'Cymbal Retail'의 옴니채널 리테일·전국 매장 실시간 재고 일관성·매출 분석에 가장 적합한 데이터 조합은?",
+    "options": [
+      "A. Local SSD만 사용",
+      "B. Classic VPN",
+      "C. Cloud Storage Archive만 사용",
+      "D. Cloud Spanner (실시간 강한 일관성 재고) + Pub/Sub → Dataflow → BigQuery (매출/재고 분석) + Cloud Run"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Cymbal Retail은 강한 일관성 재고(Spanner)와 실시간 POS 분석(Pub/Sub→Dataflow→BigQuery)이 핵심입니다.",
+    "key_concept": "Cymbal Retail Case Study"
+  },
+  {
+    "id": "GCP-D4-009",
+    "domain_key": "domain4",
+    "domain": "Domain 4: Vertex AI · 데이터 & 2026 사례 4종",
+    "sub_topic": "EHR Healthcare Case Study",
+    "question_kr": "공식 사례 연구 'EHR Healthcare'에서 엄격한 HIPAA 의료 개인정보 규정 준수, 멀티리전 DR, 환자 데이터 유출 차단을 위한 필수 보안·데이터 조합은?",
+    "options": [
+      "A. 퍼블릭 GCS 버킷 + 외부 IP VM",
+      "B. JSON 키 파일 공유",
+      "C. VPC Service Controls + CMEK + Sensitive Data Protection + Cloud Audit Logs + Multi-Region DB DR",
+      "D. 로그 비활성화"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "EHR Healthcare는 HIPAA BAA, VPC-SC, CMEK, Sensitive Data Protection, 멀티리전 DR이 핵심입니다.",
+    "key_concept": "EHR Healthcare Case Study"
+  },
+  {
+    "id": "GCP-D4-010",
+    "domain_key": "domain4",
+    "domain": "Domain 4: Vertex AI · 데이터 & 2026 사례 4종",
+    "sub_topic": "KnightMotives Auto Case Study",
+    "question_kr": "2026 공식 사례 연구 'KnightMotives Automotive'의 커넥티드카 실시간 텔레메트리 수집과 고장 예측 정비 AI를 위한 최적 파이프라인은?",
+    "options": [
+      "A. Cloud SQL 단일 존",
+      "B. Cloud Pub/Sub → Cloud Dataflow → Cloud Bigtable (초저지연 시계열) + BigQuery/Vertex AI (예측 정비)",
+      "C. Filestore NFS",
+      "D. Cloud CDN"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "KnightMotives는 차량 텔레메트리(Pub/Sub→Dataflow→Bigtable)와 예측 정비 AI(BigQuery/Vertex AI)가 핵심입니다.",
+    "key_concept": "KnightMotives Auto Case Study"
+  },
+  {
+    "id": "GCP-D4-011",
+    "domain_key": "domain4",
+    "domain": "Domain 4: Vertex AI · 데이터 & 2026 사례 4종",
+    "sub_topic": "Google Search Grounding",
+    "question_kr": "Vertex AI Gemini 모델이 최신 실시간 웹 정보에 근거해 환각 없이 답변하고 출처 링크를 함께 제공하도록 활성화하는 기능은?",
+    "options": [
+      "A. Cloud NAT",
+      "B. Cloud Armor",
+      "C. Grounding with Google Search",
+      "D. Binary Authorization"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Grounding with Google Search는 실시간 Google 검색 결과를 근거로 제공해 최신성 확보와 환각 감소를 달성합니다.",
+    "key_concept": "Google Search Grounding"
+  },
+  {
+    "id": "GCP-D4-012",
+    "domain_key": "domain4",
+    "domain": "Domain 4: Vertex AI · 데이터 & 2026 사례 4종",
+    "sub_topic": "GCS FUSE AI Training",
+    "question_kr": "GKE의 GPU/TPU 학습 파드가 Cloud Storage 버킷에 저장된 수십 TB의 AI 학습 데이터셋을 로컬 POSIX 파일 시스템처럼 고속 스트리밍 마운트해 읽는 기법은?",
+    "options": [
+      "A. Cloud SQL 백업",
+      "B. Cloud Storage FUSE (CSI Driver + 병렬 파일 캐시)",
+      "C. Cloud DNS",
+      "D. 수동 gsutil 매번 복사"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "Cloud Storage FUSE CSI Driver는 GKE 파드에서 GCS 대용량 학습 데이터를 로컬 파일처럼 고속 마운트합니다.",
+    "key_concept": "GCS FUSE AI Training"
+  },
+  {
+    "id": "GCP-D4-013",
+    "domain_key": "domain4",
+    "domain": "Domain 4: Vertex AI · 데이터 & 2026 사례 4종",
+    "sub_topic": "Looker Enterprise BI",
+    "question_kr": "BigQuery 데이터 웨어하우스 위에 전사 공통 시맨틱 레이어(LookML)를 정의해 부서마다 매출 지표 정의가 달라지는 문제를 막고 임베디드 대시보드를 제공하는 GCP BI 플랫폼은?",
+    "options": [
+      "A. Looker",
+      "B. Cloud Profiler",
+      "C. Cloud Router",
+      "D. Cloud Build"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "Looker는 LookML 거버넌스 시맨틱 레이어로 전사 지표 일관성을 보장합니다.",
+    "key_concept": "Looker Enterprise BI"
+  },
+  {
+    "id": "GCP-D4-014",
+    "domain_key": "domain4",
+    "domain": "Domain 4: Vertex AI · 데이터 & 2026 사례 4종",
+    "sub_topic": "Vertex AI Pipelines MLOps",
+    "question_kr": "Kubeflow Pipelines / TFX 기반으로 데이터 검증 → 학습 → 평가 → 모델 레지스트리 등록 → 엔드포인트 배포까지 MLOps를 서버리스로 자동화하는 서비스는?",
+    "options": [
+      "A. Vertex AI Pipelines",
+      "B. Cloud Armor",
+      "C. Cloud NAT",
+      "D. Cloud Scheduler만 사용"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "Vertex AI Pipelines는 재현 가능한 엔드투엔드 MLOps 워크플로를 서버리스로 오케스트레이션합니다.",
+    "key_concept": "Vertex AI Pipelines MLOps"
+  },
+  {
+    "id": "GCP-D4-015",
+    "domain_key": "domain4",
+    "domain": "Domain 4: Vertex AI · 데이터 & 2026 사례 4종",
+    "sub_topic": "Vertex AI Model Monitoring",
+    "question_kr": "프로덕션 Vertex AI 엔드포인트로 유입되는 실시간 추론 입력 데이터의 분포 변화(Training-Serving Skew & Feature Drift)를 자동 탐지해 경보를 보내는 기능은?",
+    "options": [
+      "A. Cloud DNS",
+      "B. Cloud Trace",
+      "C. Cloud CDN",
+      "D. Vertex AI Model Monitoring"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Vertex AI Model Monitoring은 Skew와 Drift를 지속 감시해 모델 성능 저하를 조기 포착합니다.",
+    "key_concept": "Vertex AI Model Monitoring"
+  },
+  {
+    "id": "GCP-D4-016",
+    "domain_key": "domain4",
+    "domain": "Domain 4: Vertex AI · 데이터 & 2026 사례 4종",
+    "sub_topic": "BigQuery Omni Multi-Cloud",
+    "question_kr": "AWS S3와 Azure Blob Storage에 남아 있는 대규모 분석 데이터를 Google Cloud로 복사(Egress 비용 발생)하지 않고 BigQuery SQL 엔진으로 직접 쿼리하는 멀티클라우드 기능은?",
+    "options": [
+      "A. Filestore",
+      "B. Cloud NAT",
+      "C. Cloud Interconnect",
+      "D. BigQuery Omni"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "BigQuery Omni는 AWS/Azure에 데이터가 있는 그대로 BigQuery SQL 분석을 실행해 Egress 비용을 제거합니다.",
+    "key_concept": "BigQuery Omni Multi-Cloud"
+  },
+  {
+    "id": "GCP-D4-017",
+    "domain_key": "domain4",
+    "domain": "Domain 4: Vertex AI · 데이터 & 2026 사례 4종",
+    "sub_topic": "Dataflow Windowing Late Data",
+    "question_kr": "커넥티드카가 터널을 지나며 5분 늦게 도착한 텔레메트리 이벤트를 실시간 집계에서 누락하지 않고 정확히 처리하는 Cloud Dataflow(Apache Beam) 핵심 개념은?",
+    "options": [
+      "A. VPC Peering",
+      "B. Event-Time Windowing + Watermarks + Allowed Lateness",
+      "C. Batch Only Cron",
+      "D. DNS TTL"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "Apache Beam/Dataflow는 Event-Time 기반 Windowing과 Watermark로 지연 도착 스트리밍 데이터를 정확히 집계합니다.",
+    "key_concept": "Dataflow Windowing Late Data"
+  },
+  {
+    "id": "GCP-D4-018",
+    "domain_key": "domain4",
+    "domain": "Domain 4: Vertex AI · 데이터 & 2026 사례 4종",
+    "sub_topic": "Dataplex Data Governance",
+    "question_kr": "Cloud Storage와 BigQuery 전반에 흩어진 데이터 레이크/웨어하우스의 데이터 품질 검사, 계보(Lineage), 메타데이터 카탈로그, 통합 보안 정책을 중앙 관리하는 GCP 서비스는?",
+    "options": [
+      "A. Cloud Run",
+      "B. Cloud Armor",
+      "C. Dataplex",
+      "D. Memorystore"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Dataplex는 분산 데이터 전반의 통합 거버넌스, 데이터 품질, 계보(Lineage)를 관리합니다.",
+    "key_concept": "Dataplex Data Governance"
+  },
+  {
+    "id": "GCP-D4-019",
+    "domain_key": "domain4",
+    "domain": "Domain 4: Vertex AI · 데이터 & 2026 사례 4종",
+    "sub_topic": "Vertex AI Vector Search",
+    "question_kr": "수십억 개의 고차원 임베딩 벡터에서 밀리초(ms) 단위로 초고속 근사 최근접 이웃(ANN, ScaNN 알고리즘) 검색을 수행하는 Google의 대규모 벡터 검색 엔진은?",
+    "options": [
+      "A. Vertex AI Vector Search (ScaNN 기반)",
+      "B. Cloud DNS",
+      "C. Cloud SQL LIKE 검색",
+      "D. Cloud Logging"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "Vertex AI Vector Search는 Google Research의 ScaNN 알고리즘으로 초저지연·초대규모 벡터 검색을 제공합니다.",
+    "key_concept": "Vertex AI Vector Search"
+  },
+  {
+    "id": "GCP-D4-020",
+    "domain_key": "domain4",
+    "domain": "Domain 4: Vertex AI · 데이터 & 2026 사례 4종",
+    "sub_topic": "Pub/Sub Dead-Letter Topic",
+    "question_kr": "Pub/Sub 구독자가 파싱 오류 등으로 반복 처리 실패하는 독성 메시지 때문에 파이프라인이 막히지 않도록 지정 횟수 초과 시 별도 토픽으로 격리하는 기능은?",
+    "options": [
+      "A. Dead-Letter Topic (배달 못한 편지 토픽)",
+      "B. Cloud NAT",
+      "C. GCS Autoclass",
+      "D. Cloud Armor"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "Pub/Sub Dead-Letter Topic은 최대 재시도 초과 메시지를 안전하게 격리해 정상 스트림을 보호합니다.",
+    "key_concept": "Pub/Sub Dead-Letter Topic"
+  },
+  {
+    "id": "GCP-D4-021",
+    "domain_key": "domain4",
+    "domain": "Domain 4: Vertex AI · 데이터 & 2026 사례 4종",
+    "sub_topic": "Pub/Sub Ordering Key",
+    "question_kr": "일반 Pub/Sub 메시지는 순서가 보장되지 않지만, 동일 계좌/차량 ID별로 메시지 전달 순서를 엄격히 보장해야 할 때 메시지에 부여하는 속성은?",
+    "options": [
+      "A. Label",
+      "B. TTL",
+      "C. Network Tag",
+      "D. Ordering Key (정렬 키 + 구독 메시지 정렬 활성화)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Pub/Sub에 Ordering Key를 설정하면 동일 키 내에서 발행된 순서대로 메시지를 전달합니다.",
+    "key_concept": "Pub/Sub Ordering Key"
+  },
+  {
+    "id": "GCP-D4-022",
+    "domain_key": "domain4",
+    "domain": "Domain 4: Vertex AI · 데이터 & 2026 사례 4종",
+    "sub_topic": "Cloud Composer Airflow",
+    "question_kr": "복잡한 의존성(DAG)을 가진 멀티클라우드·하이브리드 배치 데이터 파이프라인을 오픈소스 Apache Airflow 완전 관리형으로 오케스트레이션하는 GCP 서비스는?",
+    "options": [
+      "A. Cloud Run",
+      "B. Cloud Composer (Managed Apache Airflow)",
+      "C. Cloud Armor",
+      "D. Memorystore"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "Cloud Composer는 완전 관리형 Apache Airflow로 복잡한 배치 DAG 워크플로를 오케스트레이션합니다.",
+    "key_concept": "Cloud Composer Airflow"
+  },
+  {
+    "id": "GCP-D4-023",
+    "domain_key": "domain4",
+    "domain": "Domain 4: Vertex AI · 데이터 & 2026 사례 4종",
+    "sub_topic": "Vertex AI Grounding Enterprise",
+    "question_kr": "사내 문서 기반 RAG 앱에서 Gemini의 답변이 출처 문서에 충실한지 검증하고 환각을 줄이기 위해 Vertex AI에서 제공하는 그라운딩 연결 대상은?",
+    "options": [
+      "A. Cloud Profiler",
+      "B. Cloud DNS",
+      "C. Cloud NAT",
+      "D. Vertex AI Search (사내 데이터스토어) · Google Search · 커스텀 RAG 데이터"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Vertex AI Grounding은 사내 데이터스토어와 Google Search를 근거로 연결해 신뢰도와 출처를 보장합니다.",
+    "key_concept": "Vertex AI Grounding Enterprise"
+  },
+  {
+    "id": "GCP-D4-024",
+    "domain_key": "domain4",
+    "domain": "Domain 4: Vertex AI · 데이터 & 2026 사례 4종",
+    "sub_topic": "BigQuery BI Engine",
+    "question_kr": "Looker 대시보드를 수백 명의 임직원이 동시에 조회할 때 BigQuery 쿼리 응답을 서브 초(Sub-second) 단위로 가속하는 인메모리 분석 가속 레이어는?",
+    "options": [
+      "A. Cloud Trace",
+      "B. Cloud NAT",
+      "C. BigQuery BI Engine",
+      "D. Cloud CDN"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "BigQuery BI Engine은 BigQuery에 내장된 인메모리 분석 가속기로 BI 대시보드 지연을 서브 초로 단축합니다.",
+    "key_concept": "BigQuery BI Engine"
+  },
+  {
+    "id": "GCP-D4-025",
+    "domain_key": "domain4",
+    "domain": "Domain 4: Vertex AI · 데이터 & 2026 사례 4종",
+    "sub_topic": "Storage Transfer Service",
+    "question_kr": "AWS S3, Azure Blob Storage, 또는 온프레미스 서버의 수백 TB 데이터를 Cloud Storage로 스케줄링·증분·무결성 검증하며 고속 온라인 이관하는 서비스는?",
+    "options": [
+      "A. Cloud DNS",
+      "B. Storage Transfer Service (오프라인 물리 이관은 Transfer Appliance)",
+      "C. Cloud Run",
+      "D. Apigee"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "Storage Transfer Service는 타 클라우드/온프레미스에서 GCS로의 대규모 온라인 전송을 자동화합니다.",
+    "key_concept": "Storage Transfer Service"
+  }
+]

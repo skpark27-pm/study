@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 535" width="1100" height="535">
+
+  <defs>
+    <linearGradient id="hdrGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#065f46"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+  <style>
+    text { font-family: Inter, 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif; }
+    .title { font-size: 20px; font-weight: 800; fill: #ffffff; }
+    .subtitle { font-size: 12px; font-weight: 500; fill: #a7f3d0; }
+    .badge { font-size: 11px; font-weight: 800; fill: #34d399; letter-spacing: 0.06em; }
+    .sec-hdr { font-size: 12.5px; font-weight: 800; fill: #1e293b; }
+    .foot { font-size: 10.5px; fill: #64748b; }
+  </style>
+
+  <rect width="1100" height="535" rx="14" fill="#f8fafc"/>
+  <rect width="1100" height="82" rx="14" fill="url(#hdrGrad)"/>
+  <rect y="68" width="1100" height="14" fill="url(#hdrGrad)"/>
+  <text x="28" y="25" class="badge">FIGURE 01 · GOOGLE CLOUD PCA ROADMAP</text>
+  <text x="28" y="50" class="title">Google Cloud Professional Cloud Architect (PCA) 6대 영역 &amp; 2026 공식 사례 연구 4종</text>
+  <text x="28" y="70" class="subtitle">엔터프라이즈 멀티클라우드 아키텍처 · Vertex AI · BigQuery · GKE 통합 커리큘럼 지도</text>
+
+  <text x="28" y="102" class="sec-hdr">🗺️ Google Cloud Professional Cloud Architect (PCA) 6대 공식 출제 영역 (50–60문항 · 120분 · $200)</text>
+  
+  <rect x="28" y="114" width="166" height="128" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="28" y="114" width="166" height="30" rx="10" fill="#2563eb"/>
+  <rect x="28" y="134" width="166" height="10" fill="#2563eb"/>
+  <text x="111" y="134" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff">Sec 1 · 25%</text>
+  <text x="111" y="166" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">아키텍처 설계·계획</text>
+  <text x="111" y="192" text-anchor="middle" font-size="9.5" fill="#475569">요구사항</text>
+  <text x="111" y="209" text-anchor="middle" font-size="9.5" fill="#475569">HA/DR</text>
+  <text x="111" y="226" text-anchor="middle" font-size="9.5" font-weight="700" fill="#2563eb">마이그레이션</text>
+  <rect x="204" y="114" width="166" height="128" rx="10" fill="#ffffff" stroke="#059669" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="204" y="114" width="166" height="30" rx="10" fill="#059669"/>
+  <rect x="204" y="134" width="166" height="10" fill="#059669"/>
+  <text x="287" y="134" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff">Sec 2 · 18%</text>
+  <text x="287" y="166" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">인프라 관리·AI 워크플로</text>
+  <text x="287" y="192" text-anchor="middle" font-size="9.5" fill="#475569">VPC</text>
+  <text x="287" y="209" text-anchor="middle" font-size="9.5" fill="#475569">GKE</text>
+  <text x="287" y="226" text-anchor="middle" font-size="9.5" font-weight="700" fill="#059669">Vertex AI/Hypercomputer</text>
+  <rect x="380" y="114" width="166" height="128" rx="10" fill="#ffffff" stroke="#dc2626" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="380" y="114" width="166" height="30" rx="10" fill="#dc2626"/>
+  <rect x="380" y="134" width="166" height="10" fill="#dc2626"/>
+  <text x="463" y="134" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff">Sec 3 · 18%</text>
+  <text x="463" y="166" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">보안 &amp; 컴플라이언스</text>
+  <text x="463" y="192" text-anchor="middle" font-size="9.5" fill="#475569">IAM</text>
+  <text x="463" y="209" text-anchor="middle" font-size="9.5" fill="#475569">VPC-SC</text>
+  <text x="463" y="226" text-anchor="middle" font-size="9.5" font-weight="700" fill="#dc2626">Model Armor</text>
+  <rect x="556" y="114" width="166" height="128" rx="10" fill="#ffffff" stroke="#d97706" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="556" y="114" width="166" height="30" rx="10" fill="#d97706"/>
+  <rect x="556" y="134" width="166" height="10" fill="#d97706"/>
+  <text x="639" y="134" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff">Sec 4 · 15%</text>
+  <text x="639" y="166" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">기술·비즈니스 최적화</text>
+  <text x="639" y="192" text-anchor="middle" font-size="9.5" fill="#475569">CI/CD</text>
+  <text x="639" y="209" text-anchor="middle" font-size="9.5" fill="#475569">카오스</text>
+  <text x="639" y="226" text-anchor="middle" font-size="9.5" font-weight="700" fill="#d97706">FinOps(CUD/Spot)</text>
+  <rect x="732" y="114" width="166" height="128" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="732" y="114" width="166" height="30" rx="10" fill="#7c3aed"/>
+  <rect x="732" y="134" width="166" height="10" fill="#7c3aed"/>
+  <text x="815" y="134" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff">Sec 5 · 12%</text>
+  <text x="815" y="166" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">구현 관리 &amp; 자동화</text>
+  <text x="815" y="192" text-anchor="middle" font-size="9.5" fill="#475569">Apigee</text>
+  <text x="815" y="209" text-anchor="middle" font-size="9.5" fill="#475569">Gemini Cloud Assist</text>
+  <text x="815" y="226" text-anchor="middle" font-size="9.5" font-weight="700" fill="#7c3aed">gcloud</text>
+  <rect x="908" y="114" width="166" height="128" rx="10" fill="#ffffff" stroke="#0d9488" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="908" y="114" width="166" height="30" rx="10" fill="#0d9488"/>
+  <rect x="908" y="134" width="166" height="10" fill="#0d9488"/>
+  <text x="991" y="134" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff">Sec 6 · 12%</text>
+  <text x="991" y="166" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">운영 우수성 &amp; 신뢰성</text>
+  <text x="991" y="192" text-anchor="middle" font-size="9.5" fill="#475569">Observability</text>
+  <text x="991" y="209" text-anchor="middle" font-size="9.5" fill="#475569">SLO</text>
+  <text x="991" y="226" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0d9488">카나리 배포</text>
+  <text x="28" y="278" class="sec-hdr">📂 2025–2026 최신 공식 사례 연구 4종 (시험 문항의 20–30% 출제 · 분할 화면 제공)</text>
+  
+  <rect x="28" y="294" width="252" height="150" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="42" y="320" font-size="12" font-weight="800" fill="#7c3aed">1. Altostrat Media (신규)</text>
+  <text x="42" y="348" font-size="10.2" fill="#1e293b">• 미디어 현대화</text>
+  <text x="42" y="370" font-size="10.2" fill="#1e293b">• GKE 스트리밍</text>
+  <text x="42" y="392" font-size="10.2" fill="#1e293b">• 글로벌 CDN</text>
+  <text x="42" y="414" font-size="10.2" font-weight="700" fill="#7c3aed">• Vertex AI 추천/분석</text>
+  <rect x="292" y="294" width="252" height="150" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="306" y="320" font-size="12" font-weight="800" fill="#0284c7">2. Cymbal Retail (신규)</text>
+  <text x="306" y="348" font-size="10.2" fill="#1e293b">• 옴니채널 리테일</text>
+  <text x="306" y="370" font-size="10.2" fill="#1e293b">• 하이브리드 마이그레이션</text>
+  <text x="306" y="392" font-size="10.2" fill="#1e293b">• POS 동기화</text>
+  <text x="306" y="414" font-size="10.2" font-weight="700" fill="#0284c7">• BigQuery 재고</text>
+  <rect x="556" y="294" width="252" height="150" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="570" y="320" font-size="12" font-weight="800" fill="#dc2626">3. EHR Healthcare (유지)</text>
+  <text x="570" y="348" font-size="10.2" fill="#1e293b">• 전자의무기록</text>
+  <text x="570" y="370" font-size="10.2" fill="#1e293b">• HIPAA 엄격 규제</text>
+  <text x="570" y="392" font-size="10.2" fill="#1e293b">• 멀티리전 DR</text>
+  <text x="570" y="414" font-size="10.2" font-weight="700" fill="#dc2626">• Cloud SQL/Spanner</text>
+  <rect x="820" y="294" width="252" height="150" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="834" y="320" font-size="12" font-weight="800" fill="#059669">4. KnightMotives Auto (신규)</text>
+  <text x="834" y="348" font-size="10.2" fill="#1e293b">• 커넥티드카 텔레메트리</text>
+  <text x="834" y="370" font-size="10.2" fill="#1e293b">• 하이브리드 연결</text>
+  <text x="834" y="392" font-size="10.2" fill="#1e293b">• Pub/Sub+Dataflow+Bigtable</text>
+  <text x="834" y="414" font-size="10.2" font-weight="700" fill="#059669">• 예측 정비 AI</text>
+  <rect x="28" y="462" width="1044" height="44" rx="8" fill="#0f172a"/>
+  <text x="48" y="489" font-size="11" font-weight="700" fill="#34d399">💡 핵심 포인트: 구형 사례(Mountkirk/TerramEarth/HRL)가 교체되고 GenAI(Vertex AI · Model Armor · Gemini Cloud Assist) 비중이 대폭 확대됨</text>
+
+  <text x="28" y="521" class="foot">study.askpapa.net/gcp-pca · Google Cloud Professional Cloud Architect (PCA) Reference</text>
+</svg>

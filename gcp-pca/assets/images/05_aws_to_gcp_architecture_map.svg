@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 515" width="1100" height="515">
+
+  <defs>
+    <linearGradient id="hdrGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#065f46"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+  <style>
+    text { font-family: Inter, 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif; }
+    .title { font-size: 20px; font-weight: 800; fill: #ffffff; }
+    .subtitle { font-size: 12px; font-weight: 500; fill: #a7f3d0; }
+    .badge { font-size: 11px; font-weight: 800; fill: #34d399; letter-spacing: 0.06em; }
+    .sec-hdr { font-size: 12.5px; font-weight: 800; fill: #1e293b; }
+    .foot { font-size: 10.5px; fill: #64748b; }
+  </style>
+
+  <rect width="1100" height="515" rx="14" fill="#f8fafc"/>
+  <rect width="1100" height="82" rx="14" fill="url(#hdrGrad)"/>
+  <rect y="68" width="1100" height="14" fill="url(#hdrGrad)"/>
+  <text x="28" y="25" class="badge">FIGURE 05 · MULTI-CLOUD AWS ↔ GCP MAPPING</text>
+  <text x="28" y="50" class="title">멀티클라우드 아키텍트를 위한 AWS ↔ Google Cloud 1:1 서비스 &amp; 설계 철학 매핑</text>
+  <text x="28" y="70" class="subtitle">기존 AWS SAA 지식을 GCP PCA 아키텍처로 즉시 전환하는 실무 비교 치트시트</text>
+
+  <rect x="28" y="98" width="1044" height="38" rx="8" fill="#0f172a"/>
+  <text x="44" y="122" font-size="11.5" font-weight="800" fill="#fbbf24">영역</text>
+  <text x="190" y="122" font-size="11.5" font-weight="800" fill="#fb923c">AWS (SAA / SAP)</text>
+  <text x="470" y="122" font-size="11.5" font-weight="800" fill="#34d399">Google Cloud (PCA)</text>
+  <text x="745" y="122" font-size="11.5" font-weight="800" fill="#38bdf8">GCP 핵심 차별화 포인트</text>
+  
+  <rect x="28" y="136" width="1044" height="42" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="44" y="162" font-size="11" font-weight="800" fill="#0f172a">네트워킹</text>
+  <text x="190" y="162" font-size="10.8" font-weight="600" fill="#c2410c">Amazon VPC (리전)</text>
+  <text x="470" y="162" font-size="10.8" font-weight="800" fill="#065f46">VPC Network (글로벌!)</text>
+  <text x="745" y="162" font-size="10.2" fill="#334155">Shared VPC · VPC-SC 데이터 유출 차단</text>
+  <rect x="28" y="180" width="1044" height="42" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="44" y="206" font-size="11" font-weight="800" fill="#0f172a">로드 밸런싱</text>
+  <text x="190" y="206" font-size="10.8" font-weight="600" fill="#c2410c">ALB + Global Accelerator</text>
+  <text x="470" y="206" font-size="10.8" font-weight="800" fill="#065f46">Global External ALB</text>
+  <text x="745" y="206" font-size="10.2" fill="#334155">단일 글로벌 Anycast IP + Cloud Armor</text>
+  <rect x="28" y="224" width="1044" height="42" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="44" y="250" font-size="11" font-weight="800" fill="#0f172a">컴퓨트/컨테이너</text>
+  <text x="190" y="250" font-size="10.8" font-weight="600" fill="#c2410c">EC2 · EKS · Fargate · Lambda</text>
+  <text x="470" y="250" font-size="10.8" font-weight="800" fill="#065f46">GCE · GKE Autopilot · Cloud Run</text>
+  <text x="745" y="250" font-size="10.2" fill="#334155">Cloud Run: 컨테이너 Scale-to-Zero</text>
+  <rect x="28" y="268" width="1044" height="42" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="44" y="294" font-size="11" font-weight="800" fill="#0f172a">관계형 DB</text>
+  <text x="190" y="294" font-size="10.8" font-weight="600" fill="#c2410c">RDS · Aurora · Aurora DSQL</text>
+  <text x="470" y="294" font-size="10.8" font-weight="800" fill="#065f46">Cloud SQL · AlloyDB · Spanner</text>
+  <text x="745" y="294" font-size="10.2" fill="#334155">Spanner: 99.999% 글로벌 ACID</text>
+  <rect x="28" y="312" width="1044" height="42" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="44" y="338" font-size="11" font-weight="800" fill="#0f172a">NoSQL / DWH</text>
+  <text x="190" y="338" font-size="10.8" font-weight="600" fill="#c2410c">DynamoDB · Redshift</text>
+  <text x="470" y="338" font-size="10.8" font-weight="800" fill="#065f46">Firestore · Bigtable · BigQuery</text>
+  <text x="745" y="338" font-size="10.2" fill="#334155">BigQuery: 완전 서버리스 DWH + BQML</text>
+  <rect x="28" y="356" width="1044" height="42" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="44" y="382" font-size="11" font-weight="800" fill="#0f172a">스트리밍 / ETL</text>
+  <text x="190" y="382" font-size="10.8" font-weight="600" fill="#c2410c">SQS/SNS/Kinesis · Glue</text>
+  <text x="470" y="382" font-size="10.8" font-weight="800" fill="#065f46">Pub/Sub · Dataflow (Beam)</text>
+  <text x="745" y="382" font-size="10.2" fill="#334155">Dataflow: 스트림+배치 단일 엔진</text>
+  <rect x="28" y="400" width="1044" height="42" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="44" y="426" font-size="11" font-weight="800" fill="#0f172a">생성형 AI</text>
+  <text x="190" y="426" font-size="10.8" font-weight="600" fill="#c2410c">Amazon Bedrock · SageMaker</text>
+  <text x="470" y="426" font-size="10.8" font-weight="800" fill="#065f46">Vertex AI (Gemini · Agent Builder)</text>
+  <text x="745" y="426" font-size="10.2" fill="#334155">Model Garden + Cloud TPU 생태계</text>
+  <rect x="28" y="444" width="1044" height="42" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="44" y="470" font-size="11" font-weight="800" fill="#0f172a">비용 약정</text>
+  <text x="190" y="470" font-size="10.8" font-weight="600" fill="#c2410c">Savings Plans · Spot</text>
+  <text x="470" y="470" font-size="10.8" font-weight="800" fill="#065f46">CUDs (최대 70%↓) · Spot VMs (91%↓)</text>
+  <text x="745" y="470" font-size="10.2" fill="#334155">Sustained Use + Flexible Spend CUD</text>
+
+  <text x="28" y="501" class="foot">study.askpapa.net/gcp-pca · Google Cloud Professional Cloud Architect (PCA) Reference</text>
+</svg>

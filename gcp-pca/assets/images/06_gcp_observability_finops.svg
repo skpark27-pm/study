@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 515" width="1100" height="515">
+
+  <defs>
+    <linearGradient id="hdrGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#065f46"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+  <style>
+    text { font-family: Inter, 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif; }
+    .title { font-size: 20px; font-weight: 800; fill: #ffffff; }
+    .subtitle { font-size: 12px; font-weight: 500; fill: #a7f3d0; }
+    .badge { font-size: 11px; font-weight: 800; fill: #34d399; letter-spacing: 0.06em; }
+    .sec-hdr { font-size: 12.5px; font-weight: 800; fill: #1e293b; }
+    .foot { font-size: 10.5px; fill: #64748b; }
+  </style>
+
+  <rect width="1100" height="515" rx="14" fill="#f8fafc"/>
+  <rect width="1100" height="82" rx="14" fill="url(#hdrGrad)"/>
+  <rect y="68" width="1100" height="14" fill="url(#hdrGrad)"/>
+  <text x="28" y="25" class="badge">FIGURE 06 · GCP OBSERVABILITY, SRE &amp; FINOPS</text>
+  <text x="28" y="50" class="title">Google Cloud Observability (SRE/SLO) &amp; FinOps (CUDs · Spot VMs · BigQuery Billing)</text>
+  <text x="28" y="70" class="subtitle">Cloud Logging/Monitoring/Trace/Profiler 운영 우수성과 CUD·Spot VMs·GCS Autoclass 비용 최적화</text>
+
+  <rect x="28" y="102" width="514" height="384" rx="12" fill="#ffffff" stroke="#0d9488" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="28" y="102" width="514" height="32" rx="12" fill="#0d9488"/>
+  <rect x="28" y="124" width="514" height="10" fill="#0d9488"/>
+  <text x="44" y="123" font-size="12" font-weight="800" fill="#fff">📡 1. Google Cloud Observability &amp; SRE 신뢰성 공학</text>
+
+  <rect x="46" y="148" width="478" height="68" rx="8" fill="#f0fdfa" stroke="#5eead4"/>
+  <text x="60" y="170" font-size="11.5" font-weight="800" fill="#0f766e">Cloud Logging &amp; Log Analytics (BigQuery 기반)</text>
+  <text x="60" y="192" font-size="10.2" fill="#334155">• 감사 로그(Admin Activity 400일 무료) · Log Router로 GCS/BigQuery/PubSub 라우팅</text>
+
+  <rect x="46" y="226" width="478" height="68" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="60" y="248" font-size="11.5" font-weight="800" fill="#1d4ed8">Cloud Monitoring &amp; SLO / Error Budget</text>
+  <text x="60" y="270" font-size="10.2" fill="#334155">• SLI/SLO 정의 · Burn Rate 경보 · 멀티 프로젝트 Scoped Metrics 대시보드</text>
+
+  <rect x="46" y="304" width="478" height="68" rx="8" fill="#f5f3ff" stroke="#c4b5fd"/>
+  <text x="60" y="326" font-size="11.5" font-weight="800" fill="#5b21b6">Cloud Trace &amp; Cloud Profiler</text>
+  <text x="60" y="348" font-size="10.2" fill="#334155">• Trace: 분산 마이크로서비스 지연 병목 추적 · Profiler: 운영 CPU/힙 메모리 프로파일링</text>
+
+  <rect x="46" y="382" width="478" height="86" rx="8" fill="#fffbeb" stroke="#fcd34d"/>
+  <text x="60" y="404" font-size="11.5" font-weight="800" fill="#92400e">무중단 배포 &amp; 장애 복구 (Release Strategies)</text>
+  <text x="60" y="426" font-size="10.2" fill="#334155">• Rolling · Blue/Green · Canary (Cloud Deploy + Global ALB 트래픽 분할)</text>
+  <text x="60" y="448" font-size="10.2" font-weight="700" fill="#b45309">• Cloud Emulators: 로컬에서 Spanner/Bigtable/PubSub/Firestore 무료 테스트</text>
+
+  <rect x="558" y="102" width="514" height="384" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="558" y="102" width="514" height="32" rx="12" fill="#d97706"/>
+  <rect x="558" y="124" width="514" height="10" fill="#d97706"/>
+  <text x="574" y="123" font-size="12" font-weight="800" fill="#fff">💰 2. Google Cloud FinOps &amp; 비용 최적화 레버</text>
+
+  <rect x="576" y="148" width="478" height="78" rx="8" fill="#ecfdf5" stroke="#34d399"/>
+  <text x="590" y="170" font-size="11.5" font-weight="800" fill="#065f46">Committed Use Discounts (CUDs — 최대 70%↓)</text>
+  <text x="590" y="192" font-size="10.2" fill="#334155">• Resource-based CUD (1/3년 vCPU·RAM) vs Flexible Spend-based CUD</text>
+  <text x="590" y="210" font-size="10" fill="#475569">  (GCE · GKE Autopilot · Cloud Run · Cloud SQL · AlloyDB 등 폭넓게 자동 적용)</text>
+
+  <rect x="576" y="236" width="478" height="72" rx="8" fill="#fef2f2" stroke="#fca5a5"/>
+  <text x="590" y="258" font-size="11.5" font-weight="800" fill="#b91c1c">Spot VMs (구 Preemptible — 최대 91%↓)</text>
+  <text x="590" y="280" font-size="10.2" fill="#334155">• 중단 허용 배치·렌더링·ML 체크포인트 학습 최적 (CUD 중복 불가, 30초 회수 통지)</text>
+
+  <rect x="576" y="318" width="478" height="72" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="590" y="340" font-size="11.5" font-weight="800" fill="#1d4ed8">BigQuery &amp; GCS 비용 최적화</text>
+  <text x="590" y="362" font-size="10.2" fill="#334155">• BigQuery 파티셔닝·클러스터링·Edition 슬롯 예약 · GCS Autoclass 자동 티어링</text>
+
+  <rect x="576" y="400" width="478" height="68" rx="8" fill="#0f172a"/>
+  <text x="590" y="424" font-size="11.5" font-weight="800" fill="#fbbf24">Billing Export to BigQuery + Budgets + Active Assist</text>
+  <text x="590" y="446" font-size="10.2" fill="#e2e8f0">• 상세 청구 데이터를 BigQuery로 내보내 라벨(Labels)별 Unit Economics 분석</text>
+
+  <text x="28" y="501" class="foot">study.askpapa.net/gcp-pca · Google Cloud Professional Cloud Architect (PCA) Reference</text>
+</svg>

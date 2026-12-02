@@ -1,0 +1,427 @@
+[
+  {
+    "id": "GCP-D1-001",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 리소스 계층 · 글로벌 VPC & 하이브리드",
+    "sub_topic": "Global VPC Routing",
+    "question_kr": "AWS에서 마이그레이션한 팀이 미국(`us-central1`)과 서울(`asia-northeast3`) 서브넷의 VM끼리 사설 IP로 통신하려 합니다. GCP VPC의 고유 아키텍처 특성에 따른 올바른 구성은?",
+    "options": [
+      "A. Transit Gateway를 별도 구매해야 한다",
+      "B. 두 리전마다 별도 VPC를 만들고 VPC Peering을 연결해야 한다",
+      "C. 반드시 공용 IP와 VPN을 거쳐야 한다",
+      "D. GCP VPC는 글로벌 리소스이므로 단일 VPC 안에 두 리전 서브넷을 생성하면 별도 Peering 없이 사설 IP로 자동 통신한다"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "GCP VPC는 전 세계 모든 리전을 포괄하는 글로벌 리소스이며 서브넷만 리전 단위입니다.",
+    "key_concept": "Global VPC Routing"
+  },
+  {
+    "id": "GCP-D1-002",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 리소스 계층 · 글로벌 VPC & 하이브리드",
+    "sub_topic": "Shared VPC",
+    "question_kr": "대기업에서 중앙 보안·네트워크 팀이 단일 Host Project에서 VPC·서브넷·방화벽·Interconnect를 통제하고, 20개 개발팀은 각자 Service Project에 GKE/VM만 배포하려 합니다. 표준 GCP 패턴은?",
+    "options": [
+      "A. 모든 팀을 단일 Project에 통합",
+      "B. 20개 프로젝트 간 Full-Mesh VPC Peering",
+      "C. 외부 IP 통신",
+      "D. Shared VPC (Host Project + Service Projects)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Shared VPC는 조직 내 중앙 네트워크 통제와 서비스 팀별 워크로드/과금 격리를 동시에 달성합니다.",
+    "key_concept": "Shared VPC"
+  },
+  {
+    "id": "GCP-D1-003",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 리소스 계층 · 글로벌 VPC & 하이브리드",
+    "sub_topic": "VPC Peering Non-Transitive",
+    "question_kr": "VPC-A와 VPC-B가 Peering되어 있고, VPC-B와 VPC-C가 Peering되어 있습니다. VPC-A에서 VPC-C로 직접 통신할 수 없는 이유는?",
+    "options": [
+      "A. GCP VPC가 리전 단위이기 때문이다",
+      "B. VPC Network Peering은 비전이적(Non-transitive)이므로 직접 Peering 또는 Network Connectivity Center/VPN이 필요하다",
+      "C. Cloud NAT가 없기 때문이다",
+      "D. IAM 정책 때문이다"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "VPC Peering은 AWS와 마찬가지로 전이적 라우팅을 지원하지 않습니다.",
+    "key_concept": "VPC Peering Non-Transitive"
+  },
+  {
+    "id": "GCP-D1-004",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 리소스 계층 · 글로벌 VPC & 하이브리드",
+    "sub_topic": "Global External ALB",
+    "question_kr": "전 세계 사용자에게 단일 Anycast IP로 서비스를 제공하고 가장 가까운 정상 리전(미국·유럽·아시아)으로 자동 라우팅·페일오버하며 Cloud CDN과 Cloud Armor를 통합하려 합니다. 적합한 로드 밸런서는?",
+    "options": [
+      "A. Regional Internal Network Load Balancer",
+      "B. Cloud Router",
+      "C. Cloud NAT",
+      "D. Global External Application Load Balancer (L7 Anycast)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Global External ALB는 단일 글로벌 Anycast IP로 다중 리전 페일오버, Cloud CDN, Cloud Armor를 네이티브 통합합니다.",
+    "key_concept": "Global External ALB"
+  },
+  {
+    "id": "GCP-D1-005",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 리소스 계층 · 글로벌 VPC & 하이브리드",
+    "sub_topic": "Cloud Armor WAF",
+    "question_kr": "Global External ALB 뒤의 웹 API에 대규모 L3/L4 DDoS 공격과 L7 SQL Injection·봇 트래픽이 몰리고 있습니다. Google 엣지에서 이를 차단하는 서비스는?",
+    "options": [
+      "A. VPC Service Controls",
+      "B. Cloud DNS",
+      "C. Google Cloud Armor",
+      "D. Cloud NAT"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Cloud Armor는 Google 글로벌 엣지에서 DDoS와 OWASP L7 WAF 규칙을 강제합니다.",
+    "key_concept": "Cloud Armor WAF"
+  },
+  {
+    "id": "GCP-D1-006",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 리소스 계층 · 글로벌 VPC & 하이브리드",
+    "sub_topic": "Dedicated vs Partner Interconnect",
+    "question_kr": "온프레미스 데이터센터가 Google 코로케이션 시설에 직접 물리 연결할 수 없고 2 Gbps 수준의 사설 하이브리드 회선이 필요합니다. 가장 적합한 연결 옵션은?",
+    "options": [
+      "A. Partner Interconnect (통신사 파트너 경유 50Mbps~50Gbps)",
+      "B. Cloud NAT",
+      "C. Dedicated Interconnect (10/100Gbps 직접 코로케이션)",
+      "D. Cloud CDN"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "코로케이션이 없거나 10Gbps 미만 대역폭이 필요할 때는 Partner Interconnect가 정석입니다.",
+    "key_concept": "Dedicated vs Partner Interconnect"
+  },
+  {
+    "id": "GCP-D1-007",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 리소스 계층 · 글로벌 VPC & 하이브리드",
+    "sub_topic": "HA VPN 99.99% SLA",
+    "question_kr": "코로케이션 없이 공용 인터넷을 통해 IPsec 암호화된 하이브리드 연결을 빠르게 구축하면서 Google Cloud의 99.99% 가용성 SLA를 보장받으려면 무엇을 구성해야 합니까?",
+    "options": [
+      "A. Cloud NAT",
+      "B. HA VPN (이중 인터페이스 + BGP 동적 라우팅 Cloud Router)",
+      "C. Classic VPN 단일 터널",
+      "D. Private Google Access"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "HA VPN은 2개 인터페이스와 BGP Cloud Router 구성으로 99.99% SLA와 IPsec 암호화를 제공합니다.",
+    "key_concept": "HA VPN 99.99% SLA"
+  },
+  {
+    "id": "GCP-D1-008",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 리소스 계층 · 글로벌 VPC & 하이브리드",
+    "sub_topic": "Private Google Access vs Cloud NAT",
+    "question_kr": "외부(퍼블릭) IP가 없는 프라이빗 서브넷 VM이 Cloud Storage·BigQuery API에 접근할 때와, 외부 퍼블릭 인터넷(OS 패키지 저장소)에 아웃바운드 접근할 때 필요한 기능의 올바른 짝은?",
+    "options": [
+      "A. 둘 다 Internet Gateway",
+      "B. 둘 다 VPC Peering",
+      "C. Google API: Private Google Access / 외부 인터넷 아웃바운드: Cloud NAT",
+      "D. Google API: Cloud NAT / 외부 인터넷: IAP"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "프라이빗 VM의 Google API 호출은 Private Google Access, 외부 인터넷 아웃바운드는 Cloud NAT를 사용합니다.",
+    "key_concept": "Private Google Access vs Cloud NAT"
+  },
+  {
+    "id": "GCP-D1-009",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 리소스 계층 · 글로벌 VPC & 하이브리드",
+    "sub_topic": "Resource Hierarchy IAM",
+    "question_kr": "GCP 리소스 계층 구조(Organization → Folders → Projects → Resources)에서 IAM 정책 상속의 핵심 규칙은?",
+    "options": [
+      "A. 상위에서 부여된 IAM Allow 정책은 하위로 누적 상속되며, 하위 프로젝트에서 상위의 Allow를 철회할 수 없다(최소 권한은 가능한 하위 단위에서 부여)",
+      "B. IAM 정책은 상속되지 않는다",
+      "C. 모든 권한은 Organization Root에만 부여한다",
+      "D. 하위 프로젝트가 상위 폴더의 Allow를 덮어쓸 수 있다"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "GCP IAM 정책은 하향식 누적 상속(Additive)이므로 상위에서 과도한 권한을 주면 하위에서 회수할 수 없습니다.",
+    "key_concept": "Resource Hierarchy IAM"
+  },
+  {
+    "id": "GCP-D1-010",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 리소스 계층 · 글로벌 VPC & 하이브리드",
+    "sub_topic": "Organization Policy Guardrails",
+    "question_kr": "조직 전체의 모든 프로젝트에서 VM에 외부 퍼블릭 IP를 할당하지 못하도록 금지하고, 리소스 생성을 서울(`asia-northeast3`) 리전으로만 제한하는 중앙 가드레일 기능은?",
+    "options": [
+      "A. Organization Policy Constraints (예: `compute.vmExternalIpAccess`, `gcp.resourceLocations`)",
+      "B. BigQuery Views",
+      "C. Cloud Trace",
+      "D. Cloud Armor"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "Organization Policy는 AWS SCP처럼 조직·폴더 단위로 리소스 설정 제약을 강제합니다.",
+    "key_concept": "Organization Policy Guardrails"
+  },
+  {
+    "id": "GCP-D1-011",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 리소스 계층 · 글로벌 VPC & 하이브리드",
+    "sub_topic": "Identity-Aware Proxy IAP",
+    "question_kr": "전통적인 기업 VPN이나 퍼블릭 Bastion Host 없이, 원격 직원의 ID(Google Identity)와 디바이스 보안 상태를 검증해 프라이빗 VM SSH와 사내 HTTPS 웹 앱에 Zero-Trust로 접속하게 하는 서비스는?",
+    "options": [
+      "A. Cloud DNS",
+      "B. Cloud CDN",
+      "C. Cloud NAT",
+      "D. Identity-Aware Proxy (IAP)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "IAP는 BeyondCorp Zero-Trust 철학을 구현해 VPN/Bastion 없이 안전한 HTTPS 및 SSH 터널링을 제공합니다.",
+    "key_concept": "Identity-Aware Proxy IAP"
+  },
+  {
+    "id": "GCP-D1-012",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 리소스 계층 · 글로벌 VPC & 하이브리드",
+    "sub_topic": "Cloud DNS Private Zones",
+    "question_kr": "Shared VPC 내부의 마이크로서비스들이 사설 도메인(`internal.company.local`)을 해석하고 온프레미스 DNS 서버로 조건부 포워딩을 수행하려 합니다. 적합한 서비스는?",
+    "options": [
+      "A. Cloud Armor",
+      "B. Cloud Build",
+      "C. Apigee",
+      "D. Cloud DNS (Private Zones + Forwarding Zones / DNS Peering)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Cloud DNS Private Zones와 Forwarding Zones로 하이브리드 사설 DNS를 구성합니다.",
+    "key_concept": "Cloud DNS Private Zones"
+  },
+  {
+    "id": "GCP-D1-013",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 리소스 계층 · 글로벌 VPC & 하이브리드",
+    "sub_topic": "Apigee API Management",
+    "question_kr": "엔터프라이즈 기업이 파트너사 대상 외부 API의 개발자 포털, OAuth/API 키 수익화(Monetization), 트래픽 할당량, 멀티클라우드 API 게이트웨이를 통합 관리하려 합니다. 적합한 서비스는?",
+    "options": [
+      "A. Apigee API Management",
+      "B. Cloud NAT",
+      "C. Cloud Run functions",
+      "D. Cloud Scheduler"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "Apigee는 풀 라이프사이클 엔터프라이즈 API 관리·수익화·보안 플랫폼입니다.",
+    "key_concept": "Apigee API Management"
+  },
+  {
+    "id": "GCP-D1-014",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 리소스 계층 · 글로벌 VPC & 하이브리드",
+    "sub_topic": "Firewall Rules & Network Tags",
+    "question_kr": "동일 VPC 내에서 `web-tier` 태그가 붙은 VM에서 `db-tier` 태그가 붙은 VM의 5432 포트만 허용하고 나머지는 차단하는 GCP VPC 방화벽의 특징은?",
+    "options": [
+      "A. 리전별로 중복 생성해야 한다",
+      "B. IP 대역만 지정 가능하다",
+      "C. VPC 방화벽 규칙은 Stateful이며 네트워크 태그나 Service Account 기반으로 정밀 제어할 수 있다 (Service Account 기반이 보안상 더 권장)",
+      "D. VPC 방화벽은 Stateless다"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "GCP VPC 방화벽은 Stateful이며 IAM Service Account 기반 규칙이 태그 변조를 막아 가장 안전합니다.",
+    "key_concept": "Firewall Rules & Network Tags"
+  },
+  {
+    "id": "GCP-D1-015",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 리소스 계층 · 글로벌 VPC & 하이브리드",
+    "sub_topic": "Cloud CDN Cache Invalidation",
+    "question_kr": "Global External ALB와 Cloud CDN으로 정적 미디어를 전 세계 배포 중입니다. 원본 GCS 파일이 긴급 수정되어 전 세계 엣지 캐시를 즉시 무효화해야 할 때 사용하는 기능은?",
+    "options": [
+      "A. Cloud CDN Cache Invalidation (또는 버전별 파일명 쿼리 전략)",
+      "B. IAM 역할 삭제",
+      "C. Cloud Armor 차단",
+      "D. VPC Peering 재연결"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "버전별 URL이 최선이며 긴급 시 Cloud CDN Cache Invalidation으로 엣지 캐시를 무효화합니다.",
+    "key_concept": "Cloud CDN Cache Invalidation"
+  },
+  {
+    "id": "GCP-D1-016",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 리소스 계층 · 글로벌 VPC & 하이브리드",
+    "sub_topic": "Private Service Connect PSC",
+    "question_kr": "서로 다른 조직 또는 겹치는 IP 대역(Overlapping CIDR)을 가진 VPC 간에 VPC Peering 없이 특정 서비스 엔드포인트만 안전하게 사설 연결(AWS PrivateLink 대응)하는 GCP 기능은?",
+    "options": [
+      "A. Cloud NAT",
+      "B. VPC Peering",
+      "C. Cloud CDN",
+      "D. Private Service Connect (PSC)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Private Service Connect(PSC)는 CIDR 중복 걱정 없이 관리형·파트너 서비스를 사설 엔드포인트로 연결합니다.",
+    "key_concept": "Private Service Connect PSC"
+  },
+  {
+    "id": "GCP-D1-017",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 리소스 계층 · 글로벌 VPC & 하이브리드",
+    "sub_topic": "Network Service Tiers",
+    "question_kr": "글로벌 사용자 트래픽을 Google의 최상위 사설 광백본망(Cold Potato Routing)으로 전송해 최저 지연을 얻는 기본 티어와, 공용 인터넷을 활용해 Egress 비용을 절감하는 티어의 올바른 짝은?",
+    "options": [
+      "A. 최저 지연: Standard Tier / 비용 절감: Premium Tier",
+      "B. Premium Tier는 리전 전용",
+      "C. 둘 다 동일 가격",
+      "D. 최저 지연: Premium Tier / 비용 절감: Standard Tier"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Premium Tier는 Google 글로벌 백본을 타며 Global ALB를 지원하고, Standard Tier는 공용 인터넷 경로로 비용을 절감합니다.",
+    "key_concept": "Network Service Tiers"
+  },
+  {
+    "id": "GCP-D1-018",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 리소스 계층 · 글로벌 VPC & 하이브리드",
+    "sub_topic": "Cloud Router BGP",
+    "question_kr": "HA VPN 및 Cloud Interconnect에서 온프레미스 네트워크와 동적 BGP 경로를 자동 교환해 회선 장애 시 무중단 우회 경로를 학습하는 GCP 관리형 서비스는?",
+    "options": [
+      "A. Cloud DNS",
+      "B. Cloud Scheduler",
+      "C. Cloud Router",
+      "D. Cloud Armor"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Cloud Router는 BGP 프로토콜로 온프레미스와 VPC 간 동적 라우팅을 자동 관리합니다.",
+    "key_concept": "Cloud Router BGP"
+  },
+  {
+    "id": "GCP-D1-019",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 리소스 계층 · 글로벌 VPC & 하이브리드",
+    "sub_topic": "Cymbal Retail Hybrid",
+    "question_kr": "공식 사례 연구 'Cymbal Retail'에서 전국 오프라인 매장의 레거시 POS 시스템을 Google Cloud로 안전하게 연결해 실시간 재고 데이터를 동기화하는 하이브리드 네트워크 표준은?",
+    "options": [
+      "A. Partner/Dedicated Interconnect (+ HA VPN 백업) + Shared VPC",
+      "B. 공용 인터넷 HTTP 평문 전송",
+      "C. 단일 VM 퍼블릭 IP",
+      "D. 오프라인 USB 배송"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "Cymbal Retail의 하이브리드 리테일 동기화는 Interconnect + Shared VPC가 표준 청사진입니다.",
+    "key_concept": "Cymbal Retail Hybrid"
+  },
+  {
+    "id": "GCP-D1-020",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 리소스 계층 · 글로벌 VPC & 하이브리드",
+    "sub_topic": "Direct Interconnect Encryption",
+    "question_kr": "Dedicated Interconnect 전용선 구간에 규제 요건상 전송 암호화가 추가로 필요할 때 선택하는 Google Cloud 네이티브 옵션은?",
+    "options": [
+      "A. Cloud Armor",
+      "B. Cloud CDN",
+      "C. HA VPN over Cloud Interconnect (IPsec) 또는 MACsec for Cloud Interconnect",
+      "D. Cloud Trace"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Interconnect 전용선에 추가 암호화가 필요하면 HA VPN over Interconnect 또는 L2 MACsec을 적용합니다.",
+    "key_concept": "Direct Interconnect Encryption"
+  },
+  {
+    "id": "GCP-D1-021",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 리소스 계층 · 글로벌 VPC & 하이브리드",
+    "sub_topic": "Multi-Region Active-Active LB",
+    "question_kr": "유럽과 미국 두 리전에 GKE 클러스터를 배포해 한 리전이 완전 다운되어도 1초 내에 정상 리전으로 트래픽이 자동 넘어가게 하려면 어떤 로드 밸런서 조합이 필요합니까?",
+    "options": [
+      "A. Cloud NAT",
+      "B. Regional Network LB",
+      "C. Global External ALB + 다중 리전 NEG(Network Endpoint Groups) + 헬스체크",
+      "D. 단일 존 GCE"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Global External ALB는 리전별 NEG 헬스체크 실패 시 다른 정상 리전으로 즉각 트래픽을 우회합니다.",
+    "key_concept": "Multi-Region Active-Active LB"
+  },
+  {
+    "id": "GCP-D1-022",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 리소스 계층 · 글로벌 VPC & 하이브리드",
+    "sub_topic": "Folder Strategy Org Design",
+    "question_kr": "다국적 기업이 사업부(BU)와 환경(Prod/Dev)별로 서로 다른 IAM 권한과 Organization Policy를 체계적으로 분리하려 합니다. Resource Hierarchy의 어떤 계층을 활용합니까?",
+    "options": [
+      "A. VPC 서브넷",
+      "B. GCS 버킷 폴더",
+      "C. Folders (다계층 폴더 트리: 예: Org → BU → Prod/Dev → Projects)",
+      "D. 단일 Project 내 라벨만 사용"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Folders는 최대 10단계까지 중첩 가능해 조직·사업부·환경별 IAM과 Org Policy를 깔끔히 계층화합니다.",
+    "key_concept": "Folder Strategy Org Design"
+  },
+  {
+    "id": "GCP-D1-023",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 리소스 계층 · 글로벌 VPC & 하이브리드",
+    "sub_topic": "Projects Billing Isolation",
+    "question_kr": "Google Cloud에서 과금(Billing Account 연결), API 활성화, 서비스 쿼터의 기본 격리 단위는 무엇입니까?",
+    "options": [
+      "A. Project (프로젝트)",
+      "B. VPC",
+      "C. Zone",
+      "D. Subnet"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "GCP에서 모든 리소스는 Project에 속하며 Project가 과금·쿼터·API 격리의 기본 경계입니다.",
+    "key_concept": "Projects Billing Isolation"
+  },
+  {
+    "id": "GCP-D1-024",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 리소스 계층 · 글로벌 VPC & 하이브리드",
+    "sub_topic": "Network Connectivity Center",
+    "question_kr": "전 세계 지사 SD-WAN, 다수 VPC(Spoke), Interconnect, VPN을 중앙 Hub 모델로 통합 관리하는 Google Cloud 관리형 글로벌 WAN 오케스트레이션 서비스는?",
+    "options": [
+      "A. BigQuery",
+      "B. Network Connectivity Center (NCC)",
+      "C. Cloud Profiler",
+      "D. Cloud Build"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "Network Connectivity Center는 글로벌 허브-앤-스포크 네트워크 연결을 중앙 통합 관리합니다.",
+    "key_concept": "Network Connectivity Center"
+  },
+  {
+    "id": "GCP-D1-025",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 리소스 계층 · 글로벌 VPC & 하이브리드",
+    "sub_topic": "Dual-Region vs Multi-Region GCS",
+    "question_kr": "Cloud Storage에서 특정 두 리전(예: 도쿄 + 오사카)을 지정해 Turbo Replication(RPO 15분 SLA)으로 금융 재해 복구를 구성할 때 선택하는 위치 유형은?",
+    "options": [
+      "A. Local SSD",
+      "B. Single Region",
+      "C. Nearline 단일 존",
+      "D. Dual-Region (듀얼 리전 + Turbo Replication)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Dual-Region은 지정된 2개 리전에 데이터를 중복 저장하며 Turbo Replication으로 15분 RPO SLA를 보장합니다.",
+    "key_concept": "Dual-Region vs Multi-Region GCS"
+  }
+]

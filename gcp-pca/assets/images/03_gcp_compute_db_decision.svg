@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 560" width="1100" height="560">
+
+  <defs>
+    <linearGradient id="hdrGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#065f46"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+  <style>
+    text { font-family: Inter, 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif; }
+    .title { font-size: 20px; font-weight: 800; fill: #ffffff; }
+    .subtitle { font-size: 12px; font-weight: 500; fill: #a7f3d0; }
+    .badge { font-size: 11px; font-weight: 800; fill: #34d399; letter-spacing: 0.06em; }
+    .sec-hdr { font-size: 12.5px; font-weight: 800; fill: #1e293b; }
+    .foot { font-size: 10.5px; fill: #64748b; }
+  </style>
+
+  <rect width="1100" height="560" rx="14" fill="#f8fafc"/>
+  <rect width="1100" height="82" rx="14" fill="url(#hdrGrad)"/>
+  <rect y="68" width="1100" height="14" fill="url(#hdrGrad)"/>
+  <text x="28" y="25" class="badge">FIGURE 03 · GCP COMPUTE &amp; DATABASE MATRIX</text>
+  <text x="28" y="50" class="title">GCP 컴퓨트(GCE · GKE · Cloud Run) &amp; 데이터베이스(Spanner · AlloyDB · Bigtable · BigQuery) 선택표</text>
+  <text x="28" y="70" class="subtitle">PCA 시험과 실무에서 요구사항별 최적의 GCP 컴퓨트·스토리지·DB를 즉시 매핑하는 결정 매트릭스</text>
+
+  <rect x="28" y="98" width="1044" height="176" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="28" y="98" width="1044" height="30" rx="12" fill="#2563eb"/>
+  <rect x="28" y="118" width="1044" height="10" fill="#2563eb"/>
+  <text x="44" y="118" font-size="12" font-weight="800" fill="#fff">⚡ 1. GCP 컴퓨트 선택 트리 (GCE · GKE Autopilot/Standard · Cloud Run · Cloud Run functions)</text>
+
+  <rect x="46" y="140" width="242" height="120" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="60" y="162" font-size="12" font-weight="800" fill="#1d4ed8">Compute Engine (GCE)</text>
+  <text x="60" y="182" font-size="10.2" fill="#334155">• 커스텀 vCPU/RAM 조합 자유</text>
+  <text x="60" y="199" font-size="10.2" fill="#334155">• 기본 호스트 무중단 Live Migration</text>
+  <text x="60" y="216" font-size="10.2" fill="#334155">• Managed Instance Group (MIG)</text>
+  <text x="60" y="238" font-size="9.8" font-weight="700" fill="#1e40af">적합: 레거시 Lift&amp;Shift · 특수 OS</text>
+
+  <rect x="302" y="140" width="242" height="120" rx="8" fill="#ecfdf5" stroke="#6ee7b7"/>
+  <text x="316" y="162" font-size="12" font-weight="800" fill="#065f46">GKE Autopilot vs Standard</text>
+  <text x="316" y="182" font-size="10.2" fill="#334155">• Autopilot: Google 노드 완전 관리</text>
+  <text x="316" y="199" font-size="10.2" fill="#334155">  Pod 단위 과금 · 보안 기본 강화</text>
+  <text x="316" y="216" font-size="10.2" fill="#334155">• Standard: 노드풀·커널 완전 제어</text>
+  <text x="316" y="238" font-size="9.8" font-weight="700" fill="#047857">적합: MSA · 대규모 GPU/TPU AI</text>
+
+  <rect x="558" y="140" width="242" height="120" rx="8" fill="#f5f3ff" stroke="#c4b5fd"/>
+  <text x="572" y="162" font-size="12" font-weight="800" fill="#5b21b6">Cloud Run (서버리스 컨테이너)</text>
+  <text x="572" y="182" font-size="10.2" fill="#334155">• 도커 컨테이너 → Scale-to-Zero</text>
+  <text x="572" y="199" font-size="10.2" fill="#334155">• HTTP API · 이벤트 · GPU 지원</text>
+  <text x="572" y="216" font-size="10.2" fill="#334155">• 클러스터 관리 0 · 빠른 배포</text>
+  <text x="572" y="238" font-size="9.8" font-weight="700" fill="#6d28d9">적합: 상태비저장 웹/API/AI 봇 1순위</text>
+
+  <rect x="814" y="140" width="240" height="120" rx="8" fill="#fffbeb" stroke="#fcd34d"/>
+  <text x="828" y="162" font-size="12" font-weight="800" fill="#92400e">Cloud Run functions (FaaS)</text>
+  <text x="828" y="182" font-size="10.2" fill="#334155">• 구 Cloud Functions 진화형</text>
+  <text x="828" y="199" font-size="10.2" fill="#334155">• GCS/PubSub 이벤트 트리거 함수</text>
+  <text x="828" y="216" font-size="10.2" fill="#334155">• Eventarc 통합 · 경량 글루 코드</text>
+  <text x="828" y="238" font-size="9.8" font-weight="700" fill="#b45309">적합: 단순 이벤트 기반 자동화</text>
+
+  <rect x="28" y="290" width="1044" height="240" rx="12" fill="#ffffff" stroke="#0d9488" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="28" y="290" width="1044" height="30" rx="12" fill="#0d9488"/>
+  <rect x="28" y="310" width="1044" height="10" fill="#0d9488"/>
+  <text x="44" y="310" font-size="12" font-weight="800" fill="#fff">🗄️ 2. GCP 데이터베이스 &amp; 스토리지 선택 매트릭스 (PCA 최빈출 의사결정)</text>
+
+  <rect x="46" y="334" width="326" height="182" rx="8" fill="#f0fdfa" stroke="#5eead4"/>
+  <text x="62" y="356" font-size="12" font-weight="800" fill="#0f766e">관계형 SQL (RDBMS)</text>
+  <text x="62" y="378" font-size="10.3" fill="#1e293b">• <tspan font-weight="800">Cloud SQL:</tspan> MySQL/PG/SQL Server (리전, &lt;64TB)</text>
+  <text x="62" y="402" font-size="10.3" fill="#1e293b">• <tspan font-weight="800" fill="#0d9488">AlloyDB for PostgreSQL:</tspan> 고성능 HTAP</text>
+  <text x="62" y="418" font-size="10" fill="#475569">  PG 4배 고속 트랜잭션 · 99.99% SLA</text>
+  <text x="62" y="444" font-size="10.3" fill="#1e293b">• <tspan font-weight="800" fill="#dc2626">Cloud Spanner:</tspan> 글로벌 수평 확장 ACID</text>
+  <text x="62" y="460" font-size="10" fill="#475569">  TrueTime 강한 일관성 · **99.999% SLA**</text>
+  <text x="62" y="488" font-size="9.8" font-weight="700" fill="#0f766e">★ 글로벌 ACID + 무제한 확장 = Spanner!</text>
+
+  <rect x="388" y="334" width="326" height="182" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="404" y="356" font-size="12" font-weight="800" fill="#1d4ed8">NoSQL &amp; 시계열 · 텔레메트리</text>
+  <text x="404" y="378" font-size="10.3" fill="#1e293b">• <tspan font-weight="800">Firestore:</tspan> 서버리스 문서 DB (모바일·웹)</text>
+  <text x="404" y="396" font-size="10" fill="#475569">  실시간 오프라인 동기화 · ACID 트랜잭션</text>
+  <text x="404" y="424" font-size="10.3" fill="#1e293b">• <tspan font-weight="800" fill="#2563eb">Cloud Bigtable:</tspan> 와이드컬럼 HBase 호환</text>
+  <text x="404" y="442" font-size="10" fill="#475569">  &lt;10ms 초저지연 · 페타바이트급 쓰기</text>
+  <text x="404" y="460" font-size="10" fill="#475569">  IoT·커넥티드카 텔레메트리·금융 시계열</text>
+  <text x="404" y="488" font-size="9.8" font-weight="700" fill="#1d4ed8">★ 대용량 저지연 시계열/IoT = Bigtable!</text>
+
+  <rect x="730" y="334" width="324" height="182" rx="8" fill="#fffbeb" stroke="#fcd34d"/>
+  <text x="746" y="356" font-size="12" font-weight="800" fill="#92400e">분석(OLAP) &amp; 객체 스토리지</text>
+  <text x="746" y="378" font-size="10.3" fill="#1e293b">• <tspan font-weight="800" fill="#b45309">BigQuery:</tspan> 서버리스 페타바이트 DWH</text>
+  <text x="746" y="396" font-size="10" fill="#475569">  스토리지/컴퓨트 분리 · BigQuery ML 내장</text>
+  <text x="746" y="424" font-size="10.3" fill="#1e293b">• <tspan font-weight="800">Cloud Storage (GCS) 4대 클래스:</tspan></text>
+  <text x="746" y="442" font-size="10" fill="#475569">  Standard(즉시) · Nearline(30일)</text>
+  <text x="746" y="460" font-size="10" fill="#475569">  Coldline(90일) · Archive(365일 최저가)</text>
+  <text x="746" y="488" font-size="9.8" font-weight="700" fill="#92400e">★ 모든 GCS 클래스는 동일 ms 응답 속도!</text>
+
+  <text x="28" y="546" class="foot">study.askpapa.net/gcp-pca · Google Cloud Professional Cloud Architect (PCA) Reference</text>
+</svg>

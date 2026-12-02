@@ -1,0 +1,427 @@
+[
+  {
+    "id": "GCP-D3-001",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 보안(VPC-SC) · SRE 관측성 & FinOps",
+    "sub_topic": "VPC Service Controls Exfiltration",
+    "question_kr": "EHR Healthcare 사례에서 권한이 있는 내부자나 탈취된 자격 증명이 BigQuery의 환자 데이터를 외부 개인 프로젝트의 GCS 버킷으로 무단 복사(`bq extract`)하는 데이터 반출을 API 경계에서 원천 차단하는 서비스는?",
+    "options": [
+      "A. VPC Service Controls (VPC-SC Security Perimeter)",
+      "B. Cloud Armor",
+      "C. Cloud NAT",
+      "D. Cloud Trace"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "VPC Service Controls는 관리형 API에 보안 경계를 쳐서 자격 증명 탈취 시에도 데이터 반출(Exfiltration)을 차단합니다.",
+    "key_concept": "VPC Service Controls Exfiltration"
+  },
+  {
+    "id": "GCP-D3-002",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 보안(VPC-SC) · SRE 관측성 & FinOps",
+    "sub_topic": "Workload Identity Federation",
+    "question_kr": "GitHub Actions CI/CD 파이프라인과 AWS 워크로드가 장기 Service Account JSON 키 파일을 발급·저장하지 않고 안전하게 GCP API를 호출하는 현대 표준 인증 방식은?",
+    "options": [
+      "A. 방화벽 해제",
+      "B. Service Account JSON 키를 GitHub에 커밋",
+      "C. 소유자 계정 비밀번호 공유",
+      "D. Workload Identity Federation (OIDC/SAML 단기 토큰 교환)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Workload Identity Federation은 유출 위험이 큰 장기 JSON 키를 완전히 제거합니다.",
+    "key_concept": "Workload Identity Federation"
+  },
+  {
+    "id": "GCP-D3-003",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 보안(VPC-SC) · SRE 관측성 & FinOps",
+    "sub_topic": "Binary Authorization",
+    "question_kr": "GKE 프로덕션 클러스터에 배포되는 모든 컨테이너 이미지가 사내 CI 빌드 파이프라인의 취약점 스캔과 암호화 서명(Attestation)을 통과한 경우에만 실행되도록 강제하는 공급망 보안 서비스는?",
+    "options": [
+      "A. Cloud NAT",
+      "B. Cloud Profiler",
+      "C. Cloud Armor",
+      "D. Binary Authorization (+ Artifact Analysis)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Binary Authorization은 서명 검증을 통과하지 못한 미인가 컨테이너의 GKE 배포를 원천 차단합니다.",
+    "key_concept": "Binary Authorization"
+  },
+  {
+    "id": "GCP-D3-004",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 보안(VPC-SC) · SRE 관측성 & FinOps",
+    "sub_topic": "Sensitive Data Protection DLP",
+    "question_kr": "환자 진료 기록과 고객 로그를 BigQuery 및 Vertex AI 학습 데이터셋에 적재하기 전, 주민번호·신용카드·전화번호 등 PII를 자동 탐지하고 토큰화·마스킹하는 GCP 서비스는?",
+    "options": [
+      "A. Cloud CDN",
+      "B. Sensitive Data Protection (구 Cloud DLP)",
+      "C. Cloud Router",
+      "D. Cloud Build"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "Sensitive Data Protection은 150+ PII 감지기 기반 자동 분류·마스킹·토큰화를 제공합니다.",
+    "key_concept": "Sensitive Data Protection DLP"
+  },
+  {
+    "id": "GCP-D3-005",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 보안(VPC-SC) · SRE 관측성 & FinOps",
+    "sub_topic": "Model Armor GenAI Security",
+    "question_kr": "Vertex AI 기반 생성형 AI 앱에서 사용자의 프롬프트 인젝션, 탈옥 공격, 유해 콘텐츠 및 민감정보 유출을 인라인으로 탐지·차단하는 Google Cloud 최신 AI 보안 서비스는?",
+    "options": [
+      "A. Model Armor",
+      "B. Cloud Interconnect",
+      "C. Cloud DNS",
+      "D. Cloud Tasks"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "Model Armor는 프롬프트 인젝션·탈옥·유해성·PII를 방어하는 Google Cloud 전용 LLM 보안 레이어입니다.",
+    "key_concept": "Model Armor GenAI Security"
+  },
+  {
+    "id": "GCP-D3-006",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 보안(VPC-SC) · SRE 관측성 & FinOps",
+    "sub_topic": "CMEK vs CSEK",
+    "question_kr": "Cloud KMS에 고객이 관리하는 암호화 키를 저장해 BigQuery·GCS·Spanner 저장 데이터를 암호화하고 로테이션·폐기를 통제하는 방식은?",
+    "options": [
+      "A. CMEK (Customer-Managed Encryption Keys)",
+      "B. Plaintext",
+      "C. Public Key",
+      "D. Google Default Encryption"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "CMEK는 Cloud KMS(또는 Cloud HSM/EKM)를 통해 고객이 암호화 키의 수명주기를 직접 통제합니다.",
+    "key_concept": "CMEK vs CSEK"
+  },
+  {
+    "id": "GCP-D3-007",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 보안(VPC-SC) · SRE 관측성 & FinOps",
+    "sub_topic": "Cloud Audit Logs",
+    "question_kr": "GCP에서 '누가 언제 어떤 리소스 설정이나 IAM 권한을 변경했는가'를 기본 활성화 상태로 400일간 무료 보관하는 감사 로그 유형은?",
+    "options": [
+      "A. Data Access Audit Logs",
+      "B. Admin Activity Audit Logs (관리자 활동 감사 로그)",
+      "C. VPC Flow Logs",
+      "D. Application Debug Logs"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "Admin Activity 감사 로그는 기본 활성화되며 400일 무료 보관됩니다. (Data Access 로그는 대량이라 기본 비활성화)",
+    "key_concept": "Cloud Audit Logs"
+  },
+  {
+    "id": "GCP-D3-008",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 보안(VPC-SC) · SRE 관측성 & FinOps",
+    "sub_topic": "SRE SLO & Error Budget",
+    "question_kr": "Google SRE 운영 원칙에서 월간 가용성 목표(SLO)가 99.9%일 때 허용되는 다운타임 '오류 예산(Error Budget)'이 월 중순에 이미 모두 소진되었습니다. 올바른 엔지니어링 결정은?",
+    "options": [
+      "A. SLO를 90%로 임의 낮추고 배포를 강행한다",
+      "B. 모니터링 알람을 끈다",
+      "C. 로그를 삭제한다",
+      "D. 신규 기능(Feature) 배포를 일시 동결하고 안정성·자동화·장애 근본 원인 해결 작업에 우선 집중한다"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Error Budget은 개발 속도와 안정성 사이의 객관적 거버넌스 장치로, 소진 시 안정성 개선에 집중합니다.",
+    "key_concept": "SRE SLO & Error Budget"
+  },
+  {
+    "id": "GCP-D3-009",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 보안(VPC-SC) · SRE 관측성 & FinOps",
+    "sub_topic": "Cloud Trace & Cloud Profiler",
+    "question_kr": "마이크로서비스 간 분산 요청에서 어느 구간이 느린지 지연시간을 추적하는 도구와, 운영 중인 앱의 CPU/힙 메모리 병목 함수를 저부하로 지속 프로파일링하는 도구의 올바른 짝은?",
+    "options": [
+      "A. 둘 다 Cloud Build",
+      "B. 지연 추적: Cloud Profiler / 메모리: Cloud Trace",
+      "C. 둘 다 Cloud Armor",
+      "D. 분산 지연 추적: Cloud Trace / CPU·메모리 프로파일링: Cloud Profiler"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Cloud Trace는 분산 지연(Span) 분석, Cloud Profiler는 프로덕션 CPU/메모리 핫스팟 분석을 담당합니다.",
+    "key_concept": "Cloud Trace & Cloud Profiler"
+  },
+  {
+    "id": "GCP-D3-010",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 보안(VPC-SC) · SRE 관측성 & FinOps",
+    "sub_topic": "Log Router & Log Analytics",
+    "question_kr": "운영 감사 로그를 7년간 최저 비용으로 아카이빙하고, 최근 90일 로그는 SQL로 고속 보안 분석하려는 Cloud Logging 아키텍처는?",
+    "options": [
+      "A. 모든 로그를 VM 로컬 디스크에 보관한다",
+      "B. Cloud SQL에 텍스트로 넣는다",
+      "C. Log Router Sink로 장기 보관은 Cloud Storage(Archive), SQL 분석은 Log Analytics(BigQuery 연동)로 라우팅한다",
+      "D. 로그를 매일 수동 다운로드한다"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Cloud Logging Log Router는 필터 조건별로 GCS, BigQuery, Pub/Sub에 유연하게 라우팅합니다.",
+    "key_concept": "Log Router & Log Analytics"
+  },
+  {
+    "id": "GCP-D3-011",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 보안(VPC-SC) · SRE 관측성 & FinOps",
+    "sub_topic": "Committed Use Discounts CUD",
+    "question_kr": "24시간 상시 운영되는 GKE Autopilot, Cloud Run, GCE 베이스라인 워크로드의 비용을 1~3년 약정으로 최대 70%까지 절감하는 GCP 할인 모델은?",
+    "options": [
+      "A. Committed Use Discounts (CUDs — Resource-based & Flexible Spend-based)",
+      "B. Free Tier",
+      "C. Network Standard Tier",
+      "D. Spot VMs"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "CUDs는 1/3년 약정으로 최대 70% 할인을 제공하며 Spend-based CUD는 여러 컴퓨트 서비스에 유연하게 적용됩니다.",
+    "key_concept": "Committed Use Discounts CUD"
+  },
+  {
+    "id": "GCP-D3-012",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 보안(VPC-SC) · SRE 관측성 & FinOps",
+    "sub_topic": "Spot VMs 91% Discount",
+    "question_kr": "체크포인트 저장이 구현된 대규모 영상 렌더링·배치 분석·ML 학습 워크로드의 컴퓨트 비용을 최대 91%까지 절감할 수 있는 Compute Engine 옵션은?",
+    "options": [
+      "A. Spot VMs (구 Preemptible VMs — 30초 회수 통지, CUD 중복 불가)",
+      "B. Dedicated Sole-Tenant Nodes",
+      "C. On-Demand VM",
+      "D. Cloud Spanner"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "Spot VMs는 유휴 용량을 최대 91% 할인된 가격에 제공하며 중단 허용 배치 워크로드에 최적입니다.",
+    "key_concept": "Spot VMs 91% Discount"
+  },
+  {
+    "id": "GCP-D3-013",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 보안(VPC-SC) · SRE 관측성 & FinOps",
+    "sub_topic": "Billing Export to BigQuery",
+    "question_kr": "조직 전체 수십 개 프로젝트의 상세 청구 데이터를 팀·서비스 라벨(Labels)별로 정밀 분석하고 Looker Studio FinOps 대시보드를 구축하는 공식 방법은?",
+    "options": [
+      "A. Cloud Trace 조회",
+      "B. Cloud Billing Export to BigQuery 활성화 + 리소스 Labels 표준화",
+      "C. 월말 PDF 영수증 수동 취합",
+      "D. VPC Flow Logs 분석"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "Billing Export to BigQuery가 GCP FinOps 단위 경제성 분석의 핵심 원천입니다.",
+    "key_concept": "Billing Export to BigQuery"
+  },
+  {
+    "id": "GCP-D3-014",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 보안(VPC-SC) · SRE 관측성 & FinOps",
+    "sub_topic": "Active Assist Recommender",
+    "question_kr": "유휴 VM, 과다 프로비저닝된 디스크, 미사용 IAM 권한, CUD 구매 기회를 ML로 자동 분석해 원클릭 개선 권고를 제공하는 GCP 내장 도구는?",
+    "options": [
+      "A. Cloud Armor",
+      "B. Active Assist (Recommender API)",
+      "C. Cloud Build",
+      "D. Cloud DNS"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "Active Assist는 비용·보안·성능 최적화 권고를 자동 탐지해 제공합니다.",
+    "key_concept": "Active Assist Recommender"
+  },
+  {
+    "id": "GCP-D3-015",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 보안(VPC-SC) · SRE 관측성 & FinOps",
+    "sub_topic": "Cloud Deploy Canary",
+    "question_kr": "GKE 및 Cloud Run에 신규 버전을 배포할 때 Dev → Stage → Prod 승인 파이프라인과 카나리(5% → 25% → 100%) 점진 배포 및 자동 롤백을 관리형으로 제공하는 서비스는?",
+    "options": [
+      "A. Cloud Scheduler",
+      "B. Cloud NAT",
+      "C. Cloud Deploy",
+      "D. Cloud Interconnect"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Cloud Deploy는 선언적 CD 파이프라인, 승인 게이트, 카나리 배포와 롤백을 자동화합니다.",
+    "key_concept": "Cloud Deploy Canary"
+  },
+  {
+    "id": "GCP-D3-016",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 보안(VPC-SC) · SRE 관측성 & FinOps",
+    "sub_topic": "Cloud Emulators Local Dev",
+    "question_kr": "개발팀이 클라우드 과금 없이 로컬 노트북 및 CI 테스트에서 Cloud Spanner, Bigtable, Pub/Sub, Firestore를 빠르고 무료로 테스트하기 위해 사용하는 공식 도구는?",
+    "options": [
+      "A. Dedicated Interconnect",
+      "B. Production Spanner Cluster",
+      "C. Cloud Armor",
+      "D. gcloud CLI Cloud Emulators"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Google Cloud SDK는 Spanner, Bigtable, Pub/Sub, Firestore용 로컬 에뮬레이터를 기본 제공합니다.",
+    "key_concept": "Cloud Emulators Local Dev"
+  },
+  {
+    "id": "GCP-D3-017",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 보안(VPC-SC) · SRE 관측성 & FinOps",
+    "sub_topic": "GKE Workload Identity",
+    "question_kr": "GKE 파드가 GCP API(GCS, BigQuery, Vertex AI)를 호출할 때 노드 전체의 과도한 권한이나 JSON 키 파일 없이 파드별 Kubernetes ServiceAccount를 GCP IAM ServiceAccount에 안전하게 바인딩하는 기능은?",
+    "options": [
+      "A. JSON 키를 ConfigMap에 저장",
+      "B. GKE Workload Identity Federation for GKE",
+      "C. 노드 기본 Compute Engine SA 공유",
+      "D. IAM Owner 부여"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "Workload Identity는 파드 단위 최소 권한 IAM을 강제하는 GKE 보안 표준입니다.",
+    "key_concept": "GKE Workload Identity"
+  },
+  {
+    "id": "GCP-D3-018",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 보안(VPC-SC) · SRE 관측성 & FinOps",
+    "sub_topic": "Cloud Key Management EKM",
+    "question_kr": "극도로 엄격한 규제 요건으로 인해 암호화 키가 Google Cloud 내부에조차 저장되어서는 안 되고 외부 서드파티 HSM(Thales 등)에서 키를 보관·제어해야 할 때 사용하는 기능은?",
+    "options": [
+      "A. Cloud Armor",
+      "B. Default Google-managed Key",
+      "C. Cloud CDN",
+      "D. Cloud External Key Manager (Cloud EKM)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Cloud EKM은 외부 키 관리 파트너에 키를 보관한 채 GCP 데이터 암호화를 통제합니다.",
+    "key_concept": "Cloud Key Management EKM"
+  },
+  {
+    "id": "GCP-D3-019",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 보안(VPC-SC) · SRE 관측성 & FinOps",
+    "sub_topic": "Security Command Center SCC",
+    "question_kr": "조직 전체 GCP 프로젝트의 취약점, 잘못된 설정(퍼블릭 버킷 등), 컨테이너 위협, 컴플라이언스(CIS/HIPAA/PCI) 상태를 중앙 집중 탐지·관리하는 CSPM/CNAPP 플랫폼은?",
+    "options": [
+      "A. Security Command Center (SCC)",
+      "B. Cloud Trace",
+      "C. Cloud Scheduler",
+      "D. Looker"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "Security Command Center(SCC)는 GCP의 중앙 보안 태세 관리 및 위협 탐지 플랫폼입니다.",
+    "key_concept": "Security Command Center SCC"
+  },
+  {
+    "id": "GCP-D3-020",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 보안(VPC-SC) · SRE 관측성 & FinOps",
+    "sub_topic": "Shielded VMs & Confidential Computing",
+    "question_kr": "메모리(RAM)에 올라간 사용 중 데이터(Data in Use)까지 하드웨어(AMD SEV / Intel TDX) 기반으로 암호화해 호스트 관리자조차 메모리 내용을 볼 수 없게 보호하는 GCP 기술은?",
+    "options": [
+      "A. Cloud NAT",
+      "B. Cloud CDN",
+      "C. Standard VM",
+      "D. Confidential Computing (Confidential VMs / Confidential GKE)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Confidential Computing은 저장·전송을 넘어 사용 중(In-Use) 메모리 데이터까지 하드웨어 암호화합니다.",
+    "key_concept": "Shielded VMs & Confidential Computing"
+  },
+  {
+    "id": "GCP-D3-021",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 보안(VPC-SC) · SRE 관측성 & FinOps",
+    "sub_topic": "Chaos Engineering & DR Drills",
+    "question_kr": "PCA Section 4(비즈니스·기술 프로세스 최적화)에서 멀티리전 장애 복구 계획(DR/BCP)이 실제 재해 시 작동함을 보장하기 위한 모범 사례는?",
+    "options": [
+      "A. 문서만 작성해두고 한 번도 테스트하지 않는다",
+      "B. 정기적인 카오스 엔지니어링 실험과 Game Day 모의 페일오버 훈련으로 RTO/RPO를 실측 검증하고 런북을 자동화한다",
+      "C. 장애 발생 후 처음으로 런북을 읽는다",
+      "D. 백업 복원 테스트를 생략한다"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "검증되지 않은 DR 계획은 재해 시 실패합니다. 정기 모의 훈련과 자동화가 SRE/PCA 핵심입니다.",
+    "key_concept": "Chaos Engineering & DR Drills"
+  },
+  {
+    "id": "GCP-D3-022",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 보안(VPC-SC) · SRE 관측성 & FinOps",
+    "sub_topic": "Gemini Cloud Assist",
+    "question_kr": "아키텍트와 운영자가 GCP 콘솔에서 자연어로 아키텍처 설계, 장애 근본 원인 분석(RCA), 로그 요약, IAM/비용 최적화 조언을 실시간 지원받는 Google Cloud AI 도구는?",
+    "options": [
+      "A. Cloud Tasks",
+      "B. Cloud NAT",
+      "C. Gemini Cloud Assist",
+      "D. Cloud DNS"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Gemini Cloud Assist는 GCP 설계·구현·운영·장애 대응 전 과정을 지원하는 AI 어시스턴트입니다.",
+    "key_concept": "Gemini Cloud Assist"
+  },
+  {
+    "id": "GCP-D3-023",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 보안(VPC-SC) · SRE 관측성 & FinOps",
+    "sub_topic": "Service Account Impersonation",
+    "question_kr": "개발자가 장기 Service Account JSON 키를 로컬에 다운로드하지 않고, 자신의 Google 계정 권한으로 임시 토큰을 발급받아 특정 Service Account 역할을 일시 대행하는 안전한 기법은?",
+    "options": [
+      "A. JSON 키 파일 이메일 공유",
+      "B. Owner 역할 영구 부여",
+      "C. Service Account Impersonation (`--impersonate-service-account`)",
+      "D. 비밀번호 하드코딩"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Service Account Impersonation은 장기 키 없이 단기 권한 위임과 명확한 감사 추적을 제공합니다.",
+    "key_concept": "Service Account Impersonation"
+  },
+  {
+    "id": "GCP-D3-024",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 보안(VPC-SC) · SRE 관측성 & FinOps",
+    "sub_topic": "Terraform & Infrastructure Manager",
+    "question_kr": "Google Cloud 인프라를 선언적 코드(IaC)로 버전 관리하고, 상태 파일(State)과 드리프트를 Google Cloud 관리형으로 배포 자동화하는 서비스는?",
+    "options": [
+      "A. Cloud Trace",
+      "B. Infrastructure Manager (Terraform 기반 관리형 IaC)",
+      "C. Cloud Profiler",
+      "D. 수동 콘솔 클릭"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "Infrastructure Manager는 Terraform 구성을 Google Cloud 네이티브 관리형으로 안전하게 배포합니다.",
+    "key_concept": "Terraform & Infrastructure Manager"
+  },
+  {
+    "id": "GCP-D3-025",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 보안(VPC-SC) · SRE 관측성 & FinOps",
+    "sub_topic": "CapEx vs OpEx FinOps",
+    "question_kr": "온프레미스 데이터센터(고정 설비 투자 CapEx)에서 Google Cloud(사용량 기반 운영비 OpEx)로 전환할 때 아키텍트가 FinOps 관점에서 최우선으로 설계해야 하는 원칙은?",
+    "options": [
+      "A. 온프레미스 피크 스펙 그대로 24시간 VM을 띄워둔다",
+      "B. 비용 모니터링을 끈다",
+      "C. 유휴 리소스 제거(Scale-to-Zero/오토스케일링) + Right-Sizing 후 예측 가능한 베이스라인에만 CUD 약정을 적용한다",
+      "D. 모든 트래픽에 On-Demand만 고집한다"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "클라우드 OpEx의 핵심은 탄력적 적정 크기화(Right-Sizing)와 베이스라인 CUD 결합입니다.",
+    "key_concept": "CapEx vs OpEx FinOps"
+  }
+]

@@ -1,0 +1,427 @@
+[
+  {
+    "id": "GCP-D2-001",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 컴퓨트 · DB(Spanner/Bigtable) & 스토리지",
+    "sub_topic": "Cloud Spanner 99.999%",
+    "question_kr": "글로벌 이커머스 플랫폼이 미국·유럽·아시아에서 동시에 초당 수만 건의 주문 쓰기를 처리하면서도 강한 외부 일관성(ACID)과 99.999% 가용성 SLA를 요구합니다. 유일한 최적 GCP DB는?",
+    "options": [
+      "A. Cloud Spanner (멀티 리전 구성)",
+      "B. Cloud Bigtable",
+      "C. Cloud SQL MySQL",
+      "D. Firestore"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "Cloud Spanner는 글로벌 수평 확장과 강한 ACID 일관성, 99.999% 가용성 SLA를 동시에 제공하는 독보적 관계형 DB입니다.",
+    "key_concept": "Cloud Spanner 99.999%"
+  },
+  {
+    "id": "GCP-D2-002",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 컴퓨트 · DB(Spanner/Bigtable) & 스토리지",
+    "sub_topic": "AlloyDB for PostgreSQL",
+    "question_kr": "기존 PostgreSQL 앱과 100% 호환되면서 Cloud SQL보다 4배 빠른 트랜잭션과 100배 빠른 실시간 분석(HTAP), 99.99% SLA, 그리고 AI `pgvector` 검색을 원하는 엔터프라이즈에 최적인 DB는?",
+    "options": [
+      "A. Cloud Bigtable",
+      "B. Memorystore Memcached",
+      "C. Cloud Storage Archive",
+      "D. AlloyDB for PostgreSQL"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "AlloyDB는 Google이 스토리지 계층을 재설계한 엔터프라이즈 고성능 HTAP PostgreSQL입니다.",
+    "key_concept": "AlloyDB for PostgreSQL"
+  },
+  {
+    "id": "GCP-D2-003",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 컴퓨트 · DB(Spanner/Bigtable) & 스토리지",
+    "sub_topic": "Cloud Bigtable Telemetry",
+    "question_kr": "공식 사례 연구 'KnightMotives Automotive'처럼 수백만 대의 커넥티드카에서 매초 쏟아지는 페타바이트급 IoT 시계열 센서 데이터를 10ms 미만 지연으로 고속 쓰기/조회해야 합니다. 최적의 DB는?",
+    "options": [
+      "A. Cloud Spanner",
+      "B. Cloud Bigtable (HBase 호환 와이드컬럼 NoSQL)",
+      "C. Firestore",
+      "D. Cloud SQL"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "초저지연·초대용량 시계열·IoT 텔레메트리 쓰기에는 Cloud Bigtable이 정석입니다.",
+    "key_concept": "Cloud Bigtable Telemetry"
+  },
+  {
+    "id": "GCP-D2-004",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 컴퓨트 · DB(Spanner/Bigtable) & 스토리지",
+    "sub_topic": "Firestore Mobile Sync",
+    "question_kr": "모바일 및 웹 협업 앱이 오프라인 상태에서도 로컬 캐시로 동작하다가 온라인 복귀 시 자동 동기화되고 실시간 리스너를 지원하는 서버리스 문서 DB는?",
+    "options": [
+      "A. Firestore (Native Mode)",
+      "B. BigQuery",
+      "C. Cloud SQL",
+      "D. Cloud Bigtable"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "Firestore는 모바일/웹 실시간 동기화와 오프라인 캐싱을 네이티브 지원하는 서버리스 문서 DB입니다.",
+    "key_concept": "Firestore Mobile Sync"
+  },
+  {
+    "id": "GCP-D2-005",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 컴퓨트 · DB(Spanner/Bigtable) & 스토리지",
+    "sub_topic": "GKE Autopilot vs Standard",
+    "question_kr": "쿠버네티스 표준 생태계를 쓰되 노드 프로비저닝·OS 패치·보안 강화 운영 부담을 완전히 제거하고 실행 중인 Pod 리소스만큼만 과금받으려 합니다. 어떤 GKE 모드를 선택합니까?",
+    "options": [
+      "A. GKE Standard",
+      "B. GKE Autopilot",
+      "C. Cloud Run functions",
+      "D. Compute Engine 단독"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "GKE Autopilot은 Google이 노드 인프라와 보안 강화를 완전 관리하고 Pod 단위로 과금합니다.",
+    "key_concept": "GKE Autopilot vs Standard"
+  },
+  {
+    "id": "GCP-D2-006",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 컴퓨트 · DB(Spanner/Bigtable) & 스토리지",
+    "sub_topic": "Cloud Run Scale-to-Zero",
+    "question_kr": "상태 비저장 도커 컨테이너 REST API를 클러스터 관리 없이 빠르게 배포하고, 트래픽이 없는 야간에는 인스턴스를 0으로 축소해 컴퓨트 비용을 $0으로 유지하려 합니다. 최적의 서비스는?",
+    "options": [
+      "A. Cloud Run",
+      "B. GKE Standard 3노드",
+      "C. Cloud Spanner",
+      "D. Compute Engine 상시 VM"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "Cloud Run은 컨테이너를 서버리스로 실행하며 Scale-to-Zero로 유휴 비용을 $0으로 만듭니다.",
+    "key_concept": "Cloud Run Scale-to-Zero"
+  },
+  {
+    "id": "GCP-D2-007",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 컴퓨트 · DB(Spanner/Bigtable) & 스토리지",
+    "sub_topic": "Cloud Run functions",
+    "question_kr": "Cloud Storage 버킷에 이미지가 업로드될 때마다 자동으로 썸네일을 생성하는 단순 이벤트 기반 경량 함수를 최소 코드로 실행하는 2025–2026년 최신 명칭의 GCP FaaS 서비스는?",
+    "options": [
+      "A. Cloud Spanner",
+      "B. Cloud Dataflow",
+      "C. Apigee",
+      "D. Cloud Run functions (구 Cloud Functions)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Cloud Functions는 Cloud Run functions로 통합 진화해 이벤트 드리븐 FaaS를 제공합니다.",
+    "key_concept": "Cloud Run functions"
+  },
+  {
+    "id": "GCP-D2-008",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 컴퓨트 · DB(Spanner/Bigtable) & 스토리지",
+    "sub_topic": "GCE Live Migration",
+    "question_kr": "Compute Engine VM이 실행 중인 물리 호스트 서버에 하드웨어 유지보수나 보안 패치가 필요할 때, 기본 설정으로 VM 재부팅·다운타임 없이 다른 물리 호스트로 이동시키는 GCP 고유 강점은?",
+    "options": [
+      "A. Cold Reboot",
+      "B. Snapshot Restore",
+      "C. Transparent Live Migration (무중단 실시간 마이그레이션)",
+      "D. Spot VM 선점"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "GCE는 호스트 유지보수 시 기본적으로 무중단 Live Migration을 수행해 가용성을 유지합니다.",
+    "key_concept": "GCE Live Migration"
+  },
+  {
+    "id": "GCP-D2-009",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 컴퓨트 · DB(Spanner/Bigtable) & 스토리지",
+    "sub_topic": "Cloud Storage Archive Latency",
+    "question_kr": "법적 규제에 따라 7년간 보관해야 하는 감사 데이터를 Cloud Storage Archive 클래스에 저장했습니다. 긴급 감사 요청이 왔을 때 데이터를 내려받는 데 걸리는 지연시간은?",
+    "options": [
+      "A. 12~48시간 비동기 복원 대기 필수",
+      "B. Standard 클래스와 동일한 밀리초(ms) 단위로 즉시 조회 가능 (단, 조회 GB당 요금과 365일 미만 조기 삭제 수수료 존재)",
+      "C. 조회 불가",
+      "D. 7일 대기"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "AWS S3 Glacier와 달리 GCP Nearline/Coldline/Archive는 모두 밀리초 즉시 조회가 가능합니다.",
+    "key_concept": "Cloud Storage Archive Latency"
+  },
+  {
+    "id": "GCP-D2-010",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 컴퓨트 · DB(Spanner/Bigtable) & 스토리지",
+    "sub_topic": "GCS Autoclass",
+    "question_kr": "접근 패턴을 예측하기 어려운 수백만 개 객체의 스토리지 비용을 수동 Lifecycle 규칙 없이 자동으로 Standard ↔ Nearline ↔ Coldline ↔ Archive로 전환하는 기능은?",
+    "options": [
+      "A. Cloud NAT",
+      "B. BigQuery Partitioning",
+      "C. Cloud Storage Autoclass",
+      "D. Cloud CDN"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "GCS Autoclass는 객체별 접근 빈도에 따라 자동으로 최적 스토리지 클래스로 이동시킵니다.",
+    "key_concept": "GCS Autoclass"
+  },
+  {
+    "id": "GCP-D2-011",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 컴퓨트 · DB(Spanner/Bigtable) & 스토리지",
+    "sub_topic": "Bigtable Row Key Hotspot",
+    "question_kr": "Cloud Bigtable에 IoT 로그를 저장할 때 Row Key를 단순 '순차 타임스탬프(`20261202160000`)'로 설계했더니 단일 노드에 쓰기가 몰려 지연이 폭증했습니다. 올바른 Row Key 설계 원칙은?",
+    "options": [
+      "A. 디바이스 ID나 역순 타임스탬프·해시 접두사(Salting)를 앞에 두어 모든 노드에 쓰기를 균등 분산한다",
+      "B. 모든 키를 1로 통일한다",
+      "C. 타임스탬프만 사용한다",
+      "D. BigQuery로 바꾼다"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "단조 증가하는 타임스탬프나 순차 ID를 Row Key 선두에 두면 핫스팟이 발생하므로 고카디널리티 접두사를 앞에 배치해야 합니다.",
+    "key_concept": "Bigtable Row Key Hotspot"
+  },
+  {
+    "id": "GCP-D2-012",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 컴퓨트 · DB(Spanner/Bigtable) & 스토리지",
+    "sub_topic": "Cloud SQL HA Regional",
+    "question_kr": "Cloud SQL PostgreSQL을 단일 존 장애에 대비해 자동 페일오버(RPO=0) 고가용성으로 구성하는 표준 설정은?",
+    "options": [
+      "A. GCS 복사",
+      "B. 단일 존 Read Replica만 생성",
+      "C. 일일 백업만 설정",
+      "D. Regional High Availability (동일 리전 타 존에 동기 복제 Standby 인스턴스 구성)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Cloud SQL HA는 같은 리전의 다른 존에 동기 복제 Standby를 두고 자동 페일오버합니다.",
+    "key_concept": "Cloud SQL HA Regional"
+  },
+  {
+    "id": "GCP-D2-013",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 컴퓨트 · DB(Spanner/Bigtable) & 스토리지",
+    "sub_topic": "BigQuery Partitioning & Clustering",
+    "question_kr": "BigQuery에서 100TB 이벤트 테이블을 매일 날짜와 `customer_id` 조건으로 쿼리할 때 스캔 바이트와 쿼리 비용을 95% 절감하는 스키마 최적화 조합은?",
+    "options": [
+      "A. 날짜 컬럼 Partitioning + `customer_id` Clustering",
+      "B. JSON 문자열 단일 컬럼 저장",
+      "C. SELECT * 사용",
+      "D. 단일 거대 비분할 테이블 유지"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "BigQuery는 Partitioning과 Clustering으로 필요한 데이터 블록만 스캔해 속도와 비용을 극대화합니다.",
+    "key_concept": "BigQuery Partitioning & Clustering"
+  },
+  {
+    "id": "GCP-D2-014",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 컴퓨트 · DB(Spanner/Bigtable) & 스토리지",
+    "sub_topic": "Memorystore Redis/Valkey",
+    "question_kr": "GKE 마이크로서비스의 사용자 세션과 실시간 리더보드를 서브 밀리초 인메모리 캐시로 가속하려는 완전 관리형 GCP 서비스는?",
+    "options": [
+      "A. Cloud Logging",
+      "B. BigQuery",
+      "C. Memorystore for Valkey / Redis",
+      "D. Cloud Storage Archive"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Memorystore는 완전 관리형 Valkey/Redis/Memcached 인메모리 캐시 서비스입니다.",
+    "key_concept": "Memorystore Redis/Valkey"
+  },
+  {
+    "id": "GCP-D2-015",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 컴퓨트 · DB(Spanner/Bigtable) & 스토리지",
+    "sub_topic": "Filestore Shared NFS",
+    "question_kr": "GKE 파드 여러 개가 동시에 읽기/쓰기(ReadWriteMany)해야 하는 공유 POSIX NFS 파일 시스템이 필요할 때 선택하는 GCP 서비스는?",
+    "options": [
+      "A. Bigtable",
+      "B. Cloud Storage",
+      "C. Filestore",
+      "D. Persistent Disk (RWO)"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Filestore는 완전 관리형 고성능 NFS 공유 파일 시스템(AWS EFS 대응)입니다.",
+    "key_concept": "Filestore Shared NFS"
+  },
+  {
+    "id": "GCP-D2-016",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 컴퓨트 · DB(Spanner/Bigtable) & 스토리지",
+    "sub_topic": "Local SSD vs Persistent Disk",
+    "question_kr": "초고속 임시 스크래치 캐시가 필요해 극한의 IOPS가 중요하지만 VM 중지 시 데이터가 사라져도 무방한 경우 선택하는 블록 스토리지는?",
+    "options": [
+      "A. Cloud Storage Nearline",
+      "B. Standard Persistent Disk",
+      "C. Local SSD (호스트 물리 직결 NVMe, 임시 저장)",
+      "D. Filestore"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Local SSD는 최고 IOPS/저지연을 제공하지만 임시 스토리지이므로 영구 데이터는 Persistent Disk/Hyperdisk에 저장합니다.",
+    "key_concept": "Local SSD vs Persistent Disk"
+  },
+  {
+    "id": "GCP-D2-017",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 컴퓨트 · DB(Spanner/Bigtable) & 스토리지",
+    "sub_topic": "Managed Instance Group MIG",
+    "question_kr": "Compute Engine VM을 여러 존에 자동 분산 배치하고, 비정상 앱을 자동 복구(Autohealing)하며 CPU/부하에 따라 자동 확장하는 리소스는?",
+    "options": [
+      "A. 단일 VM",
+      "B. Regional Managed Instance Group (Regional MIG)",
+      "C. Unmanaged Instance Group",
+      "D. Cloud DNS"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "Regional MIG는 다중 존 분산, 자동 복구(Health Check), 오토스케일링, 무중단 롤링 업데이트를 제공합니다.",
+    "key_concept": "Managed Instance Group MIG"
+  },
+  {
+    "id": "GCP-D2-018",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 컴퓨트 · DB(Spanner/Bigtable) & 스토리지",
+    "sub_topic": "Dataproc vs Dataflow",
+    "question_kr": "기존 온프레미스의 Apache Hadoop / Spark 잡을 코드 수정 최소화로 빠르게 Lift & Shift 이관할 때와, 서버리스로 신규 스트림+배치 통합 파이프라인을 구축할 때의 올바른 선택은?",
+    "options": [
+      "A. 기존 Hadoop 이관: Dataflow / 신규: Dataproc",
+      "B. 기존 Hadoop/Spark 이관: Cloud Dataproc / 신규 스트림+배치 통합: Cloud Dataflow (Apache Beam)",
+      "C. 둘 다 Bigtable",
+      "D. 둘 다 Cloud Run"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "Dataproc은 관리형 Hadoop/Spark(Lift & Shift), Dataflow는 서버리스 Apache Beam 통합 엔진입니다.",
+    "key_concept": "Dataproc vs Dataflow"
+  },
+  {
+    "id": "GCP-D2-019",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 컴퓨트 · DB(Spanner/Bigtable) & 스토리지",
+    "sub_topic": "BigQuery Storage & Compute",
+    "question_kr": "BigQuery가 전통적 온프레미스 DW나 프로비저닝 클러스터와 달리 별도 샤딩이나 노드 증설 없이 페타바이트 쿼리를 초 단위로 처리하는 구조적 핵심은?",
+    "options": [
+      "A. 스토리지(Colossus)와 서버리스 컴퓨트(Dremel)가 완전히 분리되어 독립 확장된다",
+      "B. NoSQL 키-값만 지원한다",
+      "C. 단일 대형 VM 메모리에 전체 저장한다",
+      "D. 수동으로 매주 리샤딩한다"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "BigQuery는 스토리지와 컴퓨트가 완전 분리된 서버리스 컬럼형 아키텍처입니다.",
+    "key_concept": "BigQuery Storage & Compute"
+  },
+  {
+    "id": "GCP-D2-020",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 컴퓨트 · DB(Spanner/Bigtable) & 스토리지",
+    "sub_topic": "Cloud Spanner Schema Anti-Pattern",
+    "question_kr": "Cloud Spanner에서 테이블 기본 키(Primary Key)로 자동 증가 정수(`1, 2, 3...`)나 타임스탬프를 선두에 쓰면 안 되는 이유는?",
+    "options": [
+      "A. ACID가 깨지기 때문이다",
+      "B. 조인이 불가능하기 때문이다",
+      "C. 정수 타입을 지원하지 않기 때문이다",
+      "D. 마지막 스플릿(Split) 서버에만 모든 쓰기가 집중되는 핫스팟이 발생하므로 UUIDv4 또는 비트 반전 시퀀스를 사용해야 한다"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Spanner는 기본 키 범위로 데이터를 분산하므로 순차 키는 핫스팟을 유발합니다.",
+    "key_concept": "Cloud Spanner Schema Anti-Pattern"
+  },
+  {
+    "id": "GCP-D2-021",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 컴퓨트 · DB(Spanner/Bigtable) & 스토리지",
+    "sub_topic": "GKE Gateway API",
+    "question_kr": "GKE에서 기존 Ingress의 한계를 넘어 다중 팀 라우팅, 가중치 카나리 트래픽 분할, 멀티 클러스터 글로벌 로드 밸런싱을 표준 선언적으로 관리하는 최신 API는?",
+    "options": [
+      "A. GKE Gateway API",
+      "B. Classic Network LB",
+      "C. Static Route",
+      "D. Cloud NAT"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "GKE Gateway API는 차세대 쿠버네티스 L7 라우팅 표준이자 멀티 클러스터 글로벌 로드 밸런싱을 네이티브 지원합니다.",
+    "key_concept": "GKE Gateway API"
+  },
+  {
+    "id": "GCP-D2-022",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 컴퓨트 · DB(Spanner/Bigtable) & 스토리지",
+    "sub_topic": "Cloud Run GPU Inference",
+    "question_kr": "간헐적으로 호출되는 경량 오픈소스 LLM(Gemma 등) 추론 컨테이너를 GKE 클러스터 상시 유지 없이 GPU를 붙여 초 단위로 콜드스타트·Scale-to-Zero 실행하려는 서비스는?",
+    "options": [
+      "A. Cloud DNS",
+      "B. BigQuery",
+      "C. Cloud Run with GPUs",
+      "D. Cloud SQL"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Cloud Run은 서버리스 컨테이너에 NVIDIA GPU를 부착해 유휴 시 0으로 축소하는 비용 효율적 추론을 지원합니다.",
+    "key_concept": "Cloud Run GPU Inference"
+  },
+  {
+    "id": "GCP-D2-023",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 컴퓨트 · DB(Spanner/Bigtable) & 스토리지",
+    "sub_topic": "GCS Bucket Retention & Object Hold",
+    "question_kr": "금융 규제상 Cloud Storage에 저장된 거래 감사 기록을 7년간 누구도 삭제·수정하지 못하도록 WORM 불변성을 잠그는 기능은?",
+    "options": [
+      "A. Object Versioning만 사용",
+      "B. Bucket Lock (Retention Policy 영구 잠금)",
+      "C. Cloud CDN",
+      "D. GCS Autoclass"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "Retention Policy를 설정한 뒤 Bucket Lock으로 영구 잠그면 보존 기간 동안 삭제/단축이 원천 불가합니다.",
+    "key_concept": "GCS Bucket Retention & Object Hold"
+  },
+  {
+    "id": "GCP-D2-024",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 컴퓨트 · DB(Spanner/Bigtable) & 스토리지",
+    "sub_topic": "Database Migration Service DMS",
+    "question_kr": "온프레미스 또는 AWS RDS의 PostgreSQL/MySQL을 다운타임 최소화로 Cloud SQL이나 AlloyDB로 안전하게 이전하는 Google Cloud 네이티브 서비스는?",
+    "options": [
+      "A. Database Migration Service (DMS)",
+      "B. Cloud Build",
+      "C. Cloud Armor",
+      "D. Cloud Scheduler"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "GCP DMS는 지속적 복제(CDC)로 다운타임을 최소화하며 Cloud SQL과 AlloyDB로의 마이그레이션을 자동화합니다.",
+    "key_concept": "Database Migration Service DMS"
+  },
+  {
+    "id": "GCP-D2-025",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 컴퓨트 · DB(Spanner/Bigtable) & 스토리지",
+    "sub_topic": "Cloud Tasks vs Pub/Sub",
+    "question_kr": "수신자가 누구인지 모르는 다수 마이크로서비스에 1:N 이벤트를 비동기 브로드캐스트할 때와, 특정 HTTP 엔드포인트에 정확한 실행 시각·속도 제한(Rate Limit)을 걸어 작업을 위임할 때의 올바른 선택은?",
+    "options": [
+      "A. 둘 다 Cloud Scheduler",
+      "B. 1:N 이벤트 브로드캐스트: Pub/Sub / 특정 대상 예약·속도 제어 작업: Cloud Tasks",
+      "C. 1:N: Cloud Tasks / 특정 대상: Pub/Sub",
+      "D. 둘 다 Bigtable"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "Pub/Sub은 발행-구독 비동기 이벤트 버스, Cloud Tasks는 명시적 대상·속도 제어 작업 큐입니다.",
+    "key_concept": "Cloud Tasks vs Pub/Sub"
+  }
+]
