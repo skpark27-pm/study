@@ -1,0 +1,1652 @@
+[
+  {
+    "id": "AIGP-DOMAIN1-Q001",
+    "domain": "Domain 1",
+    "domain_name": "AI 거버넌스 기초 & 조직 설계 (Foundations of AI Governance)",
+    "sub_topic": "shift_left_governance",
+    "question_en": "As an AI PM at a global retail bank, your team repeatedly faces 8-week launch delays because legal and security teams only review AI models one week before production release. What is the best structural fix?",
+    "question_kr": "글로벌 리테일 은행의 AI PM으로서, 법무·보안팀이 출시 1주일 전에만 모델을 심사해 매번 8주씩 출시가 지연되고 있습니다. 가장 근본적인 구조적 해결책은?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Embed legal, privacy, and security guardrails from the PRD envisioning and data design phase (Shift-Left Governance)",
+        "text_kr": "PRD 기획 및 데이터 설계 초기 단계부터 법무·프라이버시·보안 가드레일을 내재화한다 (Shift-Left Governance)"
+      },
+      {
+        "key": "B",
+        "text_en": "Bypass legal review for internal pilots and audit only after 100,000 users onboard",
+        "text_kr": "파일럿은 법무 심사를 생략하고 사용자 10만 명 돌파 후 사후 감사한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Freeze all AI development until a 100% deterministic model is invented",
+        "text_kr": "100% 결정론적 AI 모델이 발명될 때까지 모든 AI 개발을 중단한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Outsource all accountability to the cloud vendor via standard Terms of Service",
+        "text_kr": "표준 약관을 통해 모든 법적 책임을 클라우드 벤더에 외주화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Shift-Left Governance / Governance-by-Design] Shift-Left Governance(거버넌스 좌측 이동)는 배포 직전 사후 감사의 병목과 전면 재작업을 막기 위해 기획(Envision) 단계부터 거버넌스 요건을 제품 설계와 파이프라인에 통합하는 핵심 원칙입니다.",
+    "key_concept": "Shift-Left Governance / Governance-by-Design"
+  },
+  {
+    "id": "AIGP-DOMAIN1-Q002",
+    "domain": "Domain 1",
+    "domain_name": "AI 거버넌스 기초 & 조직 설계 (Foundations of AI Governance)",
+    "sub_topic": "shift_left_governance",
+    "question_en": "As an AI PM at a multi-hospital healthcare network, your team repeatedly faces 8-week launch delays because legal and security teams only review AI models one week before production release. What is the best structural fix?",
+    "question_kr": "대형 의료 병원 네트워크의 AI PM으로서, 법무·보안팀이 출시 1주일 전에만 모델을 심사해 매번 8주씩 출시가 지연되고 있습니다. 가장 근본적인 구조적 해결책은?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Embed legal, privacy, and security guardrails from the PRD envisioning and data design phase (Shift-Left Governance)",
+        "text_kr": "PRD 기획 및 데이터 설계 초기 단계부터 법무·프라이버시·보안 가드레일을 내재화한다 (Shift-Left Governance)"
+      },
+      {
+        "key": "B",
+        "text_en": "Bypass legal review for internal pilots and audit only after 100,000 users onboard",
+        "text_kr": "파일럿은 법무 심사를 생략하고 사용자 10만 명 돌파 후 사후 감사한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Freeze all AI development until a 100% deterministic model is invented",
+        "text_kr": "100% 결정론적 AI 모델이 발명될 때까지 모든 AI 개발을 중단한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Outsource all accountability to the cloud vendor via standard Terms of Service",
+        "text_kr": "표준 약관을 통해 모든 법적 책임을 클라우드 벤더에 외주화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Shift-Left Governance / Governance-by-Design] Shift-Left Governance(거버넌스 좌측 이동)는 배포 직전 사후 감사의 병목과 전면 재작업을 막기 위해 기획(Envision) 단계부터 거버넌스 요건을 제품 설계와 파이프라인에 통합하는 핵심 원칙입니다.",
+    "key_concept": "Shift-Left Governance / Governance-by-Design"
+  },
+  {
+    "id": "AIGP-DOMAIN1-Q003",
+    "domain": "Domain 1",
+    "domain_name": "AI 거버넌스 기초 & 조직 설계 (Foundations of AI Governance)",
+    "sub_topic": "shift_left_governance",
+    "question_en": "As an AI PM at an enterprise B2B SaaS platform, your team repeatedly faces 8-week launch delays because legal and security teams only review AI models one week before production release. What is the best structural fix?",
+    "question_kr": "엔터프라이즈 B2B SaaS 플랫폼의 AI PM으로서, 법무·보안팀이 출시 1주일 전에만 모델을 심사해 매번 8주씩 출시가 지연되고 있습니다. 가장 근본적인 구조적 해결책은?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Embed legal, privacy, and security guardrails from the PRD envisioning and data design phase (Shift-Left Governance)",
+        "text_kr": "PRD 기획 및 데이터 설계 초기 단계부터 법무·프라이버시·보안 가드레일을 내재화한다 (Shift-Left Governance)"
+      },
+      {
+        "key": "B",
+        "text_en": "Bypass legal review for internal pilots and audit only after 100,000 users onboard",
+        "text_kr": "파일럿은 법무 심사를 생략하고 사용자 10만 명 돌파 후 사후 감사한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Freeze all AI development until a 100% deterministic model is invented",
+        "text_kr": "100% 결정론적 AI 모델이 발명될 때까지 모든 AI 개발을 중단한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Outsource all accountability to the cloud vendor via standard Terms of Service",
+        "text_kr": "표준 약관을 통해 모든 법적 책임을 클라우드 벤더에 외주화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Shift-Left Governance / Governance-by-Design] Shift-Left Governance(거버넌스 좌측 이동)는 배포 직전 사후 감사의 병목과 전면 재작업을 막기 위해 기획(Envision) 단계부터 거버넌스 요건을 제품 설계와 파이프라인에 통합하는 핵심 원칙입니다.",
+    "key_concept": "Shift-Left Governance / Governance-by-Design"
+  },
+  {
+    "id": "AIGP-DOMAIN1-Q004",
+    "domain": "Domain 1",
+    "domain_name": "AI 거버넌스 기초 & 조직 설계 (Foundations of AI Governance)",
+    "sub_topic": "shift_left_governance",
+    "question_en": "As an AI PM at a multinational e-commerce marketplace, your team repeatedly faces 8-week launch delays because legal and security teams only review AI models one week before production release. What is the best structural fix?",
+    "question_kr": "다국적 이커머스 마켓플레이스의 AI PM으로서, 법무·보안팀이 출시 1주일 전에만 모델을 심사해 매번 8주씩 출시가 지연되고 있습니다. 가장 근본적인 구조적 해결책은?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Embed legal, privacy, and security guardrails from the PRD envisioning and data design phase (Shift-Left Governance)",
+        "text_kr": "PRD 기획 및 데이터 설계 초기 단계부터 법무·프라이버시·보안 가드레일을 내재화한다 (Shift-Left Governance)"
+      },
+      {
+        "key": "B",
+        "text_en": "Bypass legal review for internal pilots and audit only after 100,000 users onboard",
+        "text_kr": "파일럿은 법무 심사를 생략하고 사용자 10만 명 돌파 후 사후 감사한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Freeze all AI development until a 100% deterministic model is invented",
+        "text_kr": "100% 결정론적 AI 모델이 발명될 때까지 모든 AI 개발을 중단한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Outsource all accountability to the cloud vendor via standard Terms of Service",
+        "text_kr": "표준 약관을 통해 모든 법적 책임을 클라우드 벤더에 외주화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Shift-Left Governance / Governance-by-Design] Shift-Left Governance(거버넌스 좌측 이동)는 배포 직전 사후 감사의 병목과 전면 재작업을 막기 위해 기획(Envision) 단계부터 거버넌스 요건을 제품 설계와 파이프라인에 통합하는 핵심 원칙입니다.",
+    "key_concept": "Shift-Left Governance / Governance-by-Design"
+  },
+  {
+    "id": "AIGP-DOMAIN1-Q005",
+    "domain": "Domain 1",
+    "domain_name": "AI 거버넌스 기초 & 조직 설계 (Foundations of AI Governance)",
+    "sub_topic": "shift_left_governance",
+    "question_en": "As an AI PM at an autonomous mobility & logistics operator, your team repeatedly faces 8-week launch delays because legal and security teams only review AI models one week before production release. What is the best structural fix?",
+    "question_kr": "자율 모빌리티·물류 기업의 AI PM으로서, 법무·보안팀이 출시 1주일 전에만 모델을 심사해 매번 8주씩 출시가 지연되고 있습니다. 가장 근본적인 구조적 해결책은?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Embed legal, privacy, and security guardrails from the PRD envisioning and data design phase (Shift-Left Governance)",
+        "text_kr": "PRD 기획 및 데이터 설계 초기 단계부터 법무·프라이버시·보안 가드레일을 내재화한다 (Shift-Left Governance)"
+      },
+      {
+        "key": "B",
+        "text_en": "Bypass legal review for internal pilots and audit only after 100,000 users onboard",
+        "text_kr": "파일럿은 법무 심사를 생략하고 사용자 10만 명 돌파 후 사후 감사한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Freeze all AI development until a 100% deterministic model is invented",
+        "text_kr": "100% 결정론적 AI 모델이 발명될 때까지 모든 AI 개발을 중단한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Outsource all accountability to the cloud vendor via standard Terms of Service",
+        "text_kr": "표준 약관을 통해 모든 법적 책임을 클라우드 벤더에 외주화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Shift-Left Governance / Governance-by-Design] Shift-Left Governance(거버넌스 좌측 이동)는 배포 직전 사후 감사의 병목과 전면 재작업을 막기 위해 기획(Envision) 단계부터 거버넌스 요건을 제품 설계와 파이프라인에 통합하는 핵심 원칙입니다.",
+    "key_concept": "Shift-Left Governance / Governance-by-Design"
+  },
+  {
+    "id": "AIGP-DOMAIN1-Q006",
+    "domain": "Domain 1",
+    "domain_name": "AI 거버넌스 기초 & 조직 설계 (Foundations of AI Governance)",
+    "sub_topic": "risk_tiered_triage",
+    "question_en": "At a global retail bank, requiring a 6-week executive ethics committee review for both an internal meeting-notes summarizer and a customer credit-scoring model has stalled innovation. How should governance be redesigned?",
+    "question_kr": "글로벌 리테일 은행에서 사내 회의록 요약 봇과 고객 신용평가 모델 모두에 동일한 6주 임원 위원회 심사를 적용해 혁신이 마비되었습니다. 올바른 재설계 방향은?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Adopt Risk-Tiered Triage: Fast-Track low-risk internal tools with automated guardrails while focusing Deep Committee Review on high-risk systems",
+        "text_kr": "위험 등급별 차등 심사(Risk-Tiered Triage)를 도입해 저위험 내부 도구는 자동 가드레일 기반 Fast-Track으로 승인하고, 고위험 시스템에 심층 심사를 집중한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Eliminate all ethics reviews so every AI feature ships within 24 hours",
+        "text_kr": "모든 윤리 심사를 폐지하여 모든 AI 기능을 24시간 내 출시한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Apply the strictest 6-week review to every AI prompt written by employees",
+        "text_kr": "직원이 작성하는 모든 AI 프롬프트에 6주 심사를 일괄 적용한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Delegate high-risk credit-scoring sign-off solely to junior ML engineers",
+        "text_kr": "고위험 신용평가 최종 승인을 주니어 ML 엔지니어에게 단독 위임한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Risk-Tiered Governance Triage (Fast-Track vs Deep Review)] 위험 등급별 차등 심사(Risk-Tiered Triage)는 혁신 속도와 리스크 통제를 동시에 달성하는 AI CoE의 표준 운영 패턴입니다.",
+    "key_concept": "Risk-Tiered Governance Triage (Fast-Track vs Deep Review)"
+  },
+  {
+    "id": "AIGP-DOMAIN1-Q007",
+    "domain": "Domain 1",
+    "domain_name": "AI 거버넌스 기초 & 조직 설계 (Foundations of AI Governance)",
+    "sub_topic": "risk_tiered_triage",
+    "question_en": "At a multi-hospital healthcare network, requiring a 6-week executive ethics committee review for both an internal meeting-notes summarizer and a customer credit-scoring model has stalled innovation. How should governance be redesigned?",
+    "question_kr": "대형 의료 병원 네트워크에서 사내 회의록 요약 봇과 고객 신용평가 모델 모두에 동일한 6주 임원 위원회 심사를 적용해 혁신이 마비되었습니다. 올바른 재설계 방향은?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Adopt Risk-Tiered Triage: Fast-Track low-risk internal tools with automated guardrails while focusing Deep Committee Review on high-risk systems",
+        "text_kr": "위험 등급별 차등 심사(Risk-Tiered Triage)를 도입해 저위험 내부 도구는 자동 가드레일 기반 Fast-Track으로 승인하고, 고위험 시스템에 심층 심사를 집중한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Eliminate all ethics reviews so every AI feature ships within 24 hours",
+        "text_kr": "모든 윤리 심사를 폐지하여 모든 AI 기능을 24시간 내 출시한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Apply the strictest 6-week review to every AI prompt written by employees",
+        "text_kr": "직원이 작성하는 모든 AI 프롬프트에 6주 심사를 일괄 적용한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Delegate high-risk credit-scoring sign-off solely to junior ML engineers",
+        "text_kr": "고위험 신용평가 최종 승인을 주니어 ML 엔지니어에게 단독 위임한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Risk-Tiered Governance Triage (Fast-Track vs Deep Review)] 위험 등급별 차등 심사(Risk-Tiered Triage)는 혁신 속도와 리스크 통제를 동시에 달성하는 AI CoE의 표준 운영 패턴입니다.",
+    "key_concept": "Risk-Tiered Governance Triage (Fast-Track vs Deep Review)"
+  },
+  {
+    "id": "AIGP-DOMAIN1-Q008",
+    "domain": "Domain 1",
+    "domain_name": "AI 거버넌스 기초 & 조직 설계 (Foundations of AI Governance)",
+    "sub_topic": "risk_tiered_triage",
+    "question_en": "At an enterprise B2B SaaS platform, requiring a 6-week executive ethics committee review for both an internal meeting-notes summarizer and a customer credit-scoring model has stalled innovation. How should governance be redesigned?",
+    "question_kr": "엔터프라이즈 B2B SaaS 플랫폼에서 사내 회의록 요약 봇과 고객 신용평가 모델 모두에 동일한 6주 임원 위원회 심사를 적용해 혁신이 마비되었습니다. 올바른 재설계 방향은?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Adopt Risk-Tiered Triage: Fast-Track low-risk internal tools with automated guardrails while focusing Deep Committee Review on high-risk systems",
+        "text_kr": "위험 등급별 차등 심사(Risk-Tiered Triage)를 도입해 저위험 내부 도구는 자동 가드레일 기반 Fast-Track으로 승인하고, 고위험 시스템에 심층 심사를 집중한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Eliminate all ethics reviews so every AI feature ships within 24 hours",
+        "text_kr": "모든 윤리 심사를 폐지하여 모든 AI 기능을 24시간 내 출시한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Apply the strictest 6-week review to every AI prompt written by employees",
+        "text_kr": "직원이 작성하는 모든 AI 프롬프트에 6주 심사를 일괄 적용한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Delegate high-risk credit-scoring sign-off solely to junior ML engineers",
+        "text_kr": "고위험 신용평가 최종 승인을 주니어 ML 엔지니어에게 단독 위임한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Risk-Tiered Governance Triage (Fast-Track vs Deep Review)] 위험 등급별 차등 심사(Risk-Tiered Triage)는 혁신 속도와 리스크 통제를 동시에 달성하는 AI CoE의 표준 운영 패턴입니다.",
+    "key_concept": "Risk-Tiered Governance Triage (Fast-Track vs Deep Review)"
+  },
+  {
+    "id": "AIGP-DOMAIN1-Q009",
+    "domain": "Domain 1",
+    "domain_name": "AI 거버넌스 기초 & 조직 설계 (Foundations of AI Governance)",
+    "sub_topic": "risk_tiered_triage",
+    "question_en": "At a multinational e-commerce marketplace, requiring a 6-week executive ethics committee review for both an internal meeting-notes summarizer and a customer credit-scoring model has stalled innovation. How should governance be redesigned?",
+    "question_kr": "다국적 이커머스 마켓플레이스에서 사내 회의록 요약 봇과 고객 신용평가 모델 모두에 동일한 6주 임원 위원회 심사를 적용해 혁신이 마비되었습니다. 올바른 재설계 방향은?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Adopt Risk-Tiered Triage: Fast-Track low-risk internal tools with automated guardrails while focusing Deep Committee Review on high-risk systems",
+        "text_kr": "위험 등급별 차등 심사(Risk-Tiered Triage)를 도입해 저위험 내부 도구는 자동 가드레일 기반 Fast-Track으로 승인하고, 고위험 시스템에 심층 심사를 집중한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Eliminate all ethics reviews so every AI feature ships within 24 hours",
+        "text_kr": "모든 윤리 심사를 폐지하여 모든 AI 기능을 24시간 내 출시한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Apply the strictest 6-week review to every AI prompt written by employees",
+        "text_kr": "직원이 작성하는 모든 AI 프롬프트에 6주 심사를 일괄 적용한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Delegate high-risk credit-scoring sign-off solely to junior ML engineers",
+        "text_kr": "고위험 신용평가 최종 승인을 주니어 ML 엔지니어에게 단독 위임한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Risk-Tiered Governance Triage (Fast-Track vs Deep Review)] 위험 등급별 차등 심사(Risk-Tiered Triage)는 혁신 속도와 리스크 통제를 동시에 달성하는 AI CoE의 표준 운영 패턴입니다.",
+    "key_concept": "Risk-Tiered Governance Triage (Fast-Track vs Deep Review)"
+  },
+  {
+    "id": "AIGP-DOMAIN1-Q010",
+    "domain": "Domain 1",
+    "domain_name": "AI 거버넌스 기초 & 조직 설계 (Foundations of AI Governance)",
+    "sub_topic": "risk_tiered_triage",
+    "question_en": "At an autonomous mobility & logistics operator, requiring a 6-week executive ethics committee review for both an internal meeting-notes summarizer and a customer credit-scoring model has stalled innovation. How should governance be redesigned?",
+    "question_kr": "자율 모빌리티·물류 기업에서 사내 회의록 요약 봇과 고객 신용평가 모델 모두에 동일한 6주 임원 위원회 심사를 적용해 혁신이 마비되었습니다. 올바른 재설계 방향은?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Adopt Risk-Tiered Triage: Fast-Track low-risk internal tools with automated guardrails while focusing Deep Committee Review on high-risk systems",
+        "text_kr": "위험 등급별 차등 심사(Risk-Tiered Triage)를 도입해 저위험 내부 도구는 자동 가드레일 기반 Fast-Track으로 승인하고, 고위험 시스템에 심층 심사를 집중한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Eliminate all ethics reviews so every AI feature ships within 24 hours",
+        "text_kr": "모든 윤리 심사를 폐지하여 모든 AI 기능을 24시간 내 출시한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Apply the strictest 6-week review to every AI prompt written by employees",
+        "text_kr": "직원이 작성하는 모든 AI 프롬프트에 6주 심사를 일괄 적용한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Delegate high-risk credit-scoring sign-off solely to junior ML engineers",
+        "text_kr": "고위험 신용평가 최종 승인을 주니어 ML 엔지니어에게 단독 위임한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Risk-Tiered Governance Triage (Fast-Track vs Deep Review)] 위험 등급별 차등 심사(Risk-Tiered Triage)는 혁신 속도와 리스크 통제를 동시에 달성하는 AI CoE의 표준 운영 패턴입니다.",
+    "key_concept": "Risk-Tiered Governance Triage (Fast-Track vs Deep Review)"
+  },
+  {
+    "id": "AIGP-DOMAIN1-Q011",
+    "domain": "Domain 1",
+    "domain_name": "AI 거버넌스 기초 & 조직 설계 (Foundations of AI Governance)",
+    "sub_topic": "three_lines_of_defense",
+    "question_en": "In the Three Lines of Defense governance model at a global retail bank, who owns day-to-day AI risk implementation versus independent assurance reporting to the Board?",
+    "question_kr": "글로벌 리테일 은행의 3중 방어선(Three Lines of Defense) 모델에서 일상적 AI 리스크 통제 구현 책임자와 이사회 직보 독립 감사 주체는 각각 누구입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "1st Line (AI PM & Engineering) implements and owns risk controls; 3rd Line (Internal/External Audit) provides independent assurance to the Board",
+        "text_kr": "1차 방어선(AI PM·엔지니어링)이 리스크 통제를 구현·소유하고, 3차 방어선(내부/외부 감사)이 이사회에 독립적 보증을 보고한다"
+      },
+      {
+        "key": "B",
+        "text_en": "3rd Line builds the ML pipelines while 1st Line conducts external ISO audits",
+        "text_kr": "3차 방어선이 ML 파이프라인을 구축하고 1차 방어선이 외부 ISO 감사를 수행한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Legal (2nd Line) writes all production Python code to eliminate risk",
+        "text_kr": "법무팀(2차 방어선)이 리스크 제거를 위해 모든 프로덕션 파이썬 코드를 직접 작성한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Cloud vendors act as both 1st and 3rd Lines of Defense",
+        "text_kr": "클라우드 벤더가 1차와 3차 방어선을 모두 겸임한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Three Lines of Defense (3LoD)] 3중 방어선에서 1차(현업/제품)는 리스크 소유 및 구현, 2차(법무/보안/AI CoE)는 정책 수립 및 심사, 3차(감사)는 독립적 검증 및 이사회 보고를 담당합니다.",
+    "key_concept": "Three Lines of Defense (3LoD)"
+  },
+  {
+    "id": "AIGP-DOMAIN1-Q012",
+    "domain": "Domain 1",
+    "domain_name": "AI 거버넌스 기초 & 조직 설계 (Foundations of AI Governance)",
+    "sub_topic": "three_lines_of_defense",
+    "question_en": "In the Three Lines of Defense governance model at a multi-hospital healthcare network, who owns day-to-day AI risk implementation versus independent assurance reporting to the Board?",
+    "question_kr": "대형 의료 병원 네트워크의 3중 방어선(Three Lines of Defense) 모델에서 일상적 AI 리스크 통제 구현 책임자와 이사회 직보 독립 감사 주체는 각각 누구입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "1st Line (AI PM & Engineering) implements and owns risk controls; 3rd Line (Internal/External Audit) provides independent assurance to the Board",
+        "text_kr": "1차 방어선(AI PM·엔지니어링)이 리스크 통제를 구현·소유하고, 3차 방어선(내부/외부 감사)이 이사회에 독립적 보증을 보고한다"
+      },
+      {
+        "key": "B",
+        "text_en": "3rd Line builds the ML pipelines while 1st Line conducts external ISO audits",
+        "text_kr": "3차 방어선이 ML 파이프라인을 구축하고 1차 방어선이 외부 ISO 감사를 수행한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Legal (2nd Line) writes all production Python code to eliminate risk",
+        "text_kr": "법무팀(2차 방어선)이 리스크 제거를 위해 모든 프로덕션 파이썬 코드를 직접 작성한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Cloud vendors act as both 1st and 3rd Lines of Defense",
+        "text_kr": "클라우드 벤더가 1차와 3차 방어선을 모두 겸임한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Three Lines of Defense (3LoD)] 3중 방어선에서 1차(현업/제품)는 리스크 소유 및 구현, 2차(법무/보안/AI CoE)는 정책 수립 및 심사, 3차(감사)는 독립적 검증 및 이사회 보고를 담당합니다.",
+    "key_concept": "Three Lines of Defense (3LoD)"
+  },
+  {
+    "id": "AIGP-DOMAIN1-Q013",
+    "domain": "Domain 1",
+    "domain_name": "AI 거버넌스 기초 & 조직 설계 (Foundations of AI Governance)",
+    "sub_topic": "three_lines_of_defense",
+    "question_en": "In the Three Lines of Defense governance model at an enterprise B2B SaaS platform, who owns day-to-day AI risk implementation versus independent assurance reporting to the Board?",
+    "question_kr": "엔터프라이즈 B2B SaaS 플랫폼의 3중 방어선(Three Lines of Defense) 모델에서 일상적 AI 리스크 통제 구현 책임자와 이사회 직보 독립 감사 주체는 각각 누구입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "1st Line (AI PM & Engineering) implements and owns risk controls; 3rd Line (Internal/External Audit) provides independent assurance to the Board",
+        "text_kr": "1차 방어선(AI PM·엔지니어링)이 리스크 통제를 구현·소유하고, 3차 방어선(내부/외부 감사)이 이사회에 독립적 보증을 보고한다"
+      },
+      {
+        "key": "B",
+        "text_en": "3rd Line builds the ML pipelines while 1st Line conducts external ISO audits",
+        "text_kr": "3차 방어선이 ML 파이프라인을 구축하고 1차 방어선이 외부 ISO 감사를 수행한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Legal (2nd Line) writes all production Python code to eliminate risk",
+        "text_kr": "법무팀(2차 방어선)이 리스크 제거를 위해 모든 프로덕션 파이썬 코드를 직접 작성한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Cloud vendors act as both 1st and 3rd Lines of Defense",
+        "text_kr": "클라우드 벤더가 1차와 3차 방어선을 모두 겸임한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Three Lines of Defense (3LoD)] 3중 방어선에서 1차(현업/제품)는 리스크 소유 및 구현, 2차(법무/보안/AI CoE)는 정책 수립 및 심사, 3차(감사)는 독립적 검증 및 이사회 보고를 담당합니다.",
+    "key_concept": "Three Lines of Defense (3LoD)"
+  },
+  {
+    "id": "AIGP-DOMAIN1-Q014",
+    "domain": "Domain 1",
+    "domain_name": "AI 거버넌스 기초 & 조직 설계 (Foundations of AI Governance)",
+    "sub_topic": "three_lines_of_defense",
+    "question_en": "In the Three Lines of Defense governance model at a multinational e-commerce marketplace, who owns day-to-day AI risk implementation versus independent assurance reporting to the Board?",
+    "question_kr": "다국적 이커머스 마켓플레이스의 3중 방어선(Three Lines of Defense) 모델에서 일상적 AI 리스크 통제 구현 책임자와 이사회 직보 독립 감사 주체는 각각 누구입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "1st Line (AI PM & Engineering) implements and owns risk controls; 3rd Line (Internal/External Audit) provides independent assurance to the Board",
+        "text_kr": "1차 방어선(AI PM·엔지니어링)이 리스크 통제를 구현·소유하고, 3차 방어선(내부/외부 감사)이 이사회에 독립적 보증을 보고한다"
+      },
+      {
+        "key": "B",
+        "text_en": "3rd Line builds the ML pipelines while 1st Line conducts external ISO audits",
+        "text_kr": "3차 방어선이 ML 파이프라인을 구축하고 1차 방어선이 외부 ISO 감사를 수행한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Legal (2nd Line) writes all production Python code to eliminate risk",
+        "text_kr": "법무팀(2차 방어선)이 리스크 제거를 위해 모든 프로덕션 파이썬 코드를 직접 작성한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Cloud vendors act as both 1st and 3rd Lines of Defense",
+        "text_kr": "클라우드 벤더가 1차와 3차 방어선을 모두 겸임한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Three Lines of Defense (3LoD)] 3중 방어선에서 1차(현업/제품)는 리스크 소유 및 구현, 2차(법무/보안/AI CoE)는 정책 수립 및 심사, 3차(감사)는 독립적 검증 및 이사회 보고를 담당합니다.",
+    "key_concept": "Three Lines of Defense (3LoD)"
+  },
+  {
+    "id": "AIGP-DOMAIN1-Q015",
+    "domain": "Domain 1",
+    "domain_name": "AI 거버넌스 기초 & 조직 설계 (Foundations of AI Governance)",
+    "sub_topic": "three_lines_of_defense",
+    "question_en": "In the Three Lines of Defense governance model at an autonomous mobility & logistics operator, who owns day-to-day AI risk implementation versus independent assurance reporting to the Board?",
+    "question_kr": "자율 모빌리티·물류 기업의 3중 방어선(Three Lines of Defense) 모델에서 일상적 AI 리스크 통제 구현 책임자와 이사회 직보 독립 감사 주체는 각각 누구입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "1st Line (AI PM & Engineering) implements and owns risk controls; 3rd Line (Internal/External Audit) provides independent assurance to the Board",
+        "text_kr": "1차 방어선(AI PM·엔지니어링)이 리스크 통제를 구현·소유하고, 3차 방어선(내부/외부 감사)이 이사회에 독립적 보증을 보고한다"
+      },
+      {
+        "key": "B",
+        "text_en": "3rd Line builds the ML pipelines while 1st Line conducts external ISO audits",
+        "text_kr": "3차 방어선이 ML 파이프라인을 구축하고 1차 방어선이 외부 ISO 감사를 수행한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Legal (2nd Line) writes all production Python code to eliminate risk",
+        "text_kr": "법무팀(2차 방어선)이 리스크 제거를 위해 모든 프로덕션 파이썬 코드를 직접 작성한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Cloud vendors act as both 1st and 3rd Lines of Defense",
+        "text_kr": "클라우드 벤더가 1차와 3차 방어선을 모두 겸임한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Three Lines of Defense (3LoD)] 3중 방어선에서 1차(현업/제품)는 리스크 소유 및 구현, 2차(법무/보안/AI CoE)는 정책 수립 및 심사, 3차(감사)는 독립적 검증 및 이사회 보고를 담당합니다.",
+    "key_concept": "Three Lines of Defense (3LoD)"
+  },
+  {
+    "id": "AIGP-DOMAIN1-Q016",
+    "domain": "Domain 1",
+    "domain_name": "AI 거버넌스 기초 & 조직 설계 (Foundations of AI Governance)",
+    "sub_topic": "non_outsourceable_accountability",
+    "question_en": "a global retail bank integrates a third-party foundation model API into its customer decision workflow, which causes discriminatory denials. Who holds ultimate legal and ethical accountability toward affected customers?",
+    "question_kr": "글로벌 리테일 은행가 서드파티 파운데이션 모델 API를 고객 의사결정 워크플로우에 연동했는데 차별적 거절이 발생했습니다. 피해 고객에 대한 최종 법적·윤리적 책임은 누구에게 있습니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "The deploying organization's executive leadership retains ultimate accountability and cannot outsource it to the model vendor",
+        "text_kr": "도입·운영 기업(Deployer)의 경영진이 최종 책임을 지며 이를 외부 모델 벤더에게 외주화할 수 없다"
+      },
+      {
+        "key": "B",
+        "text_en": "Only the open-source researchers who originally published the paper",
+        "text_kr": "논문을 최초 발표한 오픈소스 연구자들만 책임을 진다"
+      },
+      {
+        "key": "C",
+        "text_en": "Accountability automatically transfers 100% to the cloud provider once API fees are paid",
+        "text_kr": "API 요금을 지불하면 책임이 클라우드 벤더로 100% 자동 이전된다"
+      },
+      {
+        "key": "D",
+        "text_en": "No party is accountable because AI outputs are probabilistic",
+        "text_kr": "AI 출력은 확률적이므로 어느 주체도 책임을 지지 않는다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Non-Outsourceable Ultimate Accountability] Shared Responsibility(책임 공유)가 존재하더라도 자사 고객에 대한 최종 법적·윤리적 책임(Ultimate Accountability)은 절대 외주화할 수 없습니다.",
+    "key_concept": "Non-Outsourceable Ultimate Accountability"
+  },
+  {
+    "id": "AIGP-DOMAIN1-Q017",
+    "domain": "Domain 1",
+    "domain_name": "AI 거버넌스 기초 & 조직 설계 (Foundations of AI Governance)",
+    "sub_topic": "non_outsourceable_accountability",
+    "question_en": "a multi-hospital healthcare network integrates a third-party foundation model API into its customer decision workflow, which causes discriminatory denials. Who holds ultimate legal and ethical accountability toward affected customers?",
+    "question_kr": "대형 의료 병원 네트워크가 서드파티 파운데이션 모델 API를 고객 의사결정 워크플로우에 연동했는데 차별적 거절이 발생했습니다. 피해 고객에 대한 최종 법적·윤리적 책임은 누구에게 있습니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "The deploying organization's executive leadership retains ultimate accountability and cannot outsource it to the model vendor",
+        "text_kr": "도입·운영 기업(Deployer)의 경영진이 최종 책임을 지며 이를 외부 모델 벤더에게 외주화할 수 없다"
+      },
+      {
+        "key": "B",
+        "text_en": "Only the open-source researchers who originally published the paper",
+        "text_kr": "논문을 최초 발표한 오픈소스 연구자들만 책임을 진다"
+      },
+      {
+        "key": "C",
+        "text_en": "Accountability automatically transfers 100% to the cloud provider once API fees are paid",
+        "text_kr": "API 요금을 지불하면 책임이 클라우드 벤더로 100% 자동 이전된다"
+      },
+      {
+        "key": "D",
+        "text_en": "No party is accountable because AI outputs are probabilistic",
+        "text_kr": "AI 출력은 확률적이므로 어느 주체도 책임을 지지 않는다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Non-Outsourceable Ultimate Accountability] Shared Responsibility(책임 공유)가 존재하더라도 자사 고객에 대한 최종 법적·윤리적 책임(Ultimate Accountability)은 절대 외주화할 수 없습니다.",
+    "key_concept": "Non-Outsourceable Ultimate Accountability"
+  },
+  {
+    "id": "AIGP-DOMAIN1-Q018",
+    "domain": "Domain 1",
+    "domain_name": "AI 거버넌스 기초 & 조직 설계 (Foundations of AI Governance)",
+    "sub_topic": "non_outsourceable_accountability",
+    "question_en": "an enterprise B2B SaaS platform integrates a third-party foundation model API into its customer decision workflow, which causes discriminatory denials. Who holds ultimate legal and ethical accountability toward affected customers?",
+    "question_kr": "엔터프라이즈 B2B SaaS 플랫폼가 서드파티 파운데이션 모델 API를 고객 의사결정 워크플로우에 연동했는데 차별적 거절이 발생했습니다. 피해 고객에 대한 최종 법적·윤리적 책임은 누구에게 있습니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "The deploying organization's executive leadership retains ultimate accountability and cannot outsource it to the model vendor",
+        "text_kr": "도입·운영 기업(Deployer)의 경영진이 최종 책임을 지며 이를 외부 모델 벤더에게 외주화할 수 없다"
+      },
+      {
+        "key": "B",
+        "text_en": "Only the open-source researchers who originally published the paper",
+        "text_kr": "논문을 최초 발표한 오픈소스 연구자들만 책임을 진다"
+      },
+      {
+        "key": "C",
+        "text_en": "Accountability automatically transfers 100% to the cloud provider once API fees are paid",
+        "text_kr": "API 요금을 지불하면 책임이 클라우드 벤더로 100% 자동 이전된다"
+      },
+      {
+        "key": "D",
+        "text_en": "No party is accountable because AI outputs are probabilistic",
+        "text_kr": "AI 출력은 확률적이므로 어느 주체도 책임을 지지 않는다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Non-Outsourceable Ultimate Accountability] Shared Responsibility(책임 공유)가 존재하더라도 자사 고객에 대한 최종 법적·윤리적 책임(Ultimate Accountability)은 절대 외주화할 수 없습니다.",
+    "key_concept": "Non-Outsourceable Ultimate Accountability"
+  },
+  {
+    "id": "AIGP-DOMAIN1-Q019",
+    "domain": "Domain 1",
+    "domain_name": "AI 거버넌스 기초 & 조직 설계 (Foundations of AI Governance)",
+    "sub_topic": "non_outsourceable_accountability",
+    "question_en": "a multinational e-commerce marketplace integrates a third-party foundation model API into its customer decision workflow, which causes discriminatory denials. Who holds ultimate legal and ethical accountability toward affected customers?",
+    "question_kr": "다국적 이커머스 마켓플레이스가 서드파티 파운데이션 모델 API를 고객 의사결정 워크플로우에 연동했는데 차별적 거절이 발생했습니다. 피해 고객에 대한 최종 법적·윤리적 책임은 누구에게 있습니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "The deploying organization's executive leadership retains ultimate accountability and cannot outsource it to the model vendor",
+        "text_kr": "도입·운영 기업(Deployer)의 경영진이 최종 책임을 지며 이를 외부 모델 벤더에게 외주화할 수 없다"
+      },
+      {
+        "key": "B",
+        "text_en": "Only the open-source researchers who originally published the paper",
+        "text_kr": "논문을 최초 발표한 오픈소스 연구자들만 책임을 진다"
+      },
+      {
+        "key": "C",
+        "text_en": "Accountability automatically transfers 100% to the cloud provider once API fees are paid",
+        "text_kr": "API 요금을 지불하면 책임이 클라우드 벤더로 100% 자동 이전된다"
+      },
+      {
+        "key": "D",
+        "text_en": "No party is accountable because AI outputs are probabilistic",
+        "text_kr": "AI 출력은 확률적이므로 어느 주체도 책임을 지지 않는다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Non-Outsourceable Ultimate Accountability] Shared Responsibility(책임 공유)가 존재하더라도 자사 고객에 대한 최종 법적·윤리적 책임(Ultimate Accountability)은 절대 외주화할 수 없습니다.",
+    "key_concept": "Non-Outsourceable Ultimate Accountability"
+  },
+  {
+    "id": "AIGP-DOMAIN1-Q020",
+    "domain": "Domain 1",
+    "domain_name": "AI 거버넌스 기초 & 조직 설계 (Foundations of AI Governance)",
+    "sub_topic": "non_outsourceable_accountability",
+    "question_en": "an autonomous mobility & logistics operator integrates a third-party foundation model API into its customer decision workflow, which causes discriminatory denials. Who holds ultimate legal and ethical accountability toward affected customers?",
+    "question_kr": "자율 모빌리티·물류 기업가 서드파티 파운데이션 모델 API를 고객 의사결정 워크플로우에 연동했는데 차별적 거절이 발생했습니다. 피해 고객에 대한 최종 법적·윤리적 책임은 누구에게 있습니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "The deploying organization's executive leadership retains ultimate accountability and cannot outsource it to the model vendor",
+        "text_kr": "도입·운영 기업(Deployer)의 경영진이 최종 책임을 지며 이를 외부 모델 벤더에게 외주화할 수 없다"
+      },
+      {
+        "key": "B",
+        "text_en": "Only the open-source researchers who originally published the paper",
+        "text_kr": "논문을 최초 발표한 오픈소스 연구자들만 책임을 진다"
+      },
+      {
+        "key": "C",
+        "text_en": "Accountability automatically transfers 100% to the cloud provider once API fees are paid",
+        "text_kr": "API 요금을 지불하면 책임이 클라우드 벤더로 100% 자동 이전된다"
+      },
+      {
+        "key": "D",
+        "text_en": "No party is accountable because AI outputs are probabilistic",
+        "text_kr": "AI 출력은 확률적이므로 어느 주체도 책임을 지지 않는다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Non-Outsourceable Ultimate Accountability] Shared Responsibility(책임 공유)가 존재하더라도 자사 고객에 대한 최종 법적·윤리적 책임(Ultimate Accountability)은 절대 외주화할 수 없습니다.",
+    "key_concept": "Non-Outsourceable Ultimate Accountability"
+  },
+  {
+    "id": "AIGP-DOMAIN1-Q021",
+    "domain": "Domain 1",
+    "domain_name": "AI 거버넌스 기초 & 조직 설계 (Foundations of AI Governance)",
+    "sub_topic": "shadow_ai_amnesty_funnel",
+    "question_en": "Security logs at a global retail bank reveal 40% of employees are pasting proprietary spreadsheets into free consumer AI chatbots ('Shadow AI'). What is the most effective governance response?",
+    "question_kr": "글로벌 리테일 은행 보안 로그에서 직원 40%가 사내 기밀 스프레드시트를 외부 무료 AI 챗봇에 입력하는 'Shadow AI'가 발견되었습니다. 가장 효과적인 거버넌스 대응은?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Provide an enterprise Safe-Harbor AI sandbox with ZDR/PII guardrails and an Amnesty Funnel to migrate useful workflows without punitive backlash",
+        "text_kr": "ZDR·PII 가드레일이 적용된 공식 사내 AI 샌드박스를 제공하고, 처벌 없는 신고 통로(Amnesty Funnel)로 유용한 업무 워크플로우를 안전하게 이관한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Fire all employees who visited AI websites without offering any approved alternative",
+        "text_kr": "공식 대안 제공 없이 AI 웹사이트에 접속한 모든 직원을 징계 해고한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Ignore the issue because free consumer chatbots improve productivity",
+        "text_kr": "무료 챗봇이 생산성을 높이므로 기밀 유출 문제를 무시한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Ban all internet access across the entire company permanently",
+        "text_kr": "전사 인터넷 접속을 영구적으로 전면 차단한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Shadow AI & Amnesty Funnel / Safe-Harbor Sandbox] Shadow AI를 처벌·차단으로만 누르면 개인 기기로 음지화됩니다. 안전한 사내 샌드박스 제공과 사면 통로(Amnesty Funnel)를 통한 양성화가 정석입니다.",
+    "key_concept": "Shadow AI & Amnesty Funnel / Safe-Harbor Sandbox"
+  },
+  {
+    "id": "AIGP-DOMAIN1-Q022",
+    "domain": "Domain 1",
+    "domain_name": "AI 거버넌스 기초 & 조직 설계 (Foundations of AI Governance)",
+    "sub_topic": "shadow_ai_amnesty_funnel",
+    "question_en": "Security logs at a multi-hospital healthcare network reveal 40% of employees are pasting proprietary spreadsheets into free consumer AI chatbots ('Shadow AI'). What is the most effective governance response?",
+    "question_kr": "대형 의료 병원 네트워크 보안 로그에서 직원 40%가 사내 기밀 스프레드시트를 외부 무료 AI 챗봇에 입력하는 'Shadow AI'가 발견되었습니다. 가장 효과적인 거버넌스 대응은?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Provide an enterprise Safe-Harbor AI sandbox with ZDR/PII guardrails and an Amnesty Funnel to migrate useful workflows without punitive backlash",
+        "text_kr": "ZDR·PII 가드레일이 적용된 공식 사내 AI 샌드박스를 제공하고, 처벌 없는 신고 통로(Amnesty Funnel)로 유용한 업무 워크플로우를 안전하게 이관한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Fire all employees who visited AI websites without offering any approved alternative",
+        "text_kr": "공식 대안 제공 없이 AI 웹사이트에 접속한 모든 직원을 징계 해고한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Ignore the issue because free consumer chatbots improve productivity",
+        "text_kr": "무료 챗봇이 생산성을 높이므로 기밀 유출 문제를 무시한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Ban all internet access across the entire company permanently",
+        "text_kr": "전사 인터넷 접속을 영구적으로 전면 차단한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Shadow AI & Amnesty Funnel / Safe-Harbor Sandbox] Shadow AI를 처벌·차단으로만 누르면 개인 기기로 음지화됩니다. 안전한 사내 샌드박스 제공과 사면 통로(Amnesty Funnel)를 통한 양성화가 정석입니다.",
+    "key_concept": "Shadow AI & Amnesty Funnel / Safe-Harbor Sandbox"
+  },
+  {
+    "id": "AIGP-DOMAIN1-Q023",
+    "domain": "Domain 1",
+    "domain_name": "AI 거버넌스 기초 & 조직 설계 (Foundations of AI Governance)",
+    "sub_topic": "shadow_ai_amnesty_funnel",
+    "question_en": "Security logs at an enterprise B2B SaaS platform reveal 40% of employees are pasting proprietary spreadsheets into free consumer AI chatbots ('Shadow AI'). What is the most effective governance response?",
+    "question_kr": "엔터프라이즈 B2B SaaS 플랫폼 보안 로그에서 직원 40%가 사내 기밀 스프레드시트를 외부 무료 AI 챗봇에 입력하는 'Shadow AI'가 발견되었습니다. 가장 효과적인 거버넌스 대응은?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Provide an enterprise Safe-Harbor AI sandbox with ZDR/PII guardrails and an Amnesty Funnel to migrate useful workflows without punitive backlash",
+        "text_kr": "ZDR·PII 가드레일이 적용된 공식 사내 AI 샌드박스를 제공하고, 처벌 없는 신고 통로(Amnesty Funnel)로 유용한 업무 워크플로우를 안전하게 이관한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Fire all employees who visited AI websites without offering any approved alternative",
+        "text_kr": "공식 대안 제공 없이 AI 웹사이트에 접속한 모든 직원을 징계 해고한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Ignore the issue because free consumer chatbots improve productivity",
+        "text_kr": "무료 챗봇이 생산성을 높이므로 기밀 유출 문제를 무시한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Ban all internet access across the entire company permanently",
+        "text_kr": "전사 인터넷 접속을 영구적으로 전면 차단한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Shadow AI & Amnesty Funnel / Safe-Harbor Sandbox] Shadow AI를 처벌·차단으로만 누르면 개인 기기로 음지화됩니다. 안전한 사내 샌드박스 제공과 사면 통로(Amnesty Funnel)를 통한 양성화가 정석입니다.",
+    "key_concept": "Shadow AI & Amnesty Funnel / Safe-Harbor Sandbox"
+  },
+  {
+    "id": "AIGP-DOMAIN1-Q024",
+    "domain": "Domain 1",
+    "domain_name": "AI 거버넌스 기초 & 조직 설계 (Foundations of AI Governance)",
+    "sub_topic": "shadow_ai_amnesty_funnel",
+    "question_en": "Security logs at a multinational e-commerce marketplace reveal 40% of employees are pasting proprietary spreadsheets into free consumer AI chatbots ('Shadow AI'). What is the most effective governance response?",
+    "question_kr": "다국적 이커머스 마켓플레이스 보안 로그에서 직원 40%가 사내 기밀 스프레드시트를 외부 무료 AI 챗봇에 입력하는 'Shadow AI'가 발견되었습니다. 가장 효과적인 거버넌스 대응은?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Provide an enterprise Safe-Harbor AI sandbox with ZDR/PII guardrails and an Amnesty Funnel to migrate useful workflows without punitive backlash",
+        "text_kr": "ZDR·PII 가드레일이 적용된 공식 사내 AI 샌드박스를 제공하고, 처벌 없는 신고 통로(Amnesty Funnel)로 유용한 업무 워크플로우를 안전하게 이관한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Fire all employees who visited AI websites without offering any approved alternative",
+        "text_kr": "공식 대안 제공 없이 AI 웹사이트에 접속한 모든 직원을 징계 해고한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Ignore the issue because free consumer chatbots improve productivity",
+        "text_kr": "무료 챗봇이 생산성을 높이므로 기밀 유출 문제를 무시한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Ban all internet access across the entire company permanently",
+        "text_kr": "전사 인터넷 접속을 영구적으로 전면 차단한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Shadow AI & Amnesty Funnel / Safe-Harbor Sandbox] Shadow AI를 처벌·차단으로만 누르면 개인 기기로 음지화됩니다. 안전한 사내 샌드박스 제공과 사면 통로(Amnesty Funnel)를 통한 양성화가 정석입니다.",
+    "key_concept": "Shadow AI & Amnesty Funnel / Safe-Harbor Sandbox"
+  },
+  {
+    "id": "AIGP-DOMAIN1-Q025",
+    "domain": "Domain 1",
+    "domain_name": "AI 거버넌스 기초 & 조직 설계 (Foundations of AI Governance)",
+    "sub_topic": "shadow_ai_amnesty_funnel",
+    "question_en": "Security logs at an autonomous mobility & logistics operator reveal 40% of employees are pasting proprietary spreadsheets into free consumer AI chatbots ('Shadow AI'). What is the most effective governance response?",
+    "question_kr": "자율 모빌리티·물류 기업 보안 로그에서 직원 40%가 사내 기밀 스프레드시트를 외부 무료 AI 챗봇에 입력하는 'Shadow AI'가 발견되었습니다. 가장 효과적인 거버넌스 대응은?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Provide an enterprise Safe-Harbor AI sandbox with ZDR/PII guardrails and an Amnesty Funnel to migrate useful workflows without punitive backlash",
+        "text_kr": "ZDR·PII 가드레일이 적용된 공식 사내 AI 샌드박스를 제공하고, 처벌 없는 신고 통로(Amnesty Funnel)로 유용한 업무 워크플로우를 안전하게 이관한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Fire all employees who visited AI websites without offering any approved alternative",
+        "text_kr": "공식 대안 제공 없이 AI 웹사이트에 접속한 모든 직원을 징계 해고한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Ignore the issue because free consumer chatbots improve productivity",
+        "text_kr": "무료 챗봇이 생산성을 높이므로 기밀 유출 문제를 무시한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Ban all internet access across the entire company permanently",
+        "text_kr": "전사 인터넷 접속을 영구적으로 전면 차단한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Shadow AI & Amnesty Funnel / Safe-Harbor Sandbox] Shadow AI를 처벌·차단으로만 누르면 개인 기기로 음지화됩니다. 안전한 사내 샌드박스 제공과 사면 통로(Amnesty Funnel)를 통한 양성화가 정석입니다.",
+    "key_concept": "Shadow AI & Amnesty Funnel / Safe-Harbor Sandbox"
+  },
+  {
+    "id": "AIGP-DOMAIN1-Q026",
+    "domain": "Domain 1",
+    "domain_name": "AI 거버넌스 기초 & 조직 설계 (Foundations of AI Governance)",
+    "sub_topic": "ai_system_inventory",
+    "question_en": "Before preparing for EU AI Act and ISO 42001 compliance at a global retail bank, what foundational artifact must the AI Governance Lead establish first?",
+    "question_kr": "글로벌 리테일 은행에서 EU AI Act 및 ISO 42001 준수를 준비할 때, AI 거버넌스 리드가 가장 먼저 구축해야 할 기초 자산은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "A centralized AI System Inventory (Registry) cataloging all in-house, third-party, and embedded SaaS AI systems with owners and risk tiers",
+        "text_kr": "자체 개발·서드파티·SaaS 내장 AI 전체의 오너, 데이터 출처, 위험 등급을 기록한 중앙 AI 시스템 인벤토리(대장)"
+      },
+      {
+        "key": "B",
+        "text_en": "A public press release claiming zero AI risk before auditing systems",
+        "text_kr": "시스템 감사 전 AI 리스크가 0%라고 선언하는 보도자료"
+      },
+      {
+        "key": "C",
+        "text_en": "Deleting all historical logs to reduce audit surface area",
+        "text_kr": "감사 범위를 줄이기 위해 모든 과거 로그 일괄 삭제"
+      },
+      {
+        "key": "D",
+        "text_en": "Replacing every deterministic SQL query with an LLM agent",
+        "text_kr": "모든 결정론적 SQL 쿼리를 LLM 에이전트로 교체"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [AI System Inventory / Registry] 무엇이 운영 중인지 파악하지 못하면 규제 매핑과 사고 대응이 불가능하므로 전사 AI 인벤토리 구축이 1단계입니다.",
+    "key_concept": "AI System Inventory / Registry"
+  },
+  {
+    "id": "AIGP-DOMAIN1-Q027",
+    "domain": "Domain 1",
+    "domain_name": "AI 거버넌스 기초 & 조직 설계 (Foundations of AI Governance)",
+    "sub_topic": "ai_system_inventory",
+    "question_en": "Before preparing for EU AI Act and ISO 42001 compliance at a multi-hospital healthcare network, what foundational artifact must the AI Governance Lead establish first?",
+    "question_kr": "대형 의료 병원 네트워크에서 EU AI Act 및 ISO 42001 준수를 준비할 때, AI 거버넌스 리드가 가장 먼저 구축해야 할 기초 자산은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "A centralized AI System Inventory (Registry) cataloging all in-house, third-party, and embedded SaaS AI systems with owners and risk tiers",
+        "text_kr": "자체 개발·서드파티·SaaS 내장 AI 전체의 오너, 데이터 출처, 위험 등급을 기록한 중앙 AI 시스템 인벤토리(대장)"
+      },
+      {
+        "key": "B",
+        "text_en": "A public press release claiming zero AI risk before auditing systems",
+        "text_kr": "시스템 감사 전 AI 리스크가 0%라고 선언하는 보도자료"
+      },
+      {
+        "key": "C",
+        "text_en": "Deleting all historical logs to reduce audit surface area",
+        "text_kr": "감사 범위를 줄이기 위해 모든 과거 로그 일괄 삭제"
+      },
+      {
+        "key": "D",
+        "text_en": "Replacing every deterministic SQL query with an LLM agent",
+        "text_kr": "모든 결정론적 SQL 쿼리를 LLM 에이전트로 교체"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [AI System Inventory / Registry] 무엇이 운영 중인지 파악하지 못하면 규제 매핑과 사고 대응이 불가능하므로 전사 AI 인벤토리 구축이 1단계입니다.",
+    "key_concept": "AI System Inventory / Registry"
+  },
+  {
+    "id": "AIGP-DOMAIN1-Q028",
+    "domain": "Domain 1",
+    "domain_name": "AI 거버넌스 기초 & 조직 설계 (Foundations of AI Governance)",
+    "sub_topic": "ai_system_inventory",
+    "question_en": "Before preparing for EU AI Act and ISO 42001 compliance at an enterprise B2B SaaS platform, what foundational artifact must the AI Governance Lead establish first?",
+    "question_kr": "엔터프라이즈 B2B SaaS 플랫폼에서 EU AI Act 및 ISO 42001 준수를 준비할 때, AI 거버넌스 리드가 가장 먼저 구축해야 할 기초 자산은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "A centralized AI System Inventory (Registry) cataloging all in-house, third-party, and embedded SaaS AI systems with owners and risk tiers",
+        "text_kr": "자체 개발·서드파티·SaaS 내장 AI 전체의 오너, 데이터 출처, 위험 등급을 기록한 중앙 AI 시스템 인벤토리(대장)"
+      },
+      {
+        "key": "B",
+        "text_en": "A public press release claiming zero AI risk before auditing systems",
+        "text_kr": "시스템 감사 전 AI 리스크가 0%라고 선언하는 보도자료"
+      },
+      {
+        "key": "C",
+        "text_en": "Deleting all historical logs to reduce audit surface area",
+        "text_kr": "감사 범위를 줄이기 위해 모든 과거 로그 일괄 삭제"
+      },
+      {
+        "key": "D",
+        "text_en": "Replacing every deterministic SQL query with an LLM agent",
+        "text_kr": "모든 결정론적 SQL 쿼리를 LLM 에이전트로 교체"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [AI System Inventory / Registry] 무엇이 운영 중인지 파악하지 못하면 규제 매핑과 사고 대응이 불가능하므로 전사 AI 인벤토리 구축이 1단계입니다.",
+    "key_concept": "AI System Inventory / Registry"
+  },
+  {
+    "id": "AIGP-DOMAIN1-Q029",
+    "domain": "Domain 1",
+    "domain_name": "AI 거버넌스 기초 & 조직 설계 (Foundations of AI Governance)",
+    "sub_topic": "ai_system_inventory",
+    "question_en": "Before preparing for EU AI Act and ISO 42001 compliance at a multinational e-commerce marketplace, what foundational artifact must the AI Governance Lead establish first?",
+    "question_kr": "다국적 이커머스 마켓플레이스에서 EU AI Act 및 ISO 42001 준수를 준비할 때, AI 거버넌스 리드가 가장 먼저 구축해야 할 기초 자산은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "A centralized AI System Inventory (Registry) cataloging all in-house, third-party, and embedded SaaS AI systems with owners and risk tiers",
+        "text_kr": "자체 개발·서드파티·SaaS 내장 AI 전체의 오너, 데이터 출처, 위험 등급을 기록한 중앙 AI 시스템 인벤토리(대장)"
+      },
+      {
+        "key": "B",
+        "text_en": "A public press release claiming zero AI risk before auditing systems",
+        "text_kr": "시스템 감사 전 AI 리스크가 0%라고 선언하는 보도자료"
+      },
+      {
+        "key": "C",
+        "text_en": "Deleting all historical logs to reduce audit surface area",
+        "text_kr": "감사 범위를 줄이기 위해 모든 과거 로그 일괄 삭제"
+      },
+      {
+        "key": "D",
+        "text_en": "Replacing every deterministic SQL query with an LLM agent",
+        "text_kr": "모든 결정론적 SQL 쿼리를 LLM 에이전트로 교체"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [AI System Inventory / Registry] 무엇이 운영 중인지 파악하지 못하면 규제 매핑과 사고 대응이 불가능하므로 전사 AI 인벤토리 구축이 1단계입니다.",
+    "key_concept": "AI System Inventory / Registry"
+  },
+  {
+    "id": "AIGP-DOMAIN1-Q030",
+    "domain": "Domain 1",
+    "domain_name": "AI 거버넌스 기초 & 조직 설계 (Foundations of AI Governance)",
+    "sub_topic": "ai_system_inventory",
+    "question_en": "Before preparing for EU AI Act and ISO 42001 compliance at an autonomous mobility & logistics operator, what foundational artifact must the AI Governance Lead establish first?",
+    "question_kr": "자율 모빌리티·물류 기업에서 EU AI Act 및 ISO 42001 준수를 준비할 때, AI 거버넌스 리드가 가장 먼저 구축해야 할 기초 자산은 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "A centralized AI System Inventory (Registry) cataloging all in-house, third-party, and embedded SaaS AI systems with owners and risk tiers",
+        "text_kr": "자체 개발·서드파티·SaaS 내장 AI 전체의 오너, 데이터 출처, 위험 등급을 기록한 중앙 AI 시스템 인벤토리(대장)"
+      },
+      {
+        "key": "B",
+        "text_en": "A public press release claiming zero AI risk before auditing systems",
+        "text_kr": "시스템 감사 전 AI 리스크가 0%라고 선언하는 보도자료"
+      },
+      {
+        "key": "C",
+        "text_en": "Deleting all historical logs to reduce audit surface area",
+        "text_kr": "감사 범위를 줄이기 위해 모든 과거 로그 일괄 삭제"
+      },
+      {
+        "key": "D",
+        "text_en": "Replacing every deterministic SQL query with an LLM agent",
+        "text_kr": "모든 결정론적 SQL 쿼리를 LLM 에이전트로 교체"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [AI System Inventory / Registry] 무엇이 운영 중인지 파악하지 못하면 규제 매핑과 사고 대응이 불가능하므로 전사 AI 인벤토리 구축이 1단계입니다.",
+    "key_concept": "AI System Inventory / Registry"
+  },
+  {
+    "id": "AIGP-DOMAIN1-Q031",
+    "domain": "Domain 1",
+    "domain_name": "AI 거버넌스 기초 & 조직 설계 (Foundations of AI Governance)",
+    "sub_topic": "probabilistic_vs_deterministic",
+    "question_en": "Why do traditional deterministic QA unit tests alone fail to guarantee safety for an LLM product launched at a global retail bank?",
+    "question_kr": "글로벌 리테일 은행에서 출시하는 LLM 제품에 대해 전통적인 결정론적 QA 단위 테스트만으로는 안전성을 보장할 수 없는 이유는 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "LLMs are probabilistic, can hallucinate on unseen phrasing, and degrade over time due to data/concept drift even when code is unchanged",
+        "text_kr": "LLM은 확률적으로 동작해 미지의 표현에서 환각을 일으킬 수 있고, 코드를 수정하지 않아도 데이터/컨셉 드리프트로 성능이 변하기 때문이다"
+      },
+      {
+        "key": "B",
+        "text_en": "LLMs cannot run inside Linux containers or Kubernetes clusters",
+        "text_kr": "LLM은 리눅스 컨테이너나 쿠버네티스에서 실행될 수 없기 때문이다"
+      },
+      {
+        "key": "C",
+        "text_en": "Unit tests are illegal under the EU AI Act",
+        "text_kr": "EU AI Act에서 단위 테스트 사용을 법적으로 금지하기 때문이다"
+      },
+      {
+        "key": "D",
+        "text_en": "LLMs always return identical byte-for-byte outputs regardless of prompt",
+        "text_kr": "LLM은 프롬프트와 무관하게 항상 바이트 단위로 동일한 출력을 내기 때문이다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Probabilistic AI Risk vs Deterministic Software] 확률적 추론, 환각, 데이터 드리프트, 블랙박스 불투명성은 AI 시스템 고유의 리스크 원천이므로 지속적 평가(TEVV)와 가드레일이 필수입니다.",
+    "key_concept": "Probabilistic AI Risk vs Deterministic Software"
+  },
+  {
+    "id": "AIGP-DOMAIN1-Q032",
+    "domain": "Domain 1",
+    "domain_name": "AI 거버넌스 기초 & 조직 설계 (Foundations of AI Governance)",
+    "sub_topic": "probabilistic_vs_deterministic",
+    "question_en": "Why do traditional deterministic QA unit tests alone fail to guarantee safety for an LLM product launched at a multi-hospital healthcare network?",
+    "question_kr": "대형 의료 병원 네트워크에서 출시하는 LLM 제품에 대해 전통적인 결정론적 QA 단위 테스트만으로는 안전성을 보장할 수 없는 이유는 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "LLMs are probabilistic, can hallucinate on unseen phrasing, and degrade over time due to data/concept drift even when code is unchanged",
+        "text_kr": "LLM은 확률적으로 동작해 미지의 표현에서 환각을 일으킬 수 있고, 코드를 수정하지 않아도 데이터/컨셉 드리프트로 성능이 변하기 때문이다"
+      },
+      {
+        "key": "B",
+        "text_en": "LLMs cannot run inside Linux containers or Kubernetes clusters",
+        "text_kr": "LLM은 리눅스 컨테이너나 쿠버네티스에서 실행될 수 없기 때문이다"
+      },
+      {
+        "key": "C",
+        "text_en": "Unit tests are illegal under the EU AI Act",
+        "text_kr": "EU AI Act에서 단위 테스트 사용을 법적으로 금지하기 때문이다"
+      },
+      {
+        "key": "D",
+        "text_en": "LLMs always return identical byte-for-byte outputs regardless of prompt",
+        "text_kr": "LLM은 프롬프트와 무관하게 항상 바이트 단위로 동일한 출력을 내기 때문이다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Probabilistic AI Risk vs Deterministic Software] 확률적 추론, 환각, 데이터 드리프트, 블랙박스 불투명성은 AI 시스템 고유의 리스크 원천이므로 지속적 평가(TEVV)와 가드레일이 필수입니다.",
+    "key_concept": "Probabilistic AI Risk vs Deterministic Software"
+  },
+  {
+    "id": "AIGP-DOMAIN1-Q033",
+    "domain": "Domain 1",
+    "domain_name": "AI 거버넌스 기초 & 조직 설계 (Foundations of AI Governance)",
+    "sub_topic": "probabilistic_vs_deterministic",
+    "question_en": "Why do traditional deterministic QA unit tests alone fail to guarantee safety for an LLM product launched at an enterprise B2B SaaS platform?",
+    "question_kr": "엔터프라이즈 B2B SaaS 플랫폼에서 출시하는 LLM 제품에 대해 전통적인 결정론적 QA 단위 테스트만으로는 안전성을 보장할 수 없는 이유는 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "LLMs are probabilistic, can hallucinate on unseen phrasing, and degrade over time due to data/concept drift even when code is unchanged",
+        "text_kr": "LLM은 확률적으로 동작해 미지의 표현에서 환각을 일으킬 수 있고, 코드를 수정하지 않아도 데이터/컨셉 드리프트로 성능이 변하기 때문이다"
+      },
+      {
+        "key": "B",
+        "text_en": "LLMs cannot run inside Linux containers or Kubernetes clusters",
+        "text_kr": "LLM은 리눅스 컨테이너나 쿠버네티스에서 실행될 수 없기 때문이다"
+      },
+      {
+        "key": "C",
+        "text_en": "Unit tests are illegal under the EU AI Act",
+        "text_kr": "EU AI Act에서 단위 테스트 사용을 법적으로 금지하기 때문이다"
+      },
+      {
+        "key": "D",
+        "text_en": "LLMs always return identical byte-for-byte outputs regardless of prompt",
+        "text_kr": "LLM은 프롬프트와 무관하게 항상 바이트 단위로 동일한 출력을 내기 때문이다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Probabilistic AI Risk vs Deterministic Software] 확률적 추론, 환각, 데이터 드리프트, 블랙박스 불투명성은 AI 시스템 고유의 리스크 원천이므로 지속적 평가(TEVV)와 가드레일이 필수입니다.",
+    "key_concept": "Probabilistic AI Risk vs Deterministic Software"
+  },
+  {
+    "id": "AIGP-DOMAIN1-Q034",
+    "domain": "Domain 1",
+    "domain_name": "AI 거버넌스 기초 & 조직 설계 (Foundations of AI Governance)",
+    "sub_topic": "probabilistic_vs_deterministic",
+    "question_en": "Why do traditional deterministic QA unit tests alone fail to guarantee safety for an LLM product launched at a multinational e-commerce marketplace?",
+    "question_kr": "다국적 이커머스 마켓플레이스에서 출시하는 LLM 제품에 대해 전통적인 결정론적 QA 단위 테스트만으로는 안전성을 보장할 수 없는 이유는 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "LLMs are probabilistic, can hallucinate on unseen phrasing, and degrade over time due to data/concept drift even when code is unchanged",
+        "text_kr": "LLM은 확률적으로 동작해 미지의 표현에서 환각을 일으킬 수 있고, 코드를 수정하지 않아도 데이터/컨셉 드리프트로 성능이 변하기 때문이다"
+      },
+      {
+        "key": "B",
+        "text_en": "LLMs cannot run inside Linux containers or Kubernetes clusters",
+        "text_kr": "LLM은 리눅스 컨테이너나 쿠버네티스에서 실행될 수 없기 때문이다"
+      },
+      {
+        "key": "C",
+        "text_en": "Unit tests are illegal under the EU AI Act",
+        "text_kr": "EU AI Act에서 단위 테스트 사용을 법적으로 금지하기 때문이다"
+      },
+      {
+        "key": "D",
+        "text_en": "LLMs always return identical byte-for-byte outputs regardless of prompt",
+        "text_kr": "LLM은 프롬프트와 무관하게 항상 바이트 단위로 동일한 출력을 내기 때문이다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Probabilistic AI Risk vs Deterministic Software] 확률적 추론, 환각, 데이터 드리프트, 블랙박스 불투명성은 AI 시스템 고유의 리스크 원천이므로 지속적 평가(TEVV)와 가드레일이 필수입니다.",
+    "key_concept": "Probabilistic AI Risk vs Deterministic Software"
+  },
+  {
+    "id": "AIGP-DOMAIN1-Q035",
+    "domain": "Domain 1",
+    "domain_name": "AI 거버넌스 기초 & 조직 설계 (Foundations of AI Governance)",
+    "sub_topic": "probabilistic_vs_deterministic",
+    "question_en": "Why do traditional deterministic QA unit tests alone fail to guarantee safety for an LLM product launched at an autonomous mobility & logistics operator?",
+    "question_kr": "자율 모빌리티·물류 기업에서 출시하는 LLM 제품에 대해 전통적인 결정론적 QA 단위 테스트만으로는 안전성을 보장할 수 없는 이유는 무엇입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "LLMs are probabilistic, can hallucinate on unseen phrasing, and degrade over time due to data/concept drift even when code is unchanged",
+        "text_kr": "LLM은 확률적으로 동작해 미지의 표현에서 환각을 일으킬 수 있고, 코드를 수정하지 않아도 데이터/컨셉 드리프트로 성능이 변하기 때문이다"
+      },
+      {
+        "key": "B",
+        "text_en": "LLMs cannot run inside Linux containers or Kubernetes clusters",
+        "text_kr": "LLM은 리눅스 컨테이너나 쿠버네티스에서 실행될 수 없기 때문이다"
+      },
+      {
+        "key": "C",
+        "text_en": "Unit tests are illegal under the EU AI Act",
+        "text_kr": "EU AI Act에서 단위 테스트 사용을 법적으로 금지하기 때문이다"
+      },
+      {
+        "key": "D",
+        "text_en": "LLMs always return identical byte-for-byte outputs regardless of prompt",
+        "text_kr": "LLM은 프롬프트와 무관하게 항상 바이트 단위로 동일한 출력을 내기 때문이다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Probabilistic AI Risk vs Deterministic Software] 확률적 추론, 환각, 데이터 드리프트, 블랙박스 불투명성은 AI 시스템 고유의 리스크 원천이므로 지속적 평가(TEVV)와 가드레일이 필수입니다.",
+    "key_concept": "Probabilistic AI Risk vs Deterministic Software"
+  },
+  {
+    "id": "AIGP-DOMAIN1-Q036",
+    "domain": "Domain 1",
+    "domain_name": "AI 거버넌스 기초 & 조직 설계 (Foundations of AI Governance)",
+    "sub_topic": "hub_and_spoke_coe",
+    "question_en": "To scale AI safely across 12 business units at a global retail bank, what is the proper role of the central AI Center of Excellence (CoE) in a Federated Hub-and-Spoke model?",
+    "question_kr": "글로벌 리테일 은행의 12개 사업부에 AI를 안전하게 확산할 때, 연합형 허브 앤 스포크(Hub-and-Spoke) 모델에서 중앙 AI CoE의 올바른 역할은?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Act as an Enablement Engine providing reusable golden templates, shared guardrails, FinOps, and standards while domain spokes execute agilely",
+        "text_kr": "재사용 가능한 골든 템플릿·공통 가드레일·FinOps·표준을 제공하는 Enablement Engine 역할을 하고, 현업 스포크가 민첩하게 실행하도록 지원한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Monopolize every single line of code and block business units from experimenting",
+        "text_kr": "모든 코드를 중앙이 독점하고 사업부의 실험을 전면 차단한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Allow every business unit to invent incompatible privacy and security rules",
+        "text_kr": "각 사업부가 서로 호환되지 않는 보안·프라이버시 규칙을 제각각 만들게 방치한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Disband the CoE immediately after the first PoC demo",
+        "text_kr": "첫 번째 PoC 데모 직후 AI CoE를 즉시 해체한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Federated Hub-and-Spoke AI CoE Operating Model] 중앙 허브(CoE)가 승인 병목이 아니라 가드레일과 템플릿을 공급하는 Enablement Engine으로 작동할 때 안전성과 속도를 모두 얻습니다.",
+    "key_concept": "Federated Hub-and-Spoke AI CoE Operating Model"
+  },
+  {
+    "id": "AIGP-DOMAIN1-Q037",
+    "domain": "Domain 1",
+    "domain_name": "AI 거버넌스 기초 & 조직 설계 (Foundations of AI Governance)",
+    "sub_topic": "hub_and_spoke_coe",
+    "question_en": "To scale AI safely across 12 business units at a multi-hospital healthcare network, what is the proper role of the central AI Center of Excellence (CoE) in a Federated Hub-and-Spoke model?",
+    "question_kr": "대형 의료 병원 네트워크의 12개 사업부에 AI를 안전하게 확산할 때, 연합형 허브 앤 스포크(Hub-and-Spoke) 모델에서 중앙 AI CoE의 올바른 역할은?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Act as an Enablement Engine providing reusable golden templates, shared guardrails, FinOps, and standards while domain spokes execute agilely",
+        "text_kr": "재사용 가능한 골든 템플릿·공통 가드레일·FinOps·표준을 제공하는 Enablement Engine 역할을 하고, 현업 스포크가 민첩하게 실행하도록 지원한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Monopolize every single line of code and block business units from experimenting",
+        "text_kr": "모든 코드를 중앙이 독점하고 사업부의 실험을 전면 차단한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Allow every business unit to invent incompatible privacy and security rules",
+        "text_kr": "각 사업부가 서로 호환되지 않는 보안·프라이버시 규칙을 제각각 만들게 방치한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Disband the CoE immediately after the first PoC demo",
+        "text_kr": "첫 번째 PoC 데모 직후 AI CoE를 즉시 해체한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Federated Hub-and-Spoke AI CoE Operating Model] 중앙 허브(CoE)가 승인 병목이 아니라 가드레일과 템플릿을 공급하는 Enablement Engine으로 작동할 때 안전성과 속도를 모두 얻습니다.",
+    "key_concept": "Federated Hub-and-Spoke AI CoE Operating Model"
+  },
+  {
+    "id": "AIGP-DOMAIN1-Q038",
+    "domain": "Domain 1",
+    "domain_name": "AI 거버넌스 기초 & 조직 설계 (Foundations of AI Governance)",
+    "sub_topic": "hub_and_spoke_coe",
+    "question_en": "To scale AI safely across 12 business units at an enterprise B2B SaaS platform, what is the proper role of the central AI Center of Excellence (CoE) in a Federated Hub-and-Spoke model?",
+    "question_kr": "엔터프라이즈 B2B SaaS 플랫폼의 12개 사업부에 AI를 안전하게 확산할 때, 연합형 허브 앤 스포크(Hub-and-Spoke) 모델에서 중앙 AI CoE의 올바른 역할은?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Act as an Enablement Engine providing reusable golden templates, shared guardrails, FinOps, and standards while domain spokes execute agilely",
+        "text_kr": "재사용 가능한 골든 템플릿·공통 가드레일·FinOps·표준을 제공하는 Enablement Engine 역할을 하고, 현업 스포크가 민첩하게 실행하도록 지원한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Monopolize every single line of code and block business units from experimenting",
+        "text_kr": "모든 코드를 중앙이 독점하고 사업부의 실험을 전면 차단한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Allow every business unit to invent incompatible privacy and security rules",
+        "text_kr": "각 사업부가 서로 호환되지 않는 보안·프라이버시 규칙을 제각각 만들게 방치한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Disband the CoE immediately after the first PoC demo",
+        "text_kr": "첫 번째 PoC 데모 직후 AI CoE를 즉시 해체한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Federated Hub-and-Spoke AI CoE Operating Model] 중앙 허브(CoE)가 승인 병목이 아니라 가드레일과 템플릿을 공급하는 Enablement Engine으로 작동할 때 안전성과 속도를 모두 얻습니다.",
+    "key_concept": "Federated Hub-and-Spoke AI CoE Operating Model"
+  },
+  {
+    "id": "AIGP-DOMAIN1-Q039",
+    "domain": "Domain 1",
+    "domain_name": "AI 거버넌스 기초 & 조직 설계 (Foundations of AI Governance)",
+    "sub_topic": "hub_and_spoke_coe",
+    "question_en": "To scale AI safely across 12 business units at a multinational e-commerce marketplace, what is the proper role of the central AI Center of Excellence (CoE) in a Federated Hub-and-Spoke model?",
+    "question_kr": "다국적 이커머스 마켓플레이스의 12개 사업부에 AI를 안전하게 확산할 때, 연합형 허브 앤 스포크(Hub-and-Spoke) 모델에서 중앙 AI CoE의 올바른 역할은?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Act as an Enablement Engine providing reusable golden templates, shared guardrails, FinOps, and standards while domain spokes execute agilely",
+        "text_kr": "재사용 가능한 골든 템플릿·공통 가드레일·FinOps·표준을 제공하는 Enablement Engine 역할을 하고, 현업 스포크가 민첩하게 실행하도록 지원한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Monopolize every single line of code and block business units from experimenting",
+        "text_kr": "모든 코드를 중앙이 독점하고 사업부의 실험을 전면 차단한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Allow every business unit to invent incompatible privacy and security rules",
+        "text_kr": "각 사업부가 서로 호환되지 않는 보안·프라이버시 규칙을 제각각 만들게 방치한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Disband the CoE immediately after the first PoC demo",
+        "text_kr": "첫 번째 PoC 데모 직후 AI CoE를 즉시 해체한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Federated Hub-and-Spoke AI CoE Operating Model] 중앙 허브(CoE)가 승인 병목이 아니라 가드레일과 템플릿을 공급하는 Enablement Engine으로 작동할 때 안전성과 속도를 모두 얻습니다.",
+    "key_concept": "Federated Hub-and-Spoke AI CoE Operating Model"
+  },
+  {
+    "id": "AIGP-DOMAIN1-Q040",
+    "domain": "Domain 1",
+    "domain_name": "AI 거버넌스 기초 & 조직 설계 (Foundations of AI Governance)",
+    "sub_topic": "hub_and_spoke_coe",
+    "question_en": "To scale AI safely across 12 business units at an autonomous mobility & logistics operator, what is the proper role of the central AI Center of Excellence (CoE) in a Federated Hub-and-Spoke model?",
+    "question_kr": "자율 모빌리티·물류 기업의 12개 사업부에 AI를 안전하게 확산할 때, 연합형 허브 앤 스포크(Hub-and-Spoke) 모델에서 중앙 AI CoE의 올바른 역할은?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Act as an Enablement Engine providing reusable golden templates, shared guardrails, FinOps, and standards while domain spokes execute agilely",
+        "text_kr": "재사용 가능한 골든 템플릿·공통 가드레일·FinOps·표준을 제공하는 Enablement Engine 역할을 하고, 현업 스포크가 민첩하게 실행하도록 지원한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Monopolize every single line of code and block business units from experimenting",
+        "text_kr": "모든 코드를 중앙이 독점하고 사업부의 실험을 전면 차단한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Allow every business unit to invent incompatible privacy and security rules",
+        "text_kr": "각 사업부가 서로 호환되지 않는 보안·프라이버시 규칙을 제각각 만들게 방치한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Disband the CoE immediately after the first PoC demo",
+        "text_kr": "첫 번째 PoC 데모 직후 AI CoE를 즉시 해체한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Federated Hub-and-Spoke AI CoE Operating Model] 중앙 허브(CoE)가 승인 병목이 아니라 가드레일과 템플릿을 공급하는 Enablement Engine으로 작동할 때 안전성과 속도를 모두 얻습니다.",
+    "key_concept": "Federated Hub-and-Spoke AI CoE Operating Model"
+  },
+  {
+    "id": "AIGP-DOMAIN1-Q041",
+    "domain": "Domain 1",
+    "domain_name": "AI 거버넌스 기초 & 조직 설계 (Foundations of AI Governance)",
+    "sub_topic": "stop_work_veto_culture",
+    "question_en": "During an aggressive launch crunch at a global retail bank, a junior ML engineer discovers severe demographic bias in a customer-facing model. What governance mechanism prevents a catastrophic launch?",
+    "question_kr": "글로벌 리테일 은행의 촉박한 출시 일정 중 주니어 ML 엔지니어가 고객 대상 모델의 심각한 집단 편향을 발견했습니다. 대형 사고를 막는 핵심 거버넌스 장치는?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Whistleblowing protection and unilateral Stop-Work Veto authority allowing launch holds until high-risk ethical/safety defects are remediated",
+        "text_kr": "보복 없는 공익제보 보호와 고위험 윤리·안전 결함 해결 전까지 출시를 보류할 수 있는 일방적 배포 중단 거부권(Stop-Work Veto)"
+      },
+      {
+        "key": "B",
+        "text_en": "Penalizing engineers who report bias metrics close to launch deadlines",
+        "text_kr": "출시 임박 시점에 편향 지표를 보고한 엔지니어에게 인사 불이익을 준다"
+      },
+      {
+        "key": "C",
+        "text_en": "Hiding the bias report from the Steering Committee to hit quarterly OKRs",
+        "text_kr": "분기 OKR 달성을 위해 편향 보고서를 운영위원회에 숨긴다"
+      },
+      {
+        "key": "D",
+        "text_en": "Launching globally first and checking fairness next year",
+        "text_kr": "일단 글로벌 출시를 강행하고 공정성은 내년에 점검한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Unilateral Stop-Work Veto & Blameless Post-Mortem] 심리적 안전감(Blameless Post-Mortem)과 실질적 Stop-Work Veto 권한은 거버넌스가 서류에 그치지 않고 실제로 작동하게 하는 안전장치입니다.",
+    "key_concept": "Unilateral Stop-Work Veto & Blameless Post-Mortem"
+  },
+  {
+    "id": "AIGP-DOMAIN1-Q042",
+    "domain": "Domain 1",
+    "domain_name": "AI 거버넌스 기초 & 조직 설계 (Foundations of AI Governance)",
+    "sub_topic": "stop_work_veto_culture",
+    "question_en": "During an aggressive launch crunch at a multi-hospital healthcare network, a junior ML engineer discovers severe demographic bias in a customer-facing model. What governance mechanism prevents a catastrophic launch?",
+    "question_kr": "대형 의료 병원 네트워크의 촉박한 출시 일정 중 주니어 ML 엔지니어가 고객 대상 모델의 심각한 집단 편향을 발견했습니다. 대형 사고를 막는 핵심 거버넌스 장치는?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Whistleblowing protection and unilateral Stop-Work Veto authority allowing launch holds until high-risk ethical/safety defects are remediated",
+        "text_kr": "보복 없는 공익제보 보호와 고위험 윤리·안전 결함 해결 전까지 출시를 보류할 수 있는 일방적 배포 중단 거부권(Stop-Work Veto)"
+      },
+      {
+        "key": "B",
+        "text_en": "Penalizing engineers who report bias metrics close to launch deadlines",
+        "text_kr": "출시 임박 시점에 편향 지표를 보고한 엔지니어에게 인사 불이익을 준다"
+      },
+      {
+        "key": "C",
+        "text_en": "Hiding the bias report from the Steering Committee to hit quarterly OKRs",
+        "text_kr": "분기 OKR 달성을 위해 편향 보고서를 운영위원회에 숨긴다"
+      },
+      {
+        "key": "D",
+        "text_en": "Launching globally first and checking fairness next year",
+        "text_kr": "일단 글로벌 출시를 강행하고 공정성은 내년에 점검한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Unilateral Stop-Work Veto & Blameless Post-Mortem] 심리적 안전감(Blameless Post-Mortem)과 실질적 Stop-Work Veto 권한은 거버넌스가 서류에 그치지 않고 실제로 작동하게 하는 안전장치입니다.",
+    "key_concept": "Unilateral Stop-Work Veto & Blameless Post-Mortem"
+  },
+  {
+    "id": "AIGP-DOMAIN1-Q043",
+    "domain": "Domain 1",
+    "domain_name": "AI 거버넌스 기초 & 조직 설계 (Foundations of AI Governance)",
+    "sub_topic": "stop_work_veto_culture",
+    "question_en": "During an aggressive launch crunch at an enterprise B2B SaaS platform, a junior ML engineer discovers severe demographic bias in a customer-facing model. What governance mechanism prevents a catastrophic launch?",
+    "question_kr": "엔터프라이즈 B2B SaaS 플랫폼의 촉박한 출시 일정 중 주니어 ML 엔지니어가 고객 대상 모델의 심각한 집단 편향을 발견했습니다. 대형 사고를 막는 핵심 거버넌스 장치는?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Whistleblowing protection and unilateral Stop-Work Veto authority allowing launch holds until high-risk ethical/safety defects are remediated",
+        "text_kr": "보복 없는 공익제보 보호와 고위험 윤리·안전 결함 해결 전까지 출시를 보류할 수 있는 일방적 배포 중단 거부권(Stop-Work Veto)"
+      },
+      {
+        "key": "B",
+        "text_en": "Penalizing engineers who report bias metrics close to launch deadlines",
+        "text_kr": "출시 임박 시점에 편향 지표를 보고한 엔지니어에게 인사 불이익을 준다"
+      },
+      {
+        "key": "C",
+        "text_en": "Hiding the bias report from the Steering Committee to hit quarterly OKRs",
+        "text_kr": "분기 OKR 달성을 위해 편향 보고서를 운영위원회에 숨긴다"
+      },
+      {
+        "key": "D",
+        "text_en": "Launching globally first and checking fairness next year",
+        "text_kr": "일단 글로벌 출시를 강행하고 공정성은 내년에 점검한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Unilateral Stop-Work Veto & Blameless Post-Mortem] 심리적 안전감(Blameless Post-Mortem)과 실질적 Stop-Work Veto 권한은 거버넌스가 서류에 그치지 않고 실제로 작동하게 하는 안전장치입니다.",
+    "key_concept": "Unilateral Stop-Work Veto & Blameless Post-Mortem"
+  },
+  {
+    "id": "AIGP-DOMAIN1-Q044",
+    "domain": "Domain 1",
+    "domain_name": "AI 거버넌스 기초 & 조직 설계 (Foundations of AI Governance)",
+    "sub_topic": "stop_work_veto_culture",
+    "question_en": "During an aggressive launch crunch at a multinational e-commerce marketplace, a junior ML engineer discovers severe demographic bias in a customer-facing model. What governance mechanism prevents a catastrophic launch?",
+    "question_kr": "다국적 이커머스 마켓플레이스의 촉박한 출시 일정 중 주니어 ML 엔지니어가 고객 대상 모델의 심각한 집단 편향을 발견했습니다. 대형 사고를 막는 핵심 거버넌스 장치는?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Whistleblowing protection and unilateral Stop-Work Veto authority allowing launch holds until high-risk ethical/safety defects are remediated",
+        "text_kr": "보복 없는 공익제보 보호와 고위험 윤리·안전 결함 해결 전까지 출시를 보류할 수 있는 일방적 배포 중단 거부권(Stop-Work Veto)"
+      },
+      {
+        "key": "B",
+        "text_en": "Penalizing engineers who report bias metrics close to launch deadlines",
+        "text_kr": "출시 임박 시점에 편향 지표를 보고한 엔지니어에게 인사 불이익을 준다"
+      },
+      {
+        "key": "C",
+        "text_en": "Hiding the bias report from the Steering Committee to hit quarterly OKRs",
+        "text_kr": "분기 OKR 달성을 위해 편향 보고서를 운영위원회에 숨긴다"
+      },
+      {
+        "key": "D",
+        "text_en": "Launching globally first and checking fairness next year",
+        "text_kr": "일단 글로벌 출시를 강행하고 공정성은 내년에 점검한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Unilateral Stop-Work Veto & Blameless Post-Mortem] 심리적 안전감(Blameless Post-Mortem)과 실질적 Stop-Work Veto 권한은 거버넌스가 서류에 그치지 않고 실제로 작동하게 하는 안전장치입니다.",
+    "key_concept": "Unilateral Stop-Work Veto & Blameless Post-Mortem"
+  },
+  {
+    "id": "AIGP-DOMAIN1-Q045",
+    "domain": "Domain 1",
+    "domain_name": "AI 거버넌스 기초 & 조직 설계 (Foundations of AI Governance)",
+    "sub_topic": "stop_work_veto_culture",
+    "question_en": "During an aggressive launch crunch at an autonomous mobility & logistics operator, a junior ML engineer discovers severe demographic bias in a customer-facing model. What governance mechanism prevents a catastrophic launch?",
+    "question_kr": "자율 모빌리티·물류 기업의 촉박한 출시 일정 중 주니어 ML 엔지니어가 고객 대상 모델의 심각한 집단 편향을 발견했습니다. 대형 사고를 막는 핵심 거버넌스 장치는?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Whistleblowing protection and unilateral Stop-Work Veto authority allowing launch holds until high-risk ethical/safety defects are remediated",
+        "text_kr": "보복 없는 공익제보 보호와 고위험 윤리·안전 결함 해결 전까지 출시를 보류할 수 있는 일방적 배포 중단 거부권(Stop-Work Veto)"
+      },
+      {
+        "key": "B",
+        "text_en": "Penalizing engineers who report bias metrics close to launch deadlines",
+        "text_kr": "출시 임박 시점에 편향 지표를 보고한 엔지니어에게 인사 불이익을 준다"
+      },
+      {
+        "key": "C",
+        "text_en": "Hiding the bias report from the Steering Committee to hit quarterly OKRs",
+        "text_kr": "분기 OKR 달성을 위해 편향 보고서를 운영위원회에 숨긴다"
+      },
+      {
+        "key": "D",
+        "text_en": "Launching globally first and checking fairness next year",
+        "text_kr": "일단 글로벌 출시를 강행하고 공정성은 내년에 점검한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Unilateral Stop-Work Veto & Blameless Post-Mortem] 심리적 안전감(Blameless Post-Mortem)과 실질적 Stop-Work Veto 권한은 거버넌스가 서류에 그치지 않고 실제로 작동하게 하는 안전장치입니다.",
+    "key_concept": "Unilateral Stop-Work Veto & Blameless Post-Mortem"
+  },
+  {
+    "id": "AIGP-DOMAIN1-Q046",
+    "domain": "Domain 1",
+    "domain_name": "AI 거버넌스 기초 & 조직 설계 (Foundations of AI Governance)",
+    "sub_topic": "raci_accountability",
+    "question_en": "When defining an AI Governance RACI matrix for a high-risk product at a global retail bank, how many individuals should hold the 'Accountable (A)' role for a single AI system?",
+    "question_kr": "글로벌 리테일 은행의 고위험 AI 제품에 대한 RACI 책임 매트릭스를 설계할 때, 단일 AI 시스템의 최종 결과 책임자('Accountable: A')는 몇 명이어야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Exactly one single Accountable executive/business owner to prevent diffusion of responsibility during audits or incidents",
+        "text_kr": "감사나 사고 발생 시 책임 분산(Diffusion of Responsibility)을 막기 위해 정확히 단 1명의 최종 책임자(Accountable)를 지정해야 한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Zero, because responsibility should be shared anonymously across all teams",
+        "text_kr": "모든 팀이 익명으로 나누어 지도록 0명으로 둔다"
+      },
+      {
+        "key": "C",
+        "text_en": "At least ten executives so no single person has to sign off",
+        "text_kr": "한 사람이 서명하지 않도록 최소 10명의 임원을 동시에 지정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Only the external model vendor's sales representative",
+        "text_kr": "외부 모델 벤더의 영업 담당자만 지정한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [RACI Matrix for AI Governance] RACI 원칙에서 실행(R)은 여럿일 수 있으나 최종 의사결정 및 결과 책임(A)은 반드시 단 1명으로 명확히 지정해야 합니다.",
+    "key_concept": "RACI Matrix for AI Governance"
+  },
+  {
+    "id": "AIGP-DOMAIN1-Q047",
+    "domain": "Domain 1",
+    "domain_name": "AI 거버넌스 기초 & 조직 설계 (Foundations of AI Governance)",
+    "sub_topic": "raci_accountability",
+    "question_en": "When defining an AI Governance RACI matrix for a high-risk product at a multi-hospital healthcare network, how many individuals should hold the 'Accountable (A)' role for a single AI system?",
+    "question_kr": "대형 의료 병원 네트워크의 고위험 AI 제품에 대한 RACI 책임 매트릭스를 설계할 때, 단일 AI 시스템의 최종 결과 책임자('Accountable: A')는 몇 명이어야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Exactly one single Accountable executive/business owner to prevent diffusion of responsibility during audits or incidents",
+        "text_kr": "감사나 사고 발생 시 책임 분산(Diffusion of Responsibility)을 막기 위해 정확히 단 1명의 최종 책임자(Accountable)를 지정해야 한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Zero, because responsibility should be shared anonymously across all teams",
+        "text_kr": "모든 팀이 익명으로 나누어 지도록 0명으로 둔다"
+      },
+      {
+        "key": "C",
+        "text_en": "At least ten executives so no single person has to sign off",
+        "text_kr": "한 사람이 서명하지 않도록 최소 10명의 임원을 동시에 지정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Only the external model vendor's sales representative",
+        "text_kr": "외부 모델 벤더의 영업 담당자만 지정한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [RACI Matrix for AI Governance] RACI 원칙에서 실행(R)은 여럿일 수 있으나 최종 의사결정 및 결과 책임(A)은 반드시 단 1명으로 명확히 지정해야 합니다.",
+    "key_concept": "RACI Matrix for AI Governance"
+  },
+  {
+    "id": "AIGP-DOMAIN1-Q048",
+    "domain": "Domain 1",
+    "domain_name": "AI 거버넌스 기초 & 조직 설계 (Foundations of AI Governance)",
+    "sub_topic": "raci_accountability",
+    "question_en": "When defining an AI Governance RACI matrix for a high-risk product at an enterprise B2B SaaS platform, how many individuals should hold the 'Accountable (A)' role for a single AI system?",
+    "question_kr": "엔터프라이즈 B2B SaaS 플랫폼의 고위험 AI 제품에 대한 RACI 책임 매트릭스를 설계할 때, 단일 AI 시스템의 최종 결과 책임자('Accountable: A')는 몇 명이어야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Exactly one single Accountable executive/business owner to prevent diffusion of responsibility during audits or incidents",
+        "text_kr": "감사나 사고 발생 시 책임 분산(Diffusion of Responsibility)을 막기 위해 정확히 단 1명의 최종 책임자(Accountable)를 지정해야 한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Zero, because responsibility should be shared anonymously across all teams",
+        "text_kr": "모든 팀이 익명으로 나누어 지도록 0명으로 둔다"
+      },
+      {
+        "key": "C",
+        "text_en": "At least ten executives so no single person has to sign off",
+        "text_kr": "한 사람이 서명하지 않도록 최소 10명의 임원을 동시에 지정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Only the external model vendor's sales representative",
+        "text_kr": "외부 모델 벤더의 영업 담당자만 지정한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [RACI Matrix for AI Governance] RACI 원칙에서 실행(R)은 여럿일 수 있으나 최종 의사결정 및 결과 책임(A)은 반드시 단 1명으로 명확히 지정해야 합니다.",
+    "key_concept": "RACI Matrix for AI Governance"
+  },
+  {
+    "id": "AIGP-DOMAIN1-Q049",
+    "domain": "Domain 1",
+    "domain_name": "AI 거버넌스 기초 & 조직 설계 (Foundations of AI Governance)",
+    "sub_topic": "raci_accountability",
+    "question_en": "When defining an AI Governance RACI matrix for a high-risk product at a multinational e-commerce marketplace, how many individuals should hold the 'Accountable (A)' role for a single AI system?",
+    "question_kr": "다국적 이커머스 마켓플레이스의 고위험 AI 제품에 대한 RACI 책임 매트릭스를 설계할 때, 단일 AI 시스템의 최종 결과 책임자('Accountable: A')는 몇 명이어야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Exactly one single Accountable executive/business owner to prevent diffusion of responsibility during audits or incidents",
+        "text_kr": "감사나 사고 발생 시 책임 분산(Diffusion of Responsibility)을 막기 위해 정확히 단 1명의 최종 책임자(Accountable)를 지정해야 한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Zero, because responsibility should be shared anonymously across all teams",
+        "text_kr": "모든 팀이 익명으로 나누어 지도록 0명으로 둔다"
+      },
+      {
+        "key": "C",
+        "text_en": "At least ten executives so no single person has to sign off",
+        "text_kr": "한 사람이 서명하지 않도록 최소 10명의 임원을 동시에 지정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Only the external model vendor's sales representative",
+        "text_kr": "외부 모델 벤더의 영업 담당자만 지정한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [RACI Matrix for AI Governance] RACI 원칙에서 실행(R)은 여럿일 수 있으나 최종 의사결정 및 결과 책임(A)은 반드시 단 1명으로 명확히 지정해야 합니다.",
+    "key_concept": "RACI Matrix for AI Governance"
+  },
+  {
+    "id": "AIGP-DOMAIN1-Q050",
+    "domain": "Domain 1",
+    "domain_name": "AI 거버넌스 기초 & 조직 설계 (Foundations of AI Governance)",
+    "sub_topic": "raci_accountability",
+    "question_en": "When defining an AI Governance RACI matrix for a high-risk product at an autonomous mobility & logistics operator, how many individuals should hold the 'Accountable (A)' role for a single AI system?",
+    "question_kr": "자율 모빌리티·물류 기업의 고위험 AI 제품에 대한 RACI 책임 매트릭스를 설계할 때, 단일 AI 시스템의 최종 결과 책임자('Accountable: A')는 몇 명이어야 합니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Exactly one single Accountable executive/business owner to prevent diffusion of responsibility during audits or incidents",
+        "text_kr": "감사나 사고 발생 시 책임 분산(Diffusion of Responsibility)을 막기 위해 정확히 단 1명의 최종 책임자(Accountable)를 지정해야 한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Zero, because responsibility should be shared anonymously across all teams",
+        "text_kr": "모든 팀이 익명으로 나누어 지도록 0명으로 둔다"
+      },
+      {
+        "key": "C",
+        "text_en": "At least ten executives so no single person has to sign off",
+        "text_kr": "한 사람이 서명하지 않도록 최소 10명의 임원을 동시에 지정한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Only the external model vendor's sales representative",
+        "text_kr": "외부 모델 벤더의 영업 담당자만 지정한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [RACI Matrix for AI Governance] RACI 원칙에서 실행(R)은 여럿일 수 있으나 최종 의사결정 및 결과 책임(A)은 반드시 단 1명으로 명확히 지정해야 합니다.",
+    "key_concept": "RACI Matrix for AI Governance"
+  }
+]

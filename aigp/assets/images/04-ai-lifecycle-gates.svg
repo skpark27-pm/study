@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" role="img" aria-label="Fig 4. AI 제품 수명주기 5단계 거버넌스 관문 (Shift-Left Lifecycle Gates)">
+  <defs>
+    <style>
+      .font-sans { font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif; }
+      .font-mono { font-family: 'JetBrains Mono', 'Fira Code', Menlo, monospace; }
+      .title { font-size: 22.5px; font-weight: 800; fill: #0f172a; }
+      .subtitle { font-size: 13.5px; font-weight: 500; fill: #475569; }
+      .sec-title { font-size: 13.5px; font-weight: 800; letter-spacing: 0.03em; }
+      .card-title { font-size: 14.5px; font-weight: 700; fill: #0f172a; }
+      .card-sub { font-size: 12px; font-weight: 500; fill: #475569; }
+      .mono-lbl { font-size: 11.5px; font-weight: 600; }
+      .badge-txt { font-size: 11px; font-weight: 700; }
+      .small-txt { font-size: 11.5px; font-weight: 500; fill: #334155; }
+    </style>
+    <filter id="shadow-sm" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.07"/>
+    </filter>
+    <filter id="shadow-md" x="-5%" y="-5%" width="110%" height="114%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.10"/>
+    </filter>
+    <linearGradient id="bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#f1f5f9"/>
+    </linearGradient>
+    <linearGradient id="gov-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4f46e5"/>
+      <stop offset="100%" stop-color="#312e81"/>
+    </linearGradient>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arrow-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#059669"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#d97706"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="720" rx="16" fill="url(#bg-grad)"/>
+  <rect x="0.5" y="0.5" width="1199" height="719" rx="16" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+  <rect x="24" y="20" width="1152" height="68" rx="12" fill="#ffffff" stroke="#e2e8f0" filter="url(#shadow-sm)"/>
+  <rect x="24" y="20" width="8" height="68" rx="4" fill="url(#gov-grad)"/>
+  <text x="48" y="48" class="font-sans title">Fig 4. AI 제품 수명주기 5단계 거버넌스 관문 (Shift-Left Lifecycle Gates)</text>
+  <text x="48" y="72" class="font-sans subtitle">기획(Envision)부터 데이터·학습·배포·운영/퇴역까지 각 단계에서 AI PM이 반드시 통과시켜야 할 거버넌스 산출물</text>
+
+  <!-- 5 Stage Horizontal Pipeline -->
+    <rect x="28" y="114" width="214" height="340" rx="10" fill="#eef2ff" stroke="#818cf8" stroke-width="1.5" filter="url(#shadow-sm)"/>
+  <rect x="28" y="114" width="214" height="5" rx="3" fill="#4f46e5"/>
+  <text x="42" y="142" class="font-sans card-title">1. Envision (기획)</text>
+  <text x="42" y="162" class="font-sans card-sub">비즈니스 문제 정의</text>
+  <text x="42" y="180" class="font-sans small-txt">Go / No-Go 판정</text>
+  <rect x="42" y="424" width="186" height="20" rx="5" fill="#f1f5f9"/>
+  <text x="50" y="438" class="font-mono mono-lbl" fill="#0f172a">Gate 1: Risk Triage</text>
+  <text x="42" y="206" class="font-sans small-txt">• AI 필요성 검증</text>
+  <text x="42" y="228" class="font-sans small-txt">• 위험 등급 분류(T1~T3)</text>
+  <text x="42" y="250" class="font-sans small-txt">• 규제 해당 여부 매핑</text>
+  <text x="42" y="272" class="font-sans small-txt">• Kill/Pivot 기준 합의</text>
+  <text x="42" y="294" class="font-sans small-txt">• FRIA / AIA 착수</text>
+  <text x="42" y="330" class="font-sans badge-txt" fill="#312e81">산출물:</text>
+  <text x="42" y="350" class="font-sans small-txt">AI System Registry 등록</text>
+  <text x="42" y="368" class="font-sans small-txt">초기 영향평가서(AIA)</text>
+
+  <line x1="242" y1="284" x2="258" y2="284" stroke="#4f46e5" stroke-width="2.5" marker-end="url(#arrow-indigo)"/>
+
+    <rect x="262" y="114" width="214" height="340" rx="10" fill="#eff6ff" stroke="#7dd3fc" stroke-width="1.5" filter="url(#shadow-sm)"/>
+  <rect x="262" y="114" width="214" height="5" rx="3" fill="#0284c7"/>
+  <text x="276" y="142" class="font-sans card-title">2. Data (데이터)</text>
+  <text x="276" y="162" class="font-sans card-sub">수집·정제·라벨링</text>
+  <text x="276" y="180" class="font-sans small-txt">프라이버시 &amp;amp; IP 검증</text>
+  <rect x="276" y="424" width="186" height="20" rx="5" fill="#f1f5f9"/>
+  <text x="284" y="438" class="font-mono mono-lbl" fill="#0f172a">Gate 2: Data Audit</text>
+  <text x="276" y="206" class="font-sans small-txt">• 합법적 수집/동의 확인</text>
+  <text x="276" y="228" class="font-sans small-txt">• PII 가명화/익명화</text>
+  <text x="276" y="250" class="font-sans small-txt">• 저작권/라이선스 검토</text>
+  <text x="276" y="272" class="font-sans small-txt">• 대표성·편향 사전 측정</text>
+  <text x="276" y="294" class="font-sans small-txt">• 데이터 계보(Lineage)</text>
+  <text x="276" y="330" class="font-sans badge-txt" fill="#0369a1">산출물:</text>
+  <text x="276" y="350" class="font-sans small-txt">Datasheet for Datasets</text>
+  <text x="276" y="368" class="font-sans small-txt">DPIA (개인정보영향평가)</text>
+
+  <line x1="476" y1="284" x2="492" y2="284" stroke="#0284c7" stroke-width="2.5" marker-end="url(#arrow-indigo)"/>
+
+    <rect x="496" y="114" width="214" height="340" rx="10" fill="#faf5ff" stroke="#c4b5fd" stroke-width="1.5" filter="url(#shadow-sm)"/>
+  <rect x="496" y="114" width="214" height="5" rx="3" fill="#7c3aed"/>
+  <text x="510" y="142" class="font-sans card-title">3. Build &amp;amp; Eval</text>
+  <text x="510" y="162" class="font-sans card-sub">학습·튜닝·RAG 구축</text>
+  <text x="510" y="180" class="font-sans small-txt">TEVV 검증 &amp;amp; 레드티밍</text>
+  <rect x="510" y="424" width="186" height="20" rx="5" fill="#f1f5f9"/>
+  <text x="518" y="438" class="font-mono mono-lbl" fill="#0f172a">Gate 3: Model Sign-off</text>
+  <text x="510" y="206" class="font-sans small-txt">• 편향 완화 (Pre/In/Post)</text>
+  <text x="510" y="228" class="font-sans small-txt">• 설명가능성(SHAP/LIME)</text>
+  <text x="510" y="250" class="font-sans small-txt">• 환각/사실성 평가</text>
+  <text x="510" y="272" class="font-sans small-txt">• AI Red Teaming 수행</text>
+  <text x="510" y="294" class="font-sans small-txt">• 보안 가드레일 테스트</text>
+  <text x="510" y="330" class="font-sans badge-txt" fill="#6d28d9">산출물:</text>
+  <text x="510" y="350" class="font-sans small-txt">Model Card / System Card</text>
+  <text x="510" y="368" class="font-sans small-txt">Red-Team 리포트</text>
+
+  <line x1="710" y1="284" x2="726" y2="284" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#arrow-indigo)"/>
+
+    <rect x="730" y="114" width="214" height="340" rx="10" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.5" filter="url(#shadow-sm)"/>
+  <rect x="730" y="114" width="214" height="5" rx="3" fill="#0d9488"/>
+  <text x="744" y="142" class="font-sans card-title">4. Deploy (출시)</text>
+  <text x="744" y="162" class="font-sans card-sub">점진적 안전 롤아웃</text>
+  <text x="744" y="180" class="font-sans small-txt">투명성 &amp;amp; HITL 적용</text>
+  <rect x="744" y="424" width="186" height="20" rx="5" fill="#f1f5f9"/>
+  <text x="752" y="438" class="font-mono mono-lbl" fill="#0f172a">Gate 4: Launch Gate</text>
+  <text x="744" y="206" class="font-sans small-txt">• Shadow / Canary 배포</text>
+  <text x="744" y="228" class="font-sans small-txt">• AI 사용 고지 / 워터마크</text>
+  <text x="744" y="250" class="font-sans small-txt">• 신뢰도 기반 HITL 라우팅</text>
+  <text x="744" y="272" class="font-sans small-txt">• 이의제기/거부권 경로</text>
+  <text x="744" y="294" class="font-sans small-txt">• Kill-Switch 동작 검증</text>
+  <text x="744" y="330" class="font-sans badge-txt" fill="#0f766e">산출물:</text>
+  <text x="744" y="350" class="font-sans small-txt">투명성 고지 UI</text>
+  <text x="744" y="368" class="font-sans small-txt">사고 대응 플레이북</text>
+
+  <line x1="944" y1="284" x2="960" y2="284" stroke="#0d9488" stroke-width="2.5" marker-end="url(#arrow-emerald)"/>
+
+    <rect x="964" y="114" width="208" height="340" rx="10" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.5" filter="url(#shadow-sm)"/>
+  <rect x="964" y="114" width="208" height="5" rx="3" fill="#d97706"/>
+  <text x="978" y="142" class="font-sans card-title">5. Monitor &amp;amp; Retire</text>
+  <text x="978" y="162" class="font-sans card-sub">Day-2 상시 감시</text>
+  <text x="978" y="180" class="font-sans small-txt">드리프트 대응 및 퇴역</text>
+  <rect x="978" y="424" width="180" height="20" rx="5" fill="#f1f5f9"/>
+  <text x="986" y="438" class="font-mono mono-lbl" fill="#0f172a">Gate 5: Ongoing Audit</text>
+  <text x="978" y="206" class="font-sans small-txt">• Data / Concept Drift</text>
+  <text x="978" y="228" class="font-sans small-txt">• 사후 편향 재측정</text>
+  <text x="978" y="250" class="font-sans small-txt">• 중대 사고 규제 보고</text>
+  <text x="978" y="272" class="font-sans small-txt">• 정기 재학습/재승인</text>
+  <text x="978" y="294" class="font-sans small-txt">• 모델 퇴역 &amp; 데이터 파기</text>
+  <text x="978" y="330" class="font-sans badge-txt" fill="#b45309">산출물:</text>
+  <text x="978" y="350" class="font-sans small-txt">감사 로그(6개월+ 보관)</text>
+  <text x="978" y="368" class="font-sans small-txt">Decommission 인증</text>
+
+  <!-- Bottom: Key Transparency Artifacts -->
+  <rect x="28" y="476" width="1144" height="216" rx="14" fill="#ffffff" stroke="#cbd5e1" filter="url(#shadow-sm)"/>
+  <text x="48" y="506" class="font-sans card-title">📄 AI 투명성·책임성 핵심 문서 3종 비교 (AIGP 단골 출제)</text>
+
+    <rect x="48" y="524" width="352" height="148" rx="10" fill="#f8fafc" stroke="#bae6fd" stroke-width="1.5" filter="url(#shadow-sm)"/>
+  <rect x="48" y="524" width="352" height="5" rx="3" fill="#0284c7"/>
+  <text x="62" y="552" class="font-sans card-title">Datasheet for Datasets (데이터 시트)</text>
+  <text x="62" y="572" class="font-sans card-sub">학습 데이터의 출처·수집 동기·구성·전처리 기록</text>
+  <text x="62" y="590" class="font-sans small-txt">결측치, 잠재적 편향, 라이선스 및 사용 제한 명시</text>
+    <rect x="424" y="524" width="352" height="148" rx="10" fill="#f8fafc" stroke="#ddd6fe" stroke-width="1.5" filter="url(#shadow-sm)"/>
+  <rect x="424" y="524" width="352" height="5" rx="3" fill="#7c3aed"/>
+  <text x="438" y="552" class="font-sans card-title">Model Card / System Card (모델 카드)</text>
+  <text x="438" y="572" class="font-sans card-sub">모델 아키텍처, 의도된 사용 범위(Intended Use)</text>
+  <text x="438" y="590" class="font-sans small-txt">하위 집단별 성능 편차, 알려진 한계, 오용 경고 수록</text>
+    <rect x="800" y="524" width="352" height="148" rx="10" fill="#f8fafc" stroke="#a7f3d0" stroke-width="1.5" filter="url(#shadow-sm)"/>
+  <rect x="800" y="524" width="352" height="5" rx="3" fill="#059669"/>
+  <text x="814" y="552" class="font-sans card-title">FRIA / AIA / DPIA (영향평가 3종)</text>
+  <text x="814" y="572" class="font-sans card-sub">DPIA(개인정보) · AIA(알고리즘 전반 위험)</text>
+  <text x="814" y="590" class="font-sans small-txt">FRIA(EU AI Act 고위험 AI 기본권 영향평가 의무)</text>
+
+</svg>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Governance &amp; Regulation Deep-Dive Portal (IAPP AIGP)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="portal.css?v=20261202_1520">
+  <style>
+    :root { --k8s-blue: #4f46e5; --k8s-blue-hover: #4338ca; --k8s-blue-light: #eef2ff; }
+    .portal-header { background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%); }
+    .badge-k8s { background-color: #4f46e5; box-shadow: 0 2px 4px rgba(79, 70, 229, 0.4); }
+    .highlight-cbt { background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%); }
+    .search-banner { background: linear-gradient(135deg, #312e81 0%, #0f172a 100%); }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+  <div class="portal-header-wrapper">
+    <header class="portal-header">
+      <div class="header-left">
+        <a href="../" class="badge-k8s" style="text-decoration: none;" title="study.askpapa.net 메인 허브로 이동">← STUDY HUB</a>
+        <div class="title-group">
+          <h1 id="portal-title">AI Governance &amp; Regulation Deep-Dive (IAPP AIGP)</h1>
+          <span class="portal-subtitle" id="portal-subtitle">AI PM을 위한 글로벌 규제 · 리스크 · 공정성 · 에이전트 보안 심층 교재 &amp; 실전 시나리오 CBT</span>
+        </div>
+      </div>
+      <div class="header-right">
+        <div id="server-status-box" class="server-status-box">
+          <span class="status-indicator-dot online"></span>
+          <span id="server-status-text">Cloudflare CDN 온라인 (200문항)</span>
+        </div>
+        <button class="nav-tab-btn highlight-cbt" data-tab="cbt" onclick="switchTab('cbt')">
+          <span>💻 실전 시나리오 CBT</span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="portal-nav" aria-label="AI 거버넌스 학습 탭">
+      <div class="nav-container">
+        <button class="nav-tab active" data-tab="overview" onclick="switchTab('overview')">
+          <span class="tab-icon">🧭</span> 개요 &amp; 학습 로드맵
+        </button>
+        <button class="nav-tab" data-tab="glossary" onclick="switchTab('glossary')">
+          <span class="tab-icon">📖</span> 대백과 교재 &amp; 용어사전
+        </button>
+        <button class="nav-tab" data-tab="domain1" onclick="switchTab('domain1')">
+          <span class="tab-icon">🏗️</span> D1: 거버넌스 기초 &amp; 조직
+        </button>
+        <button class="nav-tab" data-tab="domain2" onclick="switchTab('domain2')">
+          <span class="tab-icon">⚖️</span> D2: EU AI Act · 법무 · 표준
+        </button>
+        <button class="nav-tab" data-tab="domain3" onclick="switchTab('domain3')">
+          <span class="tab-icon">🔄</span> D3: 개발 수명주기 · 공정성
+        </button>
+        <button class="nav-tab" data-tab="domain4" onclick="switchTab('domain4')">
+          <span class="tab-icon">🛡️</span> D4: 배포 · 에이전트 보안
+        </button>
+        <button class="nav-tab" data-tab="cbt" onclick="switchTab('cbt')">
+          <span class="tab-icon">💻</span> 실전 시나리오 CBT
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <main class="portal-content">
+    <section id="tab-overview" class="tab-panel active">
+      <div class="content-wrapper">
+        <div id="overview-content" class="markdown-body"></div>
+      </div>
+    </section>
+
+    <section id="tab-glossary" class="tab-panel">
+      <div class="content-wrapper">
+        <div class="search-banner">
+          <h2>📖 AI 거버넌스 · 규제 · 리스크 대백과 교재 &amp; 용어사전</h2>
+          <p>6개 챕터 · 65+ 핵심 개념 심층 해부 · 6종 아키텍처 삽화 포함 (그림 클릭 시 확대 🔍)</p>
+          <div class="search-input-box">
+            <label for="glossary-search" class="visually-hidden">AI 거버넌스 대백과 용어사전 검색</label>
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input type="text" id="glossary-search" placeholder="키워드 검색 (예: EU AI Act, NIST, ISO 42001, FRIA, Proxy, SHAP, HITL, Prompt Injection, Kill-Switch)...">
+            <button type="button" id="glossary-clear-btn" class="clear-btn" aria-label="검색어 지우기">✕</button>
+          </div>
+          <div id="glossary-search-status" class="search-status-bar" aria-live="polite"></div>
+        </div>
+        <div id="glossary-content" class="markdown-body textbook-body"></div>
+      </div>
+    </section>
+
+    <section id="tab-domain1" class="tab-panel">
+      <div class="content-wrapper"><div id="domain1-content" class="markdown-body"></div></div>
+    </section>
+    <section id="tab-domain2" class="tab-panel">
+      <div class="content-wrapper"><div id="domain2-content" class="markdown-body"></div></div>
+    </section>
+    <section id="tab-domain3" class="tab-panel">
+      <div class="content-wrapper"><div id="domain3-content" class="markdown-body"></div></div>
+    </section>
+    <section id="tab-domain4" class="tab-panel">
+      <div class="content-wrapper"><div id="domain4-content" class="markdown-body"></div></div>
+    </section>
+
+    <section id="tab-cbt" class="tab-panel">
+      <div class="cbt-top-toolbar">
+        <div class="cbt-toolbar-info">
+          <span class="cbt-live-badge">🔴 LIVE CBT ENGINE</span>
+          <h2>AI Governance &amp; IAPP AIGP 실전 의사결정 시나리오 CBT</h2>
+          <p class="cbt-toolbar-desc">4대 도메인 200문항 무중복 풀 · 한/영 동시 전환 · 학습 모드 즉시 해설 · 세부 유형 균등 추출</p>
+        </div>
+        <div class="cbt-toolbar-actions">
+          <a href="./cbt-app/index.html?v=20261202_1520" target="_blank" class="btn-fullscreen-cbt">🚀 새 탭 전체 화면으로 열기 ↗</a>
+        </div>
+      </div>
+      <div class="cbt-frame-container">
+        <iframe id="cbt-iframe" class="cbt-iframe" src="./cbt-app/index.html?v=20261202_1520" title="AI Governance & AIGP CBT Simulator" allow="clipboard-read; clipboard-write"></iframe>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="lightbox-dialog" class="lightbox-dialog" aria-labelledby="lightbox-caption">
+    <div class="lightbox-inner">
+      <div class="lightbox-header">
+        <span class="lightbox-badge">📐 아키텍처 삽화 크게 보기</span>
+        <button type="button" id="lightbox-close-btn" class="lightbox-close-btn" aria-label="삽화 닫기">✕ 닫기</button>
+      </div>
+      <div class="lightbox-media-wrap">
+        <img id="lightbox-img" src="" alt="">
+      </div>
+      <p id="lightbox-caption" class="lightbox-caption"></p>
+    </div>
+  </dialog>
+
+  <script src="portal-docs-data.js?v=20261202_1520"></script>
+  <script src="portal.js?v=20261202_1520"></script>
+</body>
+</html>

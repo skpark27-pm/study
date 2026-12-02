@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" role="img" aria-label="Fig 3. 글로벌 AI 거버넌스 2대 표준: NIST AI RMF 1.0 × ISO/IEC 42001 (AIMS)">
+  <defs>
+    <style>
+      .font-sans { font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif; }
+      .font-mono { font-family: 'JetBrains Mono', 'Fira Code', Menlo, monospace; }
+      .title { font-size: 22.5px; font-weight: 800; fill: #0f172a; }
+      .subtitle { font-size: 13.5px; font-weight: 500; fill: #475569; }
+      .sec-title { font-size: 13.5px; font-weight: 800; letter-spacing: 0.03em; }
+      .card-title { font-size: 14.5px; font-weight: 700; fill: #0f172a; }
+      .card-sub { font-size: 12px; font-weight: 500; fill: #475569; }
+      .mono-lbl { font-size: 11.5px; font-weight: 600; }
+      .badge-txt { font-size: 11px; font-weight: 700; }
+      .small-txt { font-size: 11.5px; font-weight: 500; fill: #334155; }
+    </style>
+    <filter id="shadow-sm" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.07"/>
+    </filter>
+    <filter id="shadow-md" x="-5%" y="-5%" width="110%" height="114%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.10"/>
+    </filter>
+    <linearGradient id="bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#f1f5f9"/>
+    </linearGradient>
+    <linearGradient id="gov-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4f46e5"/>
+      <stop offset="100%" stop-color="#312e81"/>
+    </linearGradient>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arrow-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#059669"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#d97706"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="720" rx="16" fill="url(#bg-grad)"/>
+  <rect x="0.5" y="0.5" width="1199" height="719" rx="16" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+  <rect x="24" y="20" width="1152" height="68" rx="12" fill="#ffffff" stroke="#e2e8f0" filter="url(#shadow-sm)"/>
+  <rect x="24" y="20" width="8" height="68" rx="4" fill="url(#gov-grad)"/>
+  <text x="48" y="48" class="font-sans title">Fig 3. 글로벌 AI 거버넌스 2대 표준: NIST AI RMF 1.0 × ISO/IEC 42001 (AIMS)</text>
+  <text x="48" y="72" class="font-sans subtitle">NIST 4대 핵심 기능(GOVERN · MAP · MEASURE · MANAGE)과 ISO 42001 경영시스템 PDCA 사이클 실전 매핑</text>
+
+  <!-- Left: NIST AI RMF 1.0 -->
+  <rect x="28" y="108" width="564" height="584" rx="14" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <rect x="48" y="124" width="320" height="30" rx="8" fill="#1e3a8a"/>
+  <text x="208" y="144" text-anchor="middle" class="font-sans sec-title" fill="#ffffff">NIST AI RMF 1.0 (자발적 리스크 표준)</text>
+
+  <!-- GOVERN Umbrella -->
+  <rect x="48" y="170" width="524" height="106" rx="12" fill="#312e81" filter="url(#shadow-md)"/>
+  <text x="310" y="198" text-anchor="middle" class="font-sans card-title" fill="#ffffff">GOVERN (거버넌스 문화 — 전 단계를 관통하는 최상위 기둥)</text>
+  <text x="310" y="222" text-anchor="middle" class="font-sans small-txt" fill="#c7d2fe">정책·책임(RACI)·리스크 허용치·인력 역량·서드파티 벤더 통제·다양성 문화</text>
+  <text x="310" y="246" text-anchor="middle" class="font-mono mono-lbl" fill="#a5b4fc">Cross-cutting function across MAP, MEASURE, and MANAGE</text>
+
+  <!-- MAP -> MEASURE -> MANAGE -->
+    <rect x="48" y="294" width="524" height="114" rx="10" fill="#ffffff" stroke="#7dd3fc" stroke-width="1.5" filter="url(#shadow-sm)"/>
+  <rect x="48" y="294" width="524" height="5" rx="3" fill="#0284c7"/>
+  <text x="62" y="322" class="font-sans card-title">1. MAP (맥락 파악 및 리스크 식별 — 기획 단계)</text>
+  <text x="62" y="342" class="font-sans card-sub">사용 목적·이해관계자·예상 오용(Misuse) 및 잠재적 피해 시나리오 매핑</text>
+  <text x="62" y="360" class="font-sans small-txt">AI를 도입하지 않을 선택(Go / No-Go)까지 검토하는 단계</text>
+  <rect x="62" y="378" width="496" height="20" rx="5" fill="#f1f5f9"/>
+  <text x="70" y="392" class="font-mono mono-lbl" fill="#0f172a">Output: Use-Case Context, Risk Inventory, Stakeholder Impact</text>
+
+  <line x1="310" y1="408" x2="310" y2="426" stroke="#326ce5" stroke-width="2.5" marker-end="url(#arrow-indigo)"/>
+
+    <rect x="48" y="430" width="524" height="114" rx="10" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.5" filter="url(#shadow-sm)"/>
+  <rect x="48" y="430" width="524" height="5" rx="3" fill="#7c3aed"/>
+  <text x="62" y="458" class="font-sans card-title">2. MEASURE (정량·정성 리스크 측정 — 평가 단계)</text>
+  <text x="62" y="478" class="font-sans card-sub">정확도, 편향(Fairness), 견고성(Robustness), 설명가능성, 프라이버시 지표 계측</text>
+  <text x="62" y="496" class="font-sans small-txt">벤치마크 테스트, 독립적 레드티밍(TEVV: Test, Evaluate, Verify, Validate)</text>
+  <rect x="62" y="514" width="496" height="20" rx="5" fill="#f1f5f9"/>
+  <text x="70" y="528" class="font-mono mono-lbl" fill="#0f172a">Output: Fairness Metrics, SHAP Reports, Red-Team Scorecards</text>
+
+  <line x1="310" y1="544" x2="310" y2="562" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#arrow-indigo)"/>
+
+    <rect x="48" y="566" width="524" height="108" rx="10" fill="#ffffff" stroke="#6ee7b7" stroke-width="1.5" filter="url(#shadow-sm)"/>
+  <rect x="48" y="566" width="524" height="5" rx="3" fill="#059669"/>
+  <text x="62" y="594" class="font-sans card-title">3. MANAGE (우선순위 대응·완화·모니터링 — 운영 단계)</text>
+  <text x="62" y="614" class="font-sans card-sub">고위험 항목 우선 완화, 사고 대응 플레이북, 지속적 드리프트 추적 및 퇴역(Decommission)</text>
+  <rect x="62" y="644" width="496" height="20" rx="5" fill="#f1f5f9"/>
+  <text x="70" y="658" class="font-mono mono-lbl" fill="#0f172a">Output: Mitigation Plans, Kill-Switch, Post-Deployment Monitoring</text>
+
+  <!-- Right: ISO/IEC 42001 AIMS PDCA -->
+  <rect x="612" y="108" width="560" height="584" rx="14" fill="#f0fdf4" stroke="#10b981" stroke-width="2"/>
+  <rect x="632" y="124" width="350" height="30" rx="8" fill="#065f46"/>
+  <text x="807" y="144" text-anchor="middle" class="font-sans sec-title" fill="#ffffff">ISO/IEC 42001 (인증 가능한 AI 경영시스템)</text>
+
+  <rect x="632" y="170" width="520" height="64" rx="10" fill="#ffffff" stroke="#6ee7b7"/>
+  <text x="648" y="196" class="font-sans card-title" fill="#065f46">세계 최초 제3자 인증 가능 AI 경영시스템 (AIMS)</text>
+  <text x="648" y="218" class="font-sans small-txt">ISO 27001(정보보안)과 동일한 High-Level Structure(조항 4~10) + Annex A 통제항목 38개</text>
+
+  <!-- PDCA 2x2 Grid -->
+    <rect x="632" y="250" width="252" height="146" rx="10" fill="#ffffff" stroke="#5eead4" stroke-width="1.5" filter="url(#shadow-sm)"/>
+  <rect x="632" y="250" width="252" height="5" rx="3" fill="#0d9488"/>
+  <text x="646" y="278" class="font-sans card-title">PLAN (계획 — 조항 4~6)</text>
+  <text x="646" y="298" class="font-sans card-sub">조직 맥락 및 이해관계자 분석</text>
+  <text x="646" y="316" class="font-sans small-txt">AI 리스크 평가 &amp;amp; 영향평가(AIIA)</text>
+  <rect x="646" y="366" width="224" height="20" rx="5" fill="#f1f5f9"/>
+  <text x="654" y="380" class="font-mono mono-lbl" fill="#0f172a">Statement of Applicability (SoA)</text>
+    <rect x="900" y="250" width="252" height="146" rx="10" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5" filter="url(#shadow-sm)"/>
+  <rect x="900" y="250" width="252" height="5" rx="3" fill="#326ce5"/>
+  <text x="914" y="278" class="font-sans card-title">DO (실행 — 조항 7~8)</text>
+  <text x="914" y="298" class="font-sans card-sub">자원·역량 확보 및 AI 정책 운영</text>
+  <text x="914" y="316" class="font-sans small-txt">Annex A 통제 적용(데이터/수명주기)</text>
+  <rect x="914" y="366" width="224" height="20" rx="5" fill="#f1f5f9"/>
+  <text x="922" y="380" class="font-mono mono-lbl" fill="#0f172a">AI System Impact Assessment</text>
+    <rect x="900" y="412" width="252" height="146" rx="10" fill="#ffffff" stroke="#fcd34d" stroke-width="1.5" filter="url(#shadow-sm)"/>
+  <rect x="900" y="412" width="252" height="5" rx="3" fill="#d97706"/>
+  <text x="914" y="440" class="font-sans card-title">CHECK (점검 — 조항 9)</text>
+  <text x="914" y="460" class="font-sans card-sub">성과 모니터링 및 지표 측정</text>
+  <text x="914" y="478" class="font-sans small-txt">내부 감사 &amp;amp; 경영검토 회의</text>
+  <rect x="914" y="528" width="224" height="20" rx="5" fill="#f1f5f9"/>
+  <text x="922" y="542" class="font-mono mono-lbl" fill="#0f172a">Internal Audit &amp;amp; KPI Review</text>
+    <rect x="632" y="412" width="252" height="146" rx="10" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.5" filter="url(#shadow-sm)"/>
+  <rect x="632" y="412" width="252" height="5" rx="3" fill="#7c3aed"/>
+  <text x="646" y="440" class="font-sans card-title">ACT (개선 — 조항 10)</text>
+  <text x="646" y="460" class="font-sans card-sub">부적합(Nonconformity) 시정조치</text>
+  <text x="646" y="478" class="font-sans small-txt">AIMS 지속적 개선 루프 가동</text>
+  <rect x="646" y="528" width="224" height="20" rx="5" fill="#f1f5f9"/>
+  <text x="654" y="542" class="font-mono mono-lbl" fill="#0f172a">Continual Improvement</text>
+
+  <!-- Bottom Comparison Strip -->
+  <rect x="632" y="574" width="520" height="100" rx="10" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="648" y="598" class="font-sans card-title">💡 실전 시험 &amp; 현업 선택 공식</text>
+  <text x="648" y="622" class="font-sans small-txt">• <tspan font-weight="700" fill="#1e40af">NIST AI RMF</tspan>: 무료·유연한 리스크 관리 실무 가이드 (인증 제도 없음)</text>
+  <text x="648" y="644" class="font-sans small-txt">• <tspan font-weight="700" fill="#065f46">ISO/IEC 42001</tspan>: B2B 고객사/규제기관에 "우리 회사는 AI 거버넌스 인증을</text>
+  <text x="648" y="662" class="font-sans small-txt">  취득했다"고 객관적으로 증명할 때 필수 (ISO 23894는 리스크 세부 가이드)</text>
+
+</svg>

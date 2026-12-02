@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" role="img" aria-label="Fig 5. 알고리즘 공정성(Fairness) · 설명가능성(XAI) · 인간 감독(HITL) 아키텍처">
+  <defs>
+    <style>
+      .font-sans { font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif; }
+      .font-mono { font-family: 'JetBrains Mono', 'Fira Code', Menlo, monospace; }
+      .title { font-size: 22.5px; font-weight: 800; fill: #0f172a; }
+      .subtitle { font-size: 13.5px; font-weight: 500; fill: #475569; }
+      .sec-title { font-size: 13.5px; font-weight: 800; letter-spacing: 0.03em; }
+      .card-title { font-size: 14.5px; font-weight: 700; fill: #0f172a; }
+      .card-sub { font-size: 12px; font-weight: 500; fill: #475569; }
+      .mono-lbl { font-size: 11.5px; font-weight: 600; }
+      .badge-txt { font-size: 11px; font-weight: 700; }
+      .small-txt { font-size: 11.5px; font-weight: 500; fill: #334155; }
+    </style>
+    <filter id="shadow-sm" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.07"/>
+    </filter>
+    <filter id="shadow-md" x="-5%" y="-5%" width="110%" height="114%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.10"/>
+    </filter>
+    <linearGradient id="bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#f1f5f9"/>
+    </linearGradient>
+    <linearGradient id="gov-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4f46e5"/>
+      <stop offset="100%" stop-color="#312e81"/>
+    </linearGradient>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="arrow-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#059669"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#d97706"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="720" rx="16" fill="url(#bg-grad)"/>
+  <rect x="0.5" y="0.5" width="1199" height="719" rx="16" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+  <rect x="24" y="20" width="1152" height="68" rx="12" fill="#ffffff" stroke="#e2e8f0" filter="url(#shadow-sm)"/>
+  <rect x="24" y="20" width="8" height="68" rx="4" fill="url(#gov-grad)"/>
+  <text x="48" y="48" class="font-sans title">Fig 5. 알고리즘 공정성(Fairness) · 설명가능성(XAI) · 인간 감독(HITL) 아키텍처</text>
+  <text x="48" y="72" class="font-sans subtitle">대리 변수(Proxy) 함정 방어 · 공정성 3대 지표 · 편향 완화 3단계 · SHAP/LIME · 자동화 편향(Rubber-Stamping) 차단 설계</text>
+
+  <!-- Top Left: Fairness Metrics -->
+  <rect x="28" y="108" width="564" height="292" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8" filter="url(#shadow-sm)"/>
+  <text x="48" y="138" class="font-sans sec-title" fill="#1e40af">1. 공정성 3대 수학적 지표 &amp; 대리 변수(Proxy) 함정</text>
+
+  <rect x="48" y="154" width="524" height="58" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="64" y="176" class="font-sans card-title">Demographic Parity (인구통계학적 동등성)</text>
+  <text x="64" y="198" class="font-sans small-txt">집단 간 긍정 판정 비율 자체를 동일하게 맞춤: P(Ŷ=1 | A=0) == P(Ŷ=1 | A=1)</text>
+
+  <rect x="48" y="222" width="524" height="58" rx="8" fill="#f0fdf4" stroke="#6ee7b7"/>
+  <text x="64" y="244" class="font-sans card-title">Equal Opportunity (기회 균등 — 채용·대출 심사 핵심!)</text>
+  <text x="64" y="266" class="font-sans small-txt">실제 자격 있는 사람(Y=1)의 선발률(TPR)을 집단 간 동일하게 보장</text>
+
+  <rect x="48" y="290" width="524" height="58" rx="8" fill="#faf5ff" stroke="#c4b5fd"/>
+  <text x="64" y="312" class="font-sans card-title">Equalized Odds (균등화된 오즈 — 가장 엄격)</text>
+  <text x="64" y="334" class="font-sans small-txt">진양성률(TPR)과 오탐율(FPR)을 모두 집단 간 동일하게 일치시킴</text>
+
+  <text x="48" y="378" class="font-sans badge-txt" fill="#b91c1c">⚠️ 함정(Fairness Through Unawareness): 성별·인종 컬럼만 지워도 우편번호 등 Proxy 변수로 차별 재현!</text>
+
+  <!-- Top Right: Bias Mitigation 3 Stages -->
+  <rect x="612" y="108" width="560" height="292" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8" filter="url(#shadow-sm)"/>
+  <text x="632" y="138" class="font-sans sec-title" fill="#0f766e">2. 편향 완화 3단계 개입 기법 (Mitigation Pipeline)</text>
+
+    <rect x="632" y="154" width="166" height="224" rx="10" fill="#eff6ff" stroke="#7dd3fc" stroke-width="1.5" filter="url(#shadow-sm)"/>
+  <rect x="632" y="154" width="166" height="5" rx="3" fill="#0284c7"/>
+  <text x="646" y="182" class="font-sans card-title">Pre-Processing</text>
+  <text x="646" y="202" class="font-sans card-sub">학습 전 데이터 보정</text>
+  <text x="646" y="220" class="font-sans small-txt">리샘플링(SMOTE)</text>
+  <rect x="646" y="348" width="138" height="20" rx="5" fill="#f1f5f9"/>
+  <text x="654" y="362" class="font-mono mono-lbl" fill="#0f172a">데이터 단계</text>
+  <text x="646" y="248" class="font-sans small-txt">• 가중치 재조정</text>
+  <text x="646" y="268" class="font-sans small-txt">• 소수집단 보강</text>
+  <text x="646" y="288" class="font-sans small-txt">• 프록시 변수 점검</text>
+
+  <line x1="798" y1="266" x2="814" y2="266" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-emerald)"/>
+
+    <rect x="818" y="154" width="166" height="224" rx="10" fill="#faf5ff" stroke="#c4b5fd" stroke-width="1.5" filter="url(#shadow-sm)"/>
+  <rect x="818" y="154" width="166" height="5" rx="3" fill="#7c3aed"/>
+  <text x="832" y="182" class="font-sans card-title">In-Processing</text>
+  <text x="832" y="202" class="font-sans card-sub">학습 중 제약 추가</text>
+  <text x="832" y="220" class="font-sans small-txt">손실함수 정규화</text>
+  <rect x="832" y="348" width="138" height="20" rx="5" fill="#f1f5f9"/>
+  <text x="840" y="362" class="font-mono mono-lbl" fill="#0f172a">알고리즘 단계</text>
+  <text x="832" y="248" class="font-sans small-txt">• Fairness Penalty</text>
+  <text x="832" y="268" class="font-sans small-txt">• 적대적 디바이어싱</text>
+  <text x="832" y="288" class="font-sans small-txt">• 정확도·공정성 균형</text>
+
+  <line x1="984" y1="266" x2="1000" y2="266" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-emerald)"/>
+
+    <rect x="1004" y="154" width="150" height="224" rx="10" fill="#f0fdf4" stroke="#6ee7b7" stroke-width="1.5" filter="url(#shadow-sm)"/>
+  <rect x="1004" y="154" width="150" height="5" rx="3" fill="#059669"/>
+  <text x="1018" y="182" class="font-sans card-title">Post-Processing</text>
+  <text x="1018" y="202" class="font-sans card-sub">추론 후 임계치 보정</text>
+  <text x="1018" y="220" class="font-sans small-txt">블랙박스 모델 적용</text>
+  <rect x="1018" y="348" width="122" height="20" rx="5" fill="#f1f5f9"/>
+  <text x="1026" y="362" class="font-mono mono-lbl" fill="#0f172a">출력 단계</text>
+  <text x="1018" y="248" class="font-sans small-txt">• 집단별 Threshold</text>
+  <text x="1018" y="268" class="font-sans small-txt">  보정(Calibration)</text>
+  <text x="1018" y="288" class="font-sans small-txt">• 임의 할당량 금지</text>
+
+  <!-- Bottom Left: Explainability (XAI) -->
+  <rect x="28" y="420" width="564" height="272" rx="14" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.8"/>
+  <text x="48" y="450" class="font-sans sec-title" fill="#92400e">3. 설명가능성 (XAI): Global vs Local &amp; White-Box</text>
+
+    <rect x="48" y="466" width="252" height="206" rx="10" fill="#ffffff" stroke="#fcd34d" stroke-width="1.5" filter="url(#shadow-sm)"/>
+  <rect x="48" y="466" width="252" height="5" rx="3" fill="#d97706"/>
+  <text x="62" y="494" class="font-sans card-title">Global vs Local (SHAP/LIME)</text>
+  <text x="62" y="514" class="font-sans card-sub">Global: 모델 전체 변수 중요도</text>
+  <text x="62" y="532" class="font-sans small-txt">Local: 개별 고객 1건 거절 사유</text>
+  <rect x="62" y="642" width="224" height="20" rx="5" fill="#f1f5f9"/>
+  <text x="70" y="656" class="font-mono mono-lbl" fill="#0f172a">금융/의료 이의제기 = Local 필수</text>
+  <text x="62" y="560" class="font-sans small-txt">• Counterfactuals(반사실 설명):</text>
+  <text x="62" y="580" class="font-sans small-txt">  "연소득이 500만 원 더 높았다면</text>
+  <text x="62" y="598" class="font-sans small-txt">   대출이 승인되었을 것"</text>
+
+    <rect x="320" y="466" width="252" height="206" rx="10" fill="#ffffff" stroke="#a5b4fc" stroke-width="1.5" filter="url(#shadow-sm)"/>
+  <rect x="320" y="466" width="252" height="5" rx="3" fill="#4f46e5"/>
+  <text x="334" y="494" class="font-sans card-title">Glass-Box vs Black-Box</text>
+  <text x="334" y="514" class="font-sans card-sub">Glass-Box: 의사결정트리/선형회귀</text>
+  <text x="334" y="532" class="font-sans small-txt">Black-Box: 딥러닝/대규모 LLM</text>
+  <rect x="334" y="642" width="224" height="20" rx="5" fill="#f1f5f9"/>
+  <text x="342" y="656" class="font-mono mono-lbl" fill="#0f172a">법적 투명성 강제 시 Glass-Box</text>
+  <text x="334" y="560" class="font-sans small-txt">• 성능-해석가능성 트레이드오프</text>
+  <text x="334" y="580" class="font-sans small-txt">• 규제 산업은 단순한 해석 가능</text>
+  <text x="334" y="598" class="font-sans small-txt">  모델이 오히려 정답인 경우 다수</text>
+
+  <!-- Bottom Right: HITL & Automation Bias -->
+  <rect x="612" y="420" width="560" height="272" rx="14" fill="#f0fdf4" stroke="#10b981" stroke-width="1.8"/>
+  <text x="632" y="450" class="font-sans sec-title" fill="#065f46">4. 신뢰도 기반 HITL &amp; 자동화 편향(Rubber-Stamping) 방어</text>
+
+  <rect x="632" y="468" width="520" height="92" rx="10" fill="#ffffff" stroke="#6ee7b7"/>
+  <text x="648" y="492" class="font-sans card-title">Confidence-Based Routing (100% 전수 검수는 확장성 파괴 = 오답)</text>
+  <text x="648" y="516" class="font-sans small-txt">• 고신뢰 저위험 건(≥90%): 자동 처리 + 사후 샘플링 감사 (HOTL: Human-on-the-Loop)</text>
+  <text x="648" y="538" class="font-sans small-txt">• 저신뢰(&lt;85%) 또는 고위험 예외 건: 인간 전문가 검토 큐로 자동 라우팅 (HITL)</text>
+
+  <rect x="632" y="574" width="520" height="98" rx="10" fill="#fef2f2" stroke="#fca5a5"/>
+  <text x="648" y="598" class="font-sans card-title" fill="#b91c1c">🛡️ Automation Bias &amp; Rubber-Stamping 방지 UX 설계</text>
+  <text x="648" y="622" class="font-sans small-txt">• 문제: 검수자가 AI 추천을 읽지도 않고 1초 만에 습관적으로 승인 클릭</text>
+  <text x="648" y="644" class="font-sans small-txt">• 해법: 근거 단락 선택 강제(Cognitive Friction) · 확신도 숨김 · 블라인드 오답 테스트 삽입</text>
+
+</svg>

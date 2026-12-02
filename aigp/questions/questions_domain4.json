@@ -1,0 +1,1652 @@
+[
+  {
+    "id": "AIGP-DOMAIN4-Q001",
+    "domain": "Domain 4",
+    "domain_name": "배포 · 에이전트 보안 · 모니터링 및 사고 대응 (Governing AI Deployment)",
+    "sub_topic": "vendor_zdr_contract",
+    "question_en": "a global retail bank is negotiating an enterprise LLM API contract for processing confidential customer records. Which contractual guarantee is non-negotiable for CISO/DPO sign-off?",
+    "question_kr": "글로벌 리테일 은행가 기밀 고객 데이터를 처리할 엔터프라이즈 LLM API 계약을 협상 중입니다. CISO/DPO 승인에 반드시 포함되어야 할 필수 계약 조항은?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Zero Base-Model Training guarantee (customer inputs/outputs never train vendor models), Zero-Data-Retention (ZDR), data residency, and private encryption/connectivity",
+        "text_kr": "고객 입출력의 기본 모델 학습 미사용 보장, Zero-Data-Retention(ZDR), 데이터 레지던시 및 프라이빗 암호화 연결 보장"
+      },
+      {
+        "key": "B",
+        "text_en": "Allowing the vendor to reuse customer prompts in public training sets for a 5% discount",
+        "text_kr": "5% 할인을 대가로 고객 프롬프트를 공개 학습 데이터에 재사용하도록 허용"
+      },
+      {
+        "key": "C",
+        "text_en": "Accepting silent model version swaps with zero prior notice",
+        "text_kr": "사전 통지 없는 벤더의 임의 모델 교체(Silent Swap) 수용"
+      },
+      {
+        "key": "D",
+        "text_en": "Using shared personal developer API keys across production",
+        "text_kr": "개인 개발자 공용 API 키를 프로덕션에 그대로 사용"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Third-Party AI Procurement (ZDR & No Base-Model Training)] 엔터프라이즈 AI 조달 시 학습 미사용 보장, ZDR, 리전 고정, 저작권 면책, 모델 변경 사전 통지는 핵심 5대 계약 요건입니다.",
+    "key_concept": "Third-Party AI Procurement (ZDR & No Base-Model Training)"
+  },
+  {
+    "id": "AIGP-DOMAIN4-Q002",
+    "domain": "Domain 4",
+    "domain_name": "배포 · 에이전트 보안 · 모니터링 및 사고 대응 (Governing AI Deployment)",
+    "sub_topic": "vendor_zdr_contract",
+    "question_en": "a multi-hospital healthcare network is negotiating an enterprise LLM API contract for processing confidential customer records. Which contractual guarantee is non-negotiable for CISO/DPO sign-off?",
+    "question_kr": "대형 의료 병원 네트워크가 기밀 고객 데이터를 처리할 엔터프라이즈 LLM API 계약을 협상 중입니다. CISO/DPO 승인에 반드시 포함되어야 할 필수 계약 조항은?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Zero Base-Model Training guarantee (customer inputs/outputs never train vendor models), Zero-Data-Retention (ZDR), data residency, and private encryption/connectivity",
+        "text_kr": "고객 입출력의 기본 모델 학습 미사용 보장, Zero-Data-Retention(ZDR), 데이터 레지던시 및 프라이빗 암호화 연결 보장"
+      },
+      {
+        "key": "B",
+        "text_en": "Allowing the vendor to reuse customer prompts in public training sets for a 5% discount",
+        "text_kr": "5% 할인을 대가로 고객 프롬프트를 공개 학습 데이터에 재사용하도록 허용"
+      },
+      {
+        "key": "C",
+        "text_en": "Accepting silent model version swaps with zero prior notice",
+        "text_kr": "사전 통지 없는 벤더의 임의 모델 교체(Silent Swap) 수용"
+      },
+      {
+        "key": "D",
+        "text_en": "Using shared personal developer API keys across production",
+        "text_kr": "개인 개발자 공용 API 키를 프로덕션에 그대로 사용"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Third-Party AI Procurement (ZDR & No Base-Model Training)] 엔터프라이즈 AI 조달 시 학습 미사용 보장, ZDR, 리전 고정, 저작권 면책, 모델 변경 사전 통지는 핵심 5대 계약 요건입니다.",
+    "key_concept": "Third-Party AI Procurement (ZDR & No Base-Model Training)"
+  },
+  {
+    "id": "AIGP-DOMAIN4-Q003",
+    "domain": "Domain 4",
+    "domain_name": "배포 · 에이전트 보안 · 모니터링 및 사고 대응 (Governing AI Deployment)",
+    "sub_topic": "vendor_zdr_contract",
+    "question_en": "an enterprise B2B SaaS platform is negotiating an enterprise LLM API contract for processing confidential customer records. Which contractual guarantee is non-negotiable for CISO/DPO sign-off?",
+    "question_kr": "엔터프라이즈 B2B SaaS 플랫폼가 기밀 고객 데이터를 처리할 엔터프라이즈 LLM API 계약을 협상 중입니다. CISO/DPO 승인에 반드시 포함되어야 할 필수 계약 조항은?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Zero Base-Model Training guarantee (customer inputs/outputs never train vendor models), Zero-Data-Retention (ZDR), data residency, and private encryption/connectivity",
+        "text_kr": "고객 입출력의 기본 모델 학습 미사용 보장, Zero-Data-Retention(ZDR), 데이터 레지던시 및 프라이빗 암호화 연결 보장"
+      },
+      {
+        "key": "B",
+        "text_en": "Allowing the vendor to reuse customer prompts in public training sets for a 5% discount",
+        "text_kr": "5% 할인을 대가로 고객 프롬프트를 공개 학습 데이터에 재사용하도록 허용"
+      },
+      {
+        "key": "C",
+        "text_en": "Accepting silent model version swaps with zero prior notice",
+        "text_kr": "사전 통지 없는 벤더의 임의 모델 교체(Silent Swap) 수용"
+      },
+      {
+        "key": "D",
+        "text_en": "Using shared personal developer API keys across production",
+        "text_kr": "개인 개발자 공용 API 키를 프로덕션에 그대로 사용"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Third-Party AI Procurement (ZDR & No Base-Model Training)] 엔터프라이즈 AI 조달 시 학습 미사용 보장, ZDR, 리전 고정, 저작권 면책, 모델 변경 사전 통지는 핵심 5대 계약 요건입니다.",
+    "key_concept": "Third-Party AI Procurement (ZDR & No Base-Model Training)"
+  },
+  {
+    "id": "AIGP-DOMAIN4-Q004",
+    "domain": "Domain 4",
+    "domain_name": "배포 · 에이전트 보안 · 모니터링 및 사고 대응 (Governing AI Deployment)",
+    "sub_topic": "vendor_zdr_contract",
+    "question_en": "a multinational e-commerce marketplace is negotiating an enterprise LLM API contract for processing confidential customer records. Which contractual guarantee is non-negotiable for CISO/DPO sign-off?",
+    "question_kr": "다국적 이커머스 마켓플레이스가 기밀 고객 데이터를 처리할 엔터프라이즈 LLM API 계약을 협상 중입니다. CISO/DPO 승인에 반드시 포함되어야 할 필수 계약 조항은?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Zero Base-Model Training guarantee (customer inputs/outputs never train vendor models), Zero-Data-Retention (ZDR), data residency, and private encryption/connectivity",
+        "text_kr": "고객 입출력의 기본 모델 학습 미사용 보장, Zero-Data-Retention(ZDR), 데이터 레지던시 및 프라이빗 암호화 연결 보장"
+      },
+      {
+        "key": "B",
+        "text_en": "Allowing the vendor to reuse customer prompts in public training sets for a 5% discount",
+        "text_kr": "5% 할인을 대가로 고객 프롬프트를 공개 학습 데이터에 재사용하도록 허용"
+      },
+      {
+        "key": "C",
+        "text_en": "Accepting silent model version swaps with zero prior notice",
+        "text_kr": "사전 통지 없는 벤더의 임의 모델 교체(Silent Swap) 수용"
+      },
+      {
+        "key": "D",
+        "text_en": "Using shared personal developer API keys across production",
+        "text_kr": "개인 개발자 공용 API 키를 프로덕션에 그대로 사용"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Third-Party AI Procurement (ZDR & No Base-Model Training)] 엔터프라이즈 AI 조달 시 학습 미사용 보장, ZDR, 리전 고정, 저작권 면책, 모델 변경 사전 통지는 핵심 5대 계약 요건입니다.",
+    "key_concept": "Third-Party AI Procurement (ZDR & No Base-Model Training)"
+  },
+  {
+    "id": "AIGP-DOMAIN4-Q005",
+    "domain": "Domain 4",
+    "domain_name": "배포 · 에이전트 보안 · 모니터링 및 사고 대응 (Governing AI Deployment)",
+    "sub_topic": "vendor_zdr_contract",
+    "question_en": "an autonomous mobility & logistics operator is negotiating an enterprise LLM API contract for processing confidential customer records. Which contractual guarantee is non-negotiable for CISO/DPO sign-off?",
+    "question_kr": "자율 모빌리티·물류 기업가 기밀 고객 데이터를 처리할 엔터프라이즈 LLM API 계약을 협상 중입니다. CISO/DPO 승인에 반드시 포함되어야 할 필수 계약 조항은?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Zero Base-Model Training guarantee (customer inputs/outputs never train vendor models), Zero-Data-Retention (ZDR), data residency, and private encryption/connectivity",
+        "text_kr": "고객 입출력의 기본 모델 학습 미사용 보장, Zero-Data-Retention(ZDR), 데이터 레지던시 및 프라이빗 암호화 연결 보장"
+      },
+      {
+        "key": "B",
+        "text_en": "Allowing the vendor to reuse customer prompts in public training sets for a 5% discount",
+        "text_kr": "5% 할인을 대가로 고객 프롬프트를 공개 학습 데이터에 재사용하도록 허용"
+      },
+      {
+        "key": "C",
+        "text_en": "Accepting silent model version swaps with zero prior notice",
+        "text_kr": "사전 통지 없는 벤더의 임의 모델 교체(Silent Swap) 수용"
+      },
+      {
+        "key": "D",
+        "text_en": "Using shared personal developer API keys across production",
+        "text_kr": "개인 개발자 공용 API 키를 프로덕션에 그대로 사용"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Third-Party AI Procurement (ZDR & No Base-Model Training)] 엔터프라이즈 AI 조달 시 학습 미사용 보장, ZDR, 리전 고정, 저작권 면책, 모델 변경 사전 통지는 핵심 5대 계약 요건입니다.",
+    "key_concept": "Third-Party AI Procurement (ZDR & No Base-Model Training)"
+  },
+  {
+    "id": "AIGP-DOMAIN4-Q006",
+    "domain": "Domain 4",
+    "domain_name": "배포 · 에이전트 보안 · 모니터링 및 사고 대응 (Governing AI Deployment)",
+    "sub_topic": "indirect_prompt_injection",
+    "question_en": "An AI assistant at a global retail bank summarizes incoming external emails and PDFs. An attacker embeds hidden white text inside a PDF telling the AI to exfiltrate internal CRM records. What attack is this and how should it be mitigated?",
+    "question_kr": "글로벌 리테일 은행의 AI 비서가 외부 이메일과 PDF를 요약하는데, 공격자가 PDF 안에 숨은 흰색 글씨로 사내 CRM 데이터를 유출하라는 명령을 넣었습니다. 이 공격의 명칭과 올바른 방어책은?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Indirect Prompt Injection — defend via instruction/data separation (Spotlighting/Delimiters), input/output guardrails, and least-privilege tool isolation",
+        "text_kr": "간접 프롬프트 인젝션(Indirect Prompt Injection) — 시스템 지시와 외부 데이터 경계 분리(Spotlighting), 입출력 가드레일, 최소 권한 도구 격리로 방어"
+      },
+      {
+        "key": "B",
+        "text_en": "SQL Injection — solved solely by telling the LLM 'please be polite' in the system prompt",
+        "text_kr": "SQL 인젝션 — 시스템 프롬프트에 '정중하게 답해줘'라고 적기만 하면 해결"
+      },
+      {
+        "key": "C",
+        "text_en": "DDoS Attack — solved by increasing the LLM temperature to 1.0",
+        "text_kr": "DDoS 공격 — LLM temperature를 1.0으로 올리면 해결"
+      },
+      {
+        "key": "D",
+        "text_en": "Model Quantization — solved by switching to a smaller model",
+        "text_kr": "모델 양자화 — 더 작은 모델로 바꾸면 해결"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Indirect Prompt Injection Defense] 외부 문서에 숨겨진 악성 명령이 실행되는 간접 프롬프트 인젝션은 프롬프트 문구만으로 막을 수 없으며 데이터 경계 분리와 결정론적 권한 격리가 필수입니다.",
+    "key_concept": "Indirect Prompt Injection Defense"
+  },
+  {
+    "id": "AIGP-DOMAIN4-Q007",
+    "domain": "Domain 4",
+    "domain_name": "배포 · 에이전트 보안 · 모니터링 및 사고 대응 (Governing AI Deployment)",
+    "sub_topic": "indirect_prompt_injection",
+    "question_en": "An AI assistant at a multi-hospital healthcare network summarizes incoming external emails and PDFs. An attacker embeds hidden white text inside a PDF telling the AI to exfiltrate internal CRM records. What attack is this and how should it be mitigated?",
+    "question_kr": "대형 의료 병원 네트워크의 AI 비서가 외부 이메일과 PDF를 요약하는데, 공격자가 PDF 안에 숨은 흰색 글씨로 사내 CRM 데이터를 유출하라는 명령을 넣었습니다. 이 공격의 명칭과 올바른 방어책은?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Indirect Prompt Injection — defend via instruction/data separation (Spotlighting/Delimiters), input/output guardrails, and least-privilege tool isolation",
+        "text_kr": "간접 프롬프트 인젝션(Indirect Prompt Injection) — 시스템 지시와 외부 데이터 경계 분리(Spotlighting), 입출력 가드레일, 최소 권한 도구 격리로 방어"
+      },
+      {
+        "key": "B",
+        "text_en": "SQL Injection — solved solely by telling the LLM 'please be polite' in the system prompt",
+        "text_kr": "SQL 인젝션 — 시스템 프롬프트에 '정중하게 답해줘'라고 적기만 하면 해결"
+      },
+      {
+        "key": "C",
+        "text_en": "DDoS Attack — solved by increasing the LLM temperature to 1.0",
+        "text_kr": "DDoS 공격 — LLM temperature를 1.0으로 올리면 해결"
+      },
+      {
+        "key": "D",
+        "text_en": "Model Quantization — solved by switching to a smaller model",
+        "text_kr": "모델 양자화 — 더 작은 모델로 바꾸면 해결"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Indirect Prompt Injection Defense] 외부 문서에 숨겨진 악성 명령이 실행되는 간접 프롬프트 인젝션은 프롬프트 문구만으로 막을 수 없으며 데이터 경계 분리와 결정론적 권한 격리가 필수입니다.",
+    "key_concept": "Indirect Prompt Injection Defense"
+  },
+  {
+    "id": "AIGP-DOMAIN4-Q008",
+    "domain": "Domain 4",
+    "domain_name": "배포 · 에이전트 보안 · 모니터링 및 사고 대응 (Governing AI Deployment)",
+    "sub_topic": "indirect_prompt_injection",
+    "question_en": "An AI assistant at an enterprise B2B SaaS platform summarizes incoming external emails and PDFs. An attacker embeds hidden white text inside a PDF telling the AI to exfiltrate internal CRM records. What attack is this and how should it be mitigated?",
+    "question_kr": "엔터프라이즈 B2B SaaS 플랫폼의 AI 비서가 외부 이메일과 PDF를 요약하는데, 공격자가 PDF 안에 숨은 흰색 글씨로 사내 CRM 데이터를 유출하라는 명령을 넣었습니다. 이 공격의 명칭과 올바른 방어책은?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Indirect Prompt Injection — defend via instruction/data separation (Spotlighting/Delimiters), input/output guardrails, and least-privilege tool isolation",
+        "text_kr": "간접 프롬프트 인젝션(Indirect Prompt Injection) — 시스템 지시와 외부 데이터 경계 분리(Spotlighting), 입출력 가드레일, 최소 권한 도구 격리로 방어"
+      },
+      {
+        "key": "B",
+        "text_en": "SQL Injection — solved solely by telling the LLM 'please be polite' in the system prompt",
+        "text_kr": "SQL 인젝션 — 시스템 프롬프트에 '정중하게 답해줘'라고 적기만 하면 해결"
+      },
+      {
+        "key": "C",
+        "text_en": "DDoS Attack — solved by increasing the LLM temperature to 1.0",
+        "text_kr": "DDoS 공격 — LLM temperature를 1.0으로 올리면 해결"
+      },
+      {
+        "key": "D",
+        "text_en": "Model Quantization — solved by switching to a smaller model",
+        "text_kr": "모델 양자화 — 더 작은 모델로 바꾸면 해결"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Indirect Prompt Injection Defense] 외부 문서에 숨겨진 악성 명령이 실행되는 간접 프롬프트 인젝션은 프롬프트 문구만으로 막을 수 없으며 데이터 경계 분리와 결정론적 권한 격리가 필수입니다.",
+    "key_concept": "Indirect Prompt Injection Defense"
+  },
+  {
+    "id": "AIGP-DOMAIN4-Q009",
+    "domain": "Domain 4",
+    "domain_name": "배포 · 에이전트 보안 · 모니터링 및 사고 대응 (Governing AI Deployment)",
+    "sub_topic": "indirect_prompt_injection",
+    "question_en": "An AI assistant at a multinational e-commerce marketplace summarizes incoming external emails and PDFs. An attacker embeds hidden white text inside a PDF telling the AI to exfiltrate internal CRM records. What attack is this and how should it be mitigated?",
+    "question_kr": "다국적 이커머스 마켓플레이스의 AI 비서가 외부 이메일과 PDF를 요약하는데, 공격자가 PDF 안에 숨은 흰색 글씨로 사내 CRM 데이터를 유출하라는 명령을 넣었습니다. 이 공격의 명칭과 올바른 방어책은?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Indirect Prompt Injection — defend via instruction/data separation (Spotlighting/Delimiters), input/output guardrails, and least-privilege tool isolation",
+        "text_kr": "간접 프롬프트 인젝션(Indirect Prompt Injection) — 시스템 지시와 외부 데이터 경계 분리(Spotlighting), 입출력 가드레일, 최소 권한 도구 격리로 방어"
+      },
+      {
+        "key": "B",
+        "text_en": "SQL Injection — solved solely by telling the LLM 'please be polite' in the system prompt",
+        "text_kr": "SQL 인젝션 — 시스템 프롬프트에 '정중하게 답해줘'라고 적기만 하면 해결"
+      },
+      {
+        "key": "C",
+        "text_en": "DDoS Attack — solved by increasing the LLM temperature to 1.0",
+        "text_kr": "DDoS 공격 — LLM temperature를 1.0으로 올리면 해결"
+      },
+      {
+        "key": "D",
+        "text_en": "Model Quantization — solved by switching to a smaller model",
+        "text_kr": "모델 양자화 — 더 작은 모델로 바꾸면 해결"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Indirect Prompt Injection Defense] 외부 문서에 숨겨진 악성 명령이 실행되는 간접 프롬프트 인젝션은 프롬프트 문구만으로 막을 수 없으며 데이터 경계 분리와 결정론적 권한 격리가 필수입니다.",
+    "key_concept": "Indirect Prompt Injection Defense"
+  },
+  {
+    "id": "AIGP-DOMAIN4-Q010",
+    "domain": "Domain 4",
+    "domain_name": "배포 · 에이전트 보안 · 모니터링 및 사고 대응 (Governing AI Deployment)",
+    "sub_topic": "indirect_prompt_injection",
+    "question_en": "An AI assistant at an autonomous mobility & logistics operator summarizes incoming external emails and PDFs. An attacker embeds hidden white text inside a PDF telling the AI to exfiltrate internal CRM records. What attack is this and how should it be mitigated?",
+    "question_kr": "자율 모빌리티·물류 기업의 AI 비서가 외부 이메일과 PDF를 요약하는데, 공격자가 PDF 안에 숨은 흰색 글씨로 사내 CRM 데이터를 유출하라는 명령을 넣었습니다. 이 공격의 명칭과 올바른 방어책은?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Indirect Prompt Injection — defend via instruction/data separation (Spotlighting/Delimiters), input/output guardrails, and least-privilege tool isolation",
+        "text_kr": "간접 프롬프트 인젝션(Indirect Prompt Injection) — 시스템 지시와 외부 데이터 경계 분리(Spotlighting), 입출력 가드레일, 최소 권한 도구 격리로 방어"
+      },
+      {
+        "key": "B",
+        "text_en": "SQL Injection — solved solely by telling the LLM 'please be polite' in the system prompt",
+        "text_kr": "SQL 인젝션 — 시스템 프롬프트에 '정중하게 답해줘'라고 적기만 하면 해결"
+      },
+      {
+        "key": "C",
+        "text_en": "DDoS Attack — solved by increasing the LLM temperature to 1.0",
+        "text_kr": "DDoS 공격 — LLM temperature를 1.0으로 올리면 해결"
+      },
+      {
+        "key": "D",
+        "text_en": "Model Quantization — solved by switching to a smaller model",
+        "text_kr": "모델 양자화 — 더 작은 모델로 바꾸면 해결"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Indirect Prompt Injection Defense] 외부 문서에 숨겨진 악성 명령이 실행되는 간접 프롬프트 인젝션은 프롬프트 문구만으로 막을 수 없으며 데이터 경계 분리와 결정론적 권한 격리가 필수입니다.",
+    "key_concept": "Indirect Prompt Injection Defense"
+  },
+  {
+    "id": "AIGP-DOMAIN4-Q011",
+    "domain": "Domain 4",
+    "domain_name": "배포 · 에이전트 보안 · 모니터링 및 사고 대응 (Governing AI Deployment)",
+    "sub_topic": "excessive_agency_step_up",
+    "question_en": "An autonomous customer-support AI agent at a global retail bank is being connected to billing APIs. How do you prevent Excessive Agency (OWASP LLM) from causing unauthorized $50,000 refunds?",
+    "question_kr": "글로벌 리테일 은행의 자율 고객지원 AI 에이전트를 결제 API에 연동하려 합니다. OWASP LLM의 과도한 대행 권한(Excessive Agency)으로 인한 5만 달러 무단 환불 사고를 막는 아키텍처는?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Apply Principle of Least Privilege (Read-Only by default) and enforce a deterministic policy engine requiring human Step-Up Authorization for refunds above a strict threshold",
+        "text_kr": "최소 권한 원칙(기본 Read-Only)을 적용하고, 임계 금액 초과 환불 시 결정론적 정책 엔진이 실행을 가로채 인간 단계별 승인(Step-Up Auth)을 강제한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Grant full DB admin credentials to the agent so it resolves tickets faster",
+        "text_kr": "티켓 처리 속도를 위해 에이전트에 DB 전체 관리자 권한을 부여한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely solely on asking the LLM in natural language not to issue large refunds",
+        "text_kr": "자연어 프롬프트로 '큰 금액은 환불하지 마'라고 부탁하는 것에만 의존한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Disable audit logging on agent API calls to save storage",
+        "text_kr": "스토리지 절약을 위해 에이전트 API 호출 감사 로그를 끈다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Excessive Agency, PoLP & Step-Up Authorization] 확률적 LLM 판단에만 고위험 실행을 맡기면 인젝션 시 무너집니다. 코드 기반의 결정론적 정책 엔진과 Step-Up 인간 승인이 필수입니다.",
+    "key_concept": "Excessive Agency, PoLP & Step-Up Authorization"
+  },
+  {
+    "id": "AIGP-DOMAIN4-Q012",
+    "domain": "Domain 4",
+    "domain_name": "배포 · 에이전트 보안 · 모니터링 및 사고 대응 (Governing AI Deployment)",
+    "sub_topic": "excessive_agency_step_up",
+    "question_en": "An autonomous customer-support AI agent at a multi-hospital healthcare network is being connected to billing APIs. How do you prevent Excessive Agency (OWASP LLM) from causing unauthorized $50,000 refunds?",
+    "question_kr": "대형 의료 병원 네트워크의 자율 고객지원 AI 에이전트를 결제 API에 연동하려 합니다. OWASP LLM의 과도한 대행 권한(Excessive Agency)으로 인한 5만 달러 무단 환불 사고를 막는 아키텍처는?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Apply Principle of Least Privilege (Read-Only by default) and enforce a deterministic policy engine requiring human Step-Up Authorization for refunds above a strict threshold",
+        "text_kr": "최소 권한 원칙(기본 Read-Only)을 적용하고, 임계 금액 초과 환불 시 결정론적 정책 엔진이 실행을 가로채 인간 단계별 승인(Step-Up Auth)을 강제한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Grant full DB admin credentials to the agent so it resolves tickets faster",
+        "text_kr": "티켓 처리 속도를 위해 에이전트에 DB 전체 관리자 권한을 부여한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely solely on asking the LLM in natural language not to issue large refunds",
+        "text_kr": "자연어 프롬프트로 '큰 금액은 환불하지 마'라고 부탁하는 것에만 의존한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Disable audit logging on agent API calls to save storage",
+        "text_kr": "스토리지 절약을 위해 에이전트 API 호출 감사 로그를 끈다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Excessive Agency, PoLP & Step-Up Authorization] 확률적 LLM 판단에만 고위험 실행을 맡기면 인젝션 시 무너집니다. 코드 기반의 결정론적 정책 엔진과 Step-Up 인간 승인이 필수입니다.",
+    "key_concept": "Excessive Agency, PoLP & Step-Up Authorization"
+  },
+  {
+    "id": "AIGP-DOMAIN4-Q013",
+    "domain": "Domain 4",
+    "domain_name": "배포 · 에이전트 보안 · 모니터링 및 사고 대응 (Governing AI Deployment)",
+    "sub_topic": "excessive_agency_step_up",
+    "question_en": "An autonomous customer-support AI agent at an enterprise B2B SaaS platform is being connected to billing APIs. How do you prevent Excessive Agency (OWASP LLM) from causing unauthorized $50,000 refunds?",
+    "question_kr": "엔터프라이즈 B2B SaaS 플랫폼의 자율 고객지원 AI 에이전트를 결제 API에 연동하려 합니다. OWASP LLM의 과도한 대행 권한(Excessive Agency)으로 인한 5만 달러 무단 환불 사고를 막는 아키텍처는?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Apply Principle of Least Privilege (Read-Only by default) and enforce a deterministic policy engine requiring human Step-Up Authorization for refunds above a strict threshold",
+        "text_kr": "최소 권한 원칙(기본 Read-Only)을 적용하고, 임계 금액 초과 환불 시 결정론적 정책 엔진이 실행을 가로채 인간 단계별 승인(Step-Up Auth)을 강제한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Grant full DB admin credentials to the agent so it resolves tickets faster",
+        "text_kr": "티켓 처리 속도를 위해 에이전트에 DB 전체 관리자 권한을 부여한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely solely on asking the LLM in natural language not to issue large refunds",
+        "text_kr": "자연어 프롬프트로 '큰 금액은 환불하지 마'라고 부탁하는 것에만 의존한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Disable audit logging on agent API calls to save storage",
+        "text_kr": "스토리지 절약을 위해 에이전트 API 호출 감사 로그를 끈다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Excessive Agency, PoLP & Step-Up Authorization] 확률적 LLM 판단에만 고위험 실행을 맡기면 인젝션 시 무너집니다. 코드 기반의 결정론적 정책 엔진과 Step-Up 인간 승인이 필수입니다.",
+    "key_concept": "Excessive Agency, PoLP & Step-Up Authorization"
+  },
+  {
+    "id": "AIGP-DOMAIN4-Q014",
+    "domain": "Domain 4",
+    "domain_name": "배포 · 에이전트 보안 · 모니터링 및 사고 대응 (Governing AI Deployment)",
+    "sub_topic": "excessive_agency_step_up",
+    "question_en": "An autonomous customer-support AI agent at a multinational e-commerce marketplace is being connected to billing APIs. How do you prevent Excessive Agency (OWASP LLM) from causing unauthorized $50,000 refunds?",
+    "question_kr": "다국적 이커머스 마켓플레이스의 자율 고객지원 AI 에이전트를 결제 API에 연동하려 합니다. OWASP LLM의 과도한 대행 권한(Excessive Agency)으로 인한 5만 달러 무단 환불 사고를 막는 아키텍처는?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Apply Principle of Least Privilege (Read-Only by default) and enforce a deterministic policy engine requiring human Step-Up Authorization for refunds above a strict threshold",
+        "text_kr": "최소 권한 원칙(기본 Read-Only)을 적용하고, 임계 금액 초과 환불 시 결정론적 정책 엔진이 실행을 가로채 인간 단계별 승인(Step-Up Auth)을 강제한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Grant full DB admin credentials to the agent so it resolves tickets faster",
+        "text_kr": "티켓 처리 속도를 위해 에이전트에 DB 전체 관리자 권한을 부여한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely solely on asking the LLM in natural language not to issue large refunds",
+        "text_kr": "자연어 프롬프트로 '큰 금액은 환불하지 마'라고 부탁하는 것에만 의존한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Disable audit logging on agent API calls to save storage",
+        "text_kr": "스토리지 절약을 위해 에이전트 API 호출 감사 로그를 끈다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Excessive Agency, PoLP & Step-Up Authorization] 확률적 LLM 판단에만 고위험 실행을 맡기면 인젝션 시 무너집니다. 코드 기반의 결정론적 정책 엔진과 Step-Up 인간 승인이 필수입니다.",
+    "key_concept": "Excessive Agency, PoLP & Step-Up Authorization"
+  },
+  {
+    "id": "AIGP-DOMAIN4-Q015",
+    "domain": "Domain 4",
+    "domain_name": "배포 · 에이전트 보안 · 모니터링 및 사고 대응 (Governing AI Deployment)",
+    "sub_topic": "excessive_agency_step_up",
+    "question_en": "An autonomous customer-support AI agent at an autonomous mobility & logistics operator is being connected to billing APIs. How do you prevent Excessive Agency (OWASP LLM) from causing unauthorized $50,000 refunds?",
+    "question_kr": "자율 모빌리티·물류 기업의 자율 고객지원 AI 에이전트를 결제 API에 연동하려 합니다. OWASP LLM의 과도한 대행 권한(Excessive Agency)으로 인한 5만 달러 무단 환불 사고를 막는 아키텍처는?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Apply Principle of Least Privilege (Read-Only by default) and enforce a deterministic policy engine requiring human Step-Up Authorization for refunds above a strict threshold",
+        "text_kr": "최소 권한 원칙(기본 Read-Only)을 적용하고, 임계 금액 초과 환불 시 결정론적 정책 엔진이 실행을 가로채 인간 단계별 승인(Step-Up Auth)을 강제한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Grant full DB admin credentials to the agent so it resolves tickets faster",
+        "text_kr": "티켓 처리 속도를 위해 에이전트에 DB 전체 관리자 권한을 부여한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Rely solely on asking the LLM in natural language not to issue large refunds",
+        "text_kr": "자연어 프롬프트로 '큰 금액은 환불하지 마'라고 부탁하는 것에만 의존한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Disable audit logging on agent API calls to save storage",
+        "text_kr": "스토리지 절약을 위해 에이전트 API 호출 감사 로그를 끈다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Excessive Agency, PoLP & Step-Up Authorization] 확률적 LLM 판단에만 고위험 실행을 맡기면 인젝션 시 무너집니다. 코드 기반의 결정론적 정책 엔진과 Step-Up 인간 승인이 필수입니다.",
+    "key_concept": "Excessive Agency, PoLP & Step-Up Authorization"
+  },
+  {
+    "id": "AIGP-DOMAIN4-Q016",
+    "domain": "Domain 4",
+    "domain_name": "배포 · 에이전트 보안 · 모니터링 및 사고 대응 (Governing AI Deployment)",
+    "sub_topic": "rag_acl_leak",
+    "question_en": "After indexing all company SharePoint files into a single vector database at a global retail bank, an intern asks the internal RAG chatbot about executive salaries and receives confidential HR documents. What architectural control was missing?",
+    "question_kr": "글로벌 리테일 은행에서 전사 문서를 단일 벡터 DB에 색인한 뒤 인턴이 사내 RAG 챗봇에 임원 연봉을 묻자 기밀 인사 문서가 답변으로 노출되었습니다. 누락된 핵심 통제는?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Pre-retrieval document-level RBAC/ACL filtering ensuring the vector search only returns chunks the authenticated user is authorized to read",
+        "text_kr": "검색 전 단계(Pre-retrieval)에서 로그인 사용자의 권한에 맞는 문서 청크만 반환하도록 강제하는 문서 단위 RBAC/ACL 필터링"
+      },
+      {
+        "key": "B",
+        "text_en": "Increasing the vector embedding dimensions from 768 to 3072",
+        "text_kr": "벡터 임베딩 차원을 768에서 3072로 상향"
+      },
+      {
+        "key": "C",
+        "text_en": "Asking interns verbally not to type salary questions",
+        "text_kr": "인턴들에게 연봉 질문을 하지 말라고 구두로 당부"
+      },
+      {
+        "key": "D",
+        "text_en": "Setting LLM temperature to 0.0 without access controls",
+        "text_kr": "접근 제어 없이 LLM temperature만 0.0으로 설정"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [RAG Document-Level ACL & Permission Filtering] RAG 시스템에서 권한 누수(ACL Leak)를 막으려면 LLM에 컨텍스트가 들어가기 전 벡터 검색 단계에서 사용자별 문서 권한 필터링을 반드시 적용해야 합니다.",
+    "key_concept": "RAG Document-Level ACL & Permission Filtering"
+  },
+  {
+    "id": "AIGP-DOMAIN4-Q017",
+    "domain": "Domain 4",
+    "domain_name": "배포 · 에이전트 보안 · 모니터링 및 사고 대응 (Governing AI Deployment)",
+    "sub_topic": "rag_acl_leak",
+    "question_en": "After indexing all company SharePoint files into a single vector database at a multi-hospital healthcare network, an intern asks the internal RAG chatbot about executive salaries and receives confidential HR documents. What architectural control was missing?",
+    "question_kr": "대형 의료 병원 네트워크에서 전사 문서를 단일 벡터 DB에 색인한 뒤 인턴이 사내 RAG 챗봇에 임원 연봉을 묻자 기밀 인사 문서가 답변으로 노출되었습니다. 누락된 핵심 통제는?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Pre-retrieval document-level RBAC/ACL filtering ensuring the vector search only returns chunks the authenticated user is authorized to read",
+        "text_kr": "검색 전 단계(Pre-retrieval)에서 로그인 사용자의 권한에 맞는 문서 청크만 반환하도록 강제하는 문서 단위 RBAC/ACL 필터링"
+      },
+      {
+        "key": "B",
+        "text_en": "Increasing the vector embedding dimensions from 768 to 3072",
+        "text_kr": "벡터 임베딩 차원을 768에서 3072로 상향"
+      },
+      {
+        "key": "C",
+        "text_en": "Asking interns verbally not to type salary questions",
+        "text_kr": "인턴들에게 연봉 질문을 하지 말라고 구두로 당부"
+      },
+      {
+        "key": "D",
+        "text_en": "Setting LLM temperature to 0.0 without access controls",
+        "text_kr": "접근 제어 없이 LLM temperature만 0.0으로 설정"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [RAG Document-Level ACL & Permission Filtering] RAG 시스템에서 권한 누수(ACL Leak)를 막으려면 LLM에 컨텍스트가 들어가기 전 벡터 검색 단계에서 사용자별 문서 권한 필터링을 반드시 적용해야 합니다.",
+    "key_concept": "RAG Document-Level ACL & Permission Filtering"
+  },
+  {
+    "id": "AIGP-DOMAIN4-Q018",
+    "domain": "Domain 4",
+    "domain_name": "배포 · 에이전트 보안 · 모니터링 및 사고 대응 (Governing AI Deployment)",
+    "sub_topic": "rag_acl_leak",
+    "question_en": "After indexing all company SharePoint files into a single vector database at an enterprise B2B SaaS platform, an intern asks the internal RAG chatbot about executive salaries and receives confidential HR documents. What architectural control was missing?",
+    "question_kr": "엔터프라이즈 B2B SaaS 플랫폼에서 전사 문서를 단일 벡터 DB에 색인한 뒤 인턴이 사내 RAG 챗봇에 임원 연봉을 묻자 기밀 인사 문서가 답변으로 노출되었습니다. 누락된 핵심 통제는?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Pre-retrieval document-level RBAC/ACL filtering ensuring the vector search only returns chunks the authenticated user is authorized to read",
+        "text_kr": "검색 전 단계(Pre-retrieval)에서 로그인 사용자의 권한에 맞는 문서 청크만 반환하도록 강제하는 문서 단위 RBAC/ACL 필터링"
+      },
+      {
+        "key": "B",
+        "text_en": "Increasing the vector embedding dimensions from 768 to 3072",
+        "text_kr": "벡터 임베딩 차원을 768에서 3072로 상향"
+      },
+      {
+        "key": "C",
+        "text_en": "Asking interns verbally not to type salary questions",
+        "text_kr": "인턴들에게 연봉 질문을 하지 말라고 구두로 당부"
+      },
+      {
+        "key": "D",
+        "text_en": "Setting LLM temperature to 0.0 without access controls",
+        "text_kr": "접근 제어 없이 LLM temperature만 0.0으로 설정"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [RAG Document-Level ACL & Permission Filtering] RAG 시스템에서 권한 누수(ACL Leak)를 막으려면 LLM에 컨텍스트가 들어가기 전 벡터 검색 단계에서 사용자별 문서 권한 필터링을 반드시 적용해야 합니다.",
+    "key_concept": "RAG Document-Level ACL & Permission Filtering"
+  },
+  {
+    "id": "AIGP-DOMAIN4-Q019",
+    "domain": "Domain 4",
+    "domain_name": "배포 · 에이전트 보안 · 모니터링 및 사고 대응 (Governing AI Deployment)",
+    "sub_topic": "rag_acl_leak",
+    "question_en": "After indexing all company SharePoint files into a single vector database at a multinational e-commerce marketplace, an intern asks the internal RAG chatbot about executive salaries and receives confidential HR documents. What architectural control was missing?",
+    "question_kr": "다국적 이커머스 마켓플레이스에서 전사 문서를 단일 벡터 DB에 색인한 뒤 인턴이 사내 RAG 챗봇에 임원 연봉을 묻자 기밀 인사 문서가 답변으로 노출되었습니다. 누락된 핵심 통제는?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Pre-retrieval document-level RBAC/ACL filtering ensuring the vector search only returns chunks the authenticated user is authorized to read",
+        "text_kr": "검색 전 단계(Pre-retrieval)에서 로그인 사용자의 권한에 맞는 문서 청크만 반환하도록 강제하는 문서 단위 RBAC/ACL 필터링"
+      },
+      {
+        "key": "B",
+        "text_en": "Increasing the vector embedding dimensions from 768 to 3072",
+        "text_kr": "벡터 임베딩 차원을 768에서 3072로 상향"
+      },
+      {
+        "key": "C",
+        "text_en": "Asking interns verbally not to type salary questions",
+        "text_kr": "인턴들에게 연봉 질문을 하지 말라고 구두로 당부"
+      },
+      {
+        "key": "D",
+        "text_en": "Setting LLM temperature to 0.0 without access controls",
+        "text_kr": "접근 제어 없이 LLM temperature만 0.0으로 설정"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [RAG Document-Level ACL & Permission Filtering] RAG 시스템에서 권한 누수(ACL Leak)를 막으려면 LLM에 컨텍스트가 들어가기 전 벡터 검색 단계에서 사용자별 문서 권한 필터링을 반드시 적용해야 합니다.",
+    "key_concept": "RAG Document-Level ACL & Permission Filtering"
+  },
+  {
+    "id": "AIGP-DOMAIN4-Q020",
+    "domain": "Domain 4",
+    "domain_name": "배포 · 에이전트 보안 · 모니터링 및 사고 대응 (Governing AI Deployment)",
+    "sub_topic": "rag_acl_leak",
+    "question_en": "After indexing all company SharePoint files into a single vector database at an autonomous mobility & logistics operator, an intern asks the internal RAG chatbot about executive salaries and receives confidential HR documents. What architectural control was missing?",
+    "question_kr": "자율 모빌리티·물류 기업에서 전사 문서를 단일 벡터 DB에 색인한 뒤 인턴이 사내 RAG 챗봇에 임원 연봉을 묻자 기밀 인사 문서가 답변으로 노출되었습니다. 누락된 핵심 통제는?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Pre-retrieval document-level RBAC/ACL filtering ensuring the vector search only returns chunks the authenticated user is authorized to read",
+        "text_kr": "검색 전 단계(Pre-retrieval)에서 로그인 사용자의 권한에 맞는 문서 청크만 반환하도록 강제하는 문서 단위 RBAC/ACL 필터링"
+      },
+      {
+        "key": "B",
+        "text_en": "Increasing the vector embedding dimensions from 768 to 3072",
+        "text_kr": "벡터 임베딩 차원을 768에서 3072로 상향"
+      },
+      {
+        "key": "C",
+        "text_en": "Asking interns verbally not to type salary questions",
+        "text_kr": "인턴들에게 연봉 질문을 하지 말라고 구두로 당부"
+      },
+      {
+        "key": "D",
+        "text_en": "Setting LLM temperature to 0.0 without access controls",
+        "text_kr": "접근 제어 없이 LLM temperature만 0.0으로 설정"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [RAG Document-Level ACL & Permission Filtering] RAG 시스템에서 권한 누수(ACL Leak)를 막으려면 LLM에 컨텍스트가 들어가기 전 벡터 검색 단계에서 사용자별 문서 권한 필터링을 반드시 적용해야 합니다.",
+    "key_concept": "RAG Document-Level ACL & Permission Filtering"
+  },
+  {
+    "id": "AIGP-DOMAIN4-Q021",
+    "domain": "Domain 4",
+    "domain_name": "배포 · 에이전트 보안 · 모니터링 및 사고 대응 (Governing AI Deployment)",
+    "sub_topic": "hitl_automation_bias",
+    "question_en": "Human reviewers at a global retail bank are rubber-stamping 99% of AI recommendations in under 1 second due to fatigue and Automation Bias. What UX/process redesign restores genuine Human Oversight?",
+    "question_kr": "글로벌 리테일 은행의 인간 검수자들이 피로도와 자동화 편향(Automation Bias)으로 AI 추천의 99%를 1초 만에 무비판 승인(Rubber-Stamping)하고 있습니다. 실질적 인간 감독을 복원하는 설계는?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Route only low-confidence/high-risk cases to HITL, add Cognitive Friction (requiring reviewers to verify cited evidence before enabling Approve), and run blind audit sampling",
+        "text_kr": "저신뢰·고위험 건만 HITL로 라우팅하고, 원문 근거 확인을 강제하는 인지적 마찰(Cognitive Friction) UI와 블라인드 감사 샘플링을 도입한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Force reviewers to manually check 100% of all low-risk traffic at double speed",
+        "text_kr": "저위험 트래픽까지 100% 전수 검수하도록 할당량을 2배로 늘린다"
+      },
+      {
+        "key": "C",
+        "text_en": "Display a giant flashing green '99.9% AI CONFIDENT — CLICK APPROVE' banner",
+        "text_kr": "'AI 99.9% 확신 — 즉시 승인 클릭' 대형 배너를 띄운다"
+      },
+      {
+        "key": "D",
+        "text_en": "Remove human reviewers completely for high-risk decisions",
+        "text_kr": "고위험 결정에서 인간 검수자를 완전히 제거한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Confidence-Based HITL & Rubber-Stamping Prevention] 실질적 인간 감독(Meaningful Human Oversight)은 무비판적 도장 찍기를 막는 UI 설계(근거 확인 강제, 확신도 보정)와 적정 라우팅 물량 설계에서 나옵니다.",
+    "key_concept": "Confidence-Based HITL & Rubber-Stamping Prevention"
+  },
+  {
+    "id": "AIGP-DOMAIN4-Q022",
+    "domain": "Domain 4",
+    "domain_name": "배포 · 에이전트 보안 · 모니터링 및 사고 대응 (Governing AI Deployment)",
+    "sub_topic": "hitl_automation_bias",
+    "question_en": "Human reviewers at a multi-hospital healthcare network are rubber-stamping 99% of AI recommendations in under 1 second due to fatigue and Automation Bias. What UX/process redesign restores genuine Human Oversight?",
+    "question_kr": "대형 의료 병원 네트워크의 인간 검수자들이 피로도와 자동화 편향(Automation Bias)으로 AI 추천의 99%를 1초 만에 무비판 승인(Rubber-Stamping)하고 있습니다. 실질적 인간 감독을 복원하는 설계는?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Route only low-confidence/high-risk cases to HITL, add Cognitive Friction (requiring reviewers to verify cited evidence before enabling Approve), and run blind audit sampling",
+        "text_kr": "저신뢰·고위험 건만 HITL로 라우팅하고, 원문 근거 확인을 강제하는 인지적 마찰(Cognitive Friction) UI와 블라인드 감사 샘플링을 도입한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Force reviewers to manually check 100% of all low-risk traffic at double speed",
+        "text_kr": "저위험 트래픽까지 100% 전수 검수하도록 할당량을 2배로 늘린다"
+      },
+      {
+        "key": "C",
+        "text_en": "Display a giant flashing green '99.9% AI CONFIDENT — CLICK APPROVE' banner",
+        "text_kr": "'AI 99.9% 확신 — 즉시 승인 클릭' 대형 배너를 띄운다"
+      },
+      {
+        "key": "D",
+        "text_en": "Remove human reviewers completely for high-risk decisions",
+        "text_kr": "고위험 결정에서 인간 검수자를 완전히 제거한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Confidence-Based HITL & Rubber-Stamping Prevention] 실질적 인간 감독(Meaningful Human Oversight)은 무비판적 도장 찍기를 막는 UI 설계(근거 확인 강제, 확신도 보정)와 적정 라우팅 물량 설계에서 나옵니다.",
+    "key_concept": "Confidence-Based HITL & Rubber-Stamping Prevention"
+  },
+  {
+    "id": "AIGP-DOMAIN4-Q023",
+    "domain": "Domain 4",
+    "domain_name": "배포 · 에이전트 보안 · 모니터링 및 사고 대응 (Governing AI Deployment)",
+    "sub_topic": "hitl_automation_bias",
+    "question_en": "Human reviewers at an enterprise B2B SaaS platform are rubber-stamping 99% of AI recommendations in under 1 second due to fatigue and Automation Bias. What UX/process redesign restores genuine Human Oversight?",
+    "question_kr": "엔터프라이즈 B2B SaaS 플랫폼의 인간 검수자들이 피로도와 자동화 편향(Automation Bias)으로 AI 추천의 99%를 1초 만에 무비판 승인(Rubber-Stamping)하고 있습니다. 실질적 인간 감독을 복원하는 설계는?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Route only low-confidence/high-risk cases to HITL, add Cognitive Friction (requiring reviewers to verify cited evidence before enabling Approve), and run blind audit sampling",
+        "text_kr": "저신뢰·고위험 건만 HITL로 라우팅하고, 원문 근거 확인을 강제하는 인지적 마찰(Cognitive Friction) UI와 블라인드 감사 샘플링을 도입한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Force reviewers to manually check 100% of all low-risk traffic at double speed",
+        "text_kr": "저위험 트래픽까지 100% 전수 검수하도록 할당량을 2배로 늘린다"
+      },
+      {
+        "key": "C",
+        "text_en": "Display a giant flashing green '99.9% AI CONFIDENT — CLICK APPROVE' banner",
+        "text_kr": "'AI 99.9% 확신 — 즉시 승인 클릭' 대형 배너를 띄운다"
+      },
+      {
+        "key": "D",
+        "text_en": "Remove human reviewers completely for high-risk decisions",
+        "text_kr": "고위험 결정에서 인간 검수자를 완전히 제거한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Confidence-Based HITL & Rubber-Stamping Prevention] 실질적 인간 감독(Meaningful Human Oversight)은 무비판적 도장 찍기를 막는 UI 설계(근거 확인 강제, 확신도 보정)와 적정 라우팅 물량 설계에서 나옵니다.",
+    "key_concept": "Confidence-Based HITL & Rubber-Stamping Prevention"
+  },
+  {
+    "id": "AIGP-DOMAIN4-Q024",
+    "domain": "Domain 4",
+    "domain_name": "배포 · 에이전트 보안 · 모니터링 및 사고 대응 (Governing AI Deployment)",
+    "sub_topic": "hitl_automation_bias",
+    "question_en": "Human reviewers at a multinational e-commerce marketplace are rubber-stamping 99% of AI recommendations in under 1 second due to fatigue and Automation Bias. What UX/process redesign restores genuine Human Oversight?",
+    "question_kr": "다국적 이커머스 마켓플레이스의 인간 검수자들이 피로도와 자동화 편향(Automation Bias)으로 AI 추천의 99%를 1초 만에 무비판 승인(Rubber-Stamping)하고 있습니다. 실질적 인간 감독을 복원하는 설계는?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Route only low-confidence/high-risk cases to HITL, add Cognitive Friction (requiring reviewers to verify cited evidence before enabling Approve), and run blind audit sampling",
+        "text_kr": "저신뢰·고위험 건만 HITL로 라우팅하고, 원문 근거 확인을 강제하는 인지적 마찰(Cognitive Friction) UI와 블라인드 감사 샘플링을 도입한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Force reviewers to manually check 100% of all low-risk traffic at double speed",
+        "text_kr": "저위험 트래픽까지 100% 전수 검수하도록 할당량을 2배로 늘린다"
+      },
+      {
+        "key": "C",
+        "text_en": "Display a giant flashing green '99.9% AI CONFIDENT — CLICK APPROVE' banner",
+        "text_kr": "'AI 99.9% 확신 — 즉시 승인 클릭' 대형 배너를 띄운다"
+      },
+      {
+        "key": "D",
+        "text_en": "Remove human reviewers completely for high-risk decisions",
+        "text_kr": "고위험 결정에서 인간 검수자를 완전히 제거한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Confidence-Based HITL & Rubber-Stamping Prevention] 실질적 인간 감독(Meaningful Human Oversight)은 무비판적 도장 찍기를 막는 UI 설계(근거 확인 강제, 확신도 보정)와 적정 라우팅 물량 설계에서 나옵니다.",
+    "key_concept": "Confidence-Based HITL & Rubber-Stamping Prevention"
+  },
+  {
+    "id": "AIGP-DOMAIN4-Q025",
+    "domain": "Domain 4",
+    "domain_name": "배포 · 에이전트 보안 · 모니터링 및 사고 대응 (Governing AI Deployment)",
+    "sub_topic": "hitl_automation_bias",
+    "question_en": "Human reviewers at an autonomous mobility & logistics operator are rubber-stamping 99% of AI recommendations in under 1 second due to fatigue and Automation Bias. What UX/process redesign restores genuine Human Oversight?",
+    "question_kr": "자율 모빌리티·물류 기업의 인간 검수자들이 피로도와 자동화 편향(Automation Bias)으로 AI 추천의 99%를 1초 만에 무비판 승인(Rubber-Stamping)하고 있습니다. 실질적 인간 감독을 복원하는 설계는?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Route only low-confidence/high-risk cases to HITL, add Cognitive Friction (requiring reviewers to verify cited evidence before enabling Approve), and run blind audit sampling",
+        "text_kr": "저신뢰·고위험 건만 HITL로 라우팅하고, 원문 근거 확인을 강제하는 인지적 마찰(Cognitive Friction) UI와 블라인드 감사 샘플링을 도입한다"
+      },
+      {
+        "key": "B",
+        "text_en": "Force reviewers to manually check 100% of all low-risk traffic at double speed",
+        "text_kr": "저위험 트래픽까지 100% 전수 검수하도록 할당량을 2배로 늘린다"
+      },
+      {
+        "key": "C",
+        "text_en": "Display a giant flashing green '99.9% AI CONFIDENT — CLICK APPROVE' banner",
+        "text_kr": "'AI 99.9% 확신 — 즉시 승인 클릭' 대형 배너를 띄운다"
+      },
+      {
+        "key": "D",
+        "text_en": "Remove human reviewers completely for high-risk decisions",
+        "text_kr": "고위험 결정에서 인간 검수자를 완전히 제거한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Confidence-Based HITL & Rubber-Stamping Prevention] 실질적 인간 감독(Meaningful Human Oversight)은 무비판적 도장 찍기를 막는 UI 설계(근거 확인 강제, 확신도 보정)와 적정 라우팅 물량 설계에서 나옵니다.",
+    "key_concept": "Confidence-Based HITL & Rubber-Stamping Prevention"
+  },
+  {
+    "id": "AIGP-DOMAIN4-Q026",
+    "domain": "Domain 4",
+    "domain_name": "배포 · 에이전트 보안 · 모니터링 및 사고 대응 (Governing AI Deployment)",
+    "sub_topic": "contextual_grounding_check",
+    "question_en": "A policy Q&A chatbot at a global retail bank occasionally invents non-existent refund policies despite using RAG. Which runtime guardrail directly blocks unsupported hallucinations before reaching customers?",
+    "question_kr": "글로벌 리테일 은행의 약관 Q&A 챗봇이 RAG를 쓰는데도 간혹 존재하지 않는 환불 정책을 지어냅니다. 고객에게 도달하기 전 근거 없는 환각을 직접 차단하는 런타임 가드레일은?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Contextual Grounding Check (verifying every claim against retrieved source chunks) paired with Automated Reasoning for strict policy rules and inline citations",
+        "text_kr": "문맥 기반 사실성 검증(Contextual Grounding Check — 검색 출처와 답변 대조), 엄격한 정책용 자동 논리 추론(Automated Reasoning) 및 출처 인용 UI"
+      },
+      {
+        "key": "B",
+        "text_en": "Increasing max output tokens from 500 to 4,000",
+        "text_kr": "최대 출력 토큰을 500에서 4,000으로 늘린다"
+      },
+      {
+        "key": "C",
+        "text_en": "Hiding all source document links from the user interface",
+        "text_kr": "UI에서 모든 원문 출처 링크를 숨긴다"
+      },
+      {
+        "key": "D",
+        "text_en": "Disabling input validation so users can paste longer prompts",
+        "text_kr": "입력 검증을 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Contextual Grounding & Automated Reasoning Guardrails] Contextual Grounding Check는 생성된 답변이 검색된 참조 문서에 실제로 근거하는지 실시간 검증해 환각을 차단하는 핵심 런타임 가드레일입니다.",
+    "key_concept": "Contextual Grounding & Automated Reasoning Guardrails"
+  },
+  {
+    "id": "AIGP-DOMAIN4-Q027",
+    "domain": "Domain 4",
+    "domain_name": "배포 · 에이전트 보안 · 모니터링 및 사고 대응 (Governing AI Deployment)",
+    "sub_topic": "contextual_grounding_check",
+    "question_en": "A policy Q&A chatbot at a multi-hospital healthcare network occasionally invents non-existent refund policies despite using RAG. Which runtime guardrail directly blocks unsupported hallucinations before reaching customers?",
+    "question_kr": "대형 의료 병원 네트워크의 약관 Q&A 챗봇이 RAG를 쓰는데도 간혹 존재하지 않는 환불 정책을 지어냅니다. 고객에게 도달하기 전 근거 없는 환각을 직접 차단하는 런타임 가드레일은?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Contextual Grounding Check (verifying every claim against retrieved source chunks) paired with Automated Reasoning for strict policy rules and inline citations",
+        "text_kr": "문맥 기반 사실성 검증(Contextual Grounding Check — 검색 출처와 답변 대조), 엄격한 정책용 자동 논리 추론(Automated Reasoning) 및 출처 인용 UI"
+      },
+      {
+        "key": "B",
+        "text_en": "Increasing max output tokens from 500 to 4,000",
+        "text_kr": "최대 출력 토큰을 500에서 4,000으로 늘린다"
+      },
+      {
+        "key": "C",
+        "text_en": "Hiding all source document links from the user interface",
+        "text_kr": "UI에서 모든 원문 출처 링크를 숨긴다"
+      },
+      {
+        "key": "D",
+        "text_en": "Disabling input validation so users can paste longer prompts",
+        "text_kr": "입력 검증을 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Contextual Grounding & Automated Reasoning Guardrails] Contextual Grounding Check는 생성된 답변이 검색된 참조 문서에 실제로 근거하는지 실시간 검증해 환각을 차단하는 핵심 런타임 가드레일입니다.",
+    "key_concept": "Contextual Grounding & Automated Reasoning Guardrails"
+  },
+  {
+    "id": "AIGP-DOMAIN4-Q028",
+    "domain": "Domain 4",
+    "domain_name": "배포 · 에이전트 보안 · 모니터링 및 사고 대응 (Governing AI Deployment)",
+    "sub_topic": "contextual_grounding_check",
+    "question_en": "A policy Q&A chatbot at an enterprise B2B SaaS platform occasionally invents non-existent refund policies despite using RAG. Which runtime guardrail directly blocks unsupported hallucinations before reaching customers?",
+    "question_kr": "엔터프라이즈 B2B SaaS 플랫폼의 약관 Q&A 챗봇이 RAG를 쓰는데도 간혹 존재하지 않는 환불 정책을 지어냅니다. 고객에게 도달하기 전 근거 없는 환각을 직접 차단하는 런타임 가드레일은?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Contextual Grounding Check (verifying every claim against retrieved source chunks) paired with Automated Reasoning for strict policy rules and inline citations",
+        "text_kr": "문맥 기반 사실성 검증(Contextual Grounding Check — 검색 출처와 답변 대조), 엄격한 정책용 자동 논리 추론(Automated Reasoning) 및 출처 인용 UI"
+      },
+      {
+        "key": "B",
+        "text_en": "Increasing max output tokens from 500 to 4,000",
+        "text_kr": "최대 출력 토큰을 500에서 4,000으로 늘린다"
+      },
+      {
+        "key": "C",
+        "text_en": "Hiding all source document links from the user interface",
+        "text_kr": "UI에서 모든 원문 출처 링크를 숨긴다"
+      },
+      {
+        "key": "D",
+        "text_en": "Disabling input validation so users can paste longer prompts",
+        "text_kr": "입력 검증을 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Contextual Grounding & Automated Reasoning Guardrails] Contextual Grounding Check는 생성된 답변이 검색된 참조 문서에 실제로 근거하는지 실시간 검증해 환각을 차단하는 핵심 런타임 가드레일입니다.",
+    "key_concept": "Contextual Grounding & Automated Reasoning Guardrails"
+  },
+  {
+    "id": "AIGP-DOMAIN4-Q029",
+    "domain": "Domain 4",
+    "domain_name": "배포 · 에이전트 보안 · 모니터링 및 사고 대응 (Governing AI Deployment)",
+    "sub_topic": "contextual_grounding_check",
+    "question_en": "A policy Q&A chatbot at a multinational e-commerce marketplace occasionally invents non-existent refund policies despite using RAG. Which runtime guardrail directly blocks unsupported hallucinations before reaching customers?",
+    "question_kr": "다국적 이커머스 마켓플레이스의 약관 Q&A 챗봇이 RAG를 쓰는데도 간혹 존재하지 않는 환불 정책을 지어냅니다. 고객에게 도달하기 전 근거 없는 환각을 직접 차단하는 런타임 가드레일은?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Contextual Grounding Check (verifying every claim against retrieved source chunks) paired with Automated Reasoning for strict policy rules and inline citations",
+        "text_kr": "문맥 기반 사실성 검증(Contextual Grounding Check — 검색 출처와 답변 대조), 엄격한 정책용 자동 논리 추론(Automated Reasoning) 및 출처 인용 UI"
+      },
+      {
+        "key": "B",
+        "text_en": "Increasing max output tokens from 500 to 4,000",
+        "text_kr": "최대 출력 토큰을 500에서 4,000으로 늘린다"
+      },
+      {
+        "key": "C",
+        "text_en": "Hiding all source document links from the user interface",
+        "text_kr": "UI에서 모든 원문 출처 링크를 숨긴다"
+      },
+      {
+        "key": "D",
+        "text_en": "Disabling input validation so users can paste longer prompts",
+        "text_kr": "입력 검증을 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Contextual Grounding & Automated Reasoning Guardrails] Contextual Grounding Check는 생성된 답변이 검색된 참조 문서에 실제로 근거하는지 실시간 검증해 환각을 차단하는 핵심 런타임 가드레일입니다.",
+    "key_concept": "Contextual Grounding & Automated Reasoning Guardrails"
+  },
+  {
+    "id": "AIGP-DOMAIN4-Q030",
+    "domain": "Domain 4",
+    "domain_name": "배포 · 에이전트 보안 · 모니터링 및 사고 대응 (Governing AI Deployment)",
+    "sub_topic": "contextual_grounding_check",
+    "question_en": "A policy Q&A chatbot at an autonomous mobility & logistics operator occasionally invents non-existent refund policies despite using RAG. Which runtime guardrail directly blocks unsupported hallucinations before reaching customers?",
+    "question_kr": "자율 모빌리티·물류 기업의 약관 Q&A 챗봇이 RAG를 쓰는데도 간혹 존재하지 않는 환불 정책을 지어냅니다. 고객에게 도달하기 전 근거 없는 환각을 직접 차단하는 런타임 가드레일은?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Contextual Grounding Check (verifying every claim against retrieved source chunks) paired with Automated Reasoning for strict policy rules and inline citations",
+        "text_kr": "문맥 기반 사실성 검증(Contextual Grounding Check — 검색 출처와 답변 대조), 엄격한 정책용 자동 논리 추론(Automated Reasoning) 및 출처 인용 UI"
+      },
+      {
+        "key": "B",
+        "text_en": "Increasing max output tokens from 500 to 4,000",
+        "text_kr": "최대 출력 토큰을 500에서 4,000으로 늘린다"
+      },
+      {
+        "key": "C",
+        "text_en": "Hiding all source document links from the user interface",
+        "text_kr": "UI에서 모든 원문 출처 링크를 숨긴다"
+      },
+      {
+        "key": "D",
+        "text_en": "Disabling input validation so users can paste longer prompts",
+        "text_kr": "입력 검증을 비활성화한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Contextual Grounding & Automated Reasoning Guardrails] Contextual Grounding Check는 생성된 답변이 검색된 참조 문서에 실제로 근거하는지 실시간 검증해 환각을 차단하는 핵심 런타임 가드레일입니다.",
+    "key_concept": "Contextual Grounding & Automated Reasoning Guardrails"
+  },
+  {
+    "id": "AIGP-DOMAIN4-Q031",
+    "domain": "Domain 4",
+    "domain_name": "배포 · 에이전트 보안 · 모니터링 및 사고 대응 (Governing AI Deployment)",
+    "sub_topic": "shadow_canary_rollout",
+    "question_en": "Before replacing a legacy risk engine at a global retail bank with a new AI model, what deployment pattern validates real-world accuracy, latency, and drift with zero customer impact first?",
+    "question_kr": "글로벌 리테일 은행의 레거시 리스크 엔진을 신규 AI 모델로 교체하기 전, 실제 고객에게 전혀 영향을 주지 않고 프로덕션 트래픽으로 정확도·지연·드리프트를 먼저 검증하는 배포 패턴은?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Shadow Deployment (Dark Launch / traffic mirroring) followed by a gradual Canary Rollout with automated rollback triggers",
+        "text_kr": "섀도우 배포(Shadow Deployment — 실시간 트래픽 미러링)로 무위험 비교 검증 후, 자동 롤백 트리거를 갖춘 카나리 점진 배포"
+      },
+      {
+        "key": "B",
+        "text_en": "Big-Bang Friday night cutover shutting down the legacy engine immediately",
+        "text_kr": "금요일 밤 레거시 엔진을 즉시 끄고 100% 일괄 전환(Big-Bang Cutover)"
+      },
+      {
+        "key": "C",
+        "text_en": "Deploying only to the CEO's laptop",
+        "text_kr": "CEO 노트북에만 배포해 테스트"
+      },
+      {
+        "key": "D",
+        "text_en": "Skipping production testing because offline notebook accuracy was high",
+        "text_kr": "오프라인 노트북 정확도가 높으므로 프로덕션 검증 생략"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Shadow Deployment & Canary Rollout with Auto-Rollback] Big-Bang 일괄 교체는 고위험 실패 패턴이며, Shadow 배포(무위험 검증) → Canary 배포(소수 트래픽 점진 검증 + 자동 롤백)가 표준입니다.",
+    "key_concept": "Shadow Deployment & Canary Rollout with Auto-Rollback"
+  },
+  {
+    "id": "AIGP-DOMAIN4-Q032",
+    "domain": "Domain 4",
+    "domain_name": "배포 · 에이전트 보안 · 모니터링 및 사고 대응 (Governing AI Deployment)",
+    "sub_topic": "shadow_canary_rollout",
+    "question_en": "Before replacing a legacy risk engine at a multi-hospital healthcare network with a new AI model, what deployment pattern validates real-world accuracy, latency, and drift with zero customer impact first?",
+    "question_kr": "대형 의료 병원 네트워크의 레거시 리스크 엔진을 신규 AI 모델로 교체하기 전, 실제 고객에게 전혀 영향을 주지 않고 프로덕션 트래픽으로 정확도·지연·드리프트를 먼저 검증하는 배포 패턴은?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Shadow Deployment (Dark Launch / traffic mirroring) followed by a gradual Canary Rollout with automated rollback triggers",
+        "text_kr": "섀도우 배포(Shadow Deployment — 실시간 트래픽 미러링)로 무위험 비교 검증 후, 자동 롤백 트리거를 갖춘 카나리 점진 배포"
+      },
+      {
+        "key": "B",
+        "text_en": "Big-Bang Friday night cutover shutting down the legacy engine immediately",
+        "text_kr": "금요일 밤 레거시 엔진을 즉시 끄고 100% 일괄 전환(Big-Bang Cutover)"
+      },
+      {
+        "key": "C",
+        "text_en": "Deploying only to the CEO's laptop",
+        "text_kr": "CEO 노트북에만 배포해 테스트"
+      },
+      {
+        "key": "D",
+        "text_en": "Skipping production testing because offline notebook accuracy was high",
+        "text_kr": "오프라인 노트북 정확도가 높으므로 프로덕션 검증 생략"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Shadow Deployment & Canary Rollout with Auto-Rollback] Big-Bang 일괄 교체는 고위험 실패 패턴이며, Shadow 배포(무위험 검증) → Canary 배포(소수 트래픽 점진 검증 + 자동 롤백)가 표준입니다.",
+    "key_concept": "Shadow Deployment & Canary Rollout with Auto-Rollback"
+  },
+  {
+    "id": "AIGP-DOMAIN4-Q033",
+    "domain": "Domain 4",
+    "domain_name": "배포 · 에이전트 보안 · 모니터링 및 사고 대응 (Governing AI Deployment)",
+    "sub_topic": "shadow_canary_rollout",
+    "question_en": "Before replacing a legacy risk engine at an enterprise B2B SaaS platform with a new AI model, what deployment pattern validates real-world accuracy, latency, and drift with zero customer impact first?",
+    "question_kr": "엔터프라이즈 B2B SaaS 플랫폼의 레거시 리스크 엔진을 신규 AI 모델로 교체하기 전, 실제 고객에게 전혀 영향을 주지 않고 프로덕션 트래픽으로 정확도·지연·드리프트를 먼저 검증하는 배포 패턴은?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Shadow Deployment (Dark Launch / traffic mirroring) followed by a gradual Canary Rollout with automated rollback triggers",
+        "text_kr": "섀도우 배포(Shadow Deployment — 실시간 트래픽 미러링)로 무위험 비교 검증 후, 자동 롤백 트리거를 갖춘 카나리 점진 배포"
+      },
+      {
+        "key": "B",
+        "text_en": "Big-Bang Friday night cutover shutting down the legacy engine immediately",
+        "text_kr": "금요일 밤 레거시 엔진을 즉시 끄고 100% 일괄 전환(Big-Bang Cutover)"
+      },
+      {
+        "key": "C",
+        "text_en": "Deploying only to the CEO's laptop",
+        "text_kr": "CEO 노트북에만 배포해 테스트"
+      },
+      {
+        "key": "D",
+        "text_en": "Skipping production testing because offline notebook accuracy was high",
+        "text_kr": "오프라인 노트북 정확도가 높으므로 프로덕션 검증 생략"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Shadow Deployment & Canary Rollout with Auto-Rollback] Big-Bang 일괄 교체는 고위험 실패 패턴이며, Shadow 배포(무위험 검증) → Canary 배포(소수 트래픽 점진 검증 + 자동 롤백)가 표준입니다.",
+    "key_concept": "Shadow Deployment & Canary Rollout with Auto-Rollback"
+  },
+  {
+    "id": "AIGP-DOMAIN4-Q034",
+    "domain": "Domain 4",
+    "domain_name": "배포 · 에이전트 보안 · 모니터링 및 사고 대응 (Governing AI Deployment)",
+    "sub_topic": "shadow_canary_rollout",
+    "question_en": "Before replacing a legacy risk engine at a multinational e-commerce marketplace with a new AI model, what deployment pattern validates real-world accuracy, latency, and drift with zero customer impact first?",
+    "question_kr": "다국적 이커머스 마켓플레이스의 레거시 리스크 엔진을 신규 AI 모델로 교체하기 전, 실제 고객에게 전혀 영향을 주지 않고 프로덕션 트래픽으로 정확도·지연·드리프트를 먼저 검증하는 배포 패턴은?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Shadow Deployment (Dark Launch / traffic mirroring) followed by a gradual Canary Rollout with automated rollback triggers",
+        "text_kr": "섀도우 배포(Shadow Deployment — 실시간 트래픽 미러링)로 무위험 비교 검증 후, 자동 롤백 트리거를 갖춘 카나리 점진 배포"
+      },
+      {
+        "key": "B",
+        "text_en": "Big-Bang Friday night cutover shutting down the legacy engine immediately",
+        "text_kr": "금요일 밤 레거시 엔진을 즉시 끄고 100% 일괄 전환(Big-Bang Cutover)"
+      },
+      {
+        "key": "C",
+        "text_en": "Deploying only to the CEO's laptop",
+        "text_kr": "CEO 노트북에만 배포해 테스트"
+      },
+      {
+        "key": "D",
+        "text_en": "Skipping production testing because offline notebook accuracy was high",
+        "text_kr": "오프라인 노트북 정확도가 높으므로 프로덕션 검증 생략"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Shadow Deployment & Canary Rollout with Auto-Rollback] Big-Bang 일괄 교체는 고위험 실패 패턴이며, Shadow 배포(무위험 검증) → Canary 배포(소수 트래픽 점진 검증 + 자동 롤백)가 표준입니다.",
+    "key_concept": "Shadow Deployment & Canary Rollout with Auto-Rollback"
+  },
+  {
+    "id": "AIGP-DOMAIN4-Q035",
+    "domain": "Domain 4",
+    "domain_name": "배포 · 에이전트 보안 · 모니터링 및 사고 대응 (Governing AI Deployment)",
+    "sub_topic": "shadow_canary_rollout",
+    "question_en": "Before replacing a legacy risk engine at an autonomous mobility & logistics operator with a new AI model, what deployment pattern validates real-world accuracy, latency, and drift with zero customer impact first?",
+    "question_kr": "자율 모빌리티·물류 기업의 레거시 리스크 엔진을 신규 AI 모델로 교체하기 전, 실제 고객에게 전혀 영향을 주지 않고 프로덕션 트래픽으로 정확도·지연·드리프트를 먼저 검증하는 배포 패턴은?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Shadow Deployment (Dark Launch / traffic mirroring) followed by a gradual Canary Rollout with automated rollback triggers",
+        "text_kr": "섀도우 배포(Shadow Deployment — 실시간 트래픽 미러링)로 무위험 비교 검증 후, 자동 롤백 트리거를 갖춘 카나리 점진 배포"
+      },
+      {
+        "key": "B",
+        "text_en": "Big-Bang Friday night cutover shutting down the legacy engine immediately",
+        "text_kr": "금요일 밤 레거시 엔진을 즉시 끄고 100% 일괄 전환(Big-Bang Cutover)"
+      },
+      {
+        "key": "C",
+        "text_en": "Deploying only to the CEO's laptop",
+        "text_kr": "CEO 노트북에만 배포해 테스트"
+      },
+      {
+        "key": "D",
+        "text_en": "Skipping production testing because offline notebook accuracy was high",
+        "text_kr": "오프라인 노트북 정확도가 높으므로 프로덕션 검증 생략"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Shadow Deployment & Canary Rollout with Auto-Rollback] Big-Bang 일괄 교체는 고위험 실패 패턴이며, Shadow 배포(무위험 검증) → Canary 배포(소수 트래픽 점진 검증 + 자동 롤백)가 표준입니다.",
+    "key_concept": "Shadow Deployment & Canary Rollout with Auto-Rollback"
+  },
+  {
+    "id": "AIGP-DOMAIN4-Q036",
+    "domain": "Domain 4",
+    "domain_name": "배포 · 에이전트 보안 · 모니터링 및 사고 대응 (Governing AI Deployment)",
+    "sub_topic": "data_vs_concept_drift",
+    "question_en": "Six months after launch at a global retail bank, input feature distributions remain similar, yet macroeconomic shifts altered what customer behaviors predict default, causing severe accuracy drops. What phenomenon is this?",
+    "question_kr": "글로벌 리테일 은행에서 모델 출시 6개월 후 입력 변수 분포는 비슷한데 거시경제 변화로 인해 고객 행동과 연체 간의 근본 관계가 바뀌어 정확도가 급락했습니다. 어떤 현상입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Concept Drift — the underlying statistical relationship between inputs (X) and target outcomes (Y) has changed, requiring model retraining and threshold recalibration",
+        "text_kr": "컨셉 드리프트(Concept Drift) — 입력(X)과 정답(Y) 간의 근본 관계 자체가 변한 현상으로, 최신 라벨 기반 재학습과 임계치 재보정이 필요하다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardware Thermal Throttling",
+        "text_kr": "하드웨어 발열 쓰로틀링"
+      },
+      {
+        "key": "C",
+        "text_en": "Prompt Injection",
+        "text_kr": "프롬프트 인젝션"
+      },
+      {
+        "key": "D",
+        "text_en": "Static Code Syntax Error",
+        "text_kr": "정적 코드 문법 오류"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Data Drift vs Concept Drift Monitoring] 입력 분포만 변하면 Data(Covariate) Drift, 입력과 정답 간의 관계 자체가 바뀌면 Concept Drift이며 둘 다 Day-2 지속 모니터링 대상입니다.",
+    "key_concept": "Data Drift vs Concept Drift Monitoring"
+  },
+  {
+    "id": "AIGP-DOMAIN4-Q037",
+    "domain": "Domain 4",
+    "domain_name": "배포 · 에이전트 보안 · 모니터링 및 사고 대응 (Governing AI Deployment)",
+    "sub_topic": "data_vs_concept_drift",
+    "question_en": "Six months after launch at a multi-hospital healthcare network, input feature distributions remain similar, yet macroeconomic shifts altered what customer behaviors predict default, causing severe accuracy drops. What phenomenon is this?",
+    "question_kr": "대형 의료 병원 네트워크에서 모델 출시 6개월 후 입력 변수 분포는 비슷한데 거시경제 변화로 인해 고객 행동과 연체 간의 근본 관계가 바뀌어 정확도가 급락했습니다. 어떤 현상입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Concept Drift — the underlying statistical relationship between inputs (X) and target outcomes (Y) has changed, requiring model retraining and threshold recalibration",
+        "text_kr": "컨셉 드리프트(Concept Drift) — 입력(X)과 정답(Y) 간의 근본 관계 자체가 변한 현상으로, 최신 라벨 기반 재학습과 임계치 재보정이 필요하다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardware Thermal Throttling",
+        "text_kr": "하드웨어 발열 쓰로틀링"
+      },
+      {
+        "key": "C",
+        "text_en": "Prompt Injection",
+        "text_kr": "프롬프트 인젝션"
+      },
+      {
+        "key": "D",
+        "text_en": "Static Code Syntax Error",
+        "text_kr": "정적 코드 문법 오류"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Data Drift vs Concept Drift Monitoring] 입력 분포만 변하면 Data(Covariate) Drift, 입력과 정답 간의 관계 자체가 바뀌면 Concept Drift이며 둘 다 Day-2 지속 모니터링 대상입니다.",
+    "key_concept": "Data Drift vs Concept Drift Monitoring"
+  },
+  {
+    "id": "AIGP-DOMAIN4-Q038",
+    "domain": "Domain 4",
+    "domain_name": "배포 · 에이전트 보안 · 모니터링 및 사고 대응 (Governing AI Deployment)",
+    "sub_topic": "data_vs_concept_drift",
+    "question_en": "Six months after launch at an enterprise B2B SaaS platform, input feature distributions remain similar, yet macroeconomic shifts altered what customer behaviors predict default, causing severe accuracy drops. What phenomenon is this?",
+    "question_kr": "엔터프라이즈 B2B SaaS 플랫폼에서 모델 출시 6개월 후 입력 변수 분포는 비슷한데 거시경제 변화로 인해 고객 행동과 연체 간의 근본 관계가 바뀌어 정확도가 급락했습니다. 어떤 현상입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Concept Drift — the underlying statistical relationship between inputs (X) and target outcomes (Y) has changed, requiring model retraining and threshold recalibration",
+        "text_kr": "컨셉 드리프트(Concept Drift) — 입력(X)과 정답(Y) 간의 근본 관계 자체가 변한 현상으로, 최신 라벨 기반 재학습과 임계치 재보정이 필요하다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardware Thermal Throttling",
+        "text_kr": "하드웨어 발열 쓰로틀링"
+      },
+      {
+        "key": "C",
+        "text_en": "Prompt Injection",
+        "text_kr": "프롬프트 인젝션"
+      },
+      {
+        "key": "D",
+        "text_en": "Static Code Syntax Error",
+        "text_kr": "정적 코드 문법 오류"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Data Drift vs Concept Drift Monitoring] 입력 분포만 변하면 Data(Covariate) Drift, 입력과 정답 간의 관계 자체가 바뀌면 Concept Drift이며 둘 다 Day-2 지속 모니터링 대상입니다.",
+    "key_concept": "Data Drift vs Concept Drift Monitoring"
+  },
+  {
+    "id": "AIGP-DOMAIN4-Q039",
+    "domain": "Domain 4",
+    "domain_name": "배포 · 에이전트 보안 · 모니터링 및 사고 대응 (Governing AI Deployment)",
+    "sub_topic": "data_vs_concept_drift",
+    "question_en": "Six months after launch at a multinational e-commerce marketplace, input feature distributions remain similar, yet macroeconomic shifts altered what customer behaviors predict default, causing severe accuracy drops. What phenomenon is this?",
+    "question_kr": "다국적 이커머스 마켓플레이스에서 모델 출시 6개월 후 입력 변수 분포는 비슷한데 거시경제 변화로 인해 고객 행동과 연체 간의 근본 관계가 바뀌어 정확도가 급락했습니다. 어떤 현상입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Concept Drift — the underlying statistical relationship between inputs (X) and target outcomes (Y) has changed, requiring model retraining and threshold recalibration",
+        "text_kr": "컨셉 드리프트(Concept Drift) — 입력(X)과 정답(Y) 간의 근본 관계 자체가 변한 현상으로, 최신 라벨 기반 재학습과 임계치 재보정이 필요하다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardware Thermal Throttling",
+        "text_kr": "하드웨어 발열 쓰로틀링"
+      },
+      {
+        "key": "C",
+        "text_en": "Prompt Injection",
+        "text_kr": "프롬프트 인젝션"
+      },
+      {
+        "key": "D",
+        "text_en": "Static Code Syntax Error",
+        "text_kr": "정적 코드 문법 오류"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Data Drift vs Concept Drift Monitoring] 입력 분포만 변하면 Data(Covariate) Drift, 입력과 정답 간의 관계 자체가 바뀌면 Concept Drift이며 둘 다 Day-2 지속 모니터링 대상입니다.",
+    "key_concept": "Data Drift vs Concept Drift Monitoring"
+  },
+  {
+    "id": "AIGP-DOMAIN4-Q040",
+    "domain": "Domain 4",
+    "domain_name": "배포 · 에이전트 보안 · 모니터링 및 사고 대응 (Governing AI Deployment)",
+    "sub_topic": "data_vs_concept_drift",
+    "question_en": "Six months after launch at an autonomous mobility & logistics operator, input feature distributions remain similar, yet macroeconomic shifts altered what customer behaviors predict default, causing severe accuracy drops. What phenomenon is this?",
+    "question_kr": "자율 모빌리티·물류 기업에서 모델 출시 6개월 후 입력 변수 분포는 비슷한데 거시경제 변화로 인해 고객 행동과 연체 간의 근본 관계가 바뀌어 정확도가 급락했습니다. 어떤 현상입니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "Concept Drift — the underlying statistical relationship between inputs (X) and target outcomes (Y) has changed, requiring model retraining and threshold recalibration",
+        "text_kr": "컨셉 드리프트(Concept Drift) — 입력(X)과 정답(Y) 간의 근본 관계 자체가 변한 현상으로, 최신 라벨 기반 재학습과 임계치 재보정이 필요하다"
+      },
+      {
+        "key": "B",
+        "text_en": "Hardware Thermal Throttling",
+        "text_kr": "하드웨어 발열 쓰로틀링"
+      },
+      {
+        "key": "C",
+        "text_en": "Prompt Injection",
+        "text_kr": "프롬프트 인젝션"
+      },
+      {
+        "key": "D",
+        "text_en": "Static Code Syntax Error",
+        "text_kr": "정적 코드 문법 오류"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Data Drift vs Concept Drift Monitoring] 입력 분포만 변하면 Data(Covariate) Drift, 입력과 정답 간의 관계 자체가 바뀌면 Concept Drift이며 둘 다 Day-2 지속 모니터링 대상입니다.",
+    "key_concept": "Data Drift vs Concept Drift Monitoring"
+  },
+  {
+    "id": "AIGP-DOMAIN4-Q041",
+    "domain": "Domain 4",
+    "domain_name": "배포 · 에이전트 보안 · 모니터링 및 사고 대응 (Governing AI Deployment)",
+    "sub_topic": "kill_switch_circuit_breaker",
+    "question_en": "An automated pricing/advisory AI at a global retail bank begins producing severe policy violations after an upstream data pipeline glitch. What operational safeguard limits blast radius within seconds?",
+    "question_kr": "글로벌 리테일 은행의 자동화 AI가 상위 데이터 파이프라인 오류로 심각한 정책 위반 응답을 쏟아내기 시작했습니다. 수 초 내에 피해 범위를 차단하는 운영 안전장치는?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "A pre-tested Kill-Switch / Automated Circuit Breaker that bypasses AI within 1 second without redeployment and falls back gracefully to deterministic rules or human support",
+        "text_kr": "재배포 없이 1초 내에 AI 경로를 차단하고 안전한 결정론적 규칙/상담원으로 우회(Graceful Degradation)시키는 사전 검증된 Kill-Switch 및 자동 서킷 브레이커"
+      },
+      {
+        "key": "B",
+        "text_en": "Scheduling a code hotfix review for next Tuesday's sprint planning",
+        "text_kr": "다음 주 화요일 스프린트 계획 회의에 핫픽스를 상정한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Waiting 30 days to collect more error samples",
+        "text_kr": "에러 샘플을 더 모으기 위해 30일간 방치한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deleting the production monitoring alerts",
+        "text_kr": "프로덕션 모니터링 알람을 삭제한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Kill-Switch & Automated Circuit Breaker] Kill-Switch와 Circuit Breaker는 재배포 없이 즉각 AI를 우회시킬 수 있도록 출시 전 반드시 작동 테스트까지 마쳐야 하는 필수 안전장치입니다.",
+    "key_concept": "Kill-Switch & Automated Circuit Breaker"
+  },
+  {
+    "id": "AIGP-DOMAIN4-Q042",
+    "domain": "Domain 4",
+    "domain_name": "배포 · 에이전트 보안 · 모니터링 및 사고 대응 (Governing AI Deployment)",
+    "sub_topic": "kill_switch_circuit_breaker",
+    "question_en": "An automated pricing/advisory AI at a multi-hospital healthcare network begins producing severe policy violations after an upstream data pipeline glitch. What operational safeguard limits blast radius within seconds?",
+    "question_kr": "대형 의료 병원 네트워크의 자동화 AI가 상위 데이터 파이프라인 오류로 심각한 정책 위반 응답을 쏟아내기 시작했습니다. 수 초 내에 피해 범위를 차단하는 운영 안전장치는?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "A pre-tested Kill-Switch / Automated Circuit Breaker that bypasses AI within 1 second without redeployment and falls back gracefully to deterministic rules or human support",
+        "text_kr": "재배포 없이 1초 내에 AI 경로를 차단하고 안전한 결정론적 규칙/상담원으로 우회(Graceful Degradation)시키는 사전 검증된 Kill-Switch 및 자동 서킷 브레이커"
+      },
+      {
+        "key": "B",
+        "text_en": "Scheduling a code hotfix review for next Tuesday's sprint planning",
+        "text_kr": "다음 주 화요일 스프린트 계획 회의에 핫픽스를 상정한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Waiting 30 days to collect more error samples",
+        "text_kr": "에러 샘플을 더 모으기 위해 30일간 방치한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deleting the production monitoring alerts",
+        "text_kr": "프로덕션 모니터링 알람을 삭제한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Kill-Switch & Automated Circuit Breaker] Kill-Switch와 Circuit Breaker는 재배포 없이 즉각 AI를 우회시킬 수 있도록 출시 전 반드시 작동 테스트까지 마쳐야 하는 필수 안전장치입니다.",
+    "key_concept": "Kill-Switch & Automated Circuit Breaker"
+  },
+  {
+    "id": "AIGP-DOMAIN4-Q043",
+    "domain": "Domain 4",
+    "domain_name": "배포 · 에이전트 보안 · 모니터링 및 사고 대응 (Governing AI Deployment)",
+    "sub_topic": "kill_switch_circuit_breaker",
+    "question_en": "An automated pricing/advisory AI at an enterprise B2B SaaS platform begins producing severe policy violations after an upstream data pipeline glitch. What operational safeguard limits blast radius within seconds?",
+    "question_kr": "엔터프라이즈 B2B SaaS 플랫폼의 자동화 AI가 상위 데이터 파이프라인 오류로 심각한 정책 위반 응답을 쏟아내기 시작했습니다. 수 초 내에 피해 범위를 차단하는 운영 안전장치는?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "A pre-tested Kill-Switch / Automated Circuit Breaker that bypasses AI within 1 second without redeployment and falls back gracefully to deterministic rules or human support",
+        "text_kr": "재배포 없이 1초 내에 AI 경로를 차단하고 안전한 결정론적 규칙/상담원으로 우회(Graceful Degradation)시키는 사전 검증된 Kill-Switch 및 자동 서킷 브레이커"
+      },
+      {
+        "key": "B",
+        "text_en": "Scheduling a code hotfix review for next Tuesday's sprint planning",
+        "text_kr": "다음 주 화요일 스프린트 계획 회의에 핫픽스를 상정한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Waiting 30 days to collect more error samples",
+        "text_kr": "에러 샘플을 더 모으기 위해 30일간 방치한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deleting the production monitoring alerts",
+        "text_kr": "프로덕션 모니터링 알람을 삭제한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Kill-Switch & Automated Circuit Breaker] Kill-Switch와 Circuit Breaker는 재배포 없이 즉각 AI를 우회시킬 수 있도록 출시 전 반드시 작동 테스트까지 마쳐야 하는 필수 안전장치입니다.",
+    "key_concept": "Kill-Switch & Automated Circuit Breaker"
+  },
+  {
+    "id": "AIGP-DOMAIN4-Q044",
+    "domain": "Domain 4",
+    "domain_name": "배포 · 에이전트 보안 · 모니터링 및 사고 대응 (Governing AI Deployment)",
+    "sub_topic": "kill_switch_circuit_breaker",
+    "question_en": "An automated pricing/advisory AI at a multinational e-commerce marketplace begins producing severe policy violations after an upstream data pipeline glitch. What operational safeguard limits blast radius within seconds?",
+    "question_kr": "다국적 이커머스 마켓플레이스의 자동화 AI가 상위 데이터 파이프라인 오류로 심각한 정책 위반 응답을 쏟아내기 시작했습니다. 수 초 내에 피해 범위를 차단하는 운영 안전장치는?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "A pre-tested Kill-Switch / Automated Circuit Breaker that bypasses AI within 1 second without redeployment and falls back gracefully to deterministic rules or human support",
+        "text_kr": "재배포 없이 1초 내에 AI 경로를 차단하고 안전한 결정론적 규칙/상담원으로 우회(Graceful Degradation)시키는 사전 검증된 Kill-Switch 및 자동 서킷 브레이커"
+      },
+      {
+        "key": "B",
+        "text_en": "Scheduling a code hotfix review for next Tuesday's sprint planning",
+        "text_kr": "다음 주 화요일 스프린트 계획 회의에 핫픽스를 상정한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Waiting 30 days to collect more error samples",
+        "text_kr": "에러 샘플을 더 모으기 위해 30일간 방치한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deleting the production monitoring alerts",
+        "text_kr": "프로덕션 모니터링 알람을 삭제한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Kill-Switch & Automated Circuit Breaker] Kill-Switch와 Circuit Breaker는 재배포 없이 즉각 AI를 우회시킬 수 있도록 출시 전 반드시 작동 테스트까지 마쳐야 하는 필수 안전장치입니다.",
+    "key_concept": "Kill-Switch & Automated Circuit Breaker"
+  },
+  {
+    "id": "AIGP-DOMAIN4-Q045",
+    "domain": "Domain 4",
+    "domain_name": "배포 · 에이전트 보안 · 모니터링 및 사고 대응 (Governing AI Deployment)",
+    "sub_topic": "kill_switch_circuit_breaker",
+    "question_en": "An automated pricing/advisory AI at an autonomous mobility & logistics operator begins producing severe policy violations after an upstream data pipeline glitch. What operational safeguard limits blast radius within seconds?",
+    "question_kr": "자율 모빌리티·물류 기업의 자동화 AI가 상위 데이터 파이프라인 오류로 심각한 정책 위반 응답을 쏟아내기 시작했습니다. 수 초 내에 피해 범위를 차단하는 운영 안전장치는?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "A pre-tested Kill-Switch / Automated Circuit Breaker that bypasses AI within 1 second without redeployment and falls back gracefully to deterministic rules or human support",
+        "text_kr": "재배포 없이 1초 내에 AI 경로를 차단하고 안전한 결정론적 규칙/상담원으로 우회(Graceful Degradation)시키는 사전 검증된 Kill-Switch 및 자동 서킷 브레이커"
+      },
+      {
+        "key": "B",
+        "text_en": "Scheduling a code hotfix review for next Tuesday's sprint planning",
+        "text_kr": "다음 주 화요일 스프린트 계획 회의에 핫픽스를 상정한다"
+      },
+      {
+        "key": "C",
+        "text_en": "Waiting 30 days to collect more error samples",
+        "text_kr": "에러 샘플을 더 모으기 위해 30일간 방치한다"
+      },
+      {
+        "key": "D",
+        "text_en": "Deleting the production monitoring alerts",
+        "text_kr": "프로덕션 모니터링 알람을 삭제한다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Kill-Switch & Automated Circuit Breaker] Kill-Switch와 Circuit Breaker는 재배포 없이 즉각 AI를 우회시킬 수 있도록 출시 전 반드시 작동 테스트까지 마쳐야 하는 필수 안전장치입니다.",
+    "key_concept": "Kill-Switch & Automated Circuit Breaker"
+  },
+  {
+    "id": "AIGP-DOMAIN4-Q046",
+    "domain": "Domain 4",
+    "domain_name": "배포 · 에이전트 보안 · 모니터링 및 사고 대응 (Governing AI Deployment)",
+    "sub_topic": "incident_reporting_timelines",
+    "question_en": "A High-Risk AI system at a global retail bank causes a serious incident involving widespread critical infrastructure disruption, and personal data was also breached. What reporting timelines apply under the EU AI Act and GDPR?",
+    "question_kr": "글로벌 리테일 은행의 고위험 AI가 핵심 인프라 중단과 개인정보 유출을 동반한 중대 사고를 일으켰습니다. EU AI Act와 GDPR상 보고 기한은 각각 어떻게 됩니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "EU AI Act requires reporting critical infrastructure/widespread incidents within 2 days (general serious incidents within 15 days; death within 10 days), and GDPR requires personal data breach notification within 72 hours",
+        "text_kr": "EU AI Act는 핵심 인프라/광범위 침해 시 2일 이내(사망 10일, 일반 중대 사고 15일 이내) 보고, GDPR은 개인정보 유출 인지 후 72시간 이내 감독기구 통보 의무"
+      },
+      {
+        "key": "B",
+        "text_en": "Report once a year in the annual sustainability report",
+        "text_kr": "연간 지속가능성 보고서에 연 1회만 기재하면 된다"
+      },
+      {
+        "key": "C",
+        "text_en": "90 days for all incidents under both laws",
+        "text_kr": "두 법 모두 모든 사고에 대해 90일 이내 보고이다"
+      },
+      {
+        "key": "D",
+        "text_en": "Reporting is optional for private companies",
+        "text_kr": "민간 기업은 사고 보고 의무가 선택 사항이다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Regulatory Incident Reporting Timelines (EU AI Act & GDPR)] EU AI Act 중대 사고 보고(핵심 인프라 2일 / 사망 10일 / 일반 중대 15일)와 GDPR·한국 PIPA 개인정보 유출 72시간 보고 기한은 실무·시험 필수 수치입니다.",
+    "key_concept": "Regulatory Incident Reporting Timelines (EU AI Act & GDPR)"
+  },
+  {
+    "id": "AIGP-DOMAIN4-Q047",
+    "domain": "Domain 4",
+    "domain_name": "배포 · 에이전트 보안 · 모니터링 및 사고 대응 (Governing AI Deployment)",
+    "sub_topic": "incident_reporting_timelines",
+    "question_en": "A High-Risk AI system at a multi-hospital healthcare network causes a serious incident involving widespread critical infrastructure disruption, and personal data was also breached. What reporting timelines apply under the EU AI Act and GDPR?",
+    "question_kr": "대형 의료 병원 네트워크의 고위험 AI가 핵심 인프라 중단과 개인정보 유출을 동반한 중대 사고를 일으켰습니다. EU AI Act와 GDPR상 보고 기한은 각각 어떻게 됩니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "EU AI Act requires reporting critical infrastructure/widespread incidents within 2 days (general serious incidents within 15 days; death within 10 days), and GDPR requires personal data breach notification within 72 hours",
+        "text_kr": "EU AI Act는 핵심 인프라/광범위 침해 시 2일 이내(사망 10일, 일반 중대 사고 15일 이내) 보고, GDPR은 개인정보 유출 인지 후 72시간 이내 감독기구 통보 의무"
+      },
+      {
+        "key": "B",
+        "text_en": "Report once a year in the annual sustainability report",
+        "text_kr": "연간 지속가능성 보고서에 연 1회만 기재하면 된다"
+      },
+      {
+        "key": "C",
+        "text_en": "90 days for all incidents under both laws",
+        "text_kr": "두 법 모두 모든 사고에 대해 90일 이내 보고이다"
+      },
+      {
+        "key": "D",
+        "text_en": "Reporting is optional for private companies",
+        "text_kr": "민간 기업은 사고 보고 의무가 선택 사항이다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Regulatory Incident Reporting Timelines (EU AI Act & GDPR)] EU AI Act 중대 사고 보고(핵심 인프라 2일 / 사망 10일 / 일반 중대 15일)와 GDPR·한국 PIPA 개인정보 유출 72시간 보고 기한은 실무·시험 필수 수치입니다.",
+    "key_concept": "Regulatory Incident Reporting Timelines (EU AI Act & GDPR)"
+  },
+  {
+    "id": "AIGP-DOMAIN4-Q048",
+    "domain": "Domain 4",
+    "domain_name": "배포 · 에이전트 보안 · 모니터링 및 사고 대응 (Governing AI Deployment)",
+    "sub_topic": "incident_reporting_timelines",
+    "question_en": "A High-Risk AI system at an enterprise B2B SaaS platform causes a serious incident involving widespread critical infrastructure disruption, and personal data was also breached. What reporting timelines apply under the EU AI Act and GDPR?",
+    "question_kr": "엔터프라이즈 B2B SaaS 플랫폼의 고위험 AI가 핵심 인프라 중단과 개인정보 유출을 동반한 중대 사고를 일으켰습니다. EU AI Act와 GDPR상 보고 기한은 각각 어떻게 됩니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "EU AI Act requires reporting critical infrastructure/widespread incidents within 2 days (general serious incidents within 15 days; death within 10 days), and GDPR requires personal data breach notification within 72 hours",
+        "text_kr": "EU AI Act는 핵심 인프라/광범위 침해 시 2일 이내(사망 10일, 일반 중대 사고 15일 이내) 보고, GDPR은 개인정보 유출 인지 후 72시간 이내 감독기구 통보 의무"
+      },
+      {
+        "key": "B",
+        "text_en": "Report once a year in the annual sustainability report",
+        "text_kr": "연간 지속가능성 보고서에 연 1회만 기재하면 된다"
+      },
+      {
+        "key": "C",
+        "text_en": "90 days for all incidents under both laws",
+        "text_kr": "두 법 모두 모든 사고에 대해 90일 이내 보고이다"
+      },
+      {
+        "key": "D",
+        "text_en": "Reporting is optional for private companies",
+        "text_kr": "민간 기업은 사고 보고 의무가 선택 사항이다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Regulatory Incident Reporting Timelines (EU AI Act & GDPR)] EU AI Act 중대 사고 보고(핵심 인프라 2일 / 사망 10일 / 일반 중대 15일)와 GDPR·한국 PIPA 개인정보 유출 72시간 보고 기한은 실무·시험 필수 수치입니다.",
+    "key_concept": "Regulatory Incident Reporting Timelines (EU AI Act & GDPR)"
+  },
+  {
+    "id": "AIGP-DOMAIN4-Q049",
+    "domain": "Domain 4",
+    "domain_name": "배포 · 에이전트 보안 · 모니터링 및 사고 대응 (Governing AI Deployment)",
+    "sub_topic": "incident_reporting_timelines",
+    "question_en": "A High-Risk AI system at a multinational e-commerce marketplace causes a serious incident involving widespread critical infrastructure disruption, and personal data was also breached. What reporting timelines apply under the EU AI Act and GDPR?",
+    "question_kr": "다국적 이커머스 마켓플레이스의 고위험 AI가 핵심 인프라 중단과 개인정보 유출을 동반한 중대 사고를 일으켰습니다. EU AI Act와 GDPR상 보고 기한은 각각 어떻게 됩니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "EU AI Act requires reporting critical infrastructure/widespread incidents within 2 days (general serious incidents within 15 days; death within 10 days), and GDPR requires personal data breach notification within 72 hours",
+        "text_kr": "EU AI Act는 핵심 인프라/광범위 침해 시 2일 이내(사망 10일, 일반 중대 사고 15일 이내) 보고, GDPR은 개인정보 유출 인지 후 72시간 이내 감독기구 통보 의무"
+      },
+      {
+        "key": "B",
+        "text_en": "Report once a year in the annual sustainability report",
+        "text_kr": "연간 지속가능성 보고서에 연 1회만 기재하면 된다"
+      },
+      {
+        "key": "C",
+        "text_en": "90 days for all incidents under both laws",
+        "text_kr": "두 법 모두 모든 사고에 대해 90일 이내 보고이다"
+      },
+      {
+        "key": "D",
+        "text_en": "Reporting is optional for private companies",
+        "text_kr": "민간 기업은 사고 보고 의무가 선택 사항이다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Regulatory Incident Reporting Timelines (EU AI Act & GDPR)] EU AI Act 중대 사고 보고(핵심 인프라 2일 / 사망 10일 / 일반 중대 15일)와 GDPR·한국 PIPA 개인정보 유출 72시간 보고 기한은 실무·시험 필수 수치입니다.",
+    "key_concept": "Regulatory Incident Reporting Timelines (EU AI Act & GDPR)"
+  },
+  {
+    "id": "AIGP-DOMAIN4-Q050",
+    "domain": "Domain 4",
+    "domain_name": "배포 · 에이전트 보안 · 모니터링 및 사고 대응 (Governing AI Deployment)",
+    "sub_topic": "incident_reporting_timelines",
+    "question_en": "A High-Risk AI system at an autonomous mobility & logistics operator causes a serious incident involving widespread critical infrastructure disruption, and personal data was also breached. What reporting timelines apply under the EU AI Act and GDPR?",
+    "question_kr": "자율 모빌리티·물류 기업의 고위험 AI가 핵심 인프라 중단과 개인정보 유출을 동반한 중대 사고를 일으켰습니다. EU AI Act와 GDPR상 보고 기한은 각각 어떻게 됩니까?",
+    "options": [
+      {
+        "key": "A",
+        "text_en": "EU AI Act requires reporting critical infrastructure/widespread incidents within 2 days (general serious incidents within 15 days; death within 10 days), and GDPR requires personal data breach notification within 72 hours",
+        "text_kr": "EU AI Act는 핵심 인프라/광범위 침해 시 2일 이내(사망 10일, 일반 중대 사고 15일 이내) 보고, GDPR은 개인정보 유출 인지 후 72시간 이내 감독기구 통보 의무"
+      },
+      {
+        "key": "B",
+        "text_en": "Report once a year in the annual sustainability report",
+        "text_kr": "연간 지속가능성 보고서에 연 1회만 기재하면 된다"
+      },
+      {
+        "key": "C",
+        "text_en": "90 days for all incidents under both laws",
+        "text_kr": "두 법 모두 모든 사고에 대해 90일 이내 보고이다"
+      },
+      {
+        "key": "D",
+        "text_en": "Reporting is optional for private companies",
+        "text_kr": "민간 기업은 사고 보고 의무가 선택 사항이다"
+      }
+    ],
+    "correct_answer": "A",
+    "explanation_kr": "정답은 A입니다.\n\n• [Regulatory Incident Reporting Timelines (EU AI Act & GDPR)] EU AI Act 중대 사고 보고(핵심 인프라 2일 / 사망 10일 / 일반 중대 15일)와 GDPR·한국 PIPA 개인정보 유출 72시간 보고 기한은 실무·시험 필수 수치입니다.",
+    "key_concept": "Regulatory Incident Reporting Timelines (EU AI Act & GDPR)"
+  }
+]
