@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 490" width="1100" height="490">
+
+  <defs>
+    <linearGradient id="hdrGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#7c2d12"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+  <style>
+    text { font-family: Inter, 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif; }
+    .title { font-size: 20px; font-weight: 800; fill: #ffffff; }
+    .subtitle { font-size: 12px; font-weight: 500; fill: #fed7aa; }
+    .badge { font-size: 11px; font-weight: 800; fill: #fbbf24; letter-spacing: 0.06em; }
+    .sec-hdr { font-size: 12.5px; font-weight: 800; fill: #1e293b; }
+    .foot { font-size: 10.5px; fill: #64748b; }
+  </style>
+
+  <rect width="1100" height="490" rx="14" fill="#f8fafc"/>
+  <rect width="1100" height="82" rx="14" fill="url(#hdrGrad)"/>
+  <rect y="68" width="1100" height="14" fill="url(#hdrGrad)"/>
+  <text x="28" y="25" class="badge">FIGURE 06 · SAP-C03 MASTER PATTERNS CHEATSHEET</text>
+  <text x="28" y="50" class="title">AWS SA Professional (SAP-C03) 실전 복합 아키텍처 5대 핵심 패턴 치트시트</text>
+  <text x="28" y="70" class="subtitle">Inspection VPC Appliance Mode · DX BGP Communities · Oracle→Aurora · 글로벌 DR · 100+ 계정 자동화</text>
+
+  <rect x="28" y="102" width="1044" height="360" rx="12" fill="#ffffff" stroke="#0f172a" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="28" y="102" width="1044" height="34" rx="12" fill="#0f172a"/>
+  <rect x="28" y="126" width="1044" height="10" fill="#0f172a"/>
+  <text x="44" y="124" font-size="12.5" font-weight="800" fill="#fbbf24">🔥 AWS SA Professional (SAP-C03) 실전 복합 아키텍처 패턴 치트시트 (시험·면접·설계 리뷰 필승)</text>
+
+  <rect x="46" y="152" width="494" height="90" rx="8" fill="#fef2f2" stroke="#fca5a5"/>
+  <text x="60" y="174" font-size="11.5" font-weight="800" fill="#b91c1c">패턴 1. 중앙 보안 검사 VPC (East-West &amp; North-South)</text>
+  <text x="60" y="196" font-size="10.2" fill="#334155">Spoke VPCs → TGW (<tspan font-weight="800">Appliance Mode ON</tspan>) → Inspection VPC(AWS Network Firewall / GWLB)</text>
+  <text x="60" y="216" font-size="10" fill="#7f1d1d">★ Appliance Mode를 켜지 않으면 응답 패킷이 다른 AZ 방화벽으로 가서 상태 불일치 드롭 발생!</text>
+
+  <rect x="556" y="152" width="498" height="90" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="570" y="174" font-size="11.5" font-weight="800" fill="#1d4ed8">패턴 2. Direct Connect 이중화 Active/Passive 경로 제어</text>
+  <text x="570" y="196" font-size="10.2" fill="#334155">아웃바운드(온프렘→AWS): Local Preference / MED  |  인바운드(AWS→온프렘): <tspan font-weight="800">7224:7300 vs 7224:7100</tspan></text>
+  <text x="570" y="216" font-size="10" fill="#1e40af">★ 최우선 순위: 항상 가장 긴 프리픽스 일치(Longest Prefix Match)가 BGP 커뮤니티보다 우선!</text>
+
+  <rect x="46" y="256" width="494" height="90" rx="8" fill="#ecfdf5" stroke="#6ee7b7"/>
+  <text x="60" y="278" font-size="11.5" font-weight="800" fill="#065f46">패턴 3. 대규모 레거시 오라클 → 클라우드 네이티브 무중단 전환</text>
+  <text x="60" y="300" font-size="10.2" fill="#334155">1) AWS SCT로 PL/SQL·스키마 변환 → 2) AWS DMS(Full Load + CDC)로 Aurora PostgreSQL 복제</text>
+  <text x="60" y="320" font-size="10" fill="#047857">3) API Gateway + Strangler Fig로 모놀리스 기능을 마이크로서비스로 점진 전환</text>
+
+  <rect x="556" y="256" width="498" height="90" rx="8" fill="#fffbeb" stroke="#fcd34d"/>
+  <text x="570" y="278" font-size="11.5" font-weight="800" fill="#92400e">패턴 4. 초고속 글로벌 재해 복구 (RPO &lt;1초 · RTO &lt;1분)</text>
+  <text x="570" y="300" font-size="10.2" fill="#334155">Global Accelerator + Aurora Global DB(또는 DSQL) + DynamoDB Global Tables + S3 MRAP</text>
+  <text x="570" y="320" font-size="10" fill="#b45309">★ KMS Multi-Region Keys로 DR 리전에서 원격 KMS 호출 없이 즉시 로컬 복호화</text>
+
+  <rect x="46" y="360" width="1008" height="84" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="62" y="384" font-size="11.5" font-weight="800" fill="#0f172a">패턴 5. 조직 전체 거버넌스 자동화 4종 세트 (100+ 계정 운영 표준)</text>
+  <text x="62" y="408" font-size="10.5" fill="#334155">AWS Control Tower (계정 생성 자동화) + Organizations SCP (예방 가드레일) + CloudFormation StackSets (자동 인프라 배포) + AWS RAM (네트워크 중앙 공유)</text>
+  <text x="62" y="428" font-size="10" font-weight="700" fill="#dc2626">※ SCP는 Management Account에 미적용 / 권한 부여 X / CfCT로 커스텀 SCP 배포</text>
+
+  <text x="28" y="476" class="foot">study.askpapa.net/sap · AWS Solutions Architect – Professional (SAP-C03 / SAP-C02) Reference</text>
+</svg>

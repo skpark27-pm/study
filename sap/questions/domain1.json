@@ -1,0 +1,427 @@
+[
+  {
+    "id": "SAP-D1-001",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 조직 복잡성 & 글로벌 하이브리드 네트워크 (26%)",
+    "sub_topic": "TGW Appliance Mode Inspection VPC",
+    "question_kr": "수십 개 Spoke VPC의 트래픽을 Transit Gateway로 묶어 중앙 Inspection VPC의 AWS Network Firewall(Stateful)로 검사하도록 구성한 직후, 간헐적 TCP 연결 끊김과 패킷 드롭이 발생합니다. 가장 유력한 원인과 해법은?",
+    "options": [
+      "A. VPC Peering으로 교체한다",
+      "B. NAT Gateway를 끈다",
+      "C. Security Group을 모두 삭제한다",
+      "D. Inspection VPC의 Transit Gateway Attachment에서 `Appliance Mode`를 활성화해 요청과 응답 패킷이 항상 동일한 AZ의 방화벽을 통과하도록 대칭성을 보장한다"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "TGW Appliance Mode를 켜지 않으면 응답 패킷이 다른 AZ의 상태 저장 방화벽으로 라우팅되어 비대칭 드롭이 발생합니다.",
+    "key_concept": "TGW Appliance Mode Inspection VPC"
+  },
+  {
+    "id": "SAP-D1-002",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 조직 복잡성 & 글로벌 하이브리드 네트워크 (26%)",
+    "sub_topic": "DX BGP Local Preference Communities",
+    "question_kr": "온프레미스와 AWS Direct Connect Gateway 간에 2개의 전용선(DX-Primary, DX-Backup)이 동일한 `/24` 프리픽스를 광고합니다. AWS에서 온프레미스로 내려가는 트래픽이 항상 DX-Primary를 우선 타도록 지정하는 BGP 커뮤니티 태그는?",
+    "options": [
+      "A. Route 53 Weighted 사용",
+      "B. DX-Primary에 `7224:7300` (High Local Preference), DX-Backup에 `7224:7100` (Low Local Preference) 태깅",
+      "C. 둘 다 `7224:9100` 태깅",
+      "D. DX-Primary에 `7224:7100` 태깅"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "AWS DX 인바운드(AWS→온프렘) 경로 우선순위는 7224:7300(High) > 7224:7200(Med) > 7224:7100(Low)입니다.",
+    "key_concept": "DX BGP Local Preference Communities"
+  },
+  {
+    "id": "SAP-D1-003",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 조직 복잡성 & 글로벌 하이브리드 네트워크 (26%)",
+    "sub_topic": "DX Longest Prefix Match",
+    "question_kr": "Direct Connect 회선 A는 `10.10.0.0/16`을 높은 BGP 커뮤니티(`7224:7300`)로 광고하고, 회선 B는 `10.10.1.0/24`를 낮은 커뮤니티(`7224:7100`)로 광고합니다. 목적지 `10.10.1.50`으로 향하는 AWS 트래픽은 어느 회선을 탑니까?",
+    "options": [
+      "A. 패킷이 드롭된다",
+      "B. 양쪽으로 50:50 ECMP 분산된다",
+      "C. 회선 A — BGP 커뮤니티가 최우선이다",
+      "D. 회선 B — BGP 경로 선택에서 가장 긴 프리픽스 일치(Longest Prefix Match, `/24` > `/16`)가 항상 BGP 커뮤니티나 AS_PATH보다 최우선한다"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "IP 라우팅의 절대 제1원칙은 Longest Prefix Match입니다.",
+    "key_concept": "DX Longest Prefix Match"
+  },
+  {
+    "id": "SAP-D1-004",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 조직 복잡성 & 글로벌 하이브리드 네트워크 (26%)",
+    "sub_topic": "DX Public VIF Scope Communities",
+    "question_kr": "Direct Connect Public VIF를 통해 AWS 퍼블릭 서비스(S3 등)에 접근할 때, 전 세계가 아닌 '해당 로컬 AWS 리전'의 프리픽스만 수신하도록 제한하는 BGP 커뮤니티 태그는?",
+    "options": [
+      "A. `65000:100`",
+      "B. `7224:7100`",
+      "C. `7224:7300`",
+      "D. `7224:9100` (Local AWS Region) — 참고: `9200`은 대륙, `9300`은 글로벌"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Public VIF의 광고 범위 제어는 7224:9100(로컬 리전), 9200(대륙), 9300(글로벌)을 사용합니다.",
+    "key_concept": "DX Public VIF Scope Communities"
+  },
+  {
+    "id": "SAP-D1-005",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 조직 복잡성 & 글로벌 하이브리드 네트워크 (26%)",
+    "sub_topic": "AWS Cloud WAN Segments",
+    "question_kr": "글로벌 기업이 북미·유럽·아시아 4개 리전에 120개 VPC와 온프레미스 지사를 연결하면서 Prod와 Dev 트래픽을 전 세계적으로 격리하고, 단일 선언적 정책으로 라우팅을 자동화하려 합니다. 최신 관리형 글로벌 WAN 서비스는?",
+    "options": [
+      "A. 120개 VPC Full-Mesh Peering",
+      "B. AWS Cloud WAN (선언적 Core Network Policy + Segment 격리 + 기존 TGW 동적 BGP 연동)",
+      "C. Classic VPN",
+      "D. 단일 리전 NAT Gateway"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "AWS Cloud WAN은 Core Network Policy로 전 세계 Segment 격리와 라우팅을 중앙 선언적으로 관리합니다.",
+    "key_concept": "AWS Cloud WAN Segments"
+  },
+  {
+    "id": "SAP-D1-006",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 조직 복잡성 & 글로벌 하이브리드 네트워크 (26%)",
+    "sub_topic": "Route 53 Resolver Hybrid DNS",
+    "question_kr": "온프레미스 서버가 AWS Private Hosted Zone(`app.aws.internal`)을 조회하고, 반대로 AWS VPC 인스턴스가 온프레미스 사내 도메인(`erp.corp.local`)을 조회해야 합니다. 필요한 Route 53 Resolver 조합은?",
+    "options": [
+      "A. Inbound Endpoint (온프렘→AWS 해석) + Outbound Endpoint & Forwarding Rules (AWS→온프렘 해석, AWS RAM으로 전사 공유)",
+      "B. Public Hosted Zone만 생성",
+      "C. CloudFront OAC",
+      "D. VPC Peering"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "하이브리드 양방향 사설 DNS는 Inbound + Outbound Endpoint(및 RAM으로 공유된 Forwarding Rules)가 정석입니다.",
+    "key_concept": "Route 53 Resolver Hybrid DNS"
+  },
+  {
+    "id": "SAP-D1-007",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 조직 복잡성 & 글로벌 하이브리드 네트워크 (26%)",
+    "sub_topic": "AWS RAM External Principal Guardrail",
+    "question_kr": "Network Account가 AWS RAM으로 서브넷과 Transit Gateway를 조직 내부 계정에만 공유해야 하며, 실수로 조직 외부 AWS 계정에 공유되는 것을 원천 차단하는 SCP 조건 키는?",
+    "options": [
+      "A. S3 Block Public Access만 활성화",
+      "B. Security Group 인바운드 차단",
+      "C. SCP에서 `ram:AllowsExternalPrincipals`가 `true`일 때 Explicit Deny 적용",
+      "D. CloudTrail 로깅만 활성화"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "SCP의 `ram:AllowsExternalPrincipals` 조건으로 조직 외부 RAM 공유를 사전 봉쇄합니다.",
+    "key_concept": "AWS RAM External Principal Guardrail"
+  },
+  {
+    "id": "SAP-D1-008",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 조직 복잡성 & 글로벌 하이브리드 네트워크 (26%)",
+    "sub_topic": "AWS Control Tower CfCT",
+    "question_kr": "AWS Control Tower로 관리되는 랜딩존 환경에서 전사 공통 커스텀 SCP와 추가 보안 CloudFormation 스택을 안전하게 배포·관리하는 AWS 권장 방식은?",
+    "options": [
+      "A. 각 계정 Root로 수동 로그인해 설정한다",
+      "B. Control Tower를 삭제한다",
+      "C. Control Tower 기본 SCP를 직접 수정하지 않고 CfCT (Customizations for AWS Control Tower) 또는 AFT로 선언적 배포한다",
+      "D. Control Tower 기본 SCP를 콘솔에서 수동 덮어쓰기한다"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Control Tower 기본 SCP를 수동 수정하면 드리프트가 발생하므로 CfCT/AFT로 커스터마이징을 관리해야 합니다.",
+    "key_concept": "AWS Control Tower CfCT"
+  },
+  {
+    "id": "SAP-D1-009",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 조직 복잡성 & 글로벌 하이브리드 네트워크 (26%)",
+    "sub_topic": "TGW Inter-Region Peering",
+    "question_kr": "서울 리전 TGW와 프랑크푸르트 리전 TGW를 공용 인터넷을 거치지 않고 암호화된 AWS 글로벌 백본으로 연결하는 기능과 라우팅 특성은?",
+    "options": [
+      "A. Transit Gateway Inter-Region Peering (AES-256 자동 암호화, Peering 간 정적 라우팅 구성 필요)",
+      "B. Internet Gateway",
+      "C. NAT Gateway",
+      "D. VPC Peering만으로 전이 연결"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "TGW Inter-Region Peering은 AWS 백본상에서 자동 암호화되며 피어링 간 정적 라우팅(또는 Cloud WAN 자동화)을 사용합니다.",
+    "key_concept": "TGW Inter-Region Peering"
+  },
+  {
+    "id": "SAP-D1-010",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 조직 복잡성 & 글로벌 하이브리드 네트워크 (26%)",
+    "sub_topic": "Network Firewall Resolved IP Validation",
+    "question_kr": "AWS Network Firewall의 도메인 필터링 규칙을 우회하기 위해 공격자가 HTTP Host 헤더나 SNI를 허용 도메인으로 위조하고 실제 목적지 IP는 악성 서버로 보내는 DNS 우회 공격을 막는 기능은?",
+    "options": [
+      "A. S3 Versioning",
+      "B. CloudFront 캐싱",
+      "C. NACL 임시 포트 차단",
+      "D. Route 53 Resolver 연동 Resolved IP Validation 활성화"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Network Firewall과 Route 53 Resolver의 Resolved IP 검증을 켜면 도메인 스푸핑 우회를 차단합니다.",
+    "key_concept": "Network Firewall Resolved IP Validation"
+  },
+  {
+    "id": "SAP-D1-011",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 조직 복잡성 & 글로벌 하이브리드 네트워크 (26%)",
+    "sub_topic": "Shared VPC Subnet Ownership",
+    "question_kr": "AWS RAM으로 Network Account의 프라이빗 서브넷을 Workload Account에 공유했을 때, 보안 그룹(SG)과 리소스(EC2/RDS) 소유권에 대한 정확한 설명은?",
+    "options": [
+      "A. 서로 다른 계정 리소스가 같은 서브넷에서 통신할 수 없다",
+      "B. 계정당 별도 NAT Gateway를 중복 생성해야 한다",
+      "C. 서브넷·라우팅 테이블·NACL은 Network Account(소유자)가 통제하고, Workload Account는 자신이 생성한 EC2/RDS와 Security Group을 독립 소유·관리한다",
+      "D. Workload Account가 서브넷 라우팅 테이블을 마음대로 삭제할 수 있다"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "VPC Sharing(RAM)은 네트워크 소유권과 애플리케이션 리소스 소유권을 깔끔하게 분리합니다.",
+    "key_concept": "Shared VPC Subnet Ownership"
+  },
+  {
+    "id": "SAP-D1-012",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 조직 복잡성 & 글로벌 하이브리드 네트워크 (26%)",
+    "sub_topic": "Centralized Egress VPC",
+    "question_kr": "50개 프라이빗 VPC의 아웃바운드 인터넷 트래픽을 각 VPC마다 NAT Gateway 100개를 두는 대신, 중앙 Egress/Inspection VPC로 모아 비용과 도메인 방화벽 검사를 통합하는 아키텍처는?",
+    "options": [
+      "A. VPC Peering 50개 연결",
+      "B. Spoke VPCs(`0.0.0.0/0 → TGW`) → TGW → Inspection/Egress VPC(Network Firewall + AZ별 NAT Gateway + IGW)",
+      "C. S3 Gateway Endpoint로 외부 웹 접속",
+      "D. 모든 프라이빗 서브넷에 IGW 연결"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "중앙 Egress VPC 패턴은 NAT Gateway 고정비를 대폭 절감하고 모든 아웃바운드 트래픽을 단일 방화벽으로 검사합니다.",
+    "key_concept": "Centralized Egress VPC"
+  },
+  {
+    "id": "SAP-D1-013",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 조직 복잡성 & 글로벌 하이브리드 네트워크 (26%)",
+    "sub_topic": "Organizations Delegated Administrator",
+    "question_kr": "Security Hub, GuardDuty, Macie, AWS Config, StackSets 같은 보안·운영 서비스를 Management Account(관리 계정)에서 직접 운영하지 않고 전용 Audit/Security 계정으로 권한을 위임하는 모범 사례는?",
+    "options": [
+      "A. 모든 멤버 계정에 Admin IAM User 생성",
+      "B. AWS Organizations Delegated Administrator (위임 관리자) 등록",
+      "C. Consolidated Billing 해제",
+      "D. Management Account Root 키 공유"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "Management Account의 공격 표면을 최소화하기 위해 보안·운영 서비스는 반드시 Delegated Administrator로 위임합니다.",
+    "key_concept": "Organizations Delegated Administrator"
+  },
+  {
+    "id": "SAP-D1-014",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 조직 복잡성 & 글로벌 하이브리드 네트워크 (26%)",
+    "sub_topic": "IAM Identity Center Permission Sets",
+    "question_kr": "수백 명의 개발자·감사자가 80개 AWS 계정에 Okta SSO로 접속할 때, 계정별 최소 권한 역할을 코드로 중앙 배포하고 세션 기간을 4시간으로 통제하는 표준 방식은?",
+    "options": [
+      "A. 80개 계정에 개별 IAM User 생성",
+      "B. Cognito User Pool",
+      "C. 단일 Root 계정 공유",
+      "D. IAM Identity Center + Permission Sets (Terraform/CloudFormation 관리)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "IAM Identity Center Permission Sets가 멀티 계정 인력 접근의 AWS 공식 표준입니다.",
+    "key_concept": "IAM Identity Center Permission Sets"
+  },
+  {
+    "id": "SAP-D1-015",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 조직 복잡성 & 글로벌 하이브리드 네트워크 (26%)",
+    "sub_topic": "Direct Connect Gateway Multi-Region",
+    "question_kr": "단일 Direct Connect 물리 연결(서울 로케이션)로 서울, 도쿄, 싱가포르, 버지니아 4개 리전의 Transit Gateway에 모두 사설 연결하려면 무엇을 중간에 두어야 합니까?",
+    "options": [
+      "A. Internet Gateway",
+      "B. VPC Peering",
+      "C. Direct Connect Gateway (+ Transit VIF 연결)",
+      "D. NAT Gateway"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Direct Connect Gateway는 글로벌 리소스로 단일 DX 회선(Transit VIF)을 전 세계 리전의 TGW와 연결합니다.",
+    "key_concept": "Direct Connect Gateway Multi-Region"
+  },
+  {
+    "id": "SAP-D1-016",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 조직 복잡성 & 글로벌 하이브리드 네트워크 (26%)",
+    "sub_topic": "Cross-Account KMS Grant & Policy",
+    "question_kr": "계정 A의 Lambda가 계정 B의 KMS CMK로 암호화된 S3 객체를 복호화해 읽으려 합니다. 성공하기 위해 반드시 필요한 두 가지 권한 설정은?",
+    "options": [
+      "A. 계정 A Lambda IAM Role 정책의 Allow AND 계정 B의 S3 버킷 정책·KMS 키 정책에서의 크로스 계정 Allow",
+      "B. 계정 B KMS 키 정책만 있으면 된다",
+      "C. 계정 A IAM Role Allow만 있으면 된다",
+      "D. S3 퍼블릭 설정"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "크로스 계정 KMS/S3 접근은 호출자 ID 정책 Allow와 대상 리소스(버킷+KMS 키) 정책 Allow의 교집합이 모두 필요합니다.",
+    "key_concept": "Cross-Account KMS Grant & Policy"
+  },
+  {
+    "id": "SAP-D1-017",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 조직 복잡성 & 글로벌 하이브리드 네트워크 (26%)",
+    "sub_topic": "Gateway VPC Endpoint vs PrivateLink Hybrid",
+    "question_kr": "온프레미스 서버(Direct Connect 연결)가 공용 인터넷 없이 AWS 사설 백본을 통해 Amazon S3에 접근해야 합니다. S3 Gateway Endpoint 대신 S3 Interface Endpoint(PrivateLink)가 필요한 이유는?",
+    "options": [
+      "A. Gateway Endpoint는 S3를 지원하지 않는다",
+      "B. Gateway Endpoint는 VPC 내부 라우팅 테이블 전용이라 온프레미스에서 직접 라우팅할 수 없지만, Interface Endpoint는 사설 ENI IP를 가져 DX/VPN에서 직접 호출 가능하다",
+      "C. Interface Endpoint가 무료다",
+      "D. Gateway Endpoint는 암호화를 지원하지 않는다"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "온프레미스에서 DX/VPN으로 S3에 사설 접근하려면 ENI 사설 IP를 제공하는 S3 Interface Endpoint(PrivateLink)가 필수입니다.",
+    "key_concept": "Gateway VPC Endpoint vs PrivateLink Hybrid"
+  },
+  {
+    "id": "SAP-D1-018",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 조직 복잡성 & 글로벌 하이브리드 네트워크 (26%)",
+    "sub_topic": "IPv4 Exhaustion AWS VPC IPAM",
+    "question_kr": "수백 개 VPC를 운영하는 대기업에서 CIDR 블록이 겹쳐(Overlap) TGW 연결에 실패하는 사고가 잦습니다. 전사 IPv4/IPv6 CIDR 풀을 자동 할당·감사·충돌 방지하는 AWS 서비스는?",
+    "options": [
+      "A. Route 53 Resolver",
+      "B. CloudFront",
+      "C. AWS Artifact",
+      "D. Amazon VPC IP Address Manager (IPAM)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Amazon VPC IPAM은 AWS Organizations 전체의 VPC CIDR 할당, 추적, 중복 방지를 자동화합니다.",
+    "key_concept": "IPv4 Exhaustion AWS VPC IPAM"
+  },
+  {
+    "id": "SAP-D1-019",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 조직 복잡성 & 글로벌 하이브리드 네트워크 (26%)",
+    "sub_topic": "PrivateLink Overlapping CIDRs",
+    "question_kr": "인수합병(M&A)한 자회사의 VPC CIDR(`10.0.0.0/16`)이 본사 VPC CIDR(`10.0.0.0/16`)과 완전히 중복됩니다. CIDR을 재설계하지 않고 본사 앱이 자회사의 핵심 내부 API를 안전하게 호출하는 최단 해법은?",
+    "options": [
+      "A. TGW 기본 라우팅 연결",
+      "B. VPC Peering 연결",
+      "C. NAT Gateway 연결",
+      "D. 자회사 API 앞단에 NLB를 두고 VPC Endpoint Service(AWS PrivateLink)로 노출 → 본사 VPC에 Interface Endpoint 생성"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "VPC Peering과 기본 TGW 라우팅은 중복 CIDR을 허용하지 않지만, AWS PrivateLink는 단방향 사설 엔드포인트로 CIDR 중복을 완벽히 우회합니다.",
+    "key_concept": "PrivateLink Overlapping CIDRs"
+  },
+  {
+    "id": "SAP-D1-020",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 조직 복잡성 & 글로벌 하이브리드 네트워크 (26%)",
+    "sub_topic": "SCP vs Permission Boundary",
+    "question_kr": "조직 전체 멤버 계정에서 특정 리전과 특정 서비스 자체를 차단할 때와, 단일 계정 내에서 개발팀이 생성하는 IAM Role의 권한 상승을 막을 때의 올바른 도구 짝은?",
+    "options": [
+      "A. 조직 전체: Permissions Boundary / 계정 내: SCP",
+      "B. 둘 다 KMS",
+      "C. 조직 전체 계정 가드레일: Organizations SCP / 계정 내 역할 생성 상한선: IAM Permissions Boundary",
+      "D. 둘 다 NACL"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "SCP는 계정/OU 단위 최대 권한 경계, Permissions Boundary는 개별 IAM 주체(Role/User) 단위 최대 권한 경계입니다.",
+    "key_concept": "SCP vs Permission Boundary"
+  },
+  {
+    "id": "SAP-D1-021",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 조직 복잡성 & 글로벌 하이브리드 네트워크 (26%)",
+    "sub_topic": "CloudTrail Organization Trail",
+    "question_kr": "AWS Organizations 내 100개 멤버 계정의 모든 API 감사 로그를 멤버 계정 관리자가 끄거나 변조할 수 없도록 중앙 Log Archive 계정의 S3(Object Lock)로 자동 수집하는 기능은?",
+    "options": [
+      "A. VPC Flow Logs",
+      "B. CloudTrail Organization Trail (Management Account 또는 Delegated Admin에서 생성)",
+      "C. 각 멤버 계정에서 수동 Trail 생성",
+      "D. CloudWatch Metrics"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "Organization Trail은 조직 내 모든 기존·신규 계정에 강제 적용되며 멤버 계정이 비활성화할 수 없습니다.",
+    "key_concept": "CloudTrail Organization Trail"
+  },
+  {
+    "id": "SAP-D1-022",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 조직 복잡성 & 글로벌 하이브리드 네트워크 (26%)",
+    "sub_topic": "S3 Access Points Scale",
+    "question_kr": "단일 대형 데이터 레이크 S3 버킷을 40개 부서 앱이 공유하면서 버킷 정책 크기 제한(20KB)에 도달하고 관리가 복잡해졌습니다. 부서별 전용 호스트명과 독립 정책·VPC 제한을 깔끔히 분리하는 기능은?",
+    "options": [
+      "A. 버킷을 40개로 물리 복사",
+      "B. S3 Glacier 이동",
+      "C. Amazon S3 Access Points (부서/앱별 독립 정책 및 VPC 제한 위임)",
+      "D. 퍼블릭 액세스 허용"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "S3 Access Points는 단일 공유 버킷 위에 팀별 전용 엔드포인트와 독립 접근 정책을 수천 개까지 생성할 수 있습니다.",
+    "key_concept": "S3 Access Points Scale"
+  },
+  {
+    "id": "SAP-D1-023",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 조직 복잡성 & 글로벌 하이브리드 네트워크 (26%)",
+    "sub_topic": "AWS Directory Service AD Trust",
+    "question_kr": "온프레미스 Microsoft Active Directory를 유지하면서 AWS의 EC2/RDS SQL Server/FSx for Windows가 사내 AD 계정으로 인증하되, 온프레미스 AD 장애 시에도 AWS 인증이 지속되어야 합니다. 최적 구성은?",
+    "options": [
+      "A. IAM User를 수동 복사한다",
+      "B. AWS Managed Microsoft AD를 배포하고 온프레미스 AD와 양방향/단방향 Forest Trust를 구성한다",
+      "C. Simple AD를 사용한다",
+      "D. AD Connector만 사용한다"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "AD Connector는 온프레미스 프록시라 온프렘 장애 시 중단됩니다. AWS Managed Microsoft AD + Forest Trust가 고가용성 표준입니다.",
+    "key_concept": "AWS Directory Service AD Trust"
+  },
+  {
+    "id": "SAP-D1-024",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 조직 복잡성 & 글로벌 하이브리드 네트워크 (26%)",
+    "sub_topic": "Control Plane Isolation Cell-Based",
+    "question_kr": "대규모 글로벌 SaaS에서 단일 장애가 전체 고객 100%에 파급되는 Blast Radius를 구조적으로 5% 이내로 제한하기 위해, 고객군을 완전히 독립된 스택 단위로 분할 배포하는 SAP 최상위 아키텍처 패턴은?",
+    "options": [
+      "A. 단일 초대형 모놀리스 VPC",
+      "B. 공유 단일 DB 인스턴스",
+      "C. 단일 AZ 집중 배치",
+      "D. 셀 기반 아키텍처(Cell-Based Architecture + Thin Routing Layer)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Cell-Based Architecture는 독립된 셀 단위로 고객을 격리해 장애·배포·스로틀링의 Blast Radius를 구조적으로 축소합니다.",
+    "key_concept": "Control Plane Isolation Cell-Based"
+  },
+  {
+    "id": "SAP-D1-025",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 조직 복잡성 & 글로벌 하이브리드 네트워크 (26%)",
+    "sub_topic": "AWS Organizations RCP",
+    "question_kr": "SCP가 계정 내 'IAM 주체(Principal)'의 최대 권한을 제한한다면, 조직 내 S3·SQS·KMS 등 '리소스(Resource)' 자체에 대해 외부 조직 주체의 접근을 중앙에서 일괄 제한하는 최신 AWS Organizations 정책은?",
+    "options": [
+      "A. Tag Policy",
+      "B. Security Group",
+      "C. NACL",
+      "D. RCP (Resource Control Policies)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Resource Control Policies(RCP)는 SCP를 보완해 조직 내 리소스 자체에 대한 중앙 최대 접근 가드레일을 강제합니다.",
+    "key_concept": "AWS Organizations RCP"
+  }
+]

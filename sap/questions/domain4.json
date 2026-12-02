@@ -1,0 +1,427 @@
+[
+  {
+    "id": "SAP-D4-001",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 대규모 마이그레이션(7 Rs) & 현대화 (20%)",
+    "sub_topic": "7 Rs Rehost MGN",
+    "question_kr": "데이터센터 임대 만료가 3개월 앞으로 다가와 300대의 온프레미스 물리/VMware 서버를 코드 수정 없이 최소 다운타임(분 단위)으로 가장 빠르게 AWS EC2로 이관해야 합니다. 전략과 도구는?",
+    "options": [
+      "A. Refactor — 전체 서버리스 재작성",
+      "B. Retain — 온프레미스 유지",
+      "C. Snowball Edge로 OS 디스크 배송",
+      "D. Rehost (Lift & Shift) — AWS Application Migration Service (MGN, 연속 블록 레벨 복제)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "촉박한 데이터센터 철수 일정에는 연속 블록 복제 기반 AWS MGN(Rehost)이 가장 빠르고 안전합니다.",
+    "key_concept": "7 Rs Rehost MGN"
+  },
+  {
+    "id": "SAP-D4-002",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 대규모 마이그레이션(7 Rs) & 현대화 (20%)",
+    "sub_topic": "7 Rs Refactor Strangler Fig",
+    "question_kr": "15년 된 거대 Java 모놀리스 결제 시스템을 빅뱅(Big-Bang) 재작성 실패 위험 없이, 기능 단위로 하나씩 신규 마이크로서비스(ECS/Lambda)로 점진 전환하고 트래픽을 안전하게 옮기는 패턴은?",
+    "options": [
+      "A. Retire — 즉시 폐기",
+      "B. Rehost — EC2 그대로 복제",
+      "C. Refactor — Strangler Fig 패턴 (앞단 API Gateway/ALB 파사드로 경로별 점진 이관)",
+      "D. Repurchase — SaaS 구매"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Strangler Fig 패턴은 모놀리스 앞단 프록시로 신규 마이크로서비스에 트래픽을 점진 전환해 리팩토링 위험을 최소화합니다.",
+    "key_concept": "7 Rs Refactor Strangler Fig"
+  },
+  {
+    "id": "SAP-D4-003",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 대규모 마이그레이션(7 Rs) & 현대화 (20%)",
+    "sub_topic": "7 Rs Replatform",
+    "question_kr": "온프레미스에서 자체 관리하던 MySQL 8.0과 Apache RabbitMQ를 애플리케이션 핵심 비즈니스 로직 수정 없이 관리형 Amazon RDS와 Amazon MQ로 전환해 OS/백업 운영 부담만 제거하는 전략은?",
+    "options": [
+      "A. Replatform (Lift, Tinker, and Shift)",
+      "B. Repurchase",
+      "C. Retire",
+      "D. Refactor"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "핵심 아키텍처는 유지하면서 관리형 DB/MQ 등으로 교체해 클라우드 이점을 얻는 전략이 Replatform입니다.",
+    "key_concept": "7 Rs Replatform"
+  },
+  {
+    "id": "SAP-D4-004",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 대규모 마이그레이션(7 Rs) & 현대화 (20%)",
+    "sub_topic": "7 Rs Relocate",
+    "question_kr": "온프레미스 VMware vSphere 기반 워크로드 수백 대를 하이퍼바이저 변경이나 OS 재구성 없이 VMware Cloud on AWS로 무중단(vMotion) 이동시키는 전략은?",
+    "options": [
+      "A. Retire",
+      "B. Relocate",
+      "C. Repurchase",
+      "D. Refactor"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "하이퍼바이저 레벨(VMware vSphere → VMware Cloud)이나 컨테이너 플랫폼 이동이 Relocate입니다.",
+    "key_concept": "7 Rs Relocate"
+  },
+  {
+    "id": "SAP-D4-005",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 대규모 마이그레이션(7 Rs) & 현대화 (20%)",
+    "sub_topic": "7 Rs Repurchase",
+    "question_kr": "자체 개발해 유지보수가 극도로 어려운 노후 사내 CRM 시스템을 AWS로 옮기는 대신 Salesforce 같은 상용 SaaS로 교체하는 전략은?",
+    "options": [
+      "A. Rehost",
+      "B. Repurchase (Drop and Shop)",
+      "C. Retain",
+      "D. Replatform"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "자체 구축 시스템을 상용 SaaS 제품으로 대체하는 전략이 Repurchase입니다.",
+    "key_concept": "7 Rs Repurchase"
+  },
+  {
+    "id": "SAP-D4-006",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 대규모 마이그레이션(7 Rs) & 현대화 (20%)",
+    "sub_topic": "7 Rs Retire & Retain",
+    "question_kr": "대규모 마이그레이션 포트폴리오 분석 결과, 1년간 사용자가 0명인 레거시 앱 30개를 폐기하고, 법적 규제로 온프레미스 메인프레임에 반드시 남아야 하는 앱 2개는 유지하기로 했습니다. 각각 어떤 R입니까?",
+    "options": [
+      "A. 둘 다 Refactor",
+      "B. 폐기: Retain / 유지: Retire",
+      "C. 폐기: Retire / 온프레미스 유지: Retain",
+      "D. 폐기: Rehost / 유지: Relocate"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "불필요한 앱을 과감히 정리(Retire)하고 이관 부적합 앱을 유지(Retain)해야 마이그레이션 ROI가 극대화됩니다.",
+    "key_concept": "7 Rs Retire & Retain"
+  },
+  {
+    "id": "SAP-D4-007",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 대규모 마이그레이션(7 Rs) & 현대화 (20%)",
+    "sub_topic": "Heterogeneous DB Oracle to Aurora",
+    "question_kr": "상용 Oracle 데이터베이스(20TB, 복잡한 PL/SQL 스토어드 프로시저 포함)의 막대한 라이선스 비용을 절감하기 위해 Amazon Aurora PostgreSQL로 최소 다운타임 이관하려 합니다. 필수 도구 조합은?",
+    "options": [
+      "A. S3 Multipart Upload",
+      "B. EBS Snapshot 복사",
+      "C. AWS SCT (Schema Conversion Tool — 스키마·PL/SQL 변환) + AWS DMS (Full Load + CDC 연속 복제)",
+      "D. AWS MGN만 사용"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "이기종(Heterogeneous) DB 마이그레이션은 반드시 AWS SCT로 스키마를 먼저 변환하고 AWS DMS CDC로 데이터를 동기화합니다.",
+    "key_concept": "Heterogeneous DB Oracle to Aurora"
+  },
+  {
+    "id": "SAP-D4-008",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 대규모 마이그레이션(7 Rs) & 현대화 (20%)",
+    "sub_topic": "DMS Homogeneous vs Heterogeneous",
+    "question_kr": "온프레미스 PostgreSQL 15를 Amazon Aurora PostgreSQL 15로 동종(Homogeneous) 마이그레이션할 때 AWS SCT가 필수인지 여부와 다운타임 최소화 기능은?",
+    "options": [
+      "A. 동종 DB도 무조건 SCT가 필수다",
+      "B. 동종 DB이므로 SCT 없이 AWS DMS(또는 네이티브 pg_dump/논리 복제)만으로 가능하며, DMS CDC(Change Data Capture)로 다운타임을 최소화한다",
+      "C. Snowball만 써야 한다",
+      "D. 다운타임 48시간이 필수다"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "동종 DB 이관은 스키마 변환(SCT) 없이 AWS DMS의 Full Load + CDC로 무중단에 가깝게 이관합니다.",
+    "key_concept": "DMS Homogeneous vs Heterogeneous"
+  },
+  {
+    "id": "SAP-D4-009",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 대규모 마이그레이션(7 Rs) & 현대화 (20%)",
+    "sub_topic": "AWS Migration Hub",
+    "question_kr": "여러 팀이 MGN, DMS, 파트너 도구를 동원해 500개 온프레미스 앱을 동시에 AWS로 이관 중입니다. 서버 탐색(Discovery)부터 전체 포트폴리오 이관 진행률을 단일 대시보드에서 추적하는 서비스는?",
+    "options": [
+      "A. AWS Migration Hub (+ Application Discovery Service)",
+      "B. AWS Shield",
+      "C. AWS Artifact",
+      "D. Amazon Athena"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "AWS Migration Hub는 탐색·평가·이관 도구들의 진행 현황을 중앙 단일 창구에서 통합 추적합니다.",
+    "key_concept": "AWS Migration Hub"
+  },
+  {
+    "id": "SAP-D4-010",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 대규모 마이그레이션(7 Rs) & 현대화 (20%)",
+    "sub_topic": "DataSync vs Snowball Bandwidth",
+    "question_kr": "온프레미스 NFS 서버의 150TB 데이터를 10 Gbps Direct Connect(여유 대역폭 8 Gbps)로 3일 만에 온라인 이관할 때와, 100 Mbps 회선밖에 없는 원격 지사에서 150TB를 2주 내에 이관할 때의 올바른 도구 짝은?",
+    "options": [
+      "A. 고속 회선 온라인: AWS DataSync / 저속 회선 오프라인: AWS Snowball Edge (다수 장비 병렬)",
+      "B. 둘 다 S3 콘솔 브라우저 업로드",
+      "C. 고속 회선: Snowball / 저속 회선: DataSync",
+      "D. 둘 다 AWS MGN"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "100 Mbps로 150TB 전송은 140일 이상 걸리므로 오프라인 Snowball Edge가 필수이며, 충분한 DX 대역폭이 있으면 DataSync가 최선입니다.",
+    "key_concept": "DataSync vs Snowball Bandwidth"
+  },
+  {
+    "id": "SAP-D4-011",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 대규모 마이그레이션(7 Rs) & 현대화 (20%)",
+    "sub_topic": "Snowball Edge + DMS Large DB",
+    "question_kr": "50TB 규모의 대형 온프레미스 Oracle DB를 저속 네트워크 환경에서 최소 다운타임으로 Aurora PostgreSQL로 이관하려 합니다. 초기 대용량 적재와 증분 동기화를 결합하는 SAP 고급 패턴은?",
+    "options": [
+      "A. DB를 10일 중단하고 수동 복사",
+      "B. AWS SCT 변환 → AWS Snowball Edge + AWS DMS로 초기 50TB 오프라인 적재 → 네트워크로 AWS DMS CDC 실시간 변경분 동기화 후 컷오버",
+      "C. 전체 50TB를 50Mbps 회선으로만 전송",
+      "D. S3 Glacier로 이동"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "대형 DB + 저속 회선은 Snowball Edge(초기 적재) + DMS CDC(실시간 변경분 동기화) 하이브리드 패턴이 정석입니다.",
+    "key_concept": "Snowball Edge + DMS Large DB"
+  },
+  {
+    "id": "SAP-D4-012",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 대규모 마이그레이션(7 Rs) & 현대화 (20%)",
+    "sub_topic": "Storage Gateway Hybrid Cutover",
+    "question_kr": "온프레미스 파일 서버를 AWS S3로 이관하면서, 전환 기간 동안 온프레미스 직원들이 기존 SMB/NFS 경로 그대로 로컬 캐시 속도로 파일을 계속 읽고 쓰게 해주는 서비스는?",
+    "options": [
+      "A. Amazon Redshift",
+      "B. AWS Batch",
+      "C. AWS Snowcone",
+      "D. AWS Storage Gateway (S3 File Gateway)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "S3 File Gateway는 온프레미스 앱 변경 없이 로컬 저지연 캐시와 S3 영구 저장을 동시에 연결합니다.",
+    "key_concept": "Storage Gateway Hybrid Cutover"
+  },
+  {
+    "id": "SAP-D4-013",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 대규모 마이그레이션(7 Rs) & 현대화 (20%)",
+    "sub_topic": "AWS Transfer Family SFTP",
+    "question_kr": "수백 개 거래처가 매일 밤 SFTP/FTPS 프로토콜로 정산 파일을 보내는 레거시 온프레미스 SFTP 서버를 EC2 관리 없이 완전 관리형으로 교체해 파일이 바로 S3에 떨어지게 하는 서비스는?",
+    "options": [
+      "A. EC2에 OpenSSH 수동 구축",
+      "B. AWS DataSync",
+      "C. AWS Transfer Family (SFTP/FTPS/FTP/AS2 → S3/EFS 직접 저장)",
+      "D. CloudFront"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "AWS Transfer Family는 거래처 SFTP 클라이언트를 전혀 바꾸지 않고 백엔드만 완전 관리형 S3/EFS로 현대화합니다.",
+    "key_concept": "AWS Transfer Family SFTP"
+  },
+  {
+    "id": "SAP-D4-014",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 대규모 마이그레이션(7 Rs) & 현대화 (20%)",
+    "sub_topic": "AWS App2Container Modernization",
+    "question_kr": "소스코드 문서화가 부족한 오래된 온프레미스 Java/ASP.NET 웹 앱을 빠르게 도커 컨테이너 이미지로 자동 패키징하고 ECS/EKS 배포 매니페스트까지 생성하는 현대화 도구는?",
+    "options": [
+      "A. AWS Snowball",
+      "B. AWS Direct Connect",
+      "C. Amazon Macie",
+      "D. AWS App2Container (A2C)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "AWS App2Container는 기존 Java/.NET 앱을 분석해 컨테이너 이미지와 ECS/EKS 배포 아티팩트로 자동 변환합니다.",
+    "key_concept": "AWS App2Container Modernization"
+  },
+  {
+    "id": "SAP-D4-015",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 대규모 마이그레이션(7 Rs) & 현대화 (20%)",
+    "sub_topic": "AWS Mainframe Modernization",
+    "question_kr": "금융사의 30년 된 온프레미스 IBM z/OS COBOL 메인프레임 핵심 업무를 AWS 클라우드로 리플랫폼(에뮬레이션) 또는 자동 리팩토링(Java 전환)하는 전용 AWS 서비스는?",
+    "options": [
+      "A. AWS Amplify",
+      "B. Amazon Lex",
+      "C. AWS Lightsail",
+      "D. AWS Mainframe Modernization"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "AWS Mainframe Modernization은 메인프레임 COBOL/PL/I 자산의 분석·리플랫폼·자동 리팩토링·실행을 지원합니다.",
+    "key_concept": "AWS Mainframe Modernization"
+  },
+  {
+    "id": "SAP-D4-016",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 대규모 마이그레이션(7 Rs) & 현대화 (20%)",
+    "sub_topic": "DMS Validation & Rollback",
+    "question_kr": "대규모 DB 마이그레이션 컷오버 직후 치명적 앱 호환성 문제가 발견될 때를 대비해, AWS Aurora에서 온프레미스 원본 DB로 변경 데이터를 역방향으로 동기화해 안전한 롤백 경로를 확보하는 DMS 패턴은?",
+    "options": [
+      "A. 백업 없이 강제 진행",
+      "B. 원본 DB 즉시 포맷 삭제",
+      "C. Read Replica만 생성",
+      "D. Reverse CDC (역방향 DMS 복제 태스크 구성) + DMS Data Validation 검증"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "중요 DB 전환 시 DMS Data Validation으로 정합성을 검증하고, Reverse CDC로 안전한 비상 롤백(Fallback) 경로를 유지합니다.",
+    "key_concept": "DMS Validation & Rollback"
+  },
+  {
+    "id": "SAP-D4-017",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 대규모 마이그레이션(7 Rs) & 현대화 (20%)",
+    "sub_topic": "DNS TTL Lowering Before Cutover",
+    "question_kr": "온프레미스 웹 서비스를 AWS ALB로 DNS 전환(Cutover)할 때, 전환 직후 전 세계 클라이언트가 구 온프레미스 IP를 오래 캐싱하지 않도록 며칠 전에 반드시 수행해야 하는 사전 작업은?",
+    "options": [
+      "A. TTL을 86,400초(24시간)로 올린다",
+      "B. 기존 DNS 레코드의 TTL(Time to Live)을 60초 등 매우 짧은 값으로 사전에 미리 낮춰둔다",
+      "C. SSL 인증서를 폐기한다",
+      "D. Hosted Zone을 삭제한다"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "컷오버 전 DNS TTL을 미리 낮춰두어야 전환 시 빠른 전파와 즉각적인 롤백이 가능합니다.",
+    "key_concept": "DNS TTL Lowering Before Cutover"
+  },
+  {
+    "id": "SAP-D4-018",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 대규모 마이그레이션(7 Rs) & 현대화 (20%)",
+    "sub_topic": "AWS Database Freedom & Babelfish",
+    "question_kr": "레거시 Microsoft SQL Server 앱이 T-SQL 쿼리와 TDS 프로토콜에 강하게 묶여 있어 앱 코드를 대대적으로 고칠 시간이 없습니다. SQL Server 라이선스를 없애면서 최소 코드 수정으로 Aurora PostgreSQL로 옮기는 기능은?",
+    "options": [
+      "A. Amazon Athena",
+      "B. S3 Select",
+      "C. DynamoDB로 즉시 변환",
+      "D. Babelfish for Aurora PostgreSQL (T-SQL 및 TDS 프로토콜 직접 이해)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Babelfish for Aurora PostgreSQL은 SQL Server T-SQL 명령을 직접 해석해 SQL Server 라이선스 탈피 마이그레이션을 대폭 가속합니다.",
+    "key_concept": "AWS Database Freedom & Babelfish"
+  },
+  {
+    "id": "SAP-D4-019",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 대규모 마이그레이션(7 Rs) & 현대화 (20%)",
+    "sub_topic": "Migration Waves Dependency Mapping",
+    "question_kr": "500개 앱을 한꺼번에 옮기지 않고 위험을 통제하기 위해, 앱 간 네트워크 통신 의존성(Dependency)을 자동 탐색해 밀접한 앱끼리 묶어 단계적 이관 웨이브(Migration Waves)를 설계하는 도구는?",
+    "options": [
+      "A. AWS Application Discovery Service (+ Migration Hub 네트워크 의존성 매핑)",
+      "B. Amazon Polly",
+      "C. AWS Budgets",
+      "D. CloudFront Logs"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "Application Discovery Service는 서버 스펙과 앱 간 프로세스/네트워크 의존성을 수집해 안전한 Migration Wave 계획을 지원합니다.",
+    "key_concept": "Migration Waves Dependency Mapping"
+  },
+  {
+    "id": "SAP-D4-020",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 대규모 마이그레이션(7 Rs) & 현대화 (20%)",
+    "sub_topic": "Zero-Downtime Static Assets Migration",
+    "question_kr": "온프레미스 미디어 서버의 20TB 이미지를 AWS S3로 옮기는 동안, 이미 옮겨진 파일은 S3에서 서빙하고 아직 안 옮겨진 파일은 온프레미스에서 자동 폴백(Origin Failover) 서빙하며 무중단 이관하는 패턴은?",
+    "options": [
+      "A. VPC Peering만 연결",
+      "B. 서비스 3일간 점검 중단",
+      "C. CloudFront Origin Groups (Primary: S3, Secondary: 온프레미스 서버 — 404 시 자동 폴백) + AWS DataSync 백그라운드 동기화",
+      "D. 이미지 링크 전체 404 방치"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "CloudFront Origin Group의 404 폴백과 DataSync 백그라운드 복제를 결합하면 대용량 정적 자산을 완전 무중단으로 이관할 수 있습니다.",
+    "key_concept": "Zero-Downtime Static Assets Migration"
+  },
+  {
+    "id": "SAP-D4-021",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 대규모 마이그레이션(7 Rs) & 현대화 (20%)",
+    "sub_topic": "MGN Post-Launch Actions",
+    "question_kr": "AWS MGN으로 수백 대의 서버를 EC2로 Rehost할 때, 전환 직후 자동으로 SSM 에이전트 설치, CloudWatch 모니터링 활성화, DR 테스트 검증 스크립트를 자동 실행하게 하는 MGN 기능은?",
+    "options": [
+      "A. 수동 원격 데스크톱 접속",
+      "B. Route 53 Weighted",
+      "C. S3 Lifecycle",
+      "D. AWS MGN Post-Launch Actions (SSM Document 기반 자동화)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "MGN Post-Launch Actions는 이관된 EC2 기동 직후 현대화·보안·모니터링 설정을 자동 실행합니다.",
+    "key_concept": "MGN Post-Launch Actions"
+  },
+  {
+    "id": "SAP-D4-022",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 대규모 마이그레이션(7 Rs) & 현대화 (20%)",
+    "sub_topic": "EFS DataSync Permissions",
+    "question_kr": "온프레미스 Linux NFS 파일 서버를 Amazon EFS로 이관할 때 POSIX 파일 소유권(UID/GID), 권한 비트, 타임스탬프를 손실 없이 그대로 보존하며 고속 전송하는 도구는?",
+    "options": [
+      "A. 일반 HTTP 업로드",
+      "B. AWS DMS",
+      "C. 수동 zip 압축 후 이메일",
+      "D. AWS DataSync (POSIX 메타데이터 자동 보존 + 무결성 체크섬 검증)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "AWS DataSync는 NFS↔EFS 및 SMB↔FSx 이관 시 POSIX/NTFS 권한과 메타데이터를 완벽히 보존합니다.",
+    "key_concept": "EFS DataSync Permissions"
+  },
+  {
+    "id": "SAP-D4-023",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 대규모 마이그레이션(7 Rs) & 현대화 (20%)",
+    "sub_topic": "Legacy Message Queue to Amazon MQ",
+    "question_kr": "온프레미스 앱이 표준 JMS / AMQP / MQTT 프로토콜로 ActiveMQ나 RabbitMQ를 사용 중입니다. 코드 변경 없이 Replatform할 때 SQS 대신 선택해야 하는 AWS 서비스는?",
+    "options": [
+      "A. AWS Step Functions",
+      "B. Amazon MQ (관리형 ActiveMQ / RabbitMQ)",
+      "C. Amazon SQS (AWS 독자 API — 코드 수정 필요)",
+      "D. Amazon Kinesis"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "기존 JMS/AMQP/STOMP 표준 브로커 프로토콜을 코드 변경 없이 Replatform하려면 Amazon MQ가 정답입니다.",
+    "key_concept": "Legacy Message Queue to Amazon MQ"
+  },
+  {
+    "id": "SAP-D4-024",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 대규모 마이그레이션(7 Rs) & 현대화 (20%)",
+    "sub_topic": "CloudEndure / AWS DRS",
+    "question_kr": "마이그레이션 완료 후에도 온프레미스 핵심 서버나 타 리전 EC2의 연속 블록 복제 기반 초고속 재해 복구(RPO 수 초, RTO 수 분)를 최소 비용 Pilot Light 수준으로 유지하는 서비스는?",
+    "options": [
+      "A. Amazon Glacier",
+      "B. AWS Artifact",
+      "C. AWS Backup 일일 스냅샷만 사용",
+      "D. AWS Elastic Disaster Recovery (AWS DRS)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "AWS DRS는 연속 블록 레벨 복제로 저렴한 스테이징 영역만 유지하다가 재해 시 수 분 내 프로덕션 EC2로 복구합니다.",
+    "key_concept": "CloudEndure / AWS DRS"
+  },
+  {
+    "id": "SAP-D4-025",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 대규모 마이그레이션(7 Rs) & 현대화 (20%)",
+    "sub_topic": "CAF 6 Perspectives Migration",
+    "question_kr": "대규모 엔터프라이즈 클라우드 전환(Cloud Adoption) 시 기술뿐 아니라 조직·인력·거버넌스·보안·운영 준비도를 종합 평가하는 AWS Cloud Adoption Framework(AWS CAF) 6대 관점은?",
+    "options": [
+      "A. Compute · Storage · Network · DB · AI · IoT",
+      "B. Dev · QA · Stage · Prod · DR · Archive",
+      "C. Business · People · Governance · Platform · Security · Operations",
+      "D. Plan · Do · Check · Act · Sell · Buy"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "AWS CAF는 Business, People, Governance(비즈니스 역량)와 Platform, Security, Operations(기술 역량) 6대 관점으로 전사 전환을 안내합니다.",
+    "key_concept": "CAF 6 Perspectives Migration"
+  }
+]

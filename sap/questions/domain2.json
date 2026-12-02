@@ -1,0 +1,427 @@
+[
+  {
+    "id": "SAP-D2-001",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 신규 솔루션 · Multi-Region Active-Active (29%)",
+    "sub_topic": "Global Accelerator Failover",
+    "question_kr": "글로벌 TCP/UDP 금융 거래 시스템이 서울과 싱가포르 두 리전에서 운영 중입니다. DNS TTL 캐싱에 의존하는 Route 53 대신 1분 미만으로 결정론적 리전 페일오버와 고정 Anycast IP 2개를 제공하는 서비스는?",
+    "options": [
+      "A. CloudFront OAC",
+      "B. NAT Gateway",
+      "C. AWS Global Accelerator",
+      "D. Route 53 Simple Routing"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "AWS Global Accelerator는 고정 Anycast IP 2개로 DNS TTL 지연 없이 서브 1분 페일오버를 제공합니다.",
+    "key_concept": "Global Accelerator Failover"
+  },
+  {
+    "id": "SAP-D2-002",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 신규 솔루션 · Multi-Region Active-Active (29%)",
+    "sub_topic": "Aurora DSQL Active-Active",
+    "question_kr": "미국 동부와 유럽 리전에서 동시에 쓰기 트래픽을 처리하면서 강한 ACID 일관성과 서버리스 자동 확장(인프라 관리 0)을 요구하는 최신 AWS 분산 SQL 데이터베이스는?",
+    "options": [
+      "A. Amazon Aurora DSQL",
+      "B. Amazon Redshift",
+      "C. Amazon Athena",
+      "D. RDS Single-AZ MySQL"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "Amazon Aurora DSQL은 멀티리전 Active-Active 강한 일관성을 제공하는 서버리스 분산 SQL DB입니다.",
+    "key_concept": "Aurora DSQL Active-Active"
+  },
+  {
+    "id": "SAP-D2-003",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 신규 솔루션 · Multi-Region Active-Active (29%)",
+    "sub_topic": "Aurora Global Write Forwarding",
+    "question_kr": "서울(Primary)과 도쿄(Secondary)로 구성된 Aurora Global Database에서, 도쿄 앱이 별도 원격 쓰기 엔드포인트 분기 로직 없이 로컬 도쿄 클러스터에 쓰기 쿼리를 보내면 자동으로 서울 Primary로 전달되도록 켜는 기능은?",
+    "options": [
+      "A. RDS Proxy",
+      "B. Aurora Fast Cloning",
+      "C. Aurora Global Database Write Forwarding",
+      "D. Read Replica 수동 승격"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Write Forwarding을 켜면 Secondary 리전으로 들어온 쓰기 요청을 Primary 리전으로 자동 투명 전달합니다.",
+    "key_concept": "Aurora Global Write Forwarding"
+  },
+  {
+    "id": "SAP-D2-004",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 신규 솔루션 · Multi-Region Active-Active (29%)",
+    "sub_topic": "S3 Multi-Region Access Points",
+    "question_kr": "글로벌 사용자들이 미국·유럽·아시아 3개 리전에 복제된 S3 버킷에 단일 글로벌 엔드포인트로 접근해 AWS 글로벌 백본으로 최단 지연 버킷에 자동 라우팅하고 Active-Active 페일오버를 제어하는 기능은?",
+    "options": [
+      "A. S3 Gateway Endpoint",
+      "B. 단일 리전 S3 Transfer Acceleration",
+      "C. Amazon S3 Multi-Region Access Points (MRAP) + S3 CRR",
+      "D. EFS Replication"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "S3 MRAP는 다중 리전 S3 버킷을 단일 글로벌 엔드포인트로 통합하고 백본 최단 경로 라우팅과 페일오버 제어를 제공합니다.",
+    "key_concept": "S3 Multi-Region Access Points"
+  },
+  {
+    "id": "SAP-D2-005",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 신규 솔루션 · Multi-Region Active-Active (29%)",
+    "sub_topic": "Route 53 ARC Readiness & Routing",
+    "question_kr": "Multi-Region Active-Active/Passive 환경에서 재해 복구 전환 전 DR 리전의 Auto Scaling 용량·쿼터·복제 준비 상태를 상시 감사하고, 리전 장애 시 Control Plane이 아닌 고가용성 Data Plane으로 안전하게 트래픽을 전환하는 서비스는?",
+    "options": [
+      "A. AWS Artifact",
+      "B. AWS Config",
+      "C. Amazon Route 53 Application Recovery Controller (ARC — Readiness Check + Routing Control)",
+      "D. AWS CloudFormation"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Route 53 ARC는 DR 준비성 상시 검증(Readiness Check)과 Data Plane 기반 안전한 트래픽 전환(Routing Control)을 제공합니다.",
+    "key_concept": "Route 53 ARC Readiness & Routing"
+  },
+  {
+    "id": "SAP-D2-006",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 신규 솔루션 · Multi-Region Active-Active (29%)",
+    "sub_topic": "DynamoDB Global Tables Multi-Active",
+    "question_kr": "전 세계 3개 대륙에서 사용자 세션과 장바구니 데이터를 로컬 한 자릿수 밀리초 지연으로 동시 읽기/쓰기하며 자동 양방향 복제를 제공하는 NoSQL 구성은?",
+    "options": [
+      "A. Amazon DynamoDB Global Tables",
+      "B. RDS Read Replica",
+      "C. 단일 리전 DynamoDB + DAX",
+      "D. ElastiCache Memcached"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "DynamoDB Global Tables는 완전 관리형 다중 리전·다중 액티브 복제를 제공합니다.",
+    "key_concept": "DynamoDB Global Tables Multi-Active"
+  },
+  {
+    "id": "SAP-D2-007",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 신규 솔루션 · Multi-Region Active-Active (29%)",
+    "sub_topic": "KMS Multi-Region Keys",
+    "question_kr": "서울 리전에서 SSE-KMS로 암호화해 S3 CRR로 도쿄 리전에 복제한 객체를, 서울 리전 전체 장애 시에도 도쿄 리전에서 원격 KMS 호출 없이 즉시 로컬 복호화하려면 무엇을 써야 합니까?",
+    "options": [
+      "A. 단일 리전 KMS CMK",
+      "B. Secrets Manager만 복제",
+      "C. AWS KMS Multi-Region Keys (동일 키 ID·키 재료 복제)",
+      "D. SSE-C"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "KMS Multi-Region Keys는 타 리전에서 원격 호출 없이 로컬 복호화를 가능하게 하여 진정한 리전 독립 DR을 완성합니다.",
+    "key_concept": "KMS Multi-Region Keys"
+  },
+  {
+    "id": "SAP-D2-008",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 신규 솔루션 · Multi-Region Active-Active (29%)",
+    "sub_topic": "EKS Multi-Cluster Global Mesh",
+    "question_kr": "글로벌 멀티 리전 EKS 클러스터 환경에서 특정 리전 장애 시 트래픽을 우회하고, 파드 간 mTLS 암호화와 카나리 트래픽 분할을 일관되게 운영하는 아키텍처는?",
+    "options": [
+      "A. 단일 리전 단일 AZ EKS",
+      "B. EC2 수동 Docker Compose",
+      "C. Classic Load Balancer",
+      "D. AWS Global Accelerator / Route 53 + 리전별 EKS(Karpenter) + VPC Lattice 또는 Service Mesh(Istio/Cilium)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "리전별 독립 EKS 클러스터 + 글로벌 진입 계층(Global Accelerator/Route 53) + L7 서비스 네트워킹이 글로벌 K8s 표준입니다.",
+    "key_concept": "EKS Multi-Cluster Global Mesh"
+  },
+  {
+    "id": "SAP-D2-009",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 신규 솔루션 · Multi-Region Active-Active (29%)",
+    "sub_topic": "EventBridge Global Endpoints",
+    "question_kr": "멀티 리전 이벤트 드리븐 아키텍처에서 Primary 리전에 장애가 발생하면 Route 53 헬스체크와 연동해 자동으로 Secondary 리전의 EventBridge 버스로 이벤트를 복제·페일오버하는 기능은?",
+    "options": [
+      "A. SQS Standard 단일 리전",
+      "B. Amazon EventBridge Global Endpoints",
+      "C. SNS Email",
+      "D. CloudWatch Logs"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "EventBridge Global Endpoints는 멀티 리전 이벤트 버스의 자동 장애 조치와 이벤트 복제를 제공합니다.",
+    "key_concept": "EventBridge Global Endpoints"
+  },
+  {
+    "id": "SAP-D2-010",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 신규 솔루션 · Multi-Region Active-Active (29%)",
+    "sub_topic": "VPC Lattice Cross-Account L7",
+    "question_kr": "수십 개 AWS 계정의 EKS, ECS, Lambda 마이크로서비스가 복잡한 TGW 라우팅 테이블이나 사이드카 프록시 없이 L7 HTTP/gRPC 라우팅, IAM 인증(Auth Policy), 가중치 카나리를 수행하는 서비스는?",
+    "options": [
+      "A. Network ACL",
+      "B. VPC Peering",
+      "C. Direct Connect",
+      "D. Amazon VPC Lattice"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "VPC Lattice는 크로스 계정/VPC L7 서비스 네트워킹과 IAM 기반 제로트러스트 인증을 관리형으로 제공합니다.",
+    "key_concept": "VPC Lattice Cross-Account L7"
+  },
+  {
+    "id": "SAP-D2-011",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 신규 솔루션 · Multi-Region Active-Active (29%)",
+    "sub_topic": "HPC EFA + FSx Lustre + Cluster PG",
+    "question_kr": "수백 대의 EC2 노드로 대규모 유체역학(CFD) 또는 분산 AI 모델 학습(HPC) 클러스터를 설계할 때 노드 간 OS 커널 우회 초저지연 통신과 초당 수백 GB 공유 스토리지 조합은?",
+    "options": [
+      "A. Multi-Region VPC Peering",
+      "B. Spread Placement Group + EFS Standard",
+      "C. NAT Gateway + EBS sc1",
+      "D. Cluster Placement Group + EFA (Elastic Fabric Adapter) + Amazon FSx for Lustre (S3 연동)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "HPC/대규모 분산 AI 학습의 AWS 황금 조합은 Cluster Placement Group + EFA + FSx for Lustre입니다.",
+    "key_concept": "HPC EFA + FSx Lustre + Cluster PG"
+  },
+  {
+    "id": "SAP-D2-012",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 신규 솔루션 · Multi-Region Active-Active (29%)",
+    "sub_topic": "Serverless Event-Driven Saga",
+    "question_kr": "마이크로서비스 분산 결제(주문→재고→결제→배송)에서 중간 단계 실패 시 이전 단계를 자동 취소하는 Saga 보상 트랜잭션과 7일 이상 외부 승인 대기를 코드 최소화로 구현하는 서비스는?",
+    "options": [
+      "A. AWS Step Functions (Standard Workflow — Catch/Retry + Task Token Callback)",
+      "B. SQS Standard만 사용",
+      "C. 단일 Lambda 함수 내 while 루프",
+      "D. CloudFront Functions"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "Step Functions Standard Workflow는 최대 1년 실행·Saga 보상 트랜잭션·Callback 승인 대기를 네이티브 지원합니다.",
+    "key_concept": "Serverless Event-Driven Saga"
+  },
+  {
+    "id": "SAP-D2-013",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 신규 솔루션 · Multi-Region Active-Active (29%)",
+    "sub_topic": "CloudFront Origin Shield",
+    "question_kr": "전 세계 수백 개 CloudFront 엣지 로케이션에서 캐시 미스가 동시에 발생해 온프레미스 오리진 서버에 부하가 폭증하는 'Cache Stampede'를 막기 위해 중간에 단일 중앙 캐시 계층을 추가하는 기능은?",
+    "options": [
+      "A. AWS Shield Standard",
+      "B. CloudFront OAI",
+      "C. Route 53 Simple",
+      "D. Amazon CloudFront Origin Shield"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "CloudFront Origin Shield는 리전 엣지 캐시 앞단에 추가 중앙 캐시 레이어를 두어 오리진 부하를 극적으로 줄입니다.",
+    "key_concept": "CloudFront Origin Shield"
+  },
+  {
+    "id": "SAP-D2-014",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 신규 솔루션 · Multi-Region Active-Active (29%)",
+    "sub_topic": "API Gateway Private + Custom Domain",
+    "question_kr": "사내 여러 VPC와 온프레미스에서 호출하는 Private REST API Gateway에 기억하기 쉬운 사내 커스텀 도메인(`api.corp.internal`)과 HTTPS 인증서를 적용하는 표준 패턴은?",
+    "options": [
+      "A. Internal ALB + ACM 인증서 + execute-api Interface VPC Endpoint ENI IP 타겟 그룹 (또는 최신 Private API Custom Domain 직접 지원)",
+      "B. S3 Static Hosting",
+      "C. 퍼블릭 Edge-Optimized API Gateway",
+      "D. HTTP 80 포트 개방"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "Private API Gateway 커스텀 도메인 또는 Internal ALB + execute-api VPC Endpoint 조합으로 사설 HTTPS 도메인을 제공합니다.",
+    "key_concept": "API Gateway Private + Custom Domain"
+  },
+  {
+    "id": "SAP-D2-015",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 신규 솔루션 · Multi-Region Active-Active (29%)",
+    "sub_topic": "Kinesis Enhanced Fan-Out",
+    "question_kr": "단일 Kinesis Data Streams에 10개의 독립 실시간 분석 컨슈머가 붙어 샤드당 2MB/s 읽기 한도를 나눠 쓰느라 지연이 발생합니다. 각 컨슈머에 전용 2MB/s 대역폭과 ~70ms 초저지연 Push를 제공하는 기능은?",
+    "options": [
+      "A. Kinesis Data Streams Enhanced Fan-Out (HTTP/2 Push)",
+      "B. SQS Short Polling",
+      "C. S3 Select",
+      "D. Kinesis Firehose"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "Enhanced Fan-Out은 각 등록 컨슈머에게 샤드당 전용 2MB/s 처리량과 HTTP/2 Push 초저지연을 할당합니다.",
+    "key_concept": "Kinesis Enhanced Fan-Out"
+  },
+  {
+    "id": "SAP-D2-016",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 신규 솔루션 · Multi-Region Active-Active (29%)",
+    "sub_topic": "OpenSearch Cross-Cluster Replication",
+    "question_kr": "글로벌 검색 서비스에서 서울 리전의 Amazon OpenSearch Service 인덱스를 도쿄 DR 리전으로 실시간 복제해 리전 장애 시 검색 서비스를 무중단 유지하는 기능은?",
+    "options": [
+      "A. OpenSearch Cross-Cluster Replication (CCR)",
+      "B. RDS Read Replica",
+      "C. S3 Glacier 복사",
+      "D. CloudFront OAC"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "OpenSearch Cross-Cluster Replication은 리전 간 인덱스 복제로 고가용성 DR과 로컬 저지연 검색을 지원합니다.",
+    "key_concept": "OpenSearch Cross-Cluster Replication"
+  },
+  {
+    "id": "SAP-D2-017",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 신규 솔루션 · Multi-Region Active-Active (29%)",
+    "sub_topic": "Cognito + WAF + API Gateway",
+    "question_kr": "대규모 B2C 모바일 앱에서 수백만 사용자 인증(OAuth 2.0/OIDC), 봇/크리덴셜 스터핑 방어, 그리고 백엔드 서버리스 API 스로틀링을 최소 운영 부담으로 조합하는 정석 스택은?",
+    "options": [
+      "A. EC2 자체 인증 서버 + NACL",
+      "B. SSM Session Manager",
+      "C. IAM User 수백만 개 생성",
+      "D. Amazon Cognito User Pools + AWS WAF + Amazon API Gateway (Usage Plans/Authorizer) + Lambda"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Cognito + WAF + API Gateway + Lambda가 대규모 B2C 서버리스 보안·인증의 표준 조합입니다.",
+    "key_concept": "Cognito + WAF + API Gateway"
+  },
+  {
+    "id": "SAP-D2-018",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 신규 솔루션 · Multi-Region Active-Active (29%)",
+    "sub_topic": "AWS Outposts Ultra-Low Latency",
+    "question_kr": "스마트 팩토리의 고속 로봇 제어 시스템이 5ms 미만의 초저지연 로컬 처리와 데이터 레지던시를 요구하면서도 본사 AWS와 동일한 EC2/EKS/RDS API로 일관 운영되어야 합니다. 최적의 하이브리드 솔루션은?",
+    "options": [
+      "A. CloudFront",
+      "B. AWS Snowcone",
+      "C. AWS Outposts (온프레미스 현장 배치 AWS 관리형 하드웨어 랙)",
+      "D. AWS DataSync"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "AWS Outposts는 AWS 인프라와 API를 고객 온프레미스 현장에 직접 배치해 초저지연 로컬 처리와 일관된 클라우드 운영을 제공합니다.",
+    "key_concept": "AWS Outposts Ultra-Low Latency"
+  },
+  {
+    "id": "SAP-D2-019",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 신규 솔루션 · Multi-Region Active-Active (29%)",
+    "sub_topic": "AWS Wavelength 5G Edge",
+    "question_kr": "모바일 5G 통신망 사용자의 자율주행·AR/VR 앱에 기지국(통신사 5G 네트워크 엣지) 내부에서 한 자릿수 밀리초 지연으로 AWS 컴퓨트를 제공하는 서비스는?",
+    "options": [
+      "A. AWS Outposts",
+      "B. AWS Local Zones",
+      "C. AWS Wavelength",
+      "D. AWS Direct Connect"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "AWS Wavelength는 통신사 5G 네트워크 내부에 AWS 컴퓨트·스토리지를 임베드해 모바일 초저지연을 구현합니다.",
+    "key_concept": "AWS Wavelength 5G Edge"
+  },
+  {
+    "id": "SAP-D2-020",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 신규 솔루션 · Multi-Region Active-Active (29%)",
+    "sub_topic": "AWS Local Zones Metro",
+    "question_kr": "서울·LA·도쿄 등 대도시권 사용자에게 본사 데이터센터 장비(Outposts)를 구매하지 않고도 한 자릿수 밀리초 지연으로 EC2/EKS/FSx를 제공하는 AWS 대도시 엣지 인프라는?",
+    "options": [
+      "A. S3 Glacier",
+      "B. AWS Snowball",
+      "C. Route 53",
+      "D. AWS Local Zones"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "AWS Local Zones는 주요 대도시에 AWS가 직접 운영하는 저지연 확장 인프라입니다.",
+    "key_concept": "AWS Local Zones Metro"
+  },
+  {
+    "id": "SAP-D2-021",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 신규 솔루션 · Multi-Region Active-Active (29%)",
+    "sub_topic": "S3 Object Lambda Dynamic Transform",
+    "question_kr": "단일 S3 원본 데이터셋을 여러 앱이 읽을 때, 마케팅 앱에는 PII를 마스킹해서 주고 감사 앱에는 원본 그대로 주되 S3에 중복 복사본을 만들지 않고 GET 시점에 실시간 변환하는 기능은?",
+    "options": [
+      "A. S3 버킷을 앱마다 복제 저장",
+      "B. EBS Multi-Attach",
+      "C. CloudFront 정적 캐시",
+      "D. Amazon S3 Object Lambda (Access Point + Lambda 실시간 변환)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "S3 Object Lambda는 원본 중복 저장 없이 S3 GET 응답을 호출자별로 실시간 변환·마스킹합니다.",
+    "key_concept": "S3 Object Lambda Dynamic Transform"
+  },
+  {
+    "id": "SAP-D2-022",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 신규 솔루션 · Multi-Region Active-Active (29%)",
+    "sub_topic": "DynamoDB Streams + EventBridge Pipes",
+    "question_kr": "DynamoDB 테이블 변경 이벤트를 별도 폴링 Lambda 글루 코드 작성 없이 필터링·변환해 Step Functions나 SQS로 직접 연결하는 서버리스 통합 기능은?",
+    "options": [
+      "A. CloudTrail",
+      "B. AWS Glue Crawler",
+      "C. Amazon EventBridge Pipes",
+      "D. AWS Config"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "EventBridge Pipes는 소스(DynamoDB Streams/SQS/Kinesis)와 타겟을 글루 코드 없이 점대점 필터링·보강 연결합니다.",
+    "key_concept": "DynamoDB Streams + EventBridge Pipes"
+  },
+  {
+    "id": "SAP-D2-023",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 신규 솔루션 · Multi-Region Active-Active (29%)",
+    "sub_topic": "Lambda@Edge vs CloudFront Functions Origin",
+    "question_kr": "CloudFront 엣지에서 사용자 국가·쿠키를 보고 DynamoDB를 조회해 A/B 테스트 오리진 버킷을 동적으로 결정(Origin Request 수정 + 외부 네트워크 호출 필요)할 때 선택하는 엣지 컴퓨트는?",
+    "options": [
+      "A. S3 Lifecycle",
+      "B. Lambda@Edge (Origin Request 이벤트, 네트워크 호출 지원)",
+      "C. Route 53 Simple",
+      "D. CloudFront Functions (네트워크 호출 불가)"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "외부 DB/API 네트워크 호출이 필요한 엣지 로직은 CloudFront Functions가 아닌 Lambda@Edge를 사용해야 합니다.",
+    "key_concept": "Lambda@Edge vs CloudFront Functions Origin"
+  },
+  {
+    "id": "SAP-D2-024",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 신규 솔루션 · Multi-Region Active-Active (29%)",
+    "sub_topic": "AWS Private CA Internal PKI",
+    "question_kr": "사내 마이크로서비스 간 mTLS(상호 TLS) 인증서와 IoT 디바이스 사설 X.509 인증서를 수만 개 규모로 안전하게 발급·자동 갱신하는 AWS 관리형 PKI 서비스는?",
+    "options": [
+      "A. AWS Secrets Manager",
+      "B. AWS Private Certificate Authority (Private CA)",
+      "C. AWS Artifact",
+      "D. ACM Public Certificate만 사용"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "ACM Public 인증서는 사설 도메인/mTLS 클라이언트 인증서를 발급할 수 없으므로 사내 PKI는 AWS Private CA를 사용합니다.",
+    "key_concept": "AWS Private CA Internal PKI"
+  },
+  {
+    "id": "SAP-D2-025",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 신규 솔루션 · Multi-Region Active-Active (29%)",
+    "sub_topic": "SQS + ASG Scale-In Protection",
+    "question_kr": "긴 배치 작업(30분)을 수행 중인 EC2 Auto Scaling 워커 인스턴스가 작업 도중 Scale-In(축소) 대상에 걸려 강제 종료되는 것을 막는 정확한 API/기능은?",
+    "options": [
+      "A. Lifecycle Hook만 사용",
+      "B. EC2 Termination Protection만 사용",
+      "C. 작업 시작 시 인스턴스 자체에서 `Instance Scale-In Protection` 활성화 → 작업 완료 후 해제",
+      "D. ASG 최소 용량을 최대로 고정"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "EC2 Termination Protection은 ASG 축소를 막지 못합니다. 작업 중 보호에는 반드시 ASG Instance Scale-In Protection을 써야 합니다.",
+    "key_concept": "SQS + ASG Scale-In Protection"
+  }
+]

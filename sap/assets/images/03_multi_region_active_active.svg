@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 520" width="1100" height="520">
+
+  <defs>
+    <linearGradient id="hdrGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#7c2d12"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+  <style>
+    text { font-family: Inter, 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif; }
+    .title { font-size: 20px; font-weight: 800; fill: #ffffff; }
+    .subtitle { font-size: 12px; font-weight: 500; fill: #fed7aa; }
+    .badge { font-size: 11px; font-weight: 800; fill: #fbbf24; letter-spacing: 0.06em; }
+    .sec-hdr { font-size: 12.5px; font-weight: 800; fill: #1e293b; }
+    .foot { font-size: 10.5px; fill: #64748b; }
+  </style>
+
+  <rect width="1100" height="520" rx="14" fill="#f8fafc"/>
+  <rect width="1100" height="82" rx="14" fill="url(#hdrGrad)"/>
+  <rect y="68" width="1100" height="14" fill="url(#hdrGrad)"/>
+  <text x="28" y="25" class="badge">FIGURE 03 · MULTI-REGION ACTIVE-ACTIVE</text>
+  <text x="28" y="50" class="title">Multi-Region Active-Active 글로벌 아키텍처 (Global Accelerator · Aurora DSQL · S3 MRAP)</text>
+  <text x="28" y="70" class="subtitle">DNS TTL 지연 없는 글로벌 페일오버, 양방향 데이터 복제 및 Route 53 ARC 복구 거버넌스</text>
+
+  <rect x="28" y="100" width="1044" height="82" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="46" y="126" font-size="12.5" font-weight="800" fill="#1d4ed8">🌍 글로벌 진입 계층: AWS Global Accelerator (고정 Anycast IP 2개 · 서브 1분 페일오버) + Route 53 + CloudFront</text>
+  <text x="46" y="152" font-size="10.8" fill="#334155">• DNS TTL 캐싱 지연 없는 즉각 리전 전환 = Global Accelerator (TCP/UDP)  |  • 정적/동적 HTTP 캐싱 + WAF = CloudFront + Origin Groups</text>
+
+  <!-- Region A -->
+  <rect x="28" y="200" width="504" height="218" rx="12" fill="#ffffff" stroke="#059669" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="28" y="200" width="504" height="30" rx="12" fill="#059669"/>
+  <rect x="28" y="220" width="504" height="10" fill="#059669"/>
+  <text x="44" y="220" font-size="12" font-weight="800" fill="#fff">Region A (ap-northeast-2 · Active)</text>
+  <text x="46" y="254" font-size="10.8" font-weight="700" fill="#065f46">• Compute: EKS / ECS Fargate / Lambda (Stateless)</text>
+  <text x="46" y="280" font-size="10.8" fill="#1e293b">• SQL: Aurora Global DB (Primary) 또는 <tspan font-weight="800" fill="#7c3aed">Aurora DSQL (Active-Active)</tspan></text>
+  <text x="46" y="306" font-size="10.8" fill="#1e293b">• NoSQL: DynamoDB Global Tables (로컬 ms 읽기/쓰기)</text>
+  <text x="46" y="332" font-size="10.8" fill="#1e293b">• Object: S3 Bucket + CRR + <tspan font-weight="800" fill="#d97706">S3 Multi-Region Access Points (MRAP)</tspan></text>
+  <text x="46" y="358" font-size="10.8" fill="#1e293b">• Key: AWS KMS Multi-Region Keys (로컬 저지연 복호화)</text>
+  <text x="46" y="392" font-size="10" font-weight="700" fill="#059669">★ 리전 장애 시 Data Plane 중심으로 1분 미만 무중단 전환</text>
+
+  <!-- Region B -->
+  <rect x="568" y="200" width="504" height="218" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="568" y="200" width="504" height="30" rx="12" fill="#2563eb"/>
+  <rect x="568" y="220" width="504" height="10" fill="#2563eb"/>
+  <text x="584" y="220" font-size="12" font-weight="800" fill="#fff">Region B (ap-northeast-1 · Active)</text>
+  <text x="586" y="254" font-size="10.8" font-weight="700" fill="#1d4ed8">• Compute: EKS / ECS Fargate / Lambda (Stateless)</text>
+  <text x="586" y="280" font-size="10.8" fill="#1e293b">• SQL: Aurora Global Secondary (&lt;1s 복제 · Write Forwarding) / DSQL</text>
+  <text x="586" y="306" font-size="10.8" fill="#1e293b">• NoSQL: DynamoDB Global Tables (양방향 Active-Active)</text>
+  <text x="586" y="332" font-size="10.8" fill="#1e293b">• Object: S3 Bucket (MRAP가 AWS 백본으로 최단 리전 자동 라우팅)</text>
+  <text x="586" y="358" font-size="10.8" fill="#1e293b">• Key: AWS KMS Multi-Region Replica Key</text>
+  <text x="586" y="392" font-size="10" font-weight="700" fill="#1d4ed8">★ Route 53 ARC (Application Recovery Controller)로 페일오버 안전 제어</text>
+
+  <line x1="532" y1="305" x2="564" y2="305" stroke="#d97706" stroke-width="3" marker-end="url(#arrowAmber)" marker-start="url(#arrowAmber)"/>
+
+  <rect x="28" y="434" width="1044" height="60" rx="10" fill="#0f172a"/>
+  <text x="48" y="460" font-size="11.5" font-weight="800" fill="#fbbf24">💡 SAP 핵심 패턴: S3 Multi-Region Access Points (MRAP) + Route 53 ARC</text>
+  <text x="48" y="481" font-size="10.5" fill="#e2e8f0">• MRAP은 단일 글로벌 S3 엔드포인트로 다중 리전 S3 버킷을 자동 라우팅하며, Route 53 ARC는 Active-Active/Passive 전환 시 준비성 검사(Readiness Check)를 보장</text>
+
+  <text x="28" y="506" class="foot">study.askpapa.net/sap · AWS Solutions Architect – Professional (SAP-C03 / SAP-C02) Reference</text>
+</svg>

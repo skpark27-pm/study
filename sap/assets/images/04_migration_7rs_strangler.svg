@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 535" width="1100" height="535">
+
+  <defs>
+    <linearGradient id="hdrGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#7c2d12"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+  <style>
+    text { font-family: Inter, 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif; }
+    .title { font-size: 20px; font-weight: 800; fill: #ffffff; }
+    .subtitle { font-size: 12px; font-weight: 500; fill: #fed7aa; }
+    .badge { font-size: 11px; font-weight: 800; fill: #fbbf24; letter-spacing: 0.06em; }
+    .sec-hdr { font-size: 12.5px; font-weight: 800; fill: #1e293b; }
+    .foot { font-size: 10.5px; fill: #64748b; }
+  </style>
+
+  <rect width="1100" height="535" rx="14" fill="#f8fafc"/>
+  <rect width="1100" height="82" rx="14" fill="url(#hdrGrad)"/>
+  <rect y="68" width="1100" height="14" fill="url(#hdrGrad)"/>
+  <text x="28" y="25" class="badge">FIGURE 04 · 7 RS MIGRATION &amp; MODERNIZATION</text>
+  <text x="28" y="50" class="title">대규모 마이그레이션 7 Rs 전략 · MGN · DMS+SCT &amp; Strangler Fig 현대화</text>
+  <text x="28" y="70" class="subtitle">AWS Migration Hub · Application Migration Service(MGN) · DataSync · Snowball · 점진적 리팩토링</text>
+
+  <text x="28" y="104" class="sec-hdr">🚚 1. 대규모 엔터프라이즈 클라우드 마이그레이션 7 Rs 전략 (AWS Migration Hub 중앙 추적)</text>
+  
+  <rect x="28" y="116" width="340" height="102" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="28" y="116" width="340" height="28" rx="10" fill="#2563eb"/>
+  <rect x="28" y="134" width="340" height="10" fill="#2563eb"/>
+  <text x="42" y="135" font-size="11.5" font-weight="800" fill="#fff">1. Rehost (Lift &amp; Shift)</text>
+  <text x="42" y="168" font-size="10.8" font-weight="700" fill="#0f172a">핵심 도구: AWS MGN (블록 레벨 연속 복제)</text>
+  <text x="42" y="192" font-size="10.2" fill="#475569">• 최속 이관 · 코드 변경 0</text>
+  <rect x="380" y="116" width="340" height="102" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="380" y="116" width="340" height="28" rx="10" fill="#0284c7"/>
+  <rect x="380" y="134" width="340" height="10" fill="#0284c7"/>
+  <text x="394" y="135" font-size="11.5" font-weight="800" fill="#fff">2. Relocate</text>
+  <text x="394" y="168" font-size="10.8" font-weight="700" fill="#0f172a">핵심 도구: VMware Cloud / 컨테이너 이동</text>
+  <text x="394" y="192" font-size="10.2" fill="#475569">• 하이퍼바이저 레벨 무중단</text>
+  <rect x="732" y="116" width="340" height="102" rx="10" fill="#ffffff" stroke="#0d9488" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="732" y="116" width="340" height="28" rx="10" fill="#0d9488"/>
+  <rect x="732" y="134" width="340" height="10" fill="#0d9488"/>
+  <text x="746" y="135" font-size="11.5" font-weight="800" fill="#fff">3. Replatform (Lift &amp; Tinker)</text>
+  <text x="746" y="168" font-size="10.8" font-weight="700" fill="#0f172a">핵심 도구: 자체 DB → RDS / 자체 MQ → Amazon MQ</text>
+  <text x="746" y="192" font-size="10.2" fill="#475569">• 최소 변경으로 관리형 혜택</text>
+  <rect x="28" y="232" width="340" height="102" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="28" y="232" width="340" height="28" rx="10" fill="#7c3aed"/>
+  <rect x="28" y="250" width="340" height="10" fill="#7c3aed"/>
+  <text x="42" y="251" font-size="11.5" font-weight="800" fill="#fff">4. Refactor (Re-architect)</text>
+  <text x="42" y="284" font-size="10.8" font-weight="700" fill="#0f172a">핵심 도구: Strangler Fig · 마이크로서비스/서버리스</text>
+  <text x="42" y="308" font-size="10.2" fill="#475569">• 최대 민첩성·장기 비용 절감</text>
+  <rect x="380" y="232" width="340" height="102" rx="10" fill="#ffffff" stroke="#d97706" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="380" y="232" width="340" height="28" rx="10" fill="#d97706"/>
+  <rect x="380" y="250" width="340" height="10" fill="#d97706"/>
+  <text x="394" y="251" font-size="11.5" font-weight="800" fill="#fff">5. Repurchase (Drop &amp; Shop)</text>
+  <text x="394" y="284" font-size="10.8" font-weight="700" fill="#0f172a">핵심 도구: 자체 CRM/ERP → SaaS 전환</text>
+  <text x="394" y="308" font-size="10.2" fill="#475569">• 라이선스·운영 부담 제거</text>
+  <rect x="732" y="232" width="340" height="102" rx="10" fill="#ffffff" stroke="#64748b" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="732" y="232" width="340" height="28" rx="10" fill="#64748b"/>
+  <rect x="732" y="250" width="340" height="10" fill="#64748b"/>
+  <text x="746" y="251" font-size="11.5" font-weight="800" fill="#fff">6. Retire / 7. Retain</text>
+  <text x="746" y="284" font-size="10.8" font-weight="700" fill="#0f172a">핵심 도구: 미사용 앱 폐기 / 규제 앱 온프렘 유지</text>
+  <text x="746" y="308" font-size="10.2" fill="#475569">• 불필요 이관 비용 원천 절감</text>
+
+  <rect x="28" y="358" width="1044" height="148" rx="12" fill="#0f172a"/>
+  <text x="48" y="386" font-size="12.5" font-weight="800" fill="#34d399">🌿 2. Strangler Fig (교살 무화과) 점진적 현대화 &amp; 대규모 데이터/DB 이관 도구</text>
+  <text x="48" y="414" font-size="10.8" fill="#e2e8f0">• <tspan font-weight="800" fill="#fbbf24">Strangler Fig 패턴:</tspan> 모놀리스 앞단에 API Gateway/ALB 파사드를 두고, 기능 단위로 신규 마이크로서비스를 구축해 경로별 트래픽을 점진 이관 → 위험 0 리팩토링</text>
+  <text x="48" y="440" font-size="10.8" fill="#e2e8f0">• <tspan font-weight="800" fill="#38bdf8">DB 이관:</tspan> 동종(Homogeneous) = AWS DMS (CDC 무중단)  |  이기종(Oracle/MSSQL → Aurora PG) = <tspan font-weight="800">AWS SCT (스키마 변환) + AWS DMS</tspan></text>
+  <text x="48" y="466" font-size="10.8" fill="#e2e8f0">• <tspan font-weight="800" fill="#a78bfa">파일/스토리지 이관:</tspan> 온라인 고속 증분 = <tspan font-weight="800">AWS DataSync</tspan>  |  대역폭 제한·페타바이트 오프라인 = <tspan font-weight="800">AWS Snowball Edge</tspan>  |  하이브리드 캐시 = Storage Gateway</text>
+
+  <text x="28" y="521" class="foot">study.askpapa.net/sap · AWS Solutions Architect – Professional (SAP-C03 / SAP-C02) Reference</text>
+</svg>

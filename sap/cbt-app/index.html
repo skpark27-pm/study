@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AWS SAP-C03/C02 CBT Simulator</title>
+  <link rel="stylesheet" href="style.css?v=20261202_1700">
+  <style>
+    :root { --k8s-blue: #d97706; --k8s-blue-hover: #b45309; --k8s-blue-light: #fffbeb; }
+    .k8s-badge { background-color: #d97706; }
+    .btn-primary { background: linear-gradient(135deg, #d97706 0%, #b45309 100%); }
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header class="app-header">
+    <div class="logo-area">
+      <span class="k8s-badge">AWS PRO · SAP-C03</span>
+      <h1 class="exam-title">AWS SA Professional CBT</h1>
+      <span class="sub-title">Multi-Account · Cloud WAN · DX BGP · Active-Active · 7 Rs Migration</span>
+    </div>
+    <div class="header-controls">
+      <div id="timer-box" class="timer-box hidden"><span class="timer-icon">⏱️</span><span id="time-display">00:00</span></div>
+      <a href="../" target="_top" class="btn btn-secondary" style="text-decoration:none;display:inline-flex;align-items:center;gap:0.35rem;color:#1e293b;font-weight:600;"><span>🏠</span><span>학습 포털</span></a>
+      <button id="mode-toggle-btn" class="btn btn-secondary"><span id="mode-icon">💡</span><span id="mode-label">학습 모드</span></button>
+    </div>
+  </header>
+
+  <div class="main-container">
+    <section id="start-screen" class="view-panel active">
+      <div class="welcome-card">
+        <h2>🏆 AWS Solutions Architect – Professional (SAP-C03 / C02) 고난도 CBT</h2>
+        <p class="welcome-desc">Control Tower·Cloud WAN·DX BGP·TGW Appliance Mode·Multi-Region Active-Active(DSQL/S3 MRAP)·7 Rs 대규모 마이그레이션까지 100개 고난도 무중복 시나리오로 마스터합니다.</p>
+        <div class="mode-selection-grid">
+          <div class="card selection-card">
+            <h3>1. 학습 범위 선택 (100문항 100% 무중복 풀)</h3>
+            <div class="select-group">
+              <label><input type="radio" name="examSet" value="mock_random" checked> <strong>🎲 종합 실전 랜덤 모의고사</strong>
+                <p class="mode-desc">SAP 공식 비중(조직 26% / 신규 29% / 지속개선 25% / 이관 20%) 균등 추출</p>
+              </label>
+              <label><input type="radio" name="examSet" value="domain1"> <strong>🌐 D1: 조직 복잡성 &amp; 글로벌 하이브리드 네트워크</strong> (25문항 풀)</label>
+              <label><input type="radio" name="examSet" value="domain2"> <strong>🌍 D2: 신규 솔루션 · Multi-Region Active-Active</strong> (25문항 풀)</label>
+              <label><input type="radio" name="examSet" value="domain3"> <strong>⚙️ D3: 기존 솔루션 지속 개선 · 운영 &amp; FinOps</strong> (25문항 풀)</label>
+              <label><input type="radio" name="examSet" value="domain4"> <strong>🚚 D4: 대규모 마이그레이션(7 Rs) &amp; 현대화</strong> (25문항 풀)</label>
+            </div>
+          </div>
+          <div class="card selection-card">
+            <h3>2. 출제 문항 수 &amp; 진행 모드</h3>
+            <div class="select-group">
+              <label><input type="radio" name="examCount" value="20" checked> <strong>20문항 빠른 집중</strong> (40분)</label>
+              <label><input type="radio" name="examCount" value="25"> <strong>25문항 도메인 정복</strong> (50분)</label>
+              <label><input type="radio" name="examCount" value="75"> <strong>75문항 SAP-C03 공식 모의고사</strong> (180분 · 750점 합격)</label>
+            </div>
+            <hr style="margin:0.9rem 0;border:none;border-top:1px solid #e2e8f0;">
+            <div class="select-group">
+              <label><input type="radio" name="examMode" value="study" checked> <strong>💡 학습 모드 (추천)</strong> — 즉시 정답·해설 확인</label>
+              <label><input type="radio" name="examMode" value="exam"> <strong>⏱️ 실전 시험 모드</strong> — 타이머 카운트다운, 종료 후 일괄 채점</label>
+            </div>
+          </div>
+        </div>
+        <button id="start-btn" class="btn btn-primary btn-lg" style="width:100%;margin-top:1.5rem;padding:1rem;font-size:1.05rem;">🚀 시나리오 CBT 시작하기</button>
+      </div>
+    </section>
+
+    <section id="exam-screen" class="view-panel">
+      <div class="exam-layout">
+        <div class="question-pane">
+          <div class="question-header">
+            <div class="badges">
+              <span id="q-index-badge" class="badge badge-primary">Q1 / 20</span>
+              <span id="q-domain-badge" class="badge badge-domain">Domain</span>
+              <span id="q-subtopic-badge" class="badge badge-subtopic">Topic</span>
+            </div>
+            <div class="q-actions"><button id="toggle-flag-btn" class="btn btn-sm btn-outline">🚩 검토 표시</button></div>
+          </div>
+          <div class="question-body">
+            <div id="q-text-kr" class="question-text-en" style="font-size:1.06rem;line-height:1.7;"></div>
+            <div id="options-list" class="options-list"></div>
+          </div>
+          <div id="feedback-box" class="feedback-box hidden">
+            <div id="feedback-header" class="feedback-header"></div>
+            <div id="feedback-concept" class="feedback-concept"></div>
+            <div id="feedback-text" class="feedback-text"></div>
+          </div>
+          <div class="question-footer">
+            <button id="prev-btn" class="btn btn-secondary">← 이전 문제</button>
+            <div class="footer-center"><button id="check-ans-btn" class="btn btn-primary">정답 확인</button></div>
+            <button id="next-btn" class="btn btn-secondary">다음 문제 →</button>
+          </div>
+        </div>
+        <aside class="sidebar-pane">
+          <div class="sidebar-card">
+            <h3>문제 탐색기</h3>
+            <div id="nav-grid" class="nav-grid"></div>
+            <div class="legend">
+              <span><i class="dot answered"></i> 풀이 완료</span>
+              <span><i class="dot flagged"></i> 검토 표시</span>
+              <span><i class="dot current"></i> 현재 문제</span>
+            </div>
+            <button id="finish-btn" class="btn btn-danger" style="width:100%;margin-top:1rem;">시험 종료 및 채점</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="result-screen" class="view-panel">
+      <div class="result-card">
+        <div id="result-status-banner" class="result-banner"></div>
+        <div class="score-summary">
+          <div class="score-big">
+            <span id="result-score-pct">0%</span>
+            <small id="result-score-detail">0 / 0 정답 (합격 기준 75% · 750/1000점)</small>
+          </div>
+        </div>
+        <div id="domain-breakdown" class="domain-breakdown"></div>
+        <div class="result-actions">
+          <button id="review-wrong-btn" class="btn btn-primary">🔍 오답만 다시 풀기</button>
+          <button id="restart-btn" class="btn btn-secondary">🔄 새 모의고사 시작</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="questions-data.js?v=20261202_1700"></script>
+  <script src="app.js?v=20261202_1700"></script>
+</body>
+</html>
