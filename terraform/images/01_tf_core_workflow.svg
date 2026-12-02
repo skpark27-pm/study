@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="960" height="460" role="img" aria-label="Terraform Core Workflow &amp; State Lifecycle (v1.12)">
+  <defs>
+    <linearGradient id="hdr" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#7c3aed"/></linearGradient>
+  </defs>
+  <rect x="0" y="0" width="960" height="460" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <rect x="0" y="0" width="960" height="74" rx="14" fill="url(#hdr)"/>
+  <rect x="0" y="54" width="960" height="20" fill="url(#hdr)"/>
+  <text x="28" y="34" font-family="Inter, Noto Sans KR, sans-serif" font-size="20" font-weight="800" fill="#ffffff">Terraform Core Workflow &amp; State Lifecycle (v1.12)</text>
+  <text x="28" y="58" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="500" fill="#cbd5e1">Write → Init → Plan → Apply 선언적 실행 파이프라인과 Remote Backend Locking</text>
+  <rect x="24.0" y="92" width="293.3" height="346" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="24.0" y="92" width="293.3" height="42" rx="12" fill="#f5f3ff"/>
+  <rect x="24.0" y="122" width="293.3" height="12" fill="#f5f3ff"/>
+  <text x="38.0" y="112" font-family="Inter, Noto Sans KR, sans-serif" font-size="10.5" font-weight="800" fill="#7c3aed">HCL CONFIG</text>
+  <text x="38.0" y="128" font-family="Inter, Noto Sans KR, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">1. Write &amp; Validate</text>
+  <rect x="36.0" y="146.0" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="146.0" width="4" height="62.5" rx="2" fill="#7c3aed"/>
+  <text x="48.0" y="168.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">required_providers</text>
+  <text x="48.0" y="187.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">버전 제약(~&gt;) 및 .terraform.lock.hcl</text>
+  <rect x="36.0" y="218.5" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="218.5" width="4" height="62.5" rx="2" fill="#7c3aed"/>
+  <text x="48.0" y="240.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">variables / locals</text>
+  <text x="48.0" y="259.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">외부 입력 vs 내부 계산식 분리</text>
+  <rect x="36.0" y="291.0" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="291.0" width="4" height="62.5" rx="2" fill="#7c3aed"/>
+  <text x="48.0" y="313.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">ephemeral &amp; *_wo</text>
+  <text x="48.0" y="332.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">State 미저장 임시·쓰기전용 시크릿</text>
+  <rect x="36.0" y="363.5" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="363.5" width="4" height="62.5" rx="2" fill="#7c3aed"/>
+  <text x="48.0" y="385.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">terraform fmt / validate</text>
+  <text x="48.0" y="404.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">오프라인 문법·타입 정합성 검증</text>
+  <text x="320.3" y="265.0" font-family="Inter, sans-serif" font-size="16" font-weight="800" fill="#7c3aed">→</text>
+  <rect x="333.3" y="92" width="293.3" height="346" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="333.3" y="92" width="293.3" height="42" rx="12" fill="#f5f3ff"/>
+  <rect x="333.3" y="122" width="293.3" height="12" fill="#f5f3ff"/>
+  <text x="347.3" y="112" font-family="Inter, Noto Sans KR, sans-serif" font-size="10.5" font-weight="800" fill="#7c3aed">EXECUTION DIFF</text>
+  <text x="347.3" y="128" font-family="Inter, Noto Sans KR, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">2. Plan &amp; Refactor</text>
+  <rect x="345.3" y="146.0" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="345.3" y="146.0" width="4" height="62.5" rx="2" fill="#7c3aed"/>
+  <text x="357.3" y="168.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">terraform plan</text>
+  <text x="357.3" y="187.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">원격 상태·실제 API 대조 실행 계획</text>
+  <rect x="345.3" y="218.5" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="345.3" y="218.5" width="4" height="62.5" rx="2" fill="#7c3aed"/>
+  <text x="357.3" y="240.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">-refresh-only</text>
+  <text x="357.3" y="259.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">실제 드리프트(Drift) 안전 탐지</text>
+  <rect x="345.3" y="291.0" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="345.3" y="291.0" width="4" height="62.5" rx="2" fill="#7c3aed"/>
+  <text x="357.3" y="313.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">import / moved / removed</text>
+  <text x="357.3" y="332.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">선언적 리팩토링(CI/CD 안전 검토)</text>
+  <rect x="345.3" y="363.5" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="345.3" y="363.5" width="4" height="62.5" rx="2" fill="#7c3aed"/>
+  <text x="357.3" y="385.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">precondition / check</text>
+  <text x="357.3" y="404.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">차단 검증 vs 비차단 지속 경고</text>
+  <text x="629.7" y="265.0" font-family="Inter, sans-serif" font-size="16" font-weight="800" fill="#7c3aed">→</text>
+  <rect x="642.7" y="92" width="293.3" height="346" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="642.7" y="92" width="293.3" height="42" rx="12" fill="#f5f3ff"/>
+  <rect x="642.7" y="122" width="293.3" height="12" fill="#f5f3ff"/>
+  <text x="656.7" y="112" font-family="Inter, Noto Sans KR, sans-serif" font-size="10.5" font-weight="800" fill="#7c3aed">REMOTE BACKEND</text>
+  <text x="656.7" y="128" font-family="Inter, Noto Sans KR, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">3. Apply &amp; State</text>
+  <rect x="654.7" y="146.0" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="654.7" y="146.0" width="4" height="62.5" rx="2" fill="#7c3aed"/>
+  <text x="666.7" y="168.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">S3 use_lockfile / HCP</text>
+  <text x="666.7" y="187.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">동시 실행 State 손상 방지 잠금</text>
+  <rect x="654.7" y="218.5" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="654.7" y="218.5" width="4" height="62.5" rx="2" fill="#7c3aed"/>
+  <text x="666.7" y="240.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">DAG 병렬 실행</text>
+  <text x="666.7" y="259.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">암묵적 참조 기반 리소스 생성 순서</text>
+  <rect x="654.7" y="291.0" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="654.7" y="291.0" width="4" height="62.5" rx="2" fill="#7c3aed"/>
+  <text x="666.7" y="313.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">-replace=&lt;addr&gt;</text>
+  <text x="666.7" y="332.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">구 taint 대체 계획 기반 안전 교체</text>
+  <rect x="654.7" y="363.5" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="654.7" y="363.5" width="4" height="62.5" rx="2" fill="#7c3aed"/>
+  <text x="666.7" y="385.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">outputs &amp; remote_state</text>
+  <text x="666.7" y="404.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">타 스택·모듈로 출력 값 노출</text>
+</svg>

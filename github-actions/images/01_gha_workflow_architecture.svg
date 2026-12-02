@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="960" height="460" role="img" aria-label="GitHub Actions Enterprise CI &amp; Supply-Chain Security">
+  <defs>
+    <linearGradient id="hdr" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#2563eb"/></linearGradient>
+  </defs>
+  <rect x="0" y="0" width="960" height="460" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <rect x="0" y="0" width="960" height="74" rx="14" fill="url(#hdr)"/>
+  <rect x="0" y="54" width="960" height="20" fill="url(#hdr)"/>
+  <text x="28" y="34" font-family="Inter, Noto Sans KR, sans-serif" font-size="20" font-weight="800" fill="#ffffff">GitHub Actions Enterprise CI &amp; Supply-Chain Security</text>
+  <text x="28" y="58" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="500" fill="#cbd5e1">Trigger → Matrix/Cache → OIDC Keyless Auth → Signed Artifact &amp; Attestation</text>
+  <rect x="24.0" y="92" width="293.3" height="346" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="24.0" y="92" width="293.3" height="42" rx="12" fill="#eff6ff"/>
+  <rect x="24.0" y="122" width="293.3" height="12" fill="#eff6ff"/>
+  <text x="38.0" y="112" font-family="Inter, Noto Sans KR, sans-serif" font-size="10.5" font-weight="800" fill="#2563eb">WORKFLOW EVENTS</text>
+  <text x="38.0" y="128" font-family="Inter, Noto Sans KR, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">1. Triggers &amp; Scoping</text>
+  <rect x="36.0" y="146.0" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="146.0" width="4" height="62.5" rx="2" fill="#2563eb"/>
+  <text x="48.0" y="168.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">pull_request (Safe)</text>
+  <text x="48.0" y="187.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">포크 코드 읽기전용 토큰·시크릿 격리</text>
+  <rect x="36.0" y="218.5" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="218.5" width="4" height="62.5" rx="2" fill="#2563eb"/>
+  <text x="48.0" y="240.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">workflow_dispatch</text>
+  <text x="48.0" y="259.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">수동 UI/API 입력 기반 단일 실행</text>
+  <rect x="36.0" y="291.0" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="291.0" width="4" height="62.5" rx="2" fill="#2563eb"/>
+  <text x="48.0" y="313.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">repository_dispatch</text>
+  <text x="48.0" y="332.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">외부 웹훅 이벤트 다중 워크플로우</text>
+  <rect x="36.0" y="363.5" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="363.5" width="4" height="62.5" rx="2" fill="#2563eb"/>
+  <text x="48.0" y="385.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">concurrency 제어</text>
+  <text x="48.0" y="404.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">PR 취소(true) vs 배포 대기(false)</text>
+  <text x="320.3" y="265.0" font-family="Inter, sans-serif" font-size="16" font-weight="800" fill="#2563eb">→</text>
+  <rect x="333.3" y="92" width="293.3" height="346" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="333.3" y="92" width="293.3" height="42" rx="12" fill="#eff6ff"/>
+  <rect x="333.3" y="122" width="293.3" height="12" fill="#eff6ff"/>
+  <text x="347.3" y="112" font-family="Inter, Noto Sans KR, sans-serif" font-size="10.5" font-weight="800" fill="#2563eb">RUNNERS &amp; CACHE</text>
+  <text x="347.3" y="128" font-family="Inter, Noto Sans KR, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">2. Reuse &amp; Execution</text>
+  <rect x="345.3" y="146.0" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="345.3" y="146.0" width="4" height="62.5" rx="2" fill="#2563eb"/>
+  <text x="357.3" y="168.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Reusable Workflow</text>
+  <text x="357.3" y="187.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">Job 단위 호출·독립 러너·secrets 상속</text>
+  <rect x="345.3" y="218.5" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="345.3" y="218.5" width="4" height="62.5" rx="2" fill="#2563eb"/>
+  <text x="357.3" y="240.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Composite Action</text>
+  <text x="357.3" y="259.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">Step 단위 묶음·호출 Job 러너 공유</text>
+  <rect x="345.3" y="291.0" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="345.3" y="291.0" width="4" height="62.5" rx="2" fill="#2563eb"/>
+  <text x="357.3" y="313.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">actions/cache vs Artifact</text>
+  <text x="357.3" y="332.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">실행 간 의존성 캐시 vs Job 간 산출물</text>
+  <rect x="345.3" y="363.5" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="345.3" y="363.5" width="4" height="62.5" rx="2" fill="#2563eb"/>
+  <text x="357.3" y="385.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Ephemeral ARC Runners</text>
+  <text x="357.3" y="404.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">K8s 일회성 러너로 상태 오염 차단</text>
+  <text x="629.7" y="265.0" font-family="Inter, sans-serif" font-size="16" font-weight="800" fill="#2563eb">→</text>
+  <rect x="642.7" y="92" width="293.3" height="346" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="642.7" y="92" width="293.3" height="42" rx="12" fill="#eff6ff"/>
+  <rect x="642.7" y="122" width="293.3" height="12" fill="#eff6ff"/>
+  <text x="656.7" y="112" font-family="Inter, Noto Sans KR, sans-serif" font-size="10.5" font-weight="800" fill="#2563eb">ZERO STATIC KEYS</text>
+  <text x="656.7" y="128" font-family="Inter, Noto Sans KR, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">3. Security &amp; OIDC</text>
+  <rect x="654.7" y="146.0" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="654.7" y="146.0" width="4" height="62.5" rx="2" fill="#2563eb"/>
+  <text x="666.7" y="168.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">OIDC id-token: write</text>
+  <text x="666.7" y="187.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">JWT sub 클레임 기반 임시 클라우드 권한</text>
+  <rect x="654.7" y="218.5" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="654.7" y="218.5" width="4" height="62.5" rx="2" fill="#2563eb"/>
+  <text x="666.7" y="240.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">GITHUB_TOKEN 최소권한</text>
+  <text x="666.7" y="259.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">permissions 명시 시 나머지 자동 none</text>
+  <rect x="654.7" y="291.0" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="654.7" y="291.0" width="4" height="62.5" rx="2" fill="#2563eb"/>
+  <text x="666.7" y="313.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">40자 Commit SHA 핀닝</text>
+  <text x="666.7" y="332.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">가변 태그(@v4) 탈취 공급망 방어</text>
+  <rect x="654.7" y="363.5" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="654.7" y="363.5" width="4" height="62.5" rx="2" fill="#2563eb"/>
+  <text x="666.7" y="385.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">env: 간접 참조</text>
+  <text x="666.7" y="404.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">run: 내 ${{ }} 스크립트 인젝션 차단</text>
+</svg>

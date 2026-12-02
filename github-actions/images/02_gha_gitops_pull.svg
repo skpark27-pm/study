@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="960" height="460" role="img" aria-label="CI (GitHub Actions) + Pull-Based GitOps CD (Argo CD / Flux)">
+  <defs>
+    <linearGradient id="hdr" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#2563eb"/></linearGradient>
+  </defs>
+  <rect x="0" y="0" width="960" height="460" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <rect x="0" y="0" width="960" height="74" rx="14" fill="url(#hdr)"/>
+  <rect x="0" y="54" width="960" height="20" fill="url(#hdr)"/>
+  <text x="28" y="34" font-family="Inter, Noto Sans KR, sans-serif" font-size="20" font-weight="800" fill="#ffffff">CI (GitHub Actions) + Pull-Based GitOps CD (Argo CD / Flux)</text>
+  <text x="28" y="58" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="500" fill="#cbd5e1">빌드·서명(CI)과 클러스터 선언적 조정(CD)의 보안 경계 분리 아키텍처</text>
+  <rect x="24.0" y="92" width="293.3" height="346" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="24.0" y="92" width="293.3" height="42" rx="12" fill="#eff6ff"/>
+  <rect x="24.0" y="122" width="293.3" height="12" fill="#eff6ff"/>
+  <text x="38.0" y="112" font-family="Inter, Noto Sans KR, sans-serif" font-size="10.5" font-weight="800" fill="#2563eb">BUILD &amp; ATTEST</text>
+  <text x="38.0" y="128" font-family="Inter, Noto Sans KR, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">CI: GitHub Actions</text>
+  <rect x="36.0" y="146.0" width="269.3" height="86.7" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="146.0" width="4" height="86.7" rx="2" fill="#2563eb"/>
+  <text x="48.0" y="168.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">CodeQL &amp; Dependabot</text>
+  <text x="48.0" y="187.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">SAST 코드 분석·취약 의존성 PR</text>
+  <rect x="36.0" y="242.7" width="269.3" height="86.7" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="242.7" width="4" height="86.7" rx="2" fill="#2563eb"/>
+  <text x="48.0" y="264.7" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">OCI Build &amp; Cosign</text>
+  <text x="48.0" y="283.7" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">불변 SHA256 다이제스트 이미지 서명</text>
+  <rect x="36.0" y="339.3" width="269.3" height="86.7" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="339.3" width="4" height="86.7" rx="2" fill="#2563eb"/>
+  <text x="48.0" y="361.3" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">GitOps Repo PR</text>
+  <text x="48.0" y="380.3" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">Helm/Kustomize 태그만 선언적 갱신</text>
+  <text x="320.3" y="265.0" font-family="Inter, sans-serif" font-size="16" font-weight="800" fill="#2563eb">→</text>
+  <rect x="333.3" y="92" width="293.3" height="346" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="333.3" y="92" width="293.3" height="42" rx="12" fill="#eff6ff"/>
+  <rect x="333.3" y="122" width="293.3" height="12" fill="#eff6ff"/>
+  <text x="347.3" y="112" font-family="Inter, Noto Sans KR, sans-serif" font-size="10.5" font-weight="800" fill="#2563eb">SINGLE SOURCE OF TRUTH</text>
+  <text x="347.3" y="128" font-family="Inter, Noto Sans KR, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">GitOps Config Repo</text>
+  <rect x="345.3" y="146.0" width="269.3" height="86.7" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="345.3" y="146.0" width="4" height="86.7" rx="2" fill="#2563eb"/>
+  <text x="357.3" y="168.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Environment Protection</text>
+  <text x="357.3" y="187.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">Prod 승인자·대기시간·브랜치 정책</text>
+  <rect x="345.3" y="242.7" width="269.3" height="86.7" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="345.3" y="242.7" width="4" height="86.7" rx="2" fill="#2563eb"/>
+  <text x="357.3" y="264.7" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Declarative Manifests</text>
+  <text x="357.3" y="283.7" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">dev / staging / prod Kustomize 오버레이</text>
+  <rect x="345.3" y="339.3" width="269.3" height="86.7" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="345.3" y="339.3" width="4" height="86.7" rx="2" fill="#2563eb"/>
+  <text x="357.3" y="361.3" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Immutable Audit Trail</text>
+  <text x="357.3" y="380.3" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">모든 배포·롤백이 Git 커밋으로 추적</text>
+  <text x="629.7" y="265.0" font-family="Inter, sans-serif" font-size="16" font-weight="800" fill="#2563eb">→</text>
+  <rect x="642.7" y="92" width="293.3" height="346" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="642.7" y="92" width="293.3" height="42" rx="12" fill="#eff6ff"/>
+  <rect x="642.7" y="122" width="293.3" height="12" fill="#eff6ff"/>
+  <text x="656.7" y="112" font-family="Inter, Noto Sans KR, sans-serif" font-size="10.5" font-weight="800" fill="#2563eb">PULL RECONCILIATION</text>
+  <text x="656.7" y="128" font-family="Inter, Noto Sans KR, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">CD: Argo CD / Flux</text>
+  <rect x="654.7" y="146.0" width="269.3" height="86.7" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="654.7" y="146.0" width="4" height="86.7" rx="2" fill="#2563eb"/>
+  <text x="666.7" y="168.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">클러스터 내부 Pull</text>
+  <text x="666.7" y="187.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">외부 CI에 kubeconfig 관리자 키 비노출</text>
+  <rect x="654.7" y="242.7" width="269.3" height="86.7" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="654.7" y="242.7" width="4" height="86.7" rx="2" fill="#2563eb"/>
+  <text x="666.7" y="264.7" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Self-Healing Drift</text>
+  <text x="666.7" y="283.7" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">수동 kubectl edit 변경 즉시 자동 복구</text>
+  <rect x="654.7" y="339.3" width="269.3" height="86.7" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="654.7" y="339.3" width="4" height="86.7" rx="2" fill="#2563eb"/>
+  <text x="666.7" y="361.3" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Argo Rollouts Canary</text>
+  <text x="666.7" y="380.3" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">Prometheus SLO 기반 자동 승격·롤백</text>
+</svg>

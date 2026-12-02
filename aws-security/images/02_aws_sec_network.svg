@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="960" height="460" role="img" aria-label="AWS SCS-C03 Infrastructure &amp; Perimeter Defense Architecture">
+  <defs>
+    <linearGradient id="hdr" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#be123c"/></linearGradient>
+  </defs>
+  <rect x="0" y="0" width="960" height="460" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <rect x="0" y="0" width="960" height="74" rx="14" fill="url(#hdr)"/>
+  <rect x="0" y="54" width="960" height="20" fill="url(#hdr)"/>
+  <text x="28" y="34" font-family="Inter, Noto Sans KR, sans-serif" font-size="20" font-weight="800" fill="#ffffff">AWS SCS-C03 Infrastructure &amp; Perimeter Defense Architecture</text>
+  <text x="28" y="58" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="500" fill="#cbd5e1">Shield Advanced · WAF · AWS Network Firewall · VPC Lattice · Endpoint Policy</text>
+  <rect x="24.0" y="92" width="293.3" height="346" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="24.0" y="92" width="293.3" height="42" rx="12" fill="#fff1f2"/>
+  <rect x="24.0" y="122" width="293.3" height="12" fill="#fff1f2"/>
+  <text x="38.0" y="112" font-family="Inter, Noto Sans KR, sans-serif" font-size="10.5" font-weight="800" fill="#be123c">NORTH-SOUTH</text>
+  <text x="38.0" y="128" font-family="Inter, Noto Sans KR, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">Edge &amp; L7 Defense</text>
+  <rect x="36.0" y="146.0" width="269.3" height="86.7" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="146.0" width="4" height="86.7" rx="2" fill="#be123c"/>
+  <text x="48.0" y="168.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Shield Standard / Adv</text>
+  <text x="48.0" y="187.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">L3/L4 무료 DDoS vs 24/7 SRT·비용 보호</text>
+  <rect x="36.0" y="242.7" width="269.3" height="86.7" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="242.7" width="4" height="86.7" rx="2" fill="#be123c"/>
+  <text x="48.0" y="264.7" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">AWS WAF + Firewall Mgr</text>
+  <text x="48.0" y="283.7" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">CloudFront·ALB L7 규칙 전 계정 일괄 배포</text>
+  <rect x="36.0" y="339.3" width="269.3" height="86.7" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="339.3" width="4" height="86.7" rx="2" fill="#be123c"/>
+  <text x="48.0" y="361.3" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">ACM vs ACM Private CA</text>
+  <text x="48.0" y="380.3" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">무료 퍼블릭(키 추출불가) vs 사설 PKI(추출가능)</text>
+  <text x="320.3" y="265.0" font-family="Inter, sans-serif" font-size="16" font-weight="800" fill="#be123c">→</text>
+  <rect x="333.3" y="92" width="293.3" height="346" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="333.3" y="92" width="293.3" height="42" rx="12" fill="#fff1f2"/>
+  <rect x="333.3" y="122" width="293.3" height="12" fill="#fff1f2"/>
+  <text x="347.3" y="112" font-family="Inter, Noto Sans KR, sans-serif" font-size="10.5" font-weight="800" fill="#be123c">EAST-WEST</text>
+  <text x="347.3" y="128" font-family="Inter, Noto Sans KR, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">VPC &amp; Inspection</text>
+  <rect x="345.3" y="146.0" width="269.3" height="86.7" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="345.3" y="146.0" width="4" height="86.7" rx="2" fill="#be123c"/>
+  <text x="357.3" y="168.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">AWS Network Firewall</text>
+  <text x="357.3" y="187.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">Suricata IPS·아웃바운드 FQDN 도메인 필터</text>
+  <rect x="345.3" y="242.7" width="269.3" height="86.7" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="345.3" y="242.7" width="4" height="86.7" rx="2" fill="#be123c"/>
+  <text x="357.3" y="264.7" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">SG vs NACL</text>
+  <text x="357.3" y="283.7" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">Stateful(Allow만) vs Stateless(특정 IP Deny)</text>
+  <rect x="345.3" y="339.3" width="269.3" height="86.7" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="345.3" y="339.3" width="4" height="86.7" rx="2" fill="#be123c"/>
+  <text x="357.3" y="361.3" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">VPC Endpoint Policy</text>
+  <text x="357.3" y="380.3" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">PrincipalOrgID·ResourceOrgID로 유출 차단</text>
+  <text x="629.7" y="265.0" font-family="Inter, sans-serif" font-size="16" font-weight="800" fill="#be123c">→</text>
+  <rect x="642.7" y="92" width="293.3" height="346" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="642.7" y="92" width="293.3" height="42" rx="12" fill="#fff1f2"/>
+  <rect x="642.7" y="122" width="293.3" height="12" fill="#fff1f2"/>
+  <text x="656.7" y="112" font-family="Inter, Noto Sans KR, sans-serif" font-size="10.5" font-weight="800" fill="#be123c">APP LAYER</text>
+  <text x="656.7" y="128" font-family="Inter, Noto Sans KR, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">Zero-Trust Service</text>
+  <rect x="654.7" y="146.0" width="269.3" height="86.7" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="654.7" y="146.0" width="4" height="86.7" rx="2" fill="#be123c"/>
+  <text x="666.7" y="168.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">VPC Lattice</text>
+  <text x="666.7" y="187.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">L7 서비스 간 IAM Auth Policy·피어링 불필요</text>
+  <rect x="654.7" y="242.7" width="269.3" height="86.7" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="654.7" y="242.7" width="4" height="86.7" rx="2" fill="#be123c"/>
+  <text x="666.7" y="264.7" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">PrivateLink (Interface)</text>
+  <text x="666.7" y="283.7" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">ENI 기반 단방향 사설 서비스 접근</text>
+  <rect x="654.7" y="339.3" width="269.3" height="86.7" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="654.7" y="339.3" width="4" height="86.7" rx="2" fill="#be123c"/>
+  <text x="666.7" y="361.3" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">CloudTrail Lake</text>
+  <text x="666.7" y="380.3" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">불변 SQL 감사 레이크(최대 10년 보존)</text>
+</svg>

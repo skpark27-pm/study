@@ -37,6 +37,14 @@ INDUSTRIES = [
     ("글로벌 미디어·콘텐츠 스트리밍사", "전 세계 초저지연 전송 및 Egress 절감"),
     ("제조·스마트 팩토리 대기업", "온프레미스 하이브리드 연동 및 안정성"),
     ("공공·규제 산업 엔터프라이즈", "감사 추적성(Auditability) 및 데이터 주권"),
+    ("글로벌 온라인 게임·멀티플레이어사", "초저지연 실시간 매치메이킹 및 DDoS 방어"),
+    ("글로벌 물류·공급망(SCM) 플랫폼", "멀티 리전 데이터 정합성 및 파트너 연동"),
+    ("통신·5G 클라우드 코어 사업자", "제로 다운타임 및 대규모 네트워크 격리"),
+    ("디지털 보험·인슈어테크 기업", "규제 감사 증적 및 자동화 리스크 통제"),
+    ("바이오·제약 R&D 데이터 플랫폼", "기밀 연구 데이터 보호 및 고성능 연산"),
+    ("글로벌 항공·여행 예약 시스템", "피크 시즌 급증 부하 및 트랜잭션 무결성"),
+    ("에너지·스마트 그리드 인프라 기업", "OT/IT 망분리 및 고신뢰 원격 운영"),
+    ("엔터프라이즈 HR·협업 SaaS 기업", "SSO 페더레이션 및 고객사별 테넌트 격리"),
 ]
 
 # Each cluster item is a dict:
@@ -133,47 +141,50 @@ def generate_2000_questions(track_prefix, domains_config, seed=20261202):
                     for ind_idx in range(len(INDUSTRIES)):
                         candidates.append((cname, item, others, arch_idx, ind_idx))
 
-        rng.shuffle(candidates)
         q_list = []
         q_num = 0
+        pass_num = 0
 
-        for cname, item, others, arch_idx, ind_idx in candidates:
-            if len(q_list) >= target_count:
-                break
-            peers = rng.sample(others, 3)
-            ind_name, ind_req = INDUSTRIES[ind_idx]
-            stem, explanation = QUESTION_ARCHETYPES[arch_idx](ind_name, ind_req, item, peers)
+        while len(q_list) < target_count and pass_num < 4:
+            pass_num += 1
+            rng.shuffle(candidates)
+            for cname, item, others, arch_idx, ind_idx in candidates:
+                if len(q_list) >= target_count:
+                    break
+                peers = rng.sample(others, 3)
+                ind_name, ind_req = INDUSTRIES[ind_idx]
+                stem, explanation = QUESTION_ARCHETYPES[arch_idx](ind_name, ind_req, item, peers)
 
-            if stem in all_stems:
-                continue
+                if stem in all_stems:
+                    continue
 
-            # Build 4 highly confusable options from the EXACT same cluster
-            raw_opts = [(True, item["option"])] + [(False, p["option"]) for p in peers]
-            # Ensure 4 distinct option texts
-            if len({o for _, o in raw_opts}) < 4:
-                continue
+                # Build 4 highly confusable options from the EXACT same cluster
+                raw_opts = [(True, item["option"])] + [(False, p["option"]) for p in peers]
+                # Ensure 4 distinct option texts
+                if len({o for _, o in raw_opts}) < 4:
+                    continue
 
-            for _, otext in raw_opts:
-                validate_no_silly_text(otext)
+                for _, otext in raw_opts:
+                    validate_no_silly_text(otext)
 
-            rng.shuffle(raw_opts)
-            ans_idx = next(idx for idx, (is_ans, _) in enumerate(raw_opts) if is_ans)
-            ans_dist[ans_idx] += 1
-            all_stems.add(stem)
-            q_num += 1
+                rng.shuffle(raw_opts)
+                ans_idx = next(idx for idx, (is_ans, _) in enumerate(raw_opts) if is_ans)
+                ans_dist[ans_idx] += 1
+                all_stems.add(stem)
+                q_num += 1
 
-            q_list.append({
-                "id": f"{track_prefix}-D{d_idx}-{q_num:04d}",
-                "domain_key": dkey,
-                "domain": dname,
-                "sub_topic": f"{cname} · {item['name']}",
-                "question_kr": stem,
-                "options": [f"{letters[i]}. {txt}" for i, (_, txt) in enumerate(raw_opts)],
-                "answer_index": ans_idx,
-                "answer_letter": letters[ans_idx],
-                "explanation": explanation,
-                "key_concept": item["name"],
-            })
+                q_list.append({
+                    "id": f"{track_prefix}-D{d_idx}-{q_num:04d}",
+                    "domain_key": dkey,
+                    "domain": dname,
+                    "sub_topic": f"{cname} · {item['name']}",
+                    "question_kr": stem,
+                    "options": [f"{letters[i]}. {txt}" for i, (_, txt) in enumerate(raw_opts)],
+                    "answer_index": ans_idx,
+                    "answer_letter": letters[ans_idx],
+                    "explanation": explanation,
+                    "key_concept": item["name"],
+                })
 
         assert len(q_list) == target_count, f"{track_prefix} {dkey}: generated {len(q_list)} < {target_count}"
         exam_data[dkey] = q_list
