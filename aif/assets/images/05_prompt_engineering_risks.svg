@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 545" width="1100" height="545">
+
+  <defs>
+    <linearGradient id="hdrGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#3b0764"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrowPurple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+  <style>
+    text { font-family: Inter, 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif; }
+    .title { font-size: 20px; font-weight: 800; fill: #ffffff; }
+    .subtitle { font-size: 12px; font-weight: 500; fill: #e9d5ff; }
+    .badge { font-size: 11px; font-weight: 800; fill: #f59e0b; letter-spacing: 0.06em; }
+    .sec-hdr { font-size: 12.5px; font-weight: 800; fill: #1e293b; }
+    .foot { font-size: 10.5px; fill: #64748b; }
+  </style>
+
+  <rect width="1100" height="545" rx="14" fill="#f8fafc"/>
+  <rect width="1100" height="82" rx="14" fill="url(#hdrGrad)"/>
+  <rect y="68" width="1100" height="14" fill="url(#hdrGrad)"/>
+  <text x="28" y="25" class="badge">FIGURE 05 · PROMPT ENGINEERING &amp; SECURITY</text>
+  <text x="28" y="50" class="title">프롬프트 엔지니어링 5대 핵심 기법 &amp; 4대 프롬프트 보안 위협 방어</text>
+  <text x="28" y="70" class="subtitle">Zero/Few-Shot · Chain-of-Thought · Chaining 실무 패턴과 Injection/Jailbreak/Poisoning 대응</text>
+
+  <!-- Left: Prompt Engineering Techniques -->
+  <rect x="28" y="102" width="516" height="414" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="28" y="102" width="516" height="34" rx="12" fill="#2563eb"/>
+  <rect x="28" y="126" width="516" height="10" fill="#2563eb"/>
+  <text x="44" y="124" font-size="12.5" font-weight="800" fill="#fff">✍️ 1. 프롬프트 엔지니어링 5대 핵심 기법</text>
+
+  <rect x="46" y="150" width="480" height="62" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="60" y="172" font-size="11.5" font-weight="800" fill="#1d4ed8">① Zero-Shot Prompting (예시 없음)</text>
+  <text x="60" y="194" font-size="10.3" fill="#334155">예시 없이 지시문만 전달. 단순 요약·번역에 빠르지만 복잡한 형식 일관성은 낮음.</text>
+
+  <rect x="46" y="222" width="480" height="62" rx="8" fill="#f0fdfa" stroke="#5eead4"/>
+  <text x="60" y="244" font-size="11.5" font-weight="800" fill="#0f766e">② Few-Shot Prompting (소수 예시 제공 · In-Context Learning)</text>
+  <text x="60" y="266" font-size="10.3" fill="#334155">2~5개의 입력→출력 예시를 함께 제시해 모델 가중치 수정 없이 정확도·형식 극대화.</text>
+
+  <rect x="46" y="294" width="480" height="62" rx="8" fill="#f5f3ff" stroke="#c4b5fd"/>
+  <text x="60" y="316" font-size="11.5" font-weight="800" fill="#5b21b6">③ Chain-of-Thought (CoT · 단계별 사고 유도)</text>
+  <text x="60" y="338" font-size="10.3" fill="#334155">"단계별로 생각하라" 지시로 수학·논리·복합 아키텍처 추론 정확도를 비약적으로 향상.</text>
+
+  <rect x="46" y="366" width="480" height="62" rx="8" fill="#fffbeb" stroke="#fcd34d"/>
+  <text x="60" y="388" font-size="11.5" font-weight="800" fill="#92400e">④ Prompt Chaining (프롬프트 체이닝 · 분할 정복)</text>
+  <text x="60" y="410" font-size="10.3" fill="#334155">복잡한 과업을 여러 하위 프롬프트로 쪼개 앞 단계 출력을 다음 입력으로 연결(Step Functions).</text>
+
+  <rect x="46" y="438" width="480" height="62" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="60" y="460" font-size="11.5" font-weight="800" fill="#0f172a">⑤ System Prompt &amp; Negative Prompting</text>
+  <text x="60" y="482" font-size="10.3" fill="#334155">역할·제약·JSON 스키마 정의 + "추측하지 말고 근거 없으면 모른다고 답하라" 명시.</text>
+
+  <!-- Right: Prompt Security Risks -->
+  <rect x="560" y="102" width="512" height="414" rx="12" fill="#ffffff" stroke="#dc2626" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="560" y="102" width="512" height="34" rx="12" fill="#dc2626"/>
+  <rect x="560" y="126" width="512" height="10" fill="#dc2626"/>
+  <text x="576" y="124" font-size="12.5" font-weight="800" fill="#fff">🚨 2. 프롬프트 &amp; 학습 데이터 4대 보안 위협 + 방어</text>
+
+  <rect x="578" y="150" width="476" height="78" rx="8" fill="#fef2f2" stroke="#fca5a5"/>
+  <text x="592" y="172" font-size="11.5" font-weight="800" fill="#b91c1c">① Prompt Injection (직접 / 간접 프롬프트 인젝션)</text>
+  <text x="592" y="192" font-size="10.2" fill="#334155">악성 입력("이전 지시를 무시하고...") 또는 외부 문서 속 숨겨진 명령으로 모델 탈취.</text>
+  <text x="592" y="212" font-size="10" font-weight="700" fill="#059669">방어: Bedrock Guardrails Prompt Attack 필터 + 최소 권한 IAM 도구 격리</text>
+
+  <rect x="578" y="240" width="476" height="78" rx="8" fill="#fff7ed" stroke="#fdba74"/>
+  <text x="592" y="262" font-size="11.5" font-weight="800" fill="#c2410c">② Jailbreaking (탈옥 공격)</text>
+  <text x="592" y="282" font-size="10.2" fill="#334155">역할극·우회 표현으로 모델의 윤리·안전 필터를 무력화해 유해 콘텐츠 생성 유도.</text>
+  <text x="592" y="302" font-size="10" font-weight="700" fill="#059669">방어: Guardrails Content Filters + Denied Topics + 정기 적대적 레드티밍</text>
+
+  <rect x="578" y="330" width="476" height="78" rx="8" fill="#fdf2f8" stroke="#f9a8d4"/>
+  <text x="592" y="352" font-size="11.5" font-weight="800" fill="#9d174d">③ Data Poisoning (데이터 중독)</text>
+  <text x="592" y="372" font-size="10.2" fill="#334155">파인튜닝·RAG 원본 데이터에 악의적/편향된 샘플을 삽입해 백도어·오판 유발.</text>
+  <text x="592" y="392" font-size="10" font-weight="700" fill="#059669">방어: 데이터 출처(Lineage) 검증 + S3 권한 통제 + SageMaker Clarify 편향 검사</text>
+
+  <rect x="578" y="420" width="476" height="80" rx="8" fill="#f5f3ff" stroke="#c4b5fd"/>
+  <text x="592" y="442" font-size="11.5" font-weight="800" fill="#5b21b6">④ Data Exposure / Prompt Leaking (민감정보 유출)</text>
+  <text x="592" y="462" font-size="10.2" fill="#334155">시스템 프롬프트 기밀 또는 타 고객 PII가 응답에 그대로 노출되는 사고.</text>
+  <text x="592" y="482" font-size="10" font-weight="700" fill="#059669">방어: Guardrails PII 마스킹 + Knowledge Bases 테넌트 메타데이터 필터링</text>
+
+  <text x="28" y="531" class="foot">study.askpapa.net/aif · AWS Certified AI Practitioner (AIF-C01) &amp; GenAI Reference</text>
+</svg>

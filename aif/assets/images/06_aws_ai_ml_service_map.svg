@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 550" width="1100" height="550">
+
+  <defs>
+    <linearGradient id="hdrGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#3b0764"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrowPurple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+  <style>
+    text { font-family: Inter, 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif; }
+    .title { font-size: 20px; font-weight: 800; fill: #ffffff; }
+    .subtitle { font-size: 12px; font-weight: 500; fill: #e9d5ff; }
+    .badge { font-size: 11px; font-weight: 800; fill: #f59e0b; letter-spacing: 0.06em; }
+    .sec-hdr { font-size: 12.5px; font-weight: 800; fill: #1e293b; }
+    .foot { font-size: 10.5px; fill: #64748b; }
+  </style>
+
+  <rect width="1100" height="550" rx="14" fill="#f8fafc"/>
+  <rect width="1100" height="82" rx="14" fill="url(#hdrGrad)"/>
+  <rect y="68" width="1100" height="14" fill="url(#hdrGrad)"/>
+  <text x="28" y="25" class="badge">FIGURE 06 · AWS AI/ML 3-LAYER SERVICE STACK</text>
+  <text x="28" y="50" class="title">AWS AI/ML 서비스 3계층 스택 지도 (AI Services · SageMaker AI · AI 실리콘)</text>
+  <text x="28" y="70" class="subtitle">AIF-C01 최빈출 서비스 매칭: Bedrock · Q · Textract · Comprehend · SageMaker Clarify/Monitor · Trainium/Inferentia</text>
+
+  <!-- Layer 1: AI Services -->
+  <rect x="28" y="100" width="1044" height="156" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="28" y="100" width="1044" height="30" rx="12" fill="#7c3aed"/>
+  <rect x="28" y="120" width="1044" height="10" fill="#7c3aed"/>
+  <text x="44" y="120" font-size="12" font-weight="800" fill="#fff">🚀 Layer 1. 완전 관리형 AI 서비스 (ML 전문지식 없이 API로 즉시 호출 — AIF-C01 최빈출 매칭 영역)</text>
+
+  <rect x="46" y="142" width="244" height="100" rx="8" fill="#f5f3ff" stroke="#c4b5fd"/>
+  <text x="60" y="163" font-size="12" font-weight="800" fill="#5b21b6">생성형 AI 핵심</text>
+  <text x="60" y="182" font-size="10.2" fill="#334155">• Amazon Bedrock: 멀티 FM API</text>
+  <text x="60" y="199" font-size="10.2" fill="#334155">• Amazon Q Business: 사내 AI 비서</text>
+  <text x="60" y="216" font-size="10.2" fill="#334155">• Amazon Q Developer: 코드/IDE AI</text>
+  <text x="60" y="233" font-size="10" font-weight="700" fill="#7c3aed">• PartyRock: 노코드 GenAI 앱 실험</text>
+
+  <rect x="304" y="142" width="244" height="100" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="318" y="163" font-size="12" font-weight="800" fill="#1d4ed8">텍스트 · 문서 · 검색</text>
+  <text x="318" y="182" font-size="10.2" fill="#334155">• Comprehend: 감성·개체명(NLP)·PII</text>
+  <text x="318" y="199" font-size="10.2" fill="#334155">• Textract: PDF/스캔 표·양식 OCR</text>
+  <text x="318" y="216" font-size="10.2" fill="#334155">• Translate: 실시간 다국어 번역</text>
+  <text x="318" y="233" font-size="10.2" fill="#334155">• Kendra: 엔터프라이즈 지능형 검색</text>
+
+  <rect x="562" y="142" width="244" height="100" rx="8" fill="#ecfdf5" stroke="#6ee7b7"/>
+  <text x="576" y="163" font-size="12" font-weight="800" fill="#065f46">음성 · 대화 · 비전</text>
+  <text x="576" y="182" font-size="10.2" fill="#334155">• Transcribe: 음성 → 텍스트 (STT)</text>
+  <text x="576" y="199" font-size="10.2" fill="#334155">• Polly: 텍스트 → 자연 음성 (TTS)</text>
+  <text x="576" y="216" font-size="10.2" fill="#334155">• Lex: 음성·채팅 봇 (Alexa 엔진)</text>
+  <text x="576" y="233" font-size="10.2" fill="#334155">• Rekognition: 이미지·영상 인식</text>
+
+  <rect x="820" y="142" width="234" height="100" rx="8" fill="#fffbeb" stroke="#fcd34d"/>
+  <text x="834" y="163" font-size="12" font-weight="800" fill="#92400e">비즈니스 특화 AI</text>
+  <text x="834" y="182" font-size="10.2" fill="#334155">• Personalize: 실시간 추천 엔진</text>
+  <text x="834" y="199" font-size="10.2" fill="#334155">• Fraud Detector: 결제 사기 탐지</text>
+  <text x="834" y="216" font-size="10.2" fill="#334155">• Forecast: 시계열 수요 예측</text>
+  <text x="834" y="233" font-size="10.2" fill="#334155">• Amazon A2I: 인간 검토(HITL)</text>
+
+  <!-- Layer 2: ML Services (SageMaker AI) -->
+  <rect x="28" y="272" width="1044" height="148" rx="12" fill="#ffffff" stroke="#0d9488" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="28" y="272" width="1044" height="30" rx="12" fill="#0d9488"/>
+  <rect x="28" y="292" width="1044" height="10" fill="#0d9488"/>
+  <text x="44" y="292" font-size="12" font-weight="800" fill="#fff">🧪 Layer 2. Amazon SageMaker AI &amp; Unified Studio (커스텀 ML 구축·학습·배포·MLOps)</text>
+
+  <rect x="46" y="314" width="244" height="92" rx="8" fill="#f0fdfa" stroke="#5eead4"/>
+  <text x="60" y="335" font-size="11.5" font-weight="800" fill="#0f766e">데이터 준비 &amp; 노코드</text>
+  <text x="60" y="355" font-size="10.2" fill="#334155">• Data Wrangler: 시각적 전처리</text>
+  <text x="60" y="373" font-size="10.2" fill="#334155">• Ground Truth: 데이터 레이블링</text>
+  <text x="60" y="391" font-size="10.2" fill="#334155">• Canvas: 분석가용 노코드 AutoML</text>
+
+  <rect x="304" y="314" width="244" height="92" rx="8" fill="#f0fdfa" stroke="#5eead4"/>
+  <text x="318" y="335" font-size="11.5" font-weight="800" fill="#0f766e">모델 허브 &amp; 피처</text>
+  <text x="318" y="355" font-size="10.2" fill="#334155">• JumpStart: 사전학습 FM/ML 허브</text>
+  <text x="318" y="373" font-size="10.2" fill="#334155">• Feature Store: 중앙 피처 저장소</text>
+  <text x="318" y="391" font-size="10.2" fill="#334155">• Unified Studio: 통합 데이터+AI</text>
+
+  <rect x="562" y="314" width="244" height="92" rx="8" fill="#f0fdfa" stroke="#5eead4"/>
+  <text x="576" y="335" font-size="11.5" font-weight="800" fill="#0f766e">MLOps &amp; 품질 감시</text>
+  <text x="576" y="355" font-size="10.2" fill="#334155">• Pipelines: ML CI/CD 자동화</text>
+  <text x="576" y="373" font-size="10.2" fill="#334155">• Model Registry: 버전·승인 관리</text>
+  <text x="576" y="391" font-size="10.2" fill="#334155">• Model Monitor: 드리프트 탐지</text>
+
+  <rect x="820" y="314" width="234" height="92" rx="8" fill="#f0fdfa" stroke="#5eead4"/>
+  <text x="834" y="335" font-size="11.5" font-weight="800" fill="#0f766e">책임 있는 AI 도구</text>
+  <text x="834" y="355" font-size="10.2" fill="#334155">• Clarify: 편향 탐지 &amp; SHAP 설명</text>
+  <text x="834" y="373" font-size="10.2" fill="#334155">• Model Cards: 모델 문서화</text>
+  <text x="834" y="391" font-size="10.2" fill="#334155">• HyperPod: 대규모 FM 분산 학습</text>
+
+  <!-- Layer 3: AI Infrastructure -->
+  <rect x="28" y="436" width="1044" height="86" rx="12" fill="#0f172a"/>
+  <text x="48" y="462" font-size="12" font-weight="800" fill="#fbbf24">⚙️ Layer 3. AI/ML 프레임워크 &amp; 전용 실리콘 인프라 (최대 제어권 · 대규모 분산 학습/추론)</text>
+  <text x="48" y="486" font-size="10.8" fill="#e2e8f0">• 학습 전용 칩: AWS Trainium (Trn1/Trn2)  |  • 추론 전용 칩: AWS Inferentia (Inf1/Inf2)  |  • GPU: EC2 P5/G6 (NVIDIA)</text>
+  <text x="48" y="506" font-size="10.5" fill="#94a3b8">• 프레임워크: PyTorch · TensorFlow · Hugging Face · Deep Learning AMIs/Containers · AWS Nitro Enclaves</text>
+
+  <text x="28" y="536" class="foot">study.askpapa.net/aif · AWS Certified AI Practitioner (AIF-C01) &amp; GenAI Reference</text>
+</svg>

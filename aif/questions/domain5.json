@@ -1,0 +1,512 @@
+[
+  {
+    "id": "AIF-D5-001",
+    "domain_key": "domain5",
+    "domain": "Domain 5: AI 보안 & 거버넌스 (14%)",
+    "sub_topic": "Shared Responsibility AI",
+    "question_kr": "AI 공동 책임 모델(Shared Responsibility Model for AI)에서 Amazon Bedrock을 사용하는 '고객(Customer)'의 책임 영역에 해당하는 것은?",
+    "options": [
+      "A. Trainium 하드웨어 펌웨어 유지보수",
+      "B. Bedrock 호스팅 서버의 하이퍼바이저 패치",
+      "C. 입력/RAG 데이터의 PII 분류·IAM 최소 권한·Bedrock Guardrails 정책 설정·출력 검증",
+      "D. AWS 데이터센터의 물리적 출입 통제"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "물리·기반 플랫폼 보안은 AWS 책임, 데이터 분류·IAM·Guardrails·KMS·애플리케이션 보안은 고객 책임입니다.",
+    "key_concept": "Shared Responsibility AI"
+  },
+  {
+    "id": "AIF-D5-002",
+    "domain_key": "domain5",
+    "domain": "Domain 5: AI 보안 & 거버넌스 (14%)",
+    "sub_topic": "Bedrock Zero Base Training",
+    "question_kr": "대기업 보안팀이 Amazon Bedrock 도입을 검토하며 '우리가 입력하는 기밀 프롬프트와 파인튜닝 데이터가 Anthropic이나 AWS의 공용 기반 모델 재학습에 사용되지 않는가?'라고 질문했습니다. AWS 공식 보장은?",
+    "options": [
+      "A. 옵트아웃 신청서를 별도 제출해야만 막을 수 있다",
+      "B. 고객의 프롬프트, 응답, RAG 데이터, 커스텀 모델 데이터는 기반 FM 학습에 절대 사용되지 않으며 서드파티 모델 제공사와도 공유되지 않는다",
+      "C. 30일 뒤 자동으로 공용 학습 데이터에 편입된다",
+      "D. 무료 티어에서만 재학습에 사용된다"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "Amazon Bedrock은 설계 및 계약상 고객 데이터를 기반 모델 학습에 사용하지 않고 서드파티 모델 제공사와도 공유하지 않습니다.",
+    "key_concept": "Bedrock Zero Base Training"
+  },
+  {
+    "id": "AIF-D5-003",
+    "domain_key": "domain5",
+    "domain": "Domain 5: AI 보안 & 거버넌스 (14%)",
+    "sub_topic": "Bedrock VPC PrivateLink",
+    "question_kr": "금융 규정에 따라 프라이빗 서브넷의 AI 백엔드 앱이 Amazon Bedrock API를 호출할 때 트래픽이 공용 인터넷을 전혀 거치지 않고 AWS 사설 네트워크 내에서만 통신해야 합니다. 무엇을 구성해야 합니까?",
+    "options": [
+      "A. AWS PrivateLink 기반 Interface VPC Endpoint (bedrock-runtime)",
+      "B. Internet Gateway",
+      "C. CloudFront OAI",
+      "D. NAT Gateway"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "Bedrock용 Interface VPC Endpoint(PrivateLink)를 생성하면 모든 추론 트래픽이 사설 AWS 백본망으로만 격리 통신합니다.",
+    "key_concept": "Bedrock VPC PrivateLink"
+  },
+  {
+    "id": "AIF-D5-004",
+    "domain_key": "domain5",
+    "domain": "Domain 5: AI 보안 & 거버넌스 (14%)",
+    "sub_topic": "Bedrock KMS CMK",
+    "question_kr": "규제 산업 고객이 Amazon Bedrock Knowledge Bases, 커스텀 파인튜닝 모델, 그리고 Model Invocation Logs의 저장 암호화 키를 AWS 기본 키가 아닌 고객이 직접 생성·로테이션·폐기 통제할 수 있는 키로 관리하려 합니다. 필요한 서비스는?",
+    "options": [
+      "A. AWS KMS Customer Managed Key (CMK)",
+      "B. AWS Artifact",
+      "C. Amazon Polly",
+      "D. Amazon Route 53"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "AWS KMS Customer Managed Key(CMK)를 지정하면 저장 데이터 암호화 키의 권한 정책, 로테이션, 감사(CloudTrail)를 고객이 직접 통제합니다.",
+    "key_concept": "Bedrock KMS CMK"
+  },
+  {
+    "id": "AIF-D5-005",
+    "domain_key": "domain5",
+    "domain": "Domain 5: AI 보안 & 거버넌스 (14%)",
+    "sub_topic": "Bedrock Invocation Logging",
+    "question_kr": "보안 감사 및 사고 조사를 위해 Amazon Bedrock으로 오가는 모든 프롬프트, 모델 응답, 토큰 수 메타데이터를 암호화된 S3 버킷과 CloudWatch Logs에 영구 기록하려 합니다. 활성화해야 하는 기능은?",
+    "options": [
+      "A. VPC Flow Logs",
+      "B. Amazon Bedrock Model Invocation Logging (기본 비활성화 → 고객이 S3/CloudWatch 대상 지정 활성화)",
+      "C. AWS Cost Explorer",
+      "D. ALB Access Logs"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "Bedrock Model Invocation Logging은 기본 꺼져 있으며, 활성화 시 프롬프트·응답 감사 로그를 고객 소유 S3/CloudWatch에 저장합니다.",
+    "key_concept": "Bedrock Invocation Logging"
+  },
+  {
+    "id": "AIF-D5-006",
+    "domain_key": "domain5",
+    "domain": "Domain 5: AI 보안 & 거버넌스 (14%)",
+    "sub_topic": "Guardrails Automated Reasoning",
+    "question_kr": "사내 HR 규정 및 금융 약관 Q&A 챗봇에서 확률적 검증을 넘어 '수학적 형식 논리(Formal Verification)'로 LLM 응답이 회사 정책 문서와 모순되지 않는지 최대 99% 정확도로 검증하는 최신 Bedrock Guardrails 기능은?",
+    "options": [
+      "A. Word Filters",
+      "B. Top-K",
+      "C. Automated Reasoning Checks",
+      "D. Temperature 0.5"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Bedrock Guardrails의 Automated Reasoning Checks는 정책 문서를 형식 논리 규칙으로 변환해 LLM 응답의 논리적 정합성을 수학적으로 검증합니다.",
+    "key_concept": "Guardrails Automated Reasoning"
+  },
+  {
+    "id": "AIF-D5-007",
+    "domain_key": "domain5",
+    "domain": "Domain 5: AI 보안 & 거버넌스 (14%)",
+    "sub_topic": "Guardrails PII Redaction",
+    "question_kr": "고객 상담 AI 앱에서 사용자가 입력한 주민등록번호, 신용카드 번호, 이메일 주소를 LLM에 전달하기 전에 자동으로 `{PHONE}`, `{EMAIL}` 형태로 마스킹(Anonymize)하거나 차단하는 Bedrock Guardrails 컴포넌트는?",
+    "options": [
+      "A. Denied Topics",
+      "B. Word Filters",
+      "C. Sensitive Information Filters (PII Redaction & Custom Regex)",
+      "D. Model Evaluation"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Sensitive Information Filters는 내장 PII 엔티티와 커스텀 정규표현식을 탐지해 마스킹 또는 차단합니다.",
+    "key_concept": "Guardrails PII Redaction"
+  },
+  {
+    "id": "AIF-D5-008",
+    "domain_key": "domain5",
+    "domain": "Domain 5: AI 보안 & 거버넌스 (14%)",
+    "sub_topic": "Guardrails Denied Topics",
+    "question_kr": "은행 고객 챗봇이 특정 단어 매칭을 넘어 의미적으로 '가상화폐 투자 자문'이나 '세금 탈루 방법'에 해당하는 모든 우회 질문 주제를 일괄 차단하려 합니다. 어떤 Guardrails 정책을 사용합니까?",
+    "options": [
+      "A. Stop Sequences",
+      "B. Word Filters (단순 금지어)",
+      "C. Max Tokens",
+      "D. Denied Topics (자연어 정의 기반 금지 주제 필터)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Denied Topics는 키워드가 아닌 자연어 의미 정의로 금지 주제를 폭넓게 차단합니다.",
+    "key_concept": "Guardrails Denied Topics"
+  },
+  {
+    "id": "AIF-D5-009",
+    "domain_key": "domain5",
+    "domain": "Domain 5: AI 보안 & 거버넌스 (14%)",
+    "sub_topic": "Guardrails Standalone ApplyGuardrail",
+    "question_kr": "기업이 Amazon Bedrock 모델뿐 아니라 자체 SageMaker 호스팅 모델이나 외부 서드파티 LLM 호출에도 동일한 안전·PII·인젝션 방어 정책을 일관되게 적용하려 합니다. 어떤 API를 사용할 수 있습니까?",
+    "options": [
+      "A. RDS ModifyDBInstance API",
+      "B. Amazon Bedrock `ApplyGuardrail` API (모델 무관 독립 실행)",
+      "C. S3 PutObject API",
+      "D. EC2 RunInstances API"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "Bedrock Guardrails는 `ApplyGuardrail` API를 통해 모델에 종속되지 않고 외부/자체 호스팅 모델에도 동일하게 적용할 수 있습니다.",
+    "key_concept": "Guardrails Standalone ApplyGuardrail"
+  },
+  {
+    "id": "AIF-D5-010",
+    "domain_key": "domain5",
+    "domain": "Domain 5: AI 보안 & 거버넌스 (14%)",
+    "sub_topic": "Amazon Macie S3 Training PII",
+    "question_kr": "데이터 엔지니어링 팀이 S3 버킷에 모아둔 10TB의 고객 피드백 문서를 Bedrock Knowledge Bases에 연결하기 전, 미처 걸러지지 않은 주민번호·신용카드 번호 등 PII가 섞여 있는지 자동 스캔하려 합니다. 최적의 서비스는?",
+    "options": [
+      "A. Amazon Inspector",
+      "B. Amazon Macie",
+      "C. AWS Artifact",
+      "D. Amazon Rekognition"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "Amazon Macie는 S3 버킷 내 민감정보(PII·금융정보)를 머신러닝으로 자동 탐지·분류하는 데이터 보안 서비스입니다.",
+    "key_concept": "Amazon Macie S3 Training PII"
+  },
+  {
+    "id": "AIF-D5-011",
+    "domain_key": "domain5",
+    "domain": "Domain 5: AI 보안 & 거버넌스 (14%)",
+    "sub_topic": "AWS Audit Manager GenAI",
+    "question_kr": "컴플라이언스 팀이 Amazon Bedrock과 SageMaker 기반 생성형 AI 워크로드가 정확성·안전성·보안·프라이버시 통제를 준수하고 있는지 규제 감사 증적을 지속적으로 자동 수집하려 합니다. 최적의 서비스와 프레임워크는?",
+    "options": [
+      "A. Amazon Personalize",
+      "B. Amazon Transcribe",
+      "C. AWS Audit Manager (AWS Generative AI Best Practices Framework)",
+      "D. AWS Pricing Calculator"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "AWS Audit Manager는 AWS Generative AI Best Practices Framework를 내장해 Bedrock·SageMaker 감사 증적을 자동 수집합니다.",
+    "key_concept": "AWS Audit Manager GenAI"
+  },
+  {
+    "id": "AIF-D5-012",
+    "domain_key": "domain5",
+    "domain": "Domain 5: AI 보안 & 거버넌스 (14%)",
+    "sub_topic": "AWS Artifact ISO 42001",
+    "question_kr": "외부 감사관이 AWS 클라우드 플랫폼 자체의 SOC 2, ISO/IEC 27001, ISO/IEC 42001(AI 경영시스템) 인증 보고서와 HIPAA BAA 협약서를 요구했습니다. 어디에서 즉시 다운로드합니까?",
+    "options": [
+      "A. AWS Config",
+      "B. AWS Artifact",
+      "C. Amazon GuardDuty",
+      "D. AWS CloudTrail"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "AWS Artifact는 AWS의 공식 제3자 보안·규제 준수 보고서 및 협약을 온디맨드로 제공하는 포털입니다.",
+    "key_concept": "AWS Artifact ISO 42001"
+  },
+  {
+    "id": "AIF-D5-013",
+    "domain_key": "domain5",
+    "domain": "Domain 5: AI 보안 & 거버넌스 (14%)",
+    "sub_topic": "AWS CloudTrail AI Audit",
+    "question_kr": "보안 사고 조사 중 '어제 오후 3시에 어떤 IAM 주체가 Bedrock Guardrail 정책을 삭제하고 새 Fine-Tuning 작업을 실행했는가?'를 정확히 추적하려면 어느 서비스를 확인해야 합니까?",
+    "options": [
+      "A. Amazon Comprehend",
+      "B. AWS Pricing Calculator",
+      "C. AWS CloudTrail",
+      "D. Amazon CloudWatch Metrics"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "CloudTrail은 계정 내 모든 AWS API 호출(누가·언제·무슨 작업)을 기록하는 감사 추적 서비스입니다.",
+    "key_concept": "AWS CloudTrail AI Audit"
+  },
+  {
+    "id": "AIF-D5-014",
+    "domain_key": "domain5",
+    "domain": "Domain 5: AI 보안 & 거버넌스 (14%)",
+    "sub_topic": "AWS Config AI Compliance",
+    "question_kr": "사내 보안 규정상 모든 SageMaker 노트북 인스턴스는 루트 액세스가 비활성화되어야 하고 모든 학습 데이터 S3 버킷은 KMS 암호화가 켜져 있어야 합니다. 설정 변경(드리프트)을 지속 감시하고 자동 복구하는 서비스는?",
+    "options": [
+      "A. Amazon Macie",
+      "B. AWS Config",
+      "C. Amazon Polly",
+      "D. Amazon Lex"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "AWS Config는 리소스 설정 상태의 규정 준수 여부를 지속 평가하고 위반 시 자동 복구(Auto-Remediation)를 실행합니다.",
+    "key_concept": "AWS Config AI Compliance"
+  },
+  {
+    "id": "AIF-D5-015",
+    "domain_key": "domain5",
+    "domain": "Domain 5: AI 보안 & 거버넌스 (14%)",
+    "sub_topic": "IAM Least Privilege Bedrock",
+    "question_kr": "개발팀의 RAG 챗봇 Lambda 함수가 Amazon Bedrock을 호출합니다. 보안 모범 사례에 따라 이 Lambda의 IAM 실행 역할(Execution Role)에 부여해야 할 권한은?",
+    "options": [
+      "A. Root 계정 자격 증명 공유",
+      "B. 장기 IAM User Access Key 하드코딩",
+      "C. 허용된 특정 FM ARN과 특정 Guardrail ARN의 `bedrock:InvokeModel`만 허용하는 최소 권한(Least Privilege) 정책",
+      "D. `bedrock:*` 및 `s3:*` 전체 관리자 권한"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "IAM 최소 권한 원칙에 따라 호출할 특정 모델 ARN과 리소스로만 권한을 좁히고 단기 STS 역할을 사용해야 합니다.",
+    "key_concept": "IAM Least Privilege Bedrock"
+  },
+  {
+    "id": "AIF-D5-016",
+    "domain_key": "domain5",
+    "domain": "Domain 5: AI 보안 & 거버넌스 (14%)",
+    "sub_topic": "ISO/IEC 42001 AIMS",
+    "question_kr": "조직이 AI 시스템을 책임감 있게 개발·운영·관리하기 위한 국제 표준 'AI 경영시스템(AI Management System, AIMS)' 규격 번호는 무엇입니까?",
+    "options": [
+      "A. PCI-DSS v4.0",
+      "B. HTTP/3",
+      "C. ISO/IEC 42001:2023",
+      "D. ISO 9001"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "ISO/IEC 42001:2023은 세계 최초의 AI 경영시스템(AIMS) 국제 표준이며 AWS도 주요 AI 서비스에 대해 인증을 획득했습니다.",
+    "key_concept": "ISO/IEC 42001 AIMS"
+  },
+  {
+    "id": "AIF-D5-017",
+    "domain_key": "domain5",
+    "domain": "Domain 5: AI 보안 & 거버넌스 (14%)",
+    "sub_topic": "NIST AI RMF 4 Functions",
+    "question_kr": "미국 NIST AI 위험 관리 프레임워크(AI RMF 1.0)가 제시하는 4대 핵심 기능(Core Functions)은 무엇입니까?",
+    "options": [
+      "A. Plan · Build · Sell · Retire",
+      "B. Collect · Store · Delete · Archive",
+      "C. Govern(거버넌스) · Map(매핑) · Measure(측정) · Manage(관리)",
+      "D. Encrypt · Decrypt · Hash · Sign"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "NIST AI RMF는 Govern, Map, Measure, Manage 4대 기능으로 AI 수명주기 리스크를 체계적으로 관리합니다.",
+    "key_concept": "NIST AI RMF 4 Functions"
+  },
+  {
+    "id": "AIF-D5-018",
+    "domain_key": "domain5",
+    "domain": "Domain 5: AI 보안 & 거버넌스 (14%)",
+    "sub_topic": "Shadow AI Governance",
+    "question_kr": "사내 직원들이 승인되지 않은 외부 무료 챗봇에 고객 계약서와 소스코드를 붙여넣는 '섀도우 AI(Shadow AI)' 위험이 발견되었습니다. 가장 효과적인 엔터프라이즈 대응은?",
+    "options": [
+      "A. 아무 조치도 하지 않고 방치한다",
+      "B. 사내 기밀을 퍼블릭 S3에 올린다",
+      "C. 직원 PC의 인터넷을 영구 차단한다",
+      "D. 단순 전면 금지 대신 보안 가드레일·프라이버시가 보장된 공식 사내 AI 도구(Amazon Q Business / 사내 Bedrock 포털)를 제공하고 거버넌스 정책을 교육한다"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "안전한 공식 대안(Amazon Q Business 등)과 명확한 AI 사용 정책을 함께 제공해야 Shadow AI를 근본적으로 양성화할 수 있습니다.",
+    "key_concept": "Shadow AI Governance"
+  },
+  {
+    "id": "AIF-D5-019",
+    "domain_key": "domain5",
+    "domain": "Domain 5: AI 보안 & 거버넌스 (14%)",
+    "sub_topic": "Multi-Tenant RAG ACL",
+    "question_kr": "멀티테넌트 SaaS에서 여러 고객사의 문서를 하나의 Bedrock Knowledge Base 벡터 스토어에 저장할 때, 고객사 A의 사용자가 고객사 B의 기밀 문서를 검색하지 못하도록 강제하는 필수 보안 패턴은?",
+    "options": [
+      "A. S3 버킷을 퍼블릭으로 연다",
+      "B. 모든 문서를 한 파일로 합친다",
+      "C. 시스템 프롬프트에만 '다른 회사 문서 말하지 마'라고 적는다",
+      "D. 문서에 `tenant_id` 메타데이터를 태깅하고 백엔드에서 인증된 사용자의 테넌트 ID로 Metadata Filtering을 강제 적용한다"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "프롬프트 지시는 인젝션에 뚫릴 수 있으므로, 검색 엔진 레벨의 Metadata Filtering(또는 테넌트별 인덱스 분리)으로 강제 격리해야 합니다.",
+    "key_concept": "Multi-Tenant RAG ACL"
+  },
+  {
+    "id": "AIF-D5-020",
+    "domain_key": "domain5",
+    "domain": "Domain 5: AI 보안 & 거버넌스 (14%)",
+    "sub_topic": "SageMaker Network Isolation",
+    "question_kr": "극도로 민감한 금융 데이터를 학습하는 Amazon SageMaker 학습 컨테이너가 외부 인터넷으로 데이터를 유출하거나 무단 다운로드하지 못하도록 네트워크를 원천 차단하는 설정은?",
+    "options": [
+      "A. IGW 직접 연결",
+      "B. 0.0.0.0/0 보안 그룹 개방",
+      "C. SageMaker Network Isolation 활성화 + VPC 모드(프라이빗 서브넷 + VPC Endpoint)",
+      "D. 퍼블릭 서브넷에 배치"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "SageMaker Network Isolation과 VPC 모드를 결합하면 학습/추론 컨테이너의 외부 네트워크 호출을 완전히 봉쇄합니다.",
+    "key_concept": "SageMaker Network Isolation"
+  },
+  {
+    "id": "AIF-D5-021",
+    "domain_key": "domain5",
+    "domain": "Domain 5: AI 보안 & 거버넌스 (14%)",
+    "sub_topic": "Amazon GuardDuty AI Security",
+    "question_kr": "AI 워크로드가 실행 중인 AWS 계정에서 탈취된 IAM 역할이 평소 쓰지 않던 리전에서 대량의 GPU 인스턴스를 띄워 암호화폐를 채굴하거나 비정상적으로 S3 학습 데이터를 대량 반출하는 위협을 ML로 실시간 탐지하는 서비스는?",
+    "options": [
+      "A. Amazon Polly",
+      "B. AWS Pricing Calculator",
+      "C. Amazon Translate",
+      "D. Amazon GuardDuty"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Amazon GuardDuty는 CloudTrail, VPC Flow, S3 데이터 이벤트를 지속 분석해 계정 침해와 데이터 반출 위협을 탐지합니다.",
+    "key_concept": "Amazon GuardDuty AI Security"
+  },
+  {
+    "id": "AIF-D5-022",
+    "domain_key": "domain5",
+    "domain": "Domain 5: AI 보안 & 거버넌스 (14%)",
+    "sub_topic": "Data Retention & Right to Erasure",
+    "question_kr": "유럽 GDPR의 '잊혀질 권리(삭제권)' 요청이 접수되었을 때, 고객 개인정보를 모델 가중치에 직접 학습(Fine-Tuning)하는 것보다 RAG(Knowledge Bases)에 저장하는 것이 규제 대응에 압도적으로 유리한 이유는?",
+    "options": [
+      "A. Fine-Tuning 모델은 GDPR이 적용되지 않기 때문이다",
+      "B. RAG는 벡터 DB와 S3에서 해당 고객 문서만 즉시 삭제·재색인하면 되지만, 이미 모델 가중치에 학습된 정보는 재학습 없이 제거하기 극도로 어렵기 때문이다",
+      "C. RAG는 데이터를 저장하지 않기 때문이다",
+      "D. RAG는 암호화가 필요 없기 때문이다"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "모델 가중치에서 특정 개인 데이터를 지우는 것(Machine Unlearning)은 매우 어렵지만, RAG는 원본·벡터 삭제만으로 즉각 삭제권을 이행할 수 있습니다.",
+    "key_concept": "Data Retention & Right to Erasure"
+  },
+  {
+    "id": "AIF-D5-023",
+    "domain_key": "domain5",
+    "domain": "Domain 5: AI 보안 & 거버넌스 (14%)",
+    "sub_topic": "Copyright & IP Hygiene",
+    "question_kr": "생성형 AI 제품에 사용할 외부 학습/RAG 데이터셋을 수집할 때 지식재산권(IP) 분쟁을 예방하기 위한 거버넌스 모범 사례는?",
+    "options": [
+      "A. 데이터 출처(Provenance)와 라이선스(상업적 이용 가능 여부)를 사전 검증·기록하고, 무단 웹 스크래핑·저작권 침해 자료를 배제한다",
+      "B. 인터넷의 모든 이미지를 라이선스 확인 없이 수집한다",
+      "C. 경쟁사 유료 보고서를 그대로 RAG에 넣는다",
+      "D. 출처 기록을 모두 삭제한다"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "데이터 출처(Lineage/Provenance)와 라이선스 검증은 생성형 AI 저작권 소송과 규제 위반을 예방하는 핵심 거버넌스 절차입니다.",
+    "key_concept": "Copyright & IP Hygiene"
+  },
+  {
+    "id": "AIF-D5-024",
+    "domain_key": "domain5",
+    "domain": "Domain 5: AI 보안 & 거버넌스 (14%)",
+    "sub_topic": "SageMaker Notebook Root Access",
+    "question_kr": "데이터 과학자용 SageMaker 노트북 환경에서 사용자가 보안 에이전트를 무력화하거나 비인가 패키지를 시스템 레벨에 설치하는 것을 방지하기 위한 보안 모범 사례는?",
+    "options": [
+      "A. 비밀번호를 코드에 하드코딩한다",
+      "B. 노트북 인스턴스의 Root Access를 비활성화하고 IAM 최소 권한 및 승인된 프라이빗 패키지 리포지토리(CodeArtifact)만 허용한다",
+      "C. 노트북을 퍼블릭 IP로 개방한다",
+      "D. 모든 사용자에게 Root 권한과 Admin IAM을 부여한다"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "Root Access 비활성화와 최소 권한 IAM은 노트북 환경의 권한 상승과 데이터 유출을 방지합니다.",
+    "key_concept": "SageMaker Notebook Root Access"
+  },
+  {
+    "id": "AIF-D5-025",
+    "domain_key": "domain5",
+    "domain": "Domain 5: AI 보안 & 거버넌스 (14%)",
+    "sub_topic": "Amazon Inspector Container CVE",
+    "question_kr": "커스텀 AI 추론 컨테이너 이미지를 Amazon ECR에 푸시할 때 Python 라이브러리나 OS 패키지의 알려진 보안 취약점(CVE)을 배포 전에 자동 스캔하는 AWS 서비스는?",
+    "options": [
+      "A. Amazon Rekognition",
+      "B. Amazon Inspector",
+      "C. Amazon Macie",
+      "D. Amazon Kendra"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "Amazon Inspector는 ECR 컨테이너 이미지, EC2, Lambda의 CVE 취약점을 지속 자동 스캔합니다.",
+    "key_concept": "Amazon Inspector Container CVE"
+  },
+  {
+    "id": "AIF-D5-026",
+    "domain_key": "domain5",
+    "domain": "Domain 5: AI 보안 & 거버넌스 (14%)",
+    "sub_topic": "Bedrock Guardrails Word Filters",
+    "question_kr": "자사 AI 챗봇이 경쟁사 제품명이나 사내 미공개 프로젝트 코드명을 응답에 절대 출력하지 않도록 정확한 단어 목록으로 차단하려 합니다. 어떤 Guardrails 기능을 사용합니까?",
+    "options": [
+      "A. Model Evaluation",
+      "B. Automated Reasoning",
+      "C. Word Filters (커스텀 금지어 목록 + 관리형 비속어 필터)",
+      "D. Contextual Grounding"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "정확한 특정 단어·브랜드명·코드명 차단은 Word Filters가 가장 빠르고 정확합니다.",
+    "key_concept": "Bedrock Guardrails Word Filters"
+  },
+  {
+    "id": "AIF-D5-027",
+    "domain_key": "domain5",
+    "domain": "Domain 5: AI 보안 & 거버넌스 (14%)",
+    "sub_topic": "AI Incident Response Playbook",
+    "question_kr": "운영 중인 고객 대면 AI 챗봇이 심각한 환각이나 부적절한 발언을 생성하는 보안/윤리 사고가 보고되었습니다. AI 사고 대응(Incident Response)의 올바른 첫 번째 조치는?",
+    "options": [
+      "A. 원인을 찾을 때까지 며칠간 그대로 방치한다",
+      "B. 사전 준비된 Kill-Switch/Fallback(정적 응답 또는 인간 상담 전환)으로 즉시 피해를 격리하고, Invocation Logs로 근본 원인을 분석해 Guardrails/프롬프트를 수정 후 재배포한다",
+      "C. 사고 로그를 즉시 삭제해 흔적을 없앤다",
+      "D. Temperature를 1.0으로 올린다"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "AI 사고 대응은 즉각적인 피해 격리(Fallback/Kill-Switch) → 로그 기반 원인 분석 → 가드레일·평가셋 보강 → 안전한 재배포 순으로 진행합니다.",
+    "key_concept": "AI Incident Response Playbook"
+  },
+  {
+    "id": "AIF-D5-028",
+    "domain_key": "domain5",
+    "domain": "Domain 5: AI 보안 & 거버넌스 (14%)",
+    "sub_topic": "Data Residency Region Pinning",
+    "question_kr": "한국 및 EU 데이터 주권 규정상 고객의 프롬프트와 RAG 문서가 지정된 AWS 리전 밖으로 절대 반출되면 안 됩니다. 이를 조직 전체에 기술적으로 강제하는 방법은?",
+    "options": [
+      "A. 개발자에게 구두로만 주의시킨다",
+      "B. 글로벌 퍼블릭 버킷을 사용한다",
+      "C. Cross-Region Replication을 전 세계에 켠다",
+      "D. AWS Organizations SCP로 승인된 리전 외 리소스 생성·호출을 차단하고, 리전 내 Bedrock 엔드포인트와 S3 버킷만 사용한다"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "AWS Organizations SCP의 `aws:RequestedRegion` 조건으로 데이터 주권 리전 경계를 기술적으로 강제할 수 있습니다.",
+    "key_concept": "Data Residency Region Pinning"
+  },
+  {
+    "id": "AIF-D5-029",
+    "domain_key": "domain5",
+    "domain": "Domain 5: AI 보안 & 거버넌스 (14%)",
+    "sub_topic": "Secrets Manager API Keys",
+    "question_kr": "Bedrock Agent의 Lambda 도구가 외부 사내 ERP API를 호출할 때 필요한 API 키와 DB 비밀번호를 코드에 하드코딩하지 않고 안전하게 보관·자동 로테이션하는 AWS 서비스는?",
+    "options": [
+      "A. Amazon Comprehend",
+      "B. Amazon S3 Public Bucket",
+      "C. AWS Artifact",
+      "D. AWS Secrets Manager"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "외부 API 키와 DB 자격 증명은 AWS Secrets Manager에 KMS 암호화 보관하고 자동 로테이션하는 것이 표준입니다.",
+    "key_concept": "Secrets Manager API Keys"
+  },
+  {
+    "id": "AIF-D5-030",
+    "domain_key": "domain5",
+    "domain": "Domain 5: AI 보안 & 거버넌스 (14%)",
+    "sub_topic": "Supply Chain Model Verification",
+    "question_kr": "오픈소스 허브에서 다운로드한 서드파티 모델 파일(예: `.pkl` 포맷)을 프로덕션에 도입할 때 악성 코드 실행이나 백도어 위험을 줄이는 보안 모범 사례는?",
+    "options": [
+      "A. 검증 없이 인터넷 임의의 `.pkl` 파일을 운영 서버에서 바로 실행한다",
+      "B. 신뢰할 수 있는 출처(Bedrock / SageMaker JumpStart)와 안전한 직렬화 포맷(`safetensors`)을 우선 사용하고, 격리 환경에서 취약점·레드팀 검증 후 Model Registry 승인을 거쳐 배포한다",
+      "C. 루트 권한으로 실행한다",
+      "D. 보안 스캔을 생략한다"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "Pickle(`.pkl`)은 임의 코드 실행 위험이 있으므로 신뢰된 허브(JumpStart/Bedrock)와 `safetensors` 포맷, 격리 검증 절차가 필수입니다.",
+    "key_concept": "Supply Chain Model Verification"
+  }
+]

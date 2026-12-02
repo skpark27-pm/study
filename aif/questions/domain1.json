@@ -1,0 +1,512 @@
+[
+  {
+    "id": "AIF-D1-001",
+    "domain_key": "domain1",
+    "domain": "Domain 1: AI & ML 기초 (20%)",
+    "sub_topic": "Supervised Classification vs Regression",
+    "question_kr": "전자상거래 팀이 고객의 과거 구매 이력을 바탕으로 '다음 달 구매 예상 금액(원)'을 연속된 수치로 예측하는 모델을 구축하려 합니다. 어떤 머신러닝 유형에 해당합니까?",
+    "options": [
+      "A. 강화 학습(Reinforcement Learning)",
+      "B. 비지도 학습 - 군집화(Clustering)",
+      "C. 지도 학습 - 회귀(Regression)",
+      "D. 지도 학습 - 분류(Classification)"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "연속된 실수 값(금액, 매출, 기온 등)을 예측하는 문제는 지도 학습의 회귀(Regression)입니다.",
+    "key_concept": "Supervised Classification vs Regression"
+  },
+  {
+    "id": "AIF-D1-002",
+    "domain_key": "domain1",
+    "domain": "Domain 1: AI & ML 기초 (20%)",
+    "sub_topic": "Unsupervised Clustering",
+    "question_kr": "마케팅 팀이 정답 레이블이 전혀 없는 100만 명의 고객 행동 로그에서 유사한 구매 패턴을 가진 고객 세그먼트를 자동으로 묶어내고자 합니다. 가장 적합한 학습 패러다임은?",
+    "options": [
+      "A. 비지도 학습 - 군집화(Clustering)",
+      "B. 강화 학습 - RLHF",
+      "C. 지도 학습 - 이진 분류",
+      "D. 지도 학습 - 회귀"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "레이블 없는 데이터에서 숨겨진 유사 그룹을 발견하는 작업은 비지도 학습의 군집화(예: K-Means)입니다.",
+    "key_concept": "Unsupervised Clustering"
+  },
+  {
+    "id": "AIF-D1-003",
+    "domain_key": "domain1",
+    "domain": "Domain 1: AI & ML 기초 (20%)",
+    "sub_topic": "Self-Supervised Learning LLM",
+    "question_kr": "대규모 언어 모델(LLM)이 수조 개의 원시 인터넷 텍스트에서 별도의 인간 레이블링 없이 다음 토큰을 예측하며 사전학습(Pre-training)되는 학습 방식은?",
+    "options": [
+      "A. K-Means 군집화",
+      "B. 완전 지도 분류",
+      "C. 규칙 기반 전문가 시스템",
+      "D. 자기지도 학습(Self-Supervised Learning)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "현대 LLM 사전학습은 입력 텍스트 자체에서 마스킹/다음 토큰을 정답 신호로 만들어 학습하는 자기지도 학습(SSL)을 사용합니다.",
+    "key_concept": "Self-Supervised Learning LLM"
+  },
+  {
+    "id": "AIF-D1-004",
+    "domain_key": "domain1",
+    "domain": "Domain 1: AI & ML 기초 (20%)",
+    "sub_topic": "RLHF Alignment",
+    "question_kr": "사전학습을 마친 파운데이션 모델이 유해하거나 무례한 답변 대신 인간이 선호하는 안전하고 유용한 답변을 생성하도록 정렬(Alignment)하는 대표적 사후학습 기법은?",
+    "options": [
+      "A. PCA 차원 축소",
+      "B. 단순 선형 회귀",
+      "C. RLHF (인간 피드백 기반 강화학습)",
+      "D. K-Means 군집화"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "RLHF는 인간의 선호도 평가 데이터로 보상 모델을 학습해 LLM의 유용성·정직성·안전성을 정렬합니다.",
+    "key_concept": "RLHF Alignment"
+  },
+  {
+    "id": "AIF-D1-005",
+    "domain_key": "domain1",
+    "domain": "Domain 1: AI & ML 기초 (20%)",
+    "sub_topic": "Overfitting Mitigation",
+    "question_kr": "분류 모델의 학습(Training) 정확도는 99.2%이지만 검증(Validation) 정확도는 63.5%로 크게 떨어졌습니다. 이 현상의 명칭과 가장 적절한 해결 조합은?",
+    "options": [
+      "A. 과소적합(Underfitting) — 모델 복잡도 증가 및 정규화 제거",
+      "B. 과적합(Overfitting) — L1/L2 정규화, Dropout, Early Stopping, 학습 데이터 증량",
+      "C. 데이터 드리프트 — 토큰 길이 축소",
+      "D. 환각(Hallucination) — Temperature 상향"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "학습 성능만 극도로 높고 일반화에 실패하는 것은 과적합(High Variance)이며 정규화·Dropout·데이터 증량·Early Stopping으로 해결합니다.",
+    "key_concept": "Overfitting Mitigation"
+  },
+  {
+    "id": "AIF-D1-006",
+    "domain_key": "domain1",
+    "domain": "Domain 1: AI & ML 기초 (20%)",
+    "sub_topic": "Underfitting Mitigation",
+    "question_kr": "신규 수요 예측 모델이 학습 데이터와 테스트 데이터 모두에서 58%의 낮은 성능을 보입니다. 가장 유력한 원인과 해결 방향은?",
+    "options": [
+      "A. 클래스 불균형 — 데이터를 절반 삭제",
+      "B. 과소적합(Underfitting) — 모델 복잡도 상향, 유의미한 피처 추가, 정규화 완화",
+      "C. 과적합(Overfitting) — Dropout 0.8 적용",
+      "D. 지식 단절 — RAG 연결"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "학습·검증 모두 성능이 낮은 것은 모델이 너무 단순한 과소적합(High Bias) 상태입니다.",
+    "key_concept": "Underfitting Mitigation"
+  },
+  {
+    "id": "AIF-D1-007",
+    "domain_key": "domain1",
+    "domain": "Domain 1: AI & ML 기초 (20%)",
+    "sub_topic": "Recall vs Precision Cancer",
+    "question_kr": "의료 AI 팀이 흉부 X-ray에서 초기 폐암 의심 환자를 선별하는 이진 분류 모델을 평가합니다. 실제 암 환자를 정상으로 놓치는 것(False Negative)이 가장 치명적일 때 최우선으로 극대화해야 하는 지표는?",
+    "options": [
+      "A. Recall (재현율 / 민감도)",
+      "B. Accuracy (정확도)",
+      "C. BLEU",
+      "D. RMSE"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "False Negative(미탐)가 치명적인 의료 검진·사기 탐지에서는 실제 양성 중 찾아낸 비율인 Recall을 최우선으로 합니다.",
+    "key_concept": "Recall vs Precision Cancer"
+  },
+  {
+    "id": "AIF-D1-008",
+    "domain_key": "domain1",
+    "domain": "Domain 1: AI & ML 기초 (20%)",
+    "sub_topic": "Precision Spam Filter",
+    "question_kr": "기업 이메일 스팸 필터에서 정상적인 중요 고객 계약서 메일이 스팸함으로 잘못 분류(False Positive)되는 사고를 최소화하는 것이 최우선입니다. 어떤 지표를 중점적으로 높여야 합니까?",
+    "options": [
+      "A. Precision (정밀도)",
+      "B. Perplexity",
+      "C. MAE",
+      "D. Recall (재현율)"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "False Positive(오탐) 비용이 매우 클 때는 양성 예측 중 실제 양성 비율인 Precision을 최우선으로 최적화합니다.",
+    "key_concept": "Precision Spam Filter"
+  },
+  {
+    "id": "AIF-D1-009",
+    "domain_key": "domain1",
+    "domain": "Domain 1: AI & ML 기초 (20%)",
+    "sub_topic": "F1 Score Imbalanced",
+    "question_kr": "전체 거래 중 사기 거래가 0.3%뿐인 극심한 불균형 데이터셋에서 단순 정확도(Accuracy)는 무조건 '정상'만 찍어도 99.7%가 나옵니다. 오탐과 미탐의 균형을 평가하는 표준 지표는?",
+    "options": [
+      "A. Perplexity",
+      "B. R²",
+      "C. Accuracy",
+      "D. F1 Score (Precision과 Recall의 조화평균)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "불균형 분류 데이터셋에서는 Precision과 Recall의 조화평균인 F1 Score와 AUC-ROC를 사용합니다.",
+    "key_concept": "F1 Score Imbalanced"
+  },
+  {
+    "id": "AIF-D1-010",
+    "domain_key": "domain1",
+    "domain": "Domain 1: AI & ML 기초 (20%)",
+    "sub_topic": "RMSE vs MAE Outliers",
+    "question_kr": "물류 배송 시간 예측 회귀 모델에서 1~2분 오차보다 60분 이상의 극단적 지연 오차(Outlier)에 훨씬 더 강한 페널티를 부여해 평가하려 합니다. 적합한 지표는?",
+    "options": [
+      "A. F1 Score",
+      "B. ROUGE-L",
+      "C. MAE (Mean Absolute Error)",
+      "D. RMSE (Root Mean Squared Error)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "RMSE는 오차를 제곱해 평균내므로 큰 이상치(Outlier)에 MAE보다 훨씬 큰 페널티를 부여합니다.",
+    "key_concept": "RMSE vs MAE Outliers"
+  },
+  {
+    "id": "AIF-D1-011",
+    "domain_key": "domain1",
+    "domain": "Domain 1: AI & ML 기초 (20%)",
+    "sub_topic": "AUC-ROC",
+    "question_kr": "이진 분류 모델의 AUC-ROC 점수가 0.50으로 측정되었습니다. 이 결과의 정확한 의미는?",
+    "options": [
+      "A. 과적합이 전혀 없다",
+      "B. 완벽한 분류 성능을 달성했다",
+      "C. 분류 성능이 동전 던지기(무작위 추측) 수준이다",
+      "D. 회귀 오차가 0이다"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "AUC-ROC는 1.0이 완벽한 분류, 0.5가 무작위 추측(분별력 없음)을 의미합니다.",
+    "key_concept": "AUC-ROC"
+  },
+  {
+    "id": "AIF-D1-012",
+    "domain_key": "domain1",
+    "domain": "Domain 1: AI & ML 기초 (20%)",
+    "sub_topic": "Traditional ML vs GenAI",
+    "question_kr": "금융사가 500만 건의 정형 표(Tabular) 대출 이력 데이터로 채무 불이행 확률을 저지연·저비용으로 예측하려 합니다. 생성형 AI(LLM) 대신 전통 ML(XGBoost/SageMaker)을 선택해야 하는 이유는?",
+    "options": [
+      "A. 정형 표 데이터 수치 예측에서 전통 ML이 LLM보다 정확도·속도·비용 효율성이 압도적으로 높기 때문이다",
+      "B. LLM은 숫자를 전혀 출력할 수 없기 때문이다",
+      "C. AWS Bedrock이 금융업을 금지하기 때문이다",
+      "D. 전통 ML은 데이터가 필요 없기 때문이다"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "정형 테이블 데이터의 분류·회귀 예측은 전통 ML(XGBoost 등)이 LLM보다 훨씬 정확하고 빠르며 비용이 저렴합니다.",
+    "key_concept": "Traditional ML vs GenAI"
+  },
+  {
+    "id": "AIF-D1-013",
+    "domain_key": "domain1",
+    "domain": "Domain 1: AI & ML 기초 (20%)",
+    "sub_topic": "Amazon Textract",
+    "question_kr": "보험사가 수만 장의 스캔된 PDF 병원 영수증과 손글씨 청구 양식에서 표(Table)와 키-값(Key-Value) 필드를 자동으로 구조화해 추출하려 합니다. 가장 적합한 AWS 관리형 AI 서비스는?",
+    "options": [
+      "A. Amazon Textract",
+      "B. Amazon Kendra",
+      "C. Amazon Comprehend",
+      "D. Amazon Polly"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "Amazon Textract는 단순 OCR을 넘어 스캔 문서의 표(Table), 양식(Key-Value), 손글씨를 정확히 구조화 추출합니다.",
+    "key_concept": "Amazon Textract"
+  },
+  {
+    "id": "AIF-D1-014",
+    "domain_key": "domain1",
+    "domain": "Domain 1: AI & ML 기초 (20%)",
+    "sub_topic": "Amazon Comprehend",
+    "question_kr": "고객센터 채팅 로그에서 고객의 긍정/부정 감성(Sentiment)을 분류하고 핵심 개체명과 개인식별정보(PII)를 자동 추출하려 합니다. 적합한 관리형 NLP 서비스는?",
+    "options": [
+      "A. Amazon Textract",
+      "B. Amazon Rekognition",
+      "C. Amazon Comprehend",
+      "D. Amazon Transcribe"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Amazon Comprehend는 감성 분석, 개체명 인식(NER), 핵심 구문 추출, PII 탐지를 제공하는 완전 관리형 NLP 서비스입니다.",
+    "key_concept": "Amazon Comprehend"
+  },
+  {
+    "id": "AIF-D1-015",
+    "domain_key": "domain1",
+    "domain": "Domain 1: AI & ML 기초 (20%)",
+    "sub_topic": "Amazon Rekognition",
+    "question_kr": "소셜 미디어 플랫폼이 사용자가 업로드하는 이미지와 동영상에서 폭력·선정적 유해 콘텐츠를 자동 검열(Content Moderation)하고 부적절한 이미지를 차단하려 합니다. 적합한 서비스는?",
+    "options": [
+      "A. Amazon Comprehend",
+      "B. Amazon Lex",
+      "C. Amazon Rekognition",
+      "D. Amazon Translate"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Amazon Rekognition은 이미지·동영상의 객체·얼굴 인식과 유해 콘텐츠 자동 검열(Content Moderation)을 제공합니다.",
+    "key_concept": "Amazon Rekognition"
+  },
+  {
+    "id": "AIF-D1-016",
+    "domain_key": "domain1",
+    "domain": "Domain 1: AI & ML 기초 (20%)",
+    "sub_topic": "Amazon Transcribe vs Polly",
+    "question_kr": "콜센터 통화 녹음(오디오)을 텍스트로 변환해 화자별로 분리하고 민감정보를 마스킹하는 서비스와, 반대로 텍스트 안내문을 자연스러운 신경망 음성으로 읽어주는 서비스의 올바른 짝은?",
+    "options": [
+      "A. Amazon Kendra / Amazon Comprehend",
+      "B. Amazon Polly (STT) / Amazon Transcribe (TTS)",
+      "C. Amazon Transcribe (STT) / Amazon Polly (TTS)",
+      "D. Amazon Lex / Amazon Translate"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Transcribe는 음성→텍스트(STT), Polly는 텍스트→음성(TTS)을 담당합니다.",
+    "key_concept": "Amazon Transcribe vs Polly"
+  },
+  {
+    "id": "AIF-D1-017",
+    "domain_key": "domain1",
+    "domain": "Domain 1: AI & ML 기초 (20%)",
+    "sub_topic": "Amazon Lex",
+    "question_kr": "항공사가 고객의 발화(Utterance)에서 '항공편 예약' 의도(Intent)와 '출발지/날짜' 슬롯(Slot)을 파악해 음성·채팅으로 예약 업무를 자동화하는 봇을 구축하려 합니다. 적합한 AWS 서비스는?",
+    "options": [
+      "A. Amazon Lex",
+      "B. Amazon Personalize",
+      "C. Amazon Forecast",
+      "D. Amazon Polly"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "Amazon Lex는 Alexa 기반 음성·텍스트 대화형 인터페이스(Intent/Utterance/Slot)를 구축하는 관리형 봇 서비스입니다.",
+    "key_concept": "Amazon Lex"
+  },
+  {
+    "id": "AIF-D1-018",
+    "domain_key": "domain1",
+    "domain": "Domain 1: AI & ML 기초 (20%)",
+    "sub_topic": "Amazon Personalize",
+    "question_kr": "OTT 스트리밍 서비스가 사용자의 실시간 클릭·시청 이력을 바탕으로 개인 맞춤형 콘텐츠 추천 목록을 최소한의 ML 개발 부담으로 제공하려 합니다. 적합한 서비스는?",
+    "options": [
+      "A. Amazon Kendra",
+      "B. Amazon Personalize",
+      "C. Amazon Fraud Detector",
+      "D. Amazon Textract"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "Amazon Personalize는 Amazon.com의 추천 기술을 기반으로 실시간 개인화 상품·콘텐츠 추천을 제공합니다.",
+    "key_concept": "Amazon Personalize"
+  },
+  {
+    "id": "AIF-D1-019",
+    "domain_key": "domain1",
+    "domain": "Domain 1: AI & ML 기초 (20%)",
+    "sub_topic": "Amazon Kendra",
+    "question_kr": "대기업이 SharePoint, S3, Confluence, Wiki에 흩어진 수백만 개 문서에서 키워드 일치가 아닌 자연어 의미 기반 엔터프라이즈 검색을 구축하려 합니다. 적합한 검색 서비스는?",
+    "options": [
+      "A. Amazon Personalize",
+      "B. Amazon Rekognition",
+      "C. Amazon Transcribe",
+      "D. Amazon Kendra"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Amazon Kendra는 사내 사일로 저장소를 통합해 머신러닝 기반 시맨틱 검색과 직접 답변 스니펫을 제공합니다.",
+    "key_concept": "Amazon Kendra"
+  },
+  {
+    "id": "AIF-D1-020",
+    "domain_key": "domain1",
+    "domain": "Domain 1: AI & ML 기초 (20%)",
+    "sub_topic": "SageMaker Canvas",
+    "question_kr": "파이썬 코딩 경험이 없는 비즈니스 분석가가 시각적 드래그 앤 드롭 UI만으로 고객 이탈 예측 ML 모델을 학습하고 예측 결과를 뽑아내려 합니다. 적합한 SageMaker 도구는?",
+    "options": [
+      "A. AWS Trainium",
+      "B. Amazon SageMaker Canvas",
+      "C. Amazon SageMaker HyperPod",
+      "D. Amazon EKS"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "SageMaker Canvas는 비개발자·분석가를 위한 노코드(No-Code) 시각적 AutoML 및 FM 활용 도구입니다.",
+    "key_concept": "SageMaker Canvas"
+  },
+  {
+    "id": "AIF-D1-021",
+    "domain_key": "domain1",
+    "domain": "Domain 1: AI & ML 기초 (20%)",
+    "sub_topic": "SageMaker Data Wrangler",
+    "question_kr": "데이터 과학자가 여러 데이터 소스에서 원시 데이터를 불러와 결측치 처리, 원-핫 인코딩, 분포 시각화 등 피처 엔지니어링 작업을 시각적 플로우로 빠르게 수행하려 합니다. 적합한 도구는?",
+    "options": [
+      "A. Amazon SageMaker Model Cards",
+      "B. AWS Artifact",
+      "C. Amazon Polly",
+      "D. Amazon SageMaker Data Wrangler"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "SageMaker Data Wrangler는 데이터 정제, 탐색, 피처 엔지니어링을 시각적으로 가속하는 전처리 도구입니다.",
+    "key_concept": "SageMaker Data Wrangler"
+  },
+  {
+    "id": "AIF-D1-022",
+    "domain_key": "domain1",
+    "domain": "Domain 1: AI & ML 기초 (20%)",
+    "sub_topic": "SageMaker Ground Truth",
+    "question_kr": "자율주행 팀이 50만 장의 도로 이미지에 보행자·신호등 바운딩 박스 정답 레이블을 구축하려 합니다. 인간 작업자 풀과 능동 학습(Active Learning)을 결합해 레이블링 비용을 절감하는 서비스는?",
+    "options": [
+      "A. Amazon SageMaker Ground Truth",
+      "B. Amazon Bedrock",
+      "C. Amazon Kendra",
+      "D. Amazon SageMaker Clarify"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "SageMaker Ground Truth는 인간 작업자와 자동 능동 학습을 결합해 고품질 학습 데이터셋 레이블링을 수행합니다.",
+    "key_concept": "SageMaker Ground Truth"
+  },
+  {
+    "id": "AIF-D1-023",
+    "domain_key": "domain1",
+    "domain": "Domain 1: AI & ML 기초 (20%)",
+    "sub_topic": "SageMaker Feature Store",
+    "question_kr": "사내 5개 ML 팀이 동일한 '고객 최근 30일 구매 빈도' 피처를 중복 계산하지 않고 오프라인 학습과 온라인 실시간 추론에서 일관되게 공유·재사용하려 합니다. 적합한 컴포넌트는?",
+    "options": [
+      "A. Amazon SageMaker Canvas",
+      "B. Amazon S3 Glacier",
+      "C. Amazon SageMaker Feature Store",
+      "D. Amazon Translate"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "SageMaker Feature Store는 학습과 추론 간 피처 불일치(Training-Serving Skew)를 방지하는 중앙 피처 저장소입니다.",
+    "key_concept": "SageMaker Feature Store"
+  },
+  {
+    "id": "AIF-D1-024",
+    "domain_key": "domain1",
+    "domain": "Domain 1: AI & ML 기초 (20%)",
+    "sub_topic": "SageMaker Pipelines",
+    "question_kr": "신규 데이터가 S3에 적재될 때마다 '전처리 → 학습 → 평가 → 모델 레지스트리 등록 → 승인 후 배포'까지 MLOps CI/CD 워크플로를 자동화하는 SageMaker 서비스는?",
+    "options": [
+      "A. Amazon PartyRock",
+      "B. Amazon SageMaker Pipelines",
+      "C. Amazon SageMaker JumpStart",
+      "D. Amazon Macie"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "SageMaker Pipelines는 ML 워크플로의 자동화·재현성·CI/CD 오케스트레이션을 담당합니다.",
+    "key_concept": "SageMaker Pipelines"
+  },
+  {
+    "id": "AIF-D1-025",
+    "domain_key": "domain1",
+    "domain": "Domain 1: AI & ML 기초 (20%)",
+    "sub_topic": "SageMaker Serverless Inference",
+    "question_kr": "사내 결재 예측 ML 모델이 하루 중 간헐적으로만 호출되며 몇 초의 콜드스타트를 허용할 수 있습니다. 트래픽이 없을 때 컴퓨트 비용을 $0으로 유지하는 SageMaker 추론 옵션은?",
+    "options": [
+      "A. SageMaker Serverless Inference",
+      "B. SageMaker Real-Time Endpoint (24/7 상시)",
+      "C. Dedicated GPU Cluster",
+      "D. Batch Transform"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "Serverless Inference는 간헐적·예측 불가 트래픽에서 유휴 비용 없이 자동 확장·축소됩니다.",
+    "key_concept": "SageMaker Serverless Inference"
+  },
+  {
+    "id": "AIF-D1-026",
+    "domain_key": "domain1",
+    "domain": "Domain 1: AI & ML 기초 (20%)",
+    "sub_topic": "SageMaker Batch Transform",
+    "question_kr": "매주 일요일 밤 500만 명의 고객 전체를 대상으로 이탈 위험 점수를 일괄 계산해 S3에 저장하면 되며, 상시 실행되는 실시간 API 엔드포인트가 불필요합니다. 최적의 추론 모드는?",
+    "options": [
+      "A. Amazon Lex",
+      "B. SageMaker Asynchronous Inference",
+      "C. SageMaker Batch Transform",
+      "D. SageMaker Real-Time Endpoint"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Batch Transform은 오프라인 대규모 데이터셋을 일괄 추론한 뒤 컴퓨트 자원을 자동 종료해 비용을 절감합니다.",
+    "key_concept": "SageMaker Batch Transform"
+  },
+  {
+    "id": "AIF-D1-027",
+    "domain_key": "domain1",
+    "domain": "Domain 1: AI & ML 기초 (20%)",
+    "sub_topic": "SageMaker Async Inference",
+    "question_kr": "고해상도 500MB 의료 영상을 입력받아 모델 추론에 20분이 소요되는 비동기 ML 워크로드입니다. Real-Time(6MB/60초 제한) 대신 어떤 SageMaker 추론 옵션을 써야 합니까?",
+    "options": [
+      "A. SageMaker Serverless Inference",
+      "B. Amazon Translate",
+      "C. SageMaker Real-Time Endpoint",
+      "D. SageMaker Asynchronous Inference (최대 1GB 페이로드, 최대 1시간 처리, 큐 기반)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Asynchronous Inference는 대용량 페이로드(최대 1GB)와 장시간 처리(최대 1시간)를 내부 큐로 안전하게 처리합니다.",
+    "key_concept": "SageMaker Async Inference"
+  },
+  {
+    "id": "AIF-D1-028",
+    "domain_key": "domain1",
+    "domain": "Domain 1: AI & ML 기초 (20%)",
+    "sub_topic": "ML Lifecycle Ordering",
+    "question_kr": "ML 개발 수명주기의 올바른 표준 진행 순서는 무엇입니까?",
+    "options": [
+      "A. 비즈니스 문제 정의 → 데이터 수집·정제·피처 엔지니어링 → 모델 학습·튜닝 → 평가 → 배포 → 모니터링",
+      "B. 피처 엔지니어링 → 문제 정의 → 배포 → 평가",
+      "C. 모니터링 → 학습 → 문제 정의 → 데이터 정제",
+      "D. 모델 배포 → 데이터 수집 → 문제 정의 → 학습"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "ML 수명주기는 비즈니스 문제 정의에서 시작해 데이터 준비, 학습, 평가, 배포, 지속적 모니터링 순으로 반복됩니다.",
+    "key_concept": "ML Lifecycle Ordering"
+  },
+  {
+    "id": "AIF-D1-029",
+    "domain_key": "domain1",
+    "domain": "Domain 1: AI & ML 기초 (20%)",
+    "sub_topic": "Data Splitting Train Val Test",
+    "question_kr": "지도 학습에서 학습(Train), 검증(Validation), 테스트(Test) 세트로 데이터를 분리할 때, 검증(Validation) 세트의 정확한 역할은?",
+    "options": [
+      "A. 배포 후 실시간 사용자 트래픽을 대체한다",
+      "B. 학습 중 하이퍼파라미터 튜닝과 모델 선택 기준을 제공하고 과적합을 조기 감지한다",
+      "C. 데이터 레이블을 삭제한다",
+      "D. 모델 가중치를 직접 경사하강법으로 업데이트한다"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "Train은 가중치 학습, Validation은 하이퍼파라미터 튜닝/모델 선택, Test는 최종 일반화 성능의 공정한 평가에 사용됩니다.",
+    "key_concept": "Data Splitting Train Val Test"
+  },
+  {
+    "id": "AIF-D1-030",
+    "domain_key": "domain1",
+    "domain": "Domain 1: AI & ML 기초 (20%)",
+    "sub_topic": "SageMaker JumpStart",
+    "question_kr": "ML 팀이 오픈웨이트 파운데이션 모델과 사전 구축된 산업별 ML 솔루션 템플릿을 원클릭으로 탐색·파인튜닝·배포할 수 있는 SageMaker 내장 허브는?",
+    "options": [
+      "A. AWS Artifact",
+      "B. Amazon SageMaker JumpStart",
+      "C. Amazon Comprehend",
+      "D. Amazon SageMaker Ground Truth"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "SageMaker JumpStart는 수백 개의 사전학습 FM/ML 알고리즘과 엔드투엔드 솔루션 템플릿을 원클릭으로 제공합니다.",
+    "key_concept": "SageMaker JumpStart"
+  }
+]

@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 540" width="1100" height="540">
+
+  <defs>
+    <linearGradient id="hdrGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#3b0764"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrowPurple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+  <style>
+    text { font-family: Inter, 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif; }
+    .title { font-size: 20px; font-weight: 800; fill: #ffffff; }
+    .subtitle { font-size: 12px; font-weight: 500; fill: #e9d5ff; }
+    .badge { font-size: 11px; font-weight: 800; fill: #f59e0b; letter-spacing: 0.06em; }
+    .sec-hdr { font-size: 12.5px; font-weight: 800; fill: #1e293b; }
+    .foot { font-size: 10.5px; fill: #64748b; }
+  </style>
+
+  <rect width="1100" height="540" rx="14" fill="#f8fafc"/>
+  <rect width="1100" height="82" rx="14" fill="url(#hdrGrad)"/>
+  <rect y="68" width="1100" height="14" fill="url(#hdrGrad)"/>
+  <text x="28" y="25" class="badge">FIGURE 01 · AWS AIF-C01 CURRICULUM MAP</text>
+  <text x="28" y="50" class="title">AWS AI Practitioner (AIF-C01) 5대 도메인 &amp; 생성형 AI 학습 로드맵</text>
+  <text x="28" y="70" class="subtitle">AI/ML 기초부터 파운데이션 모델 응용(28%), 책임 있는 AI, 보안·거버넌스까지 전체 구조 조감도</text>
+
+  <text x="28" y="106" class="sec-hdr">🗺️ AWS AI Practitioner (AIF-C01 v1.4) 5대 핵심 학습 영역 &amp; 출제 비중</text>
+  
+  <g filter="url(#shadow)">
+    <rect x="28" y="118" width="199" height="218" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+    <rect x="28" y="118" width="199" height="36" rx="10" fill="#2563eb"/>
+    <rect x="28" y="144" width="199" height="10" fill="#2563eb"/>
+    <text x="127" y="141" text-anchor="middle" font-size="12.5" font-weight="800" fill="#ffffff">D1 · 20%</text>
+    <text x="127" y="178" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f172a">AI &amp; ML 기초</text>
+    <line x1="44" y1="192" x2="211" y2="192" stroke="#e2e8f0"/>
+    <text x="42" y="218" font-size="10.8" font-weight="600" fill="#334155">• 지도/비지도/강화학습</text>
+    <text x="42" y="246" font-size="10.8" font-weight="600" fill="#334155">• ML 수명주기 · 평가지표</text>
+    <text x="42" y="274" font-size="10.8" font-weight="700" fill="#2563eb">• SageMaker · 관리형 AI</text>
+    <rect x="42" y="294" width="171" height="28" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="127" y="312" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">실무 의사결정 + CBT 연계</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="239" y="118" width="199" height="218" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+    <rect x="239" y="118" width="199" height="36" rx="10" fill="#7c3aed"/>
+    <rect x="239" y="144" width="199" height="10" fill="#7c3aed"/>
+    <text x="338" y="141" text-anchor="middle" font-size="12.5" font-weight="800" fill="#ffffff">D2 · 24%</text>
+    <text x="338" y="178" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f172a">생성형 AI 기초</text>
+    <line x1="255" y1="192" x2="422" y2="192" stroke="#e2e8f0"/>
+    <text x="253" y="218" font-size="10.8" font-weight="600" fill="#334155">• Transformer · 토큰/임베딩</text>
+    <text x="253" y="246" font-size="10.8" font-weight="600" fill="#334155">• FM 한계 · 환각 대응</text>
+    <text x="253" y="274" font-size="10.8" font-weight="700" fill="#7c3aed">• Bedrock · Nova · Q</text>
+    <rect x="253" y="294" width="171" height="28" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="338" y="312" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">실무 의사결정 + CBT 연계</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="450" y="118" width="199" height="218" rx="10" fill="#ffffff" stroke="#db2777" stroke-width="2"/>
+    <rect x="450" y="118" width="199" height="36" rx="10" fill="#db2777"/>
+    <rect x="450" y="144" width="199" height="10" fill="#db2777"/>
+    <text x="549" y="141" text-anchor="middle" font-size="12.5" font-weight="800" fill="#ffffff">D3 · 28%</text>
+    <text x="549" y="178" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f172a">FM 응용 (최다)</text>
+    <line x1="466" y1="192" x2="633" y2="192" stroke="#e2e8f0"/>
+    <text x="464" y="218" font-size="10.8" font-weight="600" fill="#334155">• 프롬프트 엔지니어링</text>
+    <text x="464" y="246" font-size="10.8" font-weight="600" fill="#334155">• RAG vs 파인튜닝 사다리</text>
+    <text x="464" y="274" font-size="10.8" font-weight="700" fill="#db2777">• LLM-as-a-Judge 평가</text>
+    <rect x="464" y="294" width="171" height="28" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="549" y="312" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">실무 의사결정 + CBT 연계</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="661" y="118" width="199" height="218" rx="10" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+    <rect x="661" y="118" width="199" height="36" rx="10" fill="#059669"/>
+    <rect x="661" y="144" width="199" height="10" fill="#059669"/>
+    <text x="760" y="141" text-anchor="middle" font-size="12.5" font-weight="800" fill="#ffffff">D4 · 14%</text>
+    <text x="760" y="178" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f172a">책임 있는 AI</text>
+    <line x1="677" y1="192" x2="844" y2="192" stroke="#e2e8f0"/>
+    <text x="675" y="218" font-size="10.8" font-weight="600" fill="#334155">• 8대 Responsible AI 차원</text>
+    <text x="675" y="246" font-size="10.8" font-weight="600" fill="#334155">• Clarify · 편향/SHAP</text>
+    <text x="675" y="274" font-size="10.8" font-weight="700" fill="#059669">• Model Cards · A2I</text>
+    <rect x="675" y="294" width="171" height="28" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="760" y="312" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">실무 의사결정 + CBT 연계</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="872" y="118" width="199" height="218" rx="10" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+    <rect x="872" y="118" width="199" height="36" rx="10" fill="#d97706"/>
+    <rect x="872" y="144" width="199" height="10" fill="#d97706"/>
+    <text x="971" y="141" text-anchor="middle" font-size="12.5" font-weight="800" fill="#ffffff">D5 · 14%</text>
+    <text x="971" y="178" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f172a">AI 보안 &amp; 거버넌스</text>
+    <line x1="888" y1="192" x2="1055" y2="192" stroke="#e2e8f0"/>
+    <text x="886" y="218" font-size="10.8" font-weight="600" fill="#334155">• AI 공동 책임 모델</text>
+    <text x="886" y="246" font-size="10.8" font-weight="600" fill="#334155">• Guardrails · 자동 추론</text>
+    <text x="886" y="274" font-size="10.8" font-weight="700" fill="#d97706">• PrivateLink · KMS · 감사</text>
+    <rect x="886" y="294" width="171" height="28" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="971" y="312" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">실무 의사결정 + CBT 연계</text>
+  </g>
+  <rect x="28" y="356" width="1044" height="150" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="48" y="384" font-size="13" font-weight="800" fill="#5b21b6">🎯 AIF-C01 공식 시험 구조 (5가지 문항 유형 · 총 65문항 · 90분 · 700/1,000점 합격 · $100)</text>
+  <rect x="48" y="400" width="192" height="86" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="144" y="424" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1d4ed8">1. 단일 선택 (MC)</text>
+  <text x="144" y="446" text-anchor="middle" font-size="10" fill="#334155">4개 보기 중 최적 1개</text>
+  <text x="144" y="464" text-anchor="middle" font-size="10" fill="#475569">가장 빈출되는 기본 유형</text>
+
+  <rect x="252" y="400" width="192" height="86" rx="8" fill="#f5f3ff" stroke="#c4b5fd"/>
+  <text x="348" y="424" text-anchor="middle" font-size="11.5" font-weight="800" fill="#5b21b6">2. 복수 선택 (MR)</text>
+  <text x="348" y="446" text-anchor="middle" font-size="10" fill="#334155">5개+ 보기 중 2~3개</text>
+  <text x="348" y="464" text-anchor="middle" font-size="10" fill="#475569">부분 점수 없음 (전부 일치)</text>
+
+  <rect x="456" y="400" width="192" height="86" rx="8" fill="#ecfdf5" stroke="#6ee7b7"/>
+  <text x="552" y="424" text-anchor="middle" font-size="11.5" font-weight="800" fill="#065f46">3. 순서 배열 (Ordering)</text>
+  <text x="552" y="446" text-anchor="middle" font-size="10" fill="#334155">3~5단계 파이프라인 정렬</text>
+  <text x="552" y="464" text-anchor="middle" font-size="10" fill="#475569">RAG·학습 수명주기 순서</text>
+
+  <rect x="660" y="400" width="192" height="86" rx="8" fill="#fffbeb" stroke="#fcd34d"/>
+  <text x="756" y="424" text-anchor="middle" font-size="11.5" font-weight="800" fill="#92400e">4. 매칭 (Matching)</text>
+  <text x="756" y="446" text-anchor="middle" font-size="10" fill="#334155">3~7개 시나리오 ↔ 서비스</text>
+  <text x="756" y="464" text-anchor="middle" font-size="10" fill="#475569">AWS AI 서비스 정확 매핑</text>
+
+  <rect x="864" y="400" width="190" height="86" rx="8" fill="#fdf2f8" stroke="#f9a8d4"/>
+  <text x="959" y="424" text-anchor="middle" font-size="11.5" font-weight="800" fill="#9d174d">5. 사례 연구 (Case Study)</text>
+  <text x="959" y="446" text-anchor="middle" font-size="10" fill="#334155">1개 복합 시나리오 → 2+문항</text>
+  <text x="959" y="464" text-anchor="middle" font-size="10" fill="#475569">비즈니스+보안+비용 종합</text>
+
+  <text x="28" y="526" class="foot">study.askpapa.net/aif · AWS Certified AI Practitioner (AIF-C01) &amp; GenAI Reference</text>
+</svg>

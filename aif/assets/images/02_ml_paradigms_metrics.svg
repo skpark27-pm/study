@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 560" width="1100" height="560">
+
+  <defs>
+    <linearGradient id="hdrGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#3b0764"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrowPurple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+  <style>
+    text { font-family: Inter, 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif; }
+    .title { font-size: 20px; font-weight: 800; fill: #ffffff; }
+    .subtitle { font-size: 12px; font-weight: 500; fill: #e9d5ff; }
+    .badge { font-size: 11px; font-weight: 800; fill: #f59e0b; letter-spacing: 0.06em; }
+    .sec-hdr { font-size: 12.5px; font-weight: 800; fill: #1e293b; }
+    .foot { font-size: 10.5px; fill: #64748b; }
+  </style>
+
+  <rect width="1100" height="560" rx="14" fill="#f8fafc"/>
+  <rect width="1100" height="82" rx="14" fill="url(#hdrGrad)"/>
+  <rect y="68" width="1100" height="14" fill="url(#hdrGrad)"/>
+  <text x="28" y="25" class="badge">FIGURE 02 · ML PARADIGMS &amp; EVALUATION METRICS</text>
+  <text x="28" y="50" class="title">머신러닝 3대 학습 패러다임 · 과적합 해법 &amp; 생성형 AI 평가 지표</text>
+  <text x="28" y="70" class="subtitle">지도·비지도·강화학습(RLHF/DPO) 비교와 전통 ML(F1/RMSE) vs GenAI(ROUGE/BLEU/BERTScore/LLM-as-a-Judge)</text>
+
+  <rect x="28" y="102" width="336" height="218" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="28" y="102" width="336" height="32" rx="12" fill="#2563eb"/>
+  <rect x="28" y="124" width="336" height="10" fill="#2563eb"/>
+  <text x="44" y="123" font-size="12" font-weight="800" fill="#fff">1. 지도 학습 (Supervised Learning)</text>
+  <text x="44" y="156" font-size="11" font-weight="700" fill="#1d4ed8">정답 레이블(Label)이 있는 데이터 학습</text>
+  <text x="44" y="180" font-size="10.5" fill="#334155">• 분류 (Classification): 이진/다중 클래스</text>
+  <text x="44" y="198" font-size="10.5" fill="#475569">  예: 스팸 필터, 사기 탐지, 질병 진단</text>
+  <text x="44" y="222" font-size="10.5" fill="#334155">• 회귀 (Regression): 연속된 수치 예측</text>
+  <text x="44" y="240" font-size="10.5" fill="#475569">  예: 주택 가격, 수요 예측, 매출 예측</text>
+  <rect x="44" y="260" width="304" height="44" rx="6" fill="#eff6ff"/>
+  <text x="56" y="279" font-size="10" font-weight="700" fill="#1e40af">핵심 지표: Precision · Recall · F1 · AUC-ROC (분류)</text>
+  <text x="56" y="295" font-size="10" font-weight="700" fill="#1e40af">RMSE · MAE · R² (회귀)</text>
+
+  <rect x="382" y="102" width="336" height="218" rx="12" fill="#ffffff" stroke="#0d9488" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="382" y="102" width="336" height="32" rx="12" fill="#0d9488"/>
+  <rect x="382" y="124" width="336" height="10" fill="#0d9488"/>
+  <text x="398" y="123" font-size="12" font-weight="800" fill="#fff">2. 비지도 &amp; 자기지도 학습 (Unsupervised / SSL)</text>
+  <text x="398" y="156" font-size="11" font-weight="700" fill="#0f766e">레이블 없는 데이터에서 숨겨진 패턴 발견</text>
+  <text x="398" y="180" font-size="10.5" fill="#334155">• 군집화 (Clustering): K-Means 고객 세분화</text>
+  <text x="398" y="198" font-size="10.5" fill="#334155">• 차원 축소 (PCA): 피처 압축 · 시각화</text>
+  <text x="398" y="216" font-size="10.5" fill="#334155">• 이상 탐지 (Anomaly): 네트워크 침입·불량</text>
+  <text x="398" y="238" font-size="10.5" font-weight="700" fill="#0d9488">• 자기지도 학습 (Self-Supervised):</text>
+  <text x="398" y="255" font-size="10.2" fill="#475569">  LLM 사전학습(다음 토큰 예측)의 핵심 원리!</text>
+  <rect x="398" y="268" width="304" height="36" rx="6" fill="#f0fdfa"/>
+  <text x="410" y="290" font-size="10" font-weight="700" fill="#0f766e">레이블링 비용 $0 · 대량 원시 텍스트/로그 활용</text>
+
+  <rect x="736" y="102" width="336" height="218" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="736" y="102" width="336" height="32" rx="12" fill="#7c3aed"/>
+  <rect x="736" y="124" width="336" height="10" fill="#7c3aed"/>
+  <text x="752" y="123" font-size="12" font-weight="800" fill="#fff">3. 강화 학습 (RL) &amp; RLHF 정렬</text>
+  <text x="752" y="156" font-size="11" font-weight="700" fill="#5b21b6">환경과 상호작용하며 보상(Reward) 최대화</text>
+  <text x="752" y="180" font-size="10.5" fill="#334155">• 에이전트(Agent) → 행동(Action) → 보상</text>
+  <text x="752" y="198" font-size="10.5" fill="#475569">  예: 자율주행, 로보틱스, 동적 가격 최적화</text>
+  <text x="752" y="222" font-size="10.5" font-weight="700" fill="#7c3aed">• RLHF (인간 피드백 기반 강화학습):</text>
+  <text x="752" y="240" font-size="10.2" fill="#475569">  LLM 출력을 인간 선호·안전성·도움됨에 정렬</text>
+  <rect x="752" y="260" width="304" height="44" rx="6" fill="#f5f3ff"/>
+  <text x="764" y="279" font-size="10" font-weight="700" fill="#5b21b6">관련 기법: DPO (Direct Preference Optimization)</text>
+  <text x="764" y="295" font-size="10" font-weight="700" fill="#5b21b6">별도 보상 모델 없이 선호 데이터로 직접 정렬</text>
+
+  <!-- Bottom: Overfitting vs Underfitting + GenAI Eval Metrics -->
+  <rect x="28" y="340" width="512" height="196" rx="12" fill="#ffffff" stroke="#dc2626" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="46" y="368" font-size="12.5" font-weight="800" fill="#b91c1c">⚖️ 편향-분산 트레이드오프: 과소적합 vs 과적합 해결 공식</text>
+  <rect x="46" y="382" width="230" height="136" rx="8" fill="#fffbeb" stroke="#fcd34d"/>
+  <text x="60" y="404" font-size="11.5" font-weight="800" fill="#92400e">과소적합 (Underfitting · 고편향)</text>
+  <text x="60" y="424" font-size="10.2" fill="#334155">• 학습 데이터조차 성능이 낮음</text>
+  <text x="60" y="442" font-size="10.2" fill="#334155">• 모델이 너무 단순함</text>
+  <text x="60" y="466" font-size="10.2" font-weight="700" fill="#b45309">해법: 모델 복잡도↑ · 피처 추가</text>
+  <text x="60" y="484" font-size="10.2" font-weight="700" fill="#b45309">· 정규화(Regularization) 완화</text>
+
+  <rect x="292" y="382" width="232" height="136" rx="8" fill="#fef2f2" stroke="#fca5a5"/>
+  <text x="306" y="404" font-size="11.5" font-weight="800" fill="#991b1b">과적합 (Overfitting · 고분산)</text>
+  <text x="306" y="424" font-size="10.2" fill="#334155">• 학습 정확도 99% vs 검증 62%</text>
+  <text x="306" y="442" font-size="10.2" fill="#334155">• 학습 데이터 노이즈까지 암기</text>
+  <text x="306" y="466" font-size="10.2" font-weight="700" fill="#dc2626">해법: 학습 데이터↑ · Dropout</text>
+  <text x="306" y="484" font-size="10.2" font-weight="700" fill="#dc2626">· L1/L2 정규화 · Early Stopping</text>
+
+  <rect x="556" y="340" width="516" height="196" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="574" y="368" font-size="12.5" font-weight="800" fill="#065f46">📊 생성형 AI (FM) 평가 지표 &amp; Bedrock Model Evaluation</text>
+  <text x="574" y="396" font-size="10.8" fill="#1e293b"><tspan font-weight="800" fill="#2563eb">• ROUGE (Recall 중심):</tspan> 텍스트 <tspan font-weight="700">요약(Summarization)</tspan> 품질 평가 (N-gram 겹침)</text>
+  <text x="574" y="420" font-size="10.8" fill="#1e293b"><tspan font-weight="800" fill="#7c3aed">• BLEU (Precision 중심):</tspan> <tspan font-weight="700">기계 번역(Translation)</tspan> 품질 평가</text>
+  <text x="574" y="444" font-size="10.8" fill="#1e293b"><tspan font-weight="800" fill="#0d9488">• BERTScore:</tspan> 단어 일치가 아닌 <tspan font-weight="700">의미적 유사도(임베딩 코사인)</tspan> 평가</text>
+  <text x="574" y="468" font-size="10.8" fill="#1e293b"><tspan font-weight="800" fill="#d97706">• Perplexity (혼란도):</tspan> 낮을수록 다음 토큰 예측 확신도↑ (유창성 지표)</text>
+  <text x="574" y="496" font-size="10.8" font-weight="700" fill="#059669">★ Bedrock 평가 3종: 자동(알고리즘) · LLM-as-a-Judge(모델 심판) · 인간 평가</text>
+
+  <text x="28" y="546" class="foot">study.askpapa.net/aif · AWS Certified AI Practitioner (AIF-C01) &amp; GenAI Reference</text>
+</svg>

@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 540" width="1100" height="540">
+
+  <defs>
+    <linearGradient id="hdrGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#3b0764"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrowPurple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+  <style>
+    text { font-family: Inter, 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif; }
+    .title { font-size: 20px; font-weight: 800; fill: #ffffff; }
+    .subtitle { font-size: 12px; font-weight: 500; fill: #e9d5ff; }
+    .badge { font-size: 11px; font-weight: 800; fill: #f59e0b; letter-spacing: 0.06em; }
+    .sec-hdr { font-size: 12.5px; font-weight: 800; fill: #1e293b; }
+    .foot { font-size: 10.5px; fill: #64748b; }
+  </style>
+
+  <rect width="1100" height="540" rx="14" fill="#f8fafc"/>
+  <rect width="1100" height="82" rx="14" fill="url(#hdrGrad)"/>
+  <rect y="68" width="1100" height="14" fill="url(#hdrGrad)"/>
+  <text x="28" y="25" class="badge">FIGURE 04 · FM CUSTOMIZATION DECISION LADDER</text>
+  <text x="28" y="50" class="title">Foundation Model 커스터마이징 의사결정 사다리 (Prompt → RAG → Fine-Tuning → Pre-Training)</text>
+  <text x="28" y="70" class="subtitle">비용·데이터 요구량·유지보수 트레이드오프에 따른 최적의 생성형 AI 맞춤화 전략 선택</text>
+
+  <text x="28" y="108" class="sec-hdr">🪜 AWS 공식 Foundation Model 커스터마이징 의사결정 사다리 (왼쪽에서 오른쪽으로 단계적 검토)</text>
+  
+  <g filter="url(#shadow)">
+    <rect x="28" y="122" width="252" height="296" rx="12" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+    <rect x="28" y="122" width="252" height="44" rx="12" fill="#059669"/>
+    <rect x="28" y="154" width="252" height="12" fill="#059669"/>
+    <text x="154" y="141" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fef3c7">STEP 1 · 최저 비용 ($)</text>
+    <text x="154" y="159" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff">Prompt Engineering</text>
+    <rect x="40" y="178" width="228" height="36" rx="6" fill="#ecfdf5"/>
+    <text x="154" y="200" text-anchor="middle" font-size="10.2" font-weight="700" fill="#059669">모델 가중치 변경 없음 · 즉시 적용</text>
+    <text x="42" y="240" font-size="10.4" font-weight="600" fill="#1e293b">• Zero-shot / Few-shot / Chain-of-Thought</text>
+    <text x="42" y="274" font-size="10.4" font-weight="600" fill="#1e293b">• 시스템 프롬프트로 톤·형식(JSON) 제어</text>
+    <text x="42" y="308" font-size="10.4" font-weight="700" fill="#059669">• 한계: 최신 사내 데이터 미반영 · 컨텍스트 한도</text>
+    <rect x="42" y="360" width="224" height="42" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="154" y="385" text-anchor="middle" font-size="10.2" font-weight="800" fill="#334155">데이터 요구량 · 학습 비용 · 시간 ↑</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="292" y="122" width="252" height="296" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+    <rect x="292" y="122" width="252" height="44" rx="12" fill="#2563eb"/>
+    <rect x="292" y="154" width="252" height="12" fill="#2563eb"/>
+    <text x="418" y="141" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fef3c7">STEP 2 · 실무 표준 ($$)</text>
+    <text x="418" y="159" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff">RAG (Knowledge Bases)</text>
+    <rect x="304" y="178" width="228" height="36" rx="6" fill="#eff6ff"/>
+    <text x="418" y="200" text-anchor="middle" font-size="10.2" font-weight="700" fill="#2563eb">외부 최신 사내 문서를 실시간 검색 주입</text>
+    <text x="306" y="240" font-size="10.4" font-weight="600" fill="#1e293b">• S3 → 청킹 → 임베딩 → 벡터 DB(OpenSearch/pgvector)</text>
+    <text x="306" y="274" font-size="10.4" font-weight="600" fill="#1e293b">• 환각 대폭 감소 · 출처(Citation) 제공 · ACL 격리</text>
+    <text x="306" y="308" font-size="10.4" font-weight="700" fill="#2563eb">• 최적: 자주 바뀌는 정책·매뉴얼·고객 Q&amp;A</text>
+    <rect x="306" y="360" width="224" height="42" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="418" y="385" text-anchor="middle" font-size="10.2" font-weight="800" fill="#334155">데이터 요구량 · 학습 비용 · 시간 ↑</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="556" y="122" width="252" height="296" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+    <rect x="556" y="122" width="252" height="44" rx="12" fill="#7c3aed"/>
+    <rect x="556" y="154" width="252" height="12" fill="#7c3aed"/>
+    <text x="682" y="141" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fef3c7">STEP 3 · 고비용 ($$$)</text>
+    <text x="682" y="159" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff">Fine-Tuning (LoRA / PEFT)</text>
+    <rect x="568" y="178" width="228" height="36" rx="6" fill="#f5f3ff"/>
+    <text x="682" y="200" text-anchor="middle" font-size="10.2" font-weight="700" fill="#7c3aed">레이블된 (질문-정답) 쌍으로 가중치 미세조정</text>
+    <text x="570" y="240" font-size="10.4" font-weight="600" fill="#1e293b">• 특정 도메인 스타일·출력 형식·작업 정확도 극대화</text>
+    <text x="570" y="274" font-size="10.4" font-weight="600" fill="#1e293b">• Instruction Fine-Tuning · PEFT/LoRA로 비용 절감</text>
+    <text x="570" y="308" font-size="10.4" font-weight="700" fill="#7c3aed">• 주의: 최신 사실 지식 주입 용도는 RAG가 훨씬 유리</text>
+    <rect x="570" y="360" width="224" height="42" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="682" y="385" text-anchor="middle" font-size="10.2" font-weight="800" fill="#334155">데이터 요구량 · 학습 비용 · 시간 ↑</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="820" y="122" width="252" height="296" rx="12" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
+    <rect x="820" y="122" width="252" height="44" rx="12" fill="#dc2626"/>
+    <rect x="820" y="154" width="252" height="12" fill="#dc2626"/>
+    <text x="946" y="141" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fef3c7">STEP 4 · 최고 비용 ($$$$)</text>
+    <text x="946" y="159" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff">Continued Pre-Training</text>
+    <rect x="832" y="178" width="228" height="36" rx="6" fill="#fef2f2"/>
+    <text x="946" y="200" text-anchor="middle" font-size="10.2" font-weight="700" fill="#dc2626">대규모 비레이블 도메인 원시 코퍼스 추가 학습</text>
+    <text x="834" y="240" font-size="10.4" font-weight="600" fill="#1e293b">• 법률·바이오·반도체 등 특수 전문 언어 자체 습득</text>
+    <text x="834" y="274" font-size="10.4" font-weight="600" fill="#1e293b">• 막대한 GPU/Trainium 연산량 + Provisioned 서빙</text>
+    <text x="834" y="308" font-size="10.4" font-weight="700" fill="#dc2626">• 대부분 기업은 Step 1+2(Prompt+RAG)로 90% 해결</text>
+    <rect x="834" y="360" width="224" height="42" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="946" y="385" text-anchor="middle" font-size="10.2" font-weight="800" fill="#334155">데이터 요구량 · 학습 비용 · 시간 ↑</text>
+  </g>
+  <rect x="28" y="438" width="1044" height="72" rx="10" fill="#0f172a"/>
+  <text x="48" y="466" font-size="12.5" font-weight="800" fill="#fbbf24">💡 AIF-C01 시험 &amp; 실무 황금 공식 (RAG vs Fine-Tuning 구분):</text>
+  <text x="48" y="492" font-size="11.2" font-weight="600" fill="#e2e8f0">① "최신 사내 문서·자주 바뀌는 데이터·환각 방지·출처 표기" → 무조건 RAG  |  ② "고유 말투·특수 분류·정형 스타일 학습" → Fine-Tuning</text>
+
+  <text x="28" y="526" class="foot">study.askpapa.net/aif · AWS Certified AI Practitioner (AIF-C01) &amp; GenAI Reference</text>
+</svg>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AWS AIF-C01 Generative AI CBT Simulator</title>
+  <link rel="stylesheet" href="style.css?v=20261202_1635">
+  <style>
+    :root { --k8s-blue: #7c3aed; --k8s-blue-hover: #6d28d9; --k8s-blue-light: #f5f3ff; }
+    .k8s-badge { background-color: #7c3aed; }
+    .btn-primary { background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%); }
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header class="app-header">
+    <div class="logo-area">
+      <span class="k8s-badge">AWS AIF-C01 · GEN AI</span>
+      <h1 class="exam-title">Generative AI &amp; AIF-C01 CBT</h1>
+      <span class="sub-title">RAG · Fine-Tuning · Evals · Responsible AI · Guardrails Simulator</span>
+    </div>
+    <div class="header-controls">
+      <div id="timer-box" class="timer-box hidden"><span class="timer-icon">⏱️</span><span id="time-display">00:00</span></div>
+      <a href="../" target="_top" class="btn btn-secondary" style="text-decoration:none;display:inline-flex;align-items:center;gap:0.35rem;color:#1e293b;font-weight:600;"><span>🏠</span><span>학습 포털</span></a>
+      <button id="mode-toggle-btn" class="btn btn-secondary"><span id="mode-icon">💡</span><span id="mode-label">학습 모드</span></button>
+    </div>
+  </header>
+
+  <div class="main-container">
+    <section id="start-screen" class="view-panel active">
+      <div class="welcome-card">
+        <h2>🤖 생성형 AI &amp; AWS AIF-C01 실전 시나리오 CBT</h2>
+        <p class="welcome-desc">AWS Certified AI Practitioner (AIF-C01 v1.4) 5대 도메인 150개 100% 무중복 실무 시나리오로 RAG, 파인튜닝, LLM 평가, 책임 있는 AI, Guardrails 보안을 완벽히 검증합니다.</p>
+        <div class="mode-selection-grid">
+          <div class="card selection-card">
+            <h3>1. 학습 범위 선택 (150문항 100% 무중복 풀)</h3>
+            <div class="select-group">
+              <label><input type="radio" name="examSet" value="mock_random" checked> <strong>🎲 종합 실전 랜덤 모의고사</strong>
+                <p class="mode-desc">AIF-C01 공식 비중(20 / 24 / 28 / 14 / 14%) 균등 추출</p>
+              </label>
+              <label><input type="radio" name="examSet" value="domain1"> <strong>🧠 D1: AI &amp; ML 기초</strong> (30문항 풀)</label>
+              <label><input type="radio" name="examSet" value="domain2"> <strong>✨ D2: 생성형 AI 기초 &amp; AWS 스택</strong> (30문항 풀)</label>
+              <label><input type="radio" name="examSet" value="domain3"> <strong>🚀 D3: FM 응용 · RAG · 파인튜닝 · Evals</strong> (30문항 풀)</label>
+              <label><input type="radio" name="examSet" value="domain4"> <strong>⚖️ D4: 책임 있는 AI &amp; Clarify/A2I</strong> (30문항 풀)</label>
+              <label><input type="radio" name="examSet" value="domain5"> <strong>🛡️ D5: AI 보안 · Guardrails · 거버넌스</strong> (30문항 풀)</label>
+            </div>
+          </div>
+          <div class="card selection-card">
+            <h3>2. 출제 문항 수 &amp; 진행 모드</h3>
+            <div class="select-group">
+              <label><input type="radio" name="examCount" value="20" checked> <strong>20문항 빠른 집중</strong> (30분)</label>
+              <label><input type="radio" name="examCount" value="30"> <strong>30문항 도메인 정복</strong> (45분)</label>
+              <label><input type="radio" name="examCount" value="65"> <strong>65문항 AIF-C01 실전 모의고사</strong> (공식 90분 · 700점 합격)</label>
+            </div>
+            <hr style="margin:0.9rem 0;border:none;border-top:1px solid #e2e8f0;">
+            <div class="select-group">
+              <label><input type="radio" name="examMode" value="study" checked> <strong>💡 학습 모드 (추천)</strong> — 즉시 정답·해설 확인</label>
+              <label><input type="radio" name="examMode" value="exam"> <strong>⏱️ 실전 시험 모드</strong> — 타이머 카운트다운, 종료 후 일괄 채점</label>
+            </div>
+          </div>
+        </div>
+        <button id="start-btn" class="btn btn-primary btn-lg" style="width:100%;margin-top:1.5rem;padding:1rem;font-size:1.05rem;">🚀 시나리오 CBT 시작하기</button>
+      </div>
+    </section>
+
+    <section id="exam-screen" class="view-panel">
+      <div class="exam-layout">
+        <div class="question-pane">
+          <div class="question-header">
+            <div class="badges">
+              <span id="q-index-badge" class="badge badge-primary">Q1 / 20</span>
+              <span id="q-domain-badge" class="badge badge-domain">Domain</span>
+              <span id="q-subtopic-badge" class="badge badge-subtopic">Topic</span>
+            </div>
+            <div class="q-actions"><button id="toggle-flag-btn" class="btn btn-sm btn-outline">🚩 검토 표시</button></div>
+          </div>
+          <div class="question-body">
+            <div id="q-text-kr" class="question-text-en" style="font-size:1.06rem;line-height:1.7;"></div>
+            <div id="options-list" class="options-list"></div>
+          </div>
+          <div id="feedback-box" class="feedback-box hidden">
+            <div id="feedback-header" class="feedback-header"></div>
+            <div id="feedback-concept" class="feedback-concept"></div>
+            <div id="feedback-text" class="feedback-text"></div>
+          </div>
+          <div class="question-footer">
+            <button id="prev-btn" class="btn btn-secondary">← 이전 문제</button>
+            <div class="footer-center"><button id="check-ans-btn" class="btn btn-primary">정답 확인</button></div>
+            <button id="next-btn" class="btn btn-secondary">다음 문제 →</button>
+          </div>
+        </div>
+        <aside class="sidebar-pane">
+          <div class="sidebar-card">
+            <h3>문제 탐색기</h3>
+            <div id="nav-grid" class="nav-grid"></div>
+            <div class="legend">
+              <span><i class="dot answered"></i> 풀이 완료</span>
+              <span><i class="dot flagged"></i> 검토 표시</span>
+              <span><i class="dot current"></i> 현재 문제</span>
+            </div>
+            <button id="finish-btn" class="btn btn-danger" style="width:100%;margin-top:1rem;">시험 종료 및 채점</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="result-screen" class="view-panel">
+      <div class="result-card">
+        <div id="result-status-banner" class="result-banner"></div>
+        <div class="score-summary">
+          <div class="score-big">
+            <span id="result-score-pct">0%</span>
+            <small id="result-score-detail">0 / 0 정답 (합격 기준 70% · 700/1000점)</small>
+          </div>
+        </div>
+        <div id="domain-breakdown" class="domain-breakdown"></div>
+        <div class="result-actions">
+          <button id="review-wrong-btn" class="btn btn-primary">🔍 오답만 다시 풀기</button>
+          <button id="restart-btn" class="btn btn-secondary">🔄 새 모의고사 시작</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="questions-data.js?v=20261202_1635"></script>
+  <script src="app.js?v=20261202_1635"></script>
+</body>
+</html>

@@ -1,0 +1,512 @@
+[
+  {
+    "id": "AIF-D4-001",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 책임 있는 AI (14%)",
+    "sub_topic": "Responsible AI 8 Dimensions",
+    "question_kr": "AWS Responsible AI 프레임워크의 8대 핵심 차원에 해당하지 않는 것은?",
+    "options": [
+      "A. 공정성(Fairness)",
+      "B. 최대 수익화(Profit Maximization)",
+      "C. 제어 가능성(Controllability)",
+      "D. 설명 가능성(Explainability)"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "AWS Responsible AI 8대 차원은 공정성, 설명가능성, 프라이버시·보안, 안전성, 제어가능성, 진실성·견고성, 거버넌스, 투명성입니다.",
+    "key_concept": "Responsible AI 8 Dimensions"
+  },
+  {
+    "id": "AIF-D4-002",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 책임 있는 AI (14%)",
+    "sub_topic": "Fairness vs Accuracy Trade-off",
+    "question_kr": "채용 서류 심사 AI에서 특정 성별·연령대에 불리한 편향을 제거하는 공정성(Fairness) 보정을 적용하자 전체 평균 정확도가 1.5% 하락했습니다. 이는 어떤 Responsible AI 트레이드오프에 해당합니까?",
+    "options": [
+      "A. 공정성(Fairness) vs 전체 정확도/유용성(Accuracy/Utility)",
+      "B. 안전성 vs 암호화",
+      "C. 투명성 vs 지연시간",
+      "D. 프라이버시 vs 스토리지 용량"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "집단 간 공정성을 최적화할 때 다수 집단 기준의 총합 정확도와 트레이드오프가 발생할 수 있으며, 비즈니스·윤리 기준에 따라 균형을 결정해야 합니다.",
+    "key_concept": "Fairness vs Accuracy Trade-off"
+  },
+  {
+    "id": "AIF-D4-003",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 책임 있는 AI (14%)",
+    "sub_topic": "Safety vs Helpfulness Over-refusal",
+    "question_kr": "의료 상담 AI에서 Bedrock Guardrails의 Content Filter 강도를 모두 최고(HIGH)로 올렸더니, 정상적인 환자의 '가슴 통증 증상' 질문까지 폭력/유해로 오탐해 거절(Over-refusal)하고 있습니다. 어떤 트레이드오프입니까?",
+    "options": [
+      "A. 공정성 vs 개인정보",
+      "B. 진실성 vs 스토리지",
+      "C. 안전성(Safety) vs 유용성(Helpfulness)",
+      "D. 거버넌스 vs 암호화"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "과도하게 엄격한 안전 필터는 정상적인 도메인 질문까지 거절하는 Over-refusal(False Positive)을 유발하므로 도메인별 강도 조정이 필요합니다.",
+    "key_concept": "Safety vs Helpfulness Over-refusal"
+  },
+  {
+    "id": "AIF-D4-004",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 책임 있는 AI (14%)",
+    "sub_topic": "Explainability vs Complexity",
+    "question_kr": "금융 감독 기관이 대출 거절 시 고객에게 명확한 거절 사유를 설명할 것을 의무화했습니다. 딥러닝 블랙박스 모델 대신 의사결정 트리나 SHAP 분석을 병행할 때 고려하는 핵심 트레이드오프는?",
+    "options": [
+      "A. 투명성 vs 네트워크 대역폭",
+      "B. 설명 가능성(Explainability) vs 모델 복잡도·성능",
+      "C. 제어 가능성 vs 스토리지",
+      "D. 안전성 vs 비용"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "복잡한 딥러닝/FM은 정확도가 높지만 해석이 어렵고, 사후 설명(SHAP) 추가 시 연산 비용과 지연이 발생합니다.",
+    "key_concept": "Explainability vs Complexity"
+  },
+  {
+    "id": "AIF-D4-005",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 책임 있는 AI (14%)",
+    "sub_topic": "Transparency vs Security IP",
+    "question_kr": "AI 시스템의 투명성(Transparency)을 높이려다 시스템 프롬프트 전문과 내부 보안 아키텍처를 외부에 그대로 공개할 경우 발생할 수 있는 역효과(트레이드오프)는?",
+    "options": [
+      "A. 모델 학습 속도가 빨라진다",
+      "B. 토큰 비용이 0원이 된다",
+      "C. 환각이 완전히 사라진다",
+      "D. 투명성 vs 보안/IP 보호 — 공격자가 시스템 프롬프트를 악용해 탈옥·모델 추출 공격을 정교화할 수 있다"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "투명성은 AI 사용 사실·한계·데이터 출처 공개에 초점을 맞추되, 보안 취약점이나 핵심 IP가 노출되지 않도록 균형을 잡아야 합니다.",
+    "key_concept": "Transparency vs Security IP"
+  },
+  {
+    "id": "AIF-D4-006",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 책임 있는 AI (14%)",
+    "sub_topic": "Veracity vs Creativity",
+    "question_kr": "법률 RAG 시스템에서 환각을 막기 위해 Contextual Grounding 임계치를 매우 높게 강제하자 사실성은 완벽해졌지만, 문서에 명시되지 않은 창의적 아이디어 제안은 모두 차단되었습니다. 어떤 트레이드오프입니까?",
+    "options": [
+      "A. 진실성·견고성(Veracity & Robustness) vs 창의성(Creativity)",
+      "B. 거버넌스 vs 지연시간",
+      "C. 설명 가능성 vs 저장 비용",
+      "D. 공정성 vs 프라이버시"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "엄격한 사실 근거 강제는 환각을 억제하지만 개방형 창작력과 응답률(Recall)을 제한합니다.",
+    "key_concept": "Veracity vs Creativity"
+  },
+  {
+    "id": "AIF-D4-007",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 책임 있는 AI (14%)",
+    "sub_topic": "SageMaker Clarify Bias",
+    "question_kr": "대출 심사 모델 학습 전 데이터셋에 특정 연령층 샘플이 극도로 적은 클래스 불균형(Class Imbalance)과, 학습 후 예측 결과의 집단별 승인률 편향(Post-training Bias)을 자동 측정하는 AWS 도구는?",
+    "options": [
+      "A. Amazon SageMaker Clarify",
+      "B. Amazon SageMaker Canvas",
+      "C. Amazon Polly",
+      "D. AWS Artifact"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "SageMaker Clarify는 학습 전(Pre-training) 데이터 편향과 학습 후(Post-training) 모델 편향을 정량 지표로 탐지합니다.",
+    "key_concept": "SageMaker Clarify Bias"
+  },
+  {
+    "id": "AIF-D4-008",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 책임 있는 AI (14%)",
+    "sub_topic": "SageMaker Clarify SHAP",
+    "question_kr": "신용평가 모델이 특정 고객의 대출을 거절했을 때 '연체 이력(-0.42), 소득 대비 부채(-0.28), 근속 연수(+0.15)'처럼 각 피처가 예측에 기여한 정도를 로컬/글로벌로 설명하는 Clarify 기법은?",
+    "options": [
+      "A. LoRA",
+      "B. K-Means",
+      "C. BLEU",
+      "D. SHAP (SHapley Additive exPlanations)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "SageMaker Clarify는 Kernel SHAP 알고리즘으로 개별 예측(로컬)과 전체 모델(글로벌)의 피처 중요도를 설명합니다.",
+    "key_concept": "SageMaker Clarify SHAP"
+  },
+  {
+    "id": "AIF-D4-009",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 책임 있는 AI (14%)",
+    "sub_topic": "SageMaker Model Cards",
+    "question_kr": "ML 팀이 직접 구축한 커스텀 신용평가 모델의 의도된 용도, 위험 등급, 학습 데이터 요약, Clarify 편향 리포트를 중앙 거버넌스 문서로 작성·관리하는 AWS 기능은?",
+    "options": [
+      "A. AWS Pricing Calculator",
+      "B. Amazon Macie",
+      "C. Amazon SageMaker Model Cards",
+      "D. AWS AI Service Cards"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "SageMaker Model Cards는 고객이 직접 개발한 커스텀 SageMaker 모델의 투명성과 거버넌스 기록을 문서화합니다.",
+    "key_concept": "SageMaker Model Cards"
+  },
+  {
+    "id": "AIF-D4-010",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 책임 있는 AI (14%)",
+    "sub_topic": "AWS AI Service Cards",
+    "question_kr": "AI PM이 Amazon Rekognition Face Matching이나 Amazon Textract 같은 'AWS 관리형 AI 서비스'의 공식 작동 원리, 권장 용도, 알려진 성능 한계를 확인하기 위해 참조하는 AWS 발행 문서는?",
+    "options": [
+      "A. VPC Flow Logs",
+      "B. SageMaker Model Cards",
+      "C. AWS Cost Explorer",
+      "D. AWS AI Service Cards"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "AWS AI Service Cards는 AWS가 자사 관리형 AI 서비스의 투명성과 책임 있는 사용 가이드를 공식 공개하는 문서입니다.",
+    "key_concept": "AWS AI Service Cards"
+  },
+  {
+    "id": "AIF-D4-011",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 책임 있는 AI (14%)",
+    "sub_topic": "Amazon A2I HITL",
+    "question_kr": "Amazon Textract로 계약서 금액을 자동 추출하되, 추출 신뢰도(Confidence Score)가 85% 미만인 건만 자동으로 사내 심사 담당자의 검토 화면으로 넘겨 승인받으려 합니다. 적합한 서비스는?",
+    "options": [
+      "A. Amazon Augmented AI (Amazon A2I)",
+      "B. Amazon Translate",
+      "C. AWS Glue",
+      "D. Amazon Personalize"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "Amazon A2I는 저신뢰 예측이나 감사 샘플을 인간 검토자(HITL)에게 자동 라우팅하는 워크플로 서비스입니다.",
+    "key_concept": "Amazon A2I HITL"
+  },
+  {
+    "id": "AIF-D4-012",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 책임 있는 AI (14%)",
+    "sub_topic": "A2I Flow Definition Components",
+    "question_kr": "Amazon A2I에서 인간 검토 루프를 구성하는 핵심 정의(Flow Definition)에 포함되는 요소로 올바른 조합은?",
+    "options": [
+      "A. VPC CIDR · NAT Gateway · Route 53",
+      "B. Temperature · Top-P · Top-K",
+      "C. 활성화 조건(Activation Conditions) · 작업자 풀(Workforce) · 작업 UI 템플릿(Worker Task Template) · S3 결과 저장소",
+      "D. KMS · CloudFront · WAF"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "A2I Flow Definition은 언제 인간을 호출할지(조건), 누가 검토할지(인력 풀), 어떤 UI로 볼지(템플릿), 결과를 S3 어디에 저장할지를 정의합니다.",
+    "key_concept": "A2I Flow Definition Components"
+  },
+  {
+    "id": "AIF-D4-013",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 책임 있는 AI (14%)",
+    "sub_topic": "Model Monitor Data Drift",
+    "question_kr": "배포된 사기 탐지 모델이 최근 몇 주간 이상 징후를 보입니다. 확인 결과, 최근 신설된 결제 수단 때문에 입력 피처의 통계적 분포가 학습 시점 베이스라인과 크게 달라졌습니다. 어떤 드리프트입니까?",
+    "options": [
+      "A. 프롬프트 인젝션",
+      "B. 과소적합",
+      "C. 모델 증류",
+      "D. 데이터 품질 드리프트(Data Quality Drift / Covariate Shift)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "입력 데이터 분포나 스키마가 학습 베이스라인에서 벗어나는 현상이 Data Quality Drift이며 SageMaker Model Monitor가 탐지합니다.",
+    "key_concept": "Model Monitor Data Drift"
+  },
+  {
+    "id": "AIF-D4-014",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 책임 있는 AI (14%)",
+    "sub_topic": "Model Monitor Concept / Quality Drift",
+    "question_kr": "입력 데이터 형식은 그대로지만, 경제 위기로 소비자들의 연체 행동 패턴 자체가 바뀌어 실제 정답(Ground Truth) 대비 모델의 F1 점수가 0.88에서 0.71로 하락했습니다. Model Monitor의 어떤 모니터링 유형이 이를 포착합니까?",
+    "options": [
+      "A. 네트워크 드리프트",
+      "B. 토큰 드리프트",
+      "C. 모델 품질 드리프트(Model Quality Drift)",
+      "D. 하드웨어 드리프트"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "실제 정답(Ground Truth)과 예측을 비교해 정확도·F1·RMSE 저하를 탐지하는 것이 Model Quality Drift 모니터링입니다.",
+    "key_concept": "Model Monitor Concept / Quality Drift"
+  },
+  {
+    "id": "AIF-D4-015",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 책임 있는 AI (14%)",
+    "sub_topic": "Model Monitor Bias & Feature Drift",
+    "question_kr": "운영 중인 모델에서 시간이 지남에 따라 특정 집단에 대한 편향 지표가 악화되거나 SHAP 피처 중요도 순위가 급변하는 것을 실시간 감지하는 SageMaker Model Monitor의 두 가지 Clarify 연동 차원은?",
+    "options": [
+      "A. Prompt Drift 및 Latency Drift",
+      "B. Bias Drift(편향 드리프트) 및 Feature Attribution Drift(피처 기여도 드리프트)",
+      "C. Storage Drift 및 Network Drift",
+      "D. Cost Drift 및 Token Drift"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "SageMaker Model Monitor는 Data Quality, Model Quality에 더해 Clarify 기반 Bias Drift와 Feature Attribution Drift까지 4대 차원을 감시합니다.",
+    "key_concept": "Model Monitor Bias & Feature Drift"
+  },
+  {
+    "id": "AIF-D4-016",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 책임 있는 AI (14%)",
+    "sub_topic": "Selection & Historical Bias",
+    "question_kr": "과거 10년간 남성 지원자가 90%였던 기업의 채용 합격 이력만 그대로 학습시켜 여성 지원자에게 불리한 점수를 주는 AI가 만들어졌습니다. 이 편향의 유형은?",
+    "options": [
+      "A. 확증 편향만 해당",
+      "B. 역사적 편향(Historical Bias) 및 표본/선택 편향(Selection Bias)",
+      "C. 하드웨어 편향",
+      "D. 네트워크 지연 편향"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "과거 사회·조직의 불균형이 반영된 데이터를 그대로 학습하면 Historical/Selection Bias가 AI에 그대로 재생산됩니다.",
+    "key_concept": "Selection & Historical Bias"
+  },
+  {
+    "id": "AIF-D4-017",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 책임 있는 AI (14%)",
+    "sub_topic": "Proxy Variable Discrimination",
+    "question_kr": "채용·대출 모델에서 '인종'과 '성별' 컬럼을 삭제했음에도 여전히 특정 집단에 차별적 결과가 나옵니다. '우편번호(거주지)'나 '출신 학교'처럼 민감 속성과 강하게 상관된 변수가 원인이었다면 이 변수를 무엇이라 합니까?",
+    "options": [
+      "A. 대리 변수(Proxy Variable)",
+      "B. 스톱 시퀀스",
+      "C. 임베딩 벡터",
+      "D. 하이퍼파라미터"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "보호 속성을 제거해도 우편번호·소비 패턴 같은 대리 변수(Proxy Variable)를 통해 간접 차별이 발생하므로 Clarify로 사후 편향을 반드시 검증해야 합니다.",
+    "key_concept": "Proxy Variable Discrimination"
+  },
+  {
+    "id": "AIF-D4-018",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 책임 있는 AI (14%)",
+    "sub_topic": "Controllability Kill-Switch",
+    "question_kr": "Responsible AI의 '제어 가능성(Controllability)' 원칙을 프로덕션 AI 에이전트에 구현할 때 반드시 포함해야 할 핵심 메커니즘은?",
+    "options": [
+      "A. 모든 로그 삭제",
+      "B. 인간 개입 전면 금지",
+      "C. 이상 행동 시 즉시 에이전트를 중단/롤백하는 Kill-Switch, 고위험 액션 전 인간 승인(HITL), Guardrails 조향 통제",
+      "D. 무제한 자율 권한 부여"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "제어 가능성은 운영자가 AI를 실시간 감시·조정·중단·인간 개입으로 통제할 수 있는 안전장치를 의미합니다.",
+    "key_concept": "Controllability Kill-Switch"
+  },
+  {
+    "id": "AIF-D4-019",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 책임 있는 AI (14%)",
+    "sub_topic": "Transparency User Disclosure",
+    "question_kr": "고객 지원 웹사이트에 생성형 AI 챗봇을 도입할 때 Responsible AI의 '투명성(Transparency)' 원칙과 글로벌 규제(EU AI Act 등)를 준수하는 가장 기본적인 UX 조치는?",
+    "options": [
+      "A. 이용약관 80페이지 맨 끝에만 숨겨 적는다",
+      "B. AI임을 숨기고 실제 사람 상담원 이름과 사진을 건다",
+      "C. 출처를 모두 삭제한다",
+      "D. 대화 시작 시 사용자가 AI와 대화 중임을 명확히 고지하고, AI 답변의 한계·출처 및 인간 상담원 연결 경로를 제공한다"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "사용자가 AI와 상호작용하고 있음을 명확히 인지하고 정보에 기반한 선택을 할 수 있도록 고지하는 것이 투명성의 핵심입니다.",
+    "key_concept": "Transparency User Disclosure"
+  },
+  {
+    "id": "AIF-D4-020",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 책임 있는 AI (14%)",
+    "sub_topic": "Contextual Grounding Hallucination",
+    "question_kr": "RAG 기반 사내 규정 챗봇이 답변할 때, 모델의 응답이 실제로 검색된 출처 문서에 사실적으로 근거하고 있는지(Faithfulness)와 질문에 관련이 있는지(Relevance)를 실시간 검증해 환각을 차단하는 Bedrock 기능은?",
+    "options": [
+      "A. AWS Pricing Calculator",
+      "B. Amazon Polly",
+      "C. Amazon Bedrock Guardrails — Contextual Grounding Check",
+      "D. Amazon Comprehend Sentiment"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Contextual Grounding Check는 Grounding(출처 충실성)과 Relevance(질문 관련성) 점수로 RAG 환각을 실시간 차단합니다.",
+    "key_concept": "Contextual Grounding Hallucination"
+  },
+  {
+    "id": "AIF-D4-021",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 책임 있는 AI (14%)",
+    "sub_topic": "Data Quality Garbage In",
+    "question_kr": "ML 프로젝트에서 고성능 알고리즘을 썼음에도 모델 예측이 엉망입니다. 조사 결과 학습 데이터에 중복 레코드 30%, 결측치, 잘못된 레이블이 대량 포함되어 있었습니다. 이를 해결하는 가장 근본적인 접근은?",
+    "options": [
+      "A. 모델 파라미터만 10배 키운다",
+      "B. 데이터 중심 AI(Data-Centric AI) 접근으로 데이터 정제·중복 제거·레이블 품질 검증(Data Wrangler/Ground Truth)을 선행한다",
+      "C. EC2 인스턴스만 업그레이드한다",
+      "D. Temperature만 올린다"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "Garbage In, Garbage Out — 데이터 품질과 대표성 확보가 알고리즘 교체보다 훨씬 큰 성능·공정성 개선을 가져옵니다.",
+    "key_concept": "Data Quality Garbage In"
+  },
+  {
+    "id": "AIF-D4-022",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 책임 있는 AI (14%)",
+    "sub_topic": "Sustainability AI Efficiency",
+    "question_kr": "Responsible AI와 AWS Well-Architected Sustainability 원칙을 함께 실천하며 생성형 AI의 에너지 소비와 탄소 발자국을 줄이는 가장 효과적인 방법은?",
+    "options": [
+      "A. 모든 단순 질문에 최대 크기 모델을 3번씩 호출",
+      "B. 캐싱 전면 비활성화",
+      "C. 유휴 GPU 클러스터를 24시간 상시 가동",
+      "D. 태스크에 맞는 경량 모델(Right-Sizing) 사용, AWS Trainium/Inferentia 고효율 칩 채택, Prompt Caching 및 시맨틱 캐싱으로 불필요한 추론 제거"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "경량 모델 선택, 전용 AI 실리콘(Trainium/Inferentia), 캐싱은 비용 최적화와 지속 가능성(탄소 저감)을 동시에 달성합니다.",
+    "key_concept": "Sustainability AI Efficiency"
+  },
+  {
+    "id": "AIF-D4-023",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 책임 있는 AI (14%)",
+    "sub_topic": "Human Oversight Automation Bias",
+    "question_kr": "Amazon A2I로 인간 검토자를 배치했으나, 검토자들이 AI의 추천 점수를 무비판적으로 믿고 1초 만에 전부 '승인' 버튼만 누르는 현상이 발생했습니다. 이 인지 편향의 명칭과 대책은?",
+    "options": [
+      "A. 과적합 — Dropout 적용",
+      "B. 지식 단절 — RAG 적용",
+      "C. 토큰 한도 초과",
+      "D. 자동화 편향(Automation Bias) — 검토 UI에 AI 판단 근거(SHAP/출처)를 함께 표시하고 무작위 함정 테스트·교육으로 실질적 검토를 유도한다"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "인간이 자동화 시스템의 출력을 과신해 무비판 수용하는 현상이 자동화 편향(Automation Bias)입니다.",
+    "key_concept": "Human Oversight Automation Bias"
+  },
+  {
+    "id": "AIF-D4-024",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 책임 있는 AI (14%)",
+    "sub_topic": "Synthetic Data Privacy",
+    "question_kr": "희귀 질환 의료 AI 학습을 위해 실제 환자 개인정보를 직접 쓸 수 없을 때, 통계적 분포만 유지한 가상의 데이터를 생성해 학습 데이터 부족과 프라이버시 위험을 동시에 완화하는 기법은?",
+    "options": [
+      "A. 합성 데이터(Synthetic Data) 생성",
+      "B. 프롬프트 유출",
+      "C. 데이터 중독(Data Poisoning)",
+      "D. 하드웨어 가속"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "합성 데이터는 민감한 개인정보 노출 없이 희소 클래스 데이터를 보강해 공정성과 프라이버시를 함께 높입니다.",
+    "key_concept": "Synthetic Data Privacy"
+  },
+  {
+    "id": "AIF-D4-025",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 책임 있는 AI (14%)",
+    "sub_topic": "Red Teaming Responsible AI",
+    "question_kr": "생성형 AI 서비스 정식 출시 전, 전문 보안·윤리 평가팀이 의도적으로 유해 프롬프트·편향 유도·탈옥 공격을 집중 시도해 취약점을 사전에 찾아내는 활동은?",
+    "options": [
+      "A. 적대적 레드티밍(Adversarial Red Teaming)",
+      "B. 데이터 백업",
+      "C. DNS 라우팅",
+      "D. A/B 마케팅 테스트"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "적대적 레드티밍은 출시 전 모델의 안전·편향·보안 허점을 선제적으로 검증하는 핵심 Responsible AI 실천입니다.",
+    "key_concept": "Red Teaming Responsible AI"
+  },
+  {
+    "id": "AIF-D4-026",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 책임 있는 AI (14%)",
+    "sub_topic": "Inclusivity Accessibility AI",
+    "question_kr": "시각·청각 장애인을 포함한 다양한 사용자가 AI 서비스를 동등하게 이용할 수 있도록 텍스트-음성(Polly), 음성-텍스트(Transcribe), 다국어 번역(Translate)을 결합해 포용성을 높이는 것은 어떤 원칙과 맞닿아 있습니까?",
+    "options": [
+      "A. 데이터 중독",
+      "B. 모델 증류",
+      "C. 비용 과금",
+      "D. 공정성(Fairness) 및 포용성(Inclusivity)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "다양한 이해관계자 집단이 배제되지 않도록 접근성과 포용성을 고려하는 것이 Fairness의 핵심입니다.",
+    "key_concept": "Inclusivity Accessibility AI"
+  },
+  {
+    "id": "AIF-D4-027",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 책임 있는 AI (14%)",
+    "sub_topic": "Feedback Loop Continuous",
+    "question_kr": "운영 중인 생성형 AI 앱에서 사용자가 '좋아요/싫어요' 피드백을 남기고, 부정 피드백 사례를 주간 단위로 분석해 RAG 문서 보강·프롬프트 개선·평가셋 추가에 반영하는 체계는?",
+    "options": [
+      "A. 로그 자동 삭제",
+      "B. 단발성 PoC 배포",
+      "C. 정적 규칙 고정",
+      "D. 지속적 피드백 루프(Continuous Feedback & Evaluation Loop)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "배포 후 사용자 피드백과 드리프트 신호를 평가셋·RAG 개선으로 환류하는 지속적 루프가 AI 품질 유지의 핵심입니다.",
+    "key_concept": "Feedback Loop Continuous"
+  },
+  {
+    "id": "AIF-D4-028",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 책임 있는 AI (14%)",
+    "sub_topic": "Model Lineage Reproducibility",
+    "question_kr": "규제 감사관이 '6개월 전 대출 거절을 내린 모델 v2.3이 정확히 어떤 S3 데이터셋 버전과 어떤 하이퍼파라미터로 학습되었는가?'를 물었을 때 이를 추적할 수 있게 해주는 개념은?",
+    "options": [
+      "A. CloudFront Caching",
+      "B. S3 Static Hosting",
+      "C. Route 53 Failover",
+      "D. 모델 및 데이터 계보(Lineage) 추적 (SageMaker ML Lineage Tracking + Model Registry)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "SageMaker ML Lineage Tracking은 데이터셋·전처리·학습 코드·하이퍼파라미터·모델 버전의 전체 이력을 자동 추적합니다.",
+    "key_concept": "Model Lineage Reproducibility"
+  },
+  {
+    "id": "AIF-D4-029",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 책임 있는 AI (14%)",
+    "sub_topic": "Interpretability vs Explainability",
+    "question_kr": "선형 회귀나 얕은 의사결정 트리처럼 모델 구조 자체가 단순해 별도 도구 없이도 인간이 작동 원리를 직접 이해할 수 있는 성질을 특히 무엇이라 부릅니까?",
+    "options": [
+      "A. 환각(Hallucination)",
+      "B. 양자화(Quantization)",
+      "C. 본질적 해석 가능성(Intrinsic Interpretability)",
+      "D. 비결정성(Non-determinism)"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "선형/트리 모델처럼 구조 자체가 투명한 특성이 Interpretability이며, 블랙박스 모델에 사후 기법(SHAP 등)으로 근거를 설명하는 것이 Post-hoc Explainability입니다.",
+    "key_concept": "Interpretability vs Explainability"
+  },
+  {
+    "id": "AIF-D4-030",
+    "domain_key": "domain4",
+    "domain": "Domain 4: 책임 있는 AI (14%)",
+    "sub_topic": "Governance Across AI Supply Chain",
+    "question_kr": "AWS Responsible AI의 '거버넌스(Governance)' 차원에서 서드파티 FM을 도입하는 기업(Deployer)이 반드시 인식해야 할 책임 원칙은?",
+    "options": [
+      "A. 거버넌스는 오픈소스 모델에만 필요하다",
+      "B. 서드파티 모델을 쓰면 모든 법적 책임이 100% 모델 제공사로 이전된다",
+      "C. 거버넌스는 출시 후 1년 뒤에만 검토한다",
+      "D. 모델 제공자(Provider)가 기반 안전장치를 제공하더라도, 자사 서비스 맥락에서의 위험 평가·가드레일·규제 준수 최종 책임은 도입 기업(Deployer)에 있다"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "AI 공급망에서 제공자와 배포자는 책임을 분담하지만, 최종 고객 피해와 서비스 거버넌스 책임은 도입 기업이 외주화할 수 없습니다.",
+    "key_concept": "Governance Across AI Supply Chain"
+  }
+]

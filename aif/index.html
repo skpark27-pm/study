@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Generative AI &amp; ML Deep-Dive Portal (AWS AIF-C01)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="portal.css?v=20261202_1635">
+  <style>
+    :root { --k8s-blue: #7c3aed; --k8s-blue-hover: #6d28d9; --k8s-blue-light: #f5f3ff; }
+    .portal-header { background: linear-gradient(135deg, #0f172a 0%, #3b0764 100%); border-bottom: 3px solid #a855f7; }
+    .badge-k8s { background-color: #7c3aed; box-shadow: 0 2px 6px rgba(124, 58, 237, 0.45); }
+    .highlight-cbt { background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%); }
+    .search-banner { background: linear-gradient(135deg, #0f172a 0%, #3b0764 100%); border-bottom: 3px solid #a855f7; }
+    .nav-tab.active { color: #6d28d9; border-bottom-color: #7c3aed; }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+  <div class="portal-header-wrapper">
+    <header class="portal-header">
+      <div class="header-left">
+        <a href="../" class="badge-k8s" style="text-decoration: none;" title="study.askpapa.net 메인 허브로 이동">← STUDY HUB</a>
+        <div class="title-group">
+          <h1 id="portal-title">Generative AI &amp; ML Deep-Dive (AWS AIF-C01)</h1>
+          <span class="portal-subtitle" id="portal-subtitle">생성형 AI 원리 · RAG vs 파인튜닝 · LLM 평가(Evals) · 책임 있는 AI &amp; 보안 심층 교재 + 150문항 CBT</span>
+        </div>
+      </div>
+      <div class="header-right">
+        <div id="server-status-box" class="server-status-box">
+          <span class="status-indicator-dot online"></span>
+          <span id="server-status-text">Cloudflare CDN 온라인 (150문항)</span>
+        </div>
+        <button type="button" id="print-textbook-btn" class="btn-print-book" onclick="printFullTextbook()" title="전체 생성형 AI 교재를 한 권의 PDF로 인쇄/저장합니다">
+          <span>🖨️ 전체 교재 PDF</span>
+        </button>
+        <button class="nav-tab-btn highlight-cbt" data-tab="cbt" onclick="switchTab('cbt')">
+          <span>💻 실전 시나리오 CBT</span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="portal-nav" aria-label="생성형 AI 학습 탭">
+      <div class="nav-container">
+        <button class="nav-tab active" data-tab="overview" onclick="switchTab('overview')"><span class="tab-icon">🧭</span> 학습 개요 &amp; 로드맵</button>
+        <button class="nav-tab" data-tab="glossary" onclick="switchTab('glossary')"><span class="tab-icon">📖</span> 대백과 용어사전</button>
+        <button class="nav-tab" data-tab="domain1" onclick="switchTab('domain1')"><span class="tab-icon">🧠</span> D1: AI·ML 기초 (20%)</button>
+        <button class="nav-tab" data-tab="domain2" onclick="switchTab('domain2')"><span class="tab-icon">✨</span> D2: 생성형 AI (24%)</button>
+        <button class="nav-tab" data-tab="domain3" onclick="switchTab('domain3')"><span class="tab-icon">🚀</span> D3: FM 응용·RAG (28%)</button>
+        <button class="nav-tab" data-tab="domain4" onclick="switchTab('domain4')"><span class="tab-icon">⚖️</span> D4: 책임 있는 AI (14%)</button>
+        <button class="nav-tab" data-tab="domain5" onclick="switchTab('domain5')"><span class="tab-icon">🛡️</span> D5: 보안·거버넌스 (14%)</button>
+        <button class="nav-tab" data-tab="cbt" onclick="switchTab('cbt')"><span class="tab-icon">💻</span> 실전 CBT</button>
+      </div>
+    </nav>
+  </div>
+
+  <main class="portal-content">
+    <section id="tab-overview" class="tab-panel active"><div class="content-wrapper"><div id="overview-content" class="markdown-body textbook-body"></div></div></section>
+    <section id="tab-glossary" class="tab-panel">
+      <div class="content-wrapper">
+        <div class="search-banner">
+          <h2>📖 생성형 AI · ML &amp; AWS AIF-C01 대백과 용어사전</h2>
+          <p>6개 챕터 · 70+ 핵심 개념 &amp; AWS AI 서비스 총정리 · 텍스트 선택 가능 SVG 도해 8종</p>
+          <div class="search-input-box">
+            <label for="glossary-search" class="visually-hidden">용어사전 검색</label>
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input type="text" id="glossary-search" placeholder="키워드 검색 (예: RAG, LoRA, Temperature, ROUGE, Clarify, Guardrails, Automated Reasoning, A2I, Textract)...">
+            <button type="button" id="glossary-clear-btn" class="clear-btn" aria-label="검색어 지우기">✕</button>
+          </div>
+          <div id="glossary-search-status" class="search-status-bar" aria-live="polite"></div>
+        </div>
+        <div id="glossary-content" class="markdown-body textbook-body"></div>
+      </div>
+    </section>
+    <section id="tab-domain1" class="tab-panel"><div class="content-wrapper"><div id="domain1-content" class="markdown-body textbook-body"></div></div></section>
+    <section id="tab-domain2" class="tab-panel"><div class="content-wrapper"><div id="domain2-content" class="markdown-body textbook-body"></div></div></section>
+    <section id="tab-domain3" class="tab-panel"><div class="content-wrapper"><div id="domain3-content" class="markdown-body textbook-body"></div></div></section>
+    <section id="tab-domain4" class="tab-panel"><div class="content-wrapper"><div id="domain4-content" class="markdown-body textbook-body"></div></div></section>
+    <section id="tab-domain5" class="tab-panel"><div class="content-wrapper"><div id="domain5-content" class="markdown-body textbook-body"></div></div></section>
+
+    <section id="tab-cbt" class="tab-panel cbt-panel">
+      <div class="cbt-wrapper">
+        <div class="cbt-toolbar">
+          <div class="cbt-toolbar-info">
+            <h2 id="cbt-toolbar-title">AWS Certified AI Practitioner (AIF-C01) 실전 시나리오 CBT</h2>
+            <p id="cbt-toolbar-desc">5대 도메인 150문항 무중복 풀 · 65문항 90분 공식 모의고사(70% / 700점 합격) · 즉시 해설</p>
+          </div>
+          <a id="cbt-fullscreen-link" href="./cbt-app/index.html?v=20261202_1635" target="_blank" class="btn-outline">↗ 새 창에서 크게 보기</a>
+        </div>
+        <iframe id="cbt-iframe" class="cbt-iframe" src="./cbt-app/index.html?v=20261202_1635" title="AWS AIF-C01 CBT Simulator" allow="clipboard-read; clipboard-write"></iframe>
+      </div>
+    </section>
+  </main>
+
+  <div id="print-book-root" class="print-book-root" aria-hidden="true"></div>
+  <div id="image-lightbox" class="lightbox-overlay" role="dialog" aria-modal="true" aria-label="아키텍처 도해 확대 보기" hidden>
+    <div class="lightbox-dialog">
+      <button type="button" id="lightbox-close" class="lightbox-close" aria-label="닫기">✕</button>
+      <img id="lightbox-img" src="" alt="확대된 아키텍처 도해" />
+      <p id="lightbox-caption" class="lightbox-caption"></p>
+    </div>
+  </div>
+
+  <script src="portal-docs-data.js?v=20261202_1635"></script>
+  <script src="portal.js?v=20261202_1635"></script>
+</body>
+</html>

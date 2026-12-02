@@ -1,0 +1,512 @@
+[
+  {
+    "id": "AIF-D2-001",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 생성형 AI 기초 (24%)",
+    "sub_topic": "Tokens & Cost",
+    "question_kr": "생성형 AI API(Amazon Bedrock 등)에서 텍스트를 처리하고 요금을 부과하며 컨텍스트 한도를 계산하는 기본 단위는 무엇입니까?",
+    "options": [
+      "A. 픽셀(Pixel)",
+      "B. 문단(Paragraph)",
+      "C. 토큰(Token — 단어 또는 하위 단어 조각)",
+      "D. 문자열 바이트(Byte)"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "LLM은 텍스트를 하위 단어 단위인 토큰(Token)으로 분할해 처리하며, 입력/출력 토큰 수가 곧 비용과 지연시간을 결정합니다.",
+    "key_concept": "Tokens & Cost"
+  },
+  {
+    "id": "AIF-D2-002",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 생성형 AI 기초 (24%)",
+    "sub_topic": "Embeddings Semantic Search",
+    "question_kr": "텍스트나 이미지의 의미를 고차원 숫자 벡터로 변환하여, 철자가 달라도 의미가 비슷한 문서를 코사인 유사도로 찾아낼 수 있게 하는 핵심 기술은?",
+    "options": [
+      "A. 해시 함수(SHA-256)",
+      "B. 정규표현식(Regex)",
+      "C. 임베딩(Embeddings)",
+      "D. 원-핫 인코딩"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "임베딩 모델(예: Titan Embeddings)은 의미를 고차원 벡터 공간에 매핑해 시맨틱 검색과 RAG를 가능하게 합니다.",
+    "key_concept": "Embeddings Semantic Search"
+  },
+  {
+    "id": "AIF-D2-003",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 생성형 AI 기초 (24%)",
+    "sub_topic": "Transformer Self-Attention",
+    "question_kr": "Transformer 아키텍처가 기존 순환신경망(RNN)의 한계를 극복하고 긴 문맥을 병렬로 빠르게 이해할 수 있게 만든 핵심 메커니즘은?",
+    "options": [
+      "A. Self-Attention (셀프 어텐션)",
+      "B. 선형 회귀",
+      "C. 랜덤 포레스트",
+      "D. K-Means"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "Self-Attention은 시퀀스 내 모든 토큰 간의 관계 가중치를 병렬로 계산해 장거리 문맥 의존성을 정확히 포착합니다.",
+    "key_concept": "Transformer Self-Attention"
+  },
+  {
+    "id": "AIF-D2-004",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 생성형 AI 기초 (24%)",
+    "sub_topic": "Context Window Limit",
+    "question_kr": "LLM에 300페이지 분량의 사내 매뉴얼 전체를 매 요청마다 프롬프트에 직접 붙여넣었더니 오류가 발생하고 응답 지연·비용이 폭증했습니다. 가장 직접적인 기술적 제약은?",
+    "options": [
+      "A. 모델의 Context Window(최대 입력+출력 토큰 한도) 초과 및 긴 컨텍스트 비용/지연 증가",
+      "B. S3 버킷 용량 초과",
+      "C. GPU 저장 공간 부족",
+      "D. IAM 권한 만료"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "모든 FM은 단일 호출당 처리 가능한 Context Window 한도가 있으며, 대량 문서는 RAG로 관련 청크만 검색해 주입해야 합니다.",
+    "key_concept": "Context Window Limit"
+  },
+  {
+    "id": "AIF-D2-005",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 생성형 AI 기초 (24%)",
+    "sub_topic": "Temperature Low vs High",
+    "question_kr": "법률 계약서에서 핵심 날짜와 금액을 JSON 형식으로 일관되고 사실적으로 추출하는 Bedrock API 호출에서 Temperature 파라미터를 어떻게 설정해야 합니까?",
+    "options": [
+      "A. 0.0 ~ 0.1 등 매우 낮게 설정해 결정론적이고 일관된 출력을 유도한다",
+      "B. Max Tokens를 10으로 설정한다",
+      "C. Top-K를 무제한으로 높인다",
+      "D. 1.0 이상으로 높여 창의성을 극대화한다"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "낮은 Temperature는 확률이 가장 높은 토큰을 일관되게 선택해 사실 추출·SQL·JSON 생성에서 환각을 최소화합니다.",
+    "key_concept": "Temperature Low vs High"
+  },
+  {
+    "id": "AIF-D2-006",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 생성형 AI 기초 (24%)",
+    "sub_topic": "Top-P Nucleus Sampling",
+    "question_kr": "LLM 추론 파라미터 중 '누적 확률의 합이 지정된 임계치 P에 도달하는 최소 후보 토큰 집합에서만 다음 단어를 샘플링'하는 기법은?",
+    "options": [
+      "A. Stop Sequences",
+      "B. Top-P (Nucleus Sampling)",
+      "C. Max Tokens",
+      "D. Top-K"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "Top-P(Nucleus Sampling)는 누적 확률 합이 P 이상이 되는 최소 상위 토큰 풀로 동적 제한합니다.",
+    "key_concept": "Top-P Nucleus Sampling"
+  },
+  {
+    "id": "AIF-D2-007",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 생성형 AI 기초 (24%)",
+    "sub_topic": "Top-K Sampling",
+    "question_kr": "다음 토큰을 생성할 때 확률 분포 모양과 관계없이 '확률이 가장 높은 정확히 K개의 후보 토큰'만 남기고 나머지를 제외하는 파라미터는?",
+    "options": [
+      "A. Presence Penalty",
+      "B. Top-P",
+      "C. Temperature",
+      "D. Top-K"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Top-K는 상위 K개의 고정된 후보 토큰 풀에서만 샘플링합니다(K=1이면 Greedy Decoding).",
+    "key_concept": "Top-K Sampling"
+  },
+  {
+    "id": "AIF-D2-008",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 생성형 AI 기초 (24%)",
+    "sub_topic": "Stop Sequences",
+    "question_kr": "챗봇 응답 생성 중 모델이 다음 턴의 사용자 질문('Human:')까지 스스로 지어내며 불필요한 토큰을 낭비하는 것을 막기 위해 설정하는 추론 파라미터는?",
+    "options": [
+      "A. Temperature",
+      "B. Top-P",
+      "C. Embedding Dimension",
+      "D. Stop Sequences (예: '\\n\\nHuman:')"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Stop Sequences는 지정된 문자열이 생성되는 즉시 출력을 중단해 구조화 경계를 지키고 토큰 비용을 절감합니다.",
+    "key_concept": "Stop Sequences"
+  },
+  {
+    "id": "AIF-D2-009",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 생성형 AI 기초 (24%)",
+    "sub_topic": "Hallucination Cause",
+    "question_kr": "생성형 AI(LLM)가 존재하지 않는 법률 판례나 가짜 통계를 매우 그럴듯하게 지어내는 '환각(Hallucination)' 현상이 발생하는 근본 이유는?",
+    "options": [
+      "A. JSON 포맷을 지원하지 않아서이다",
+      "B. 인터넷 연결이 끊겨서이다",
+      "C. LLM은 사실 데이터베이스를 조회하는 것이 아니라 통계적으로 가장 그럴듯한 다음 토큰을 확률 예측하기 때문이다",
+      "D. KMS 암호화가 켜져 있어서이다"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "LLM은 확률적 다음 토큰 예측 모델이므로 근거 문서(RAG)나 검증 가드레일이 없으면 그럴듯한 거짓 정보를 생성할 수 있습니다.",
+    "key_concept": "Hallucination Cause"
+  },
+  {
+    "id": "AIF-D2-010",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 생성형 AI 기초 (24%)",
+    "sub_topic": "Knowledge Cutoff",
+    "question_kr": "사전학습이 2025년 초에 완료된 파운데이션 모델이 '어제 발표된 자사 신규 요금제'에 대해 답변하지 못합니다. 이 한계의 명칭과 가장 비용 효율적인 해법은?",
+    "options": [
+      "A. 과적합 — Dropout 적용",
+      "B. 데이터 중독 — 모델 삭제",
+      "C. 기울기 소실 — Continued Pre-Training",
+      "D. 지식 단절(Knowledge Cutoff) — RAG(Bedrock Knowledge Bases)로 최신 문서를 실시간 검색 주입"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "사전학습 시점 이후의 최신/사내 지식은 재학습 대신 RAG 또는 실시간 API 도구(Agents)로 해결하는 것이 정석입니다.",
+    "key_concept": "Knowledge Cutoff"
+  },
+  {
+    "id": "AIF-D2-011",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 생성형 AI 기초 (24%)",
+    "sub_topic": "Diffusion Models",
+    "question_kr": "랜덤 노이즈에서 시작해 점진적으로 노이즈를 제거(Denoising)하며 텍스트 프롬프트에 맞는 고해상도 이미지나 비디오를 생성하는 생성형 AI 아키텍처는?",
+    "options": [
+      "A. 확산 모델(Diffusion Model)",
+      "B. K-Means",
+      "C. 의사결정 트리(Decision Tree)",
+      "D. 로지스틱 회귀"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "Diffusion Model은 노이즈 제거 과정을 반복해 고품질 이미지·영상을 생성합니다(예: Stability AI, Amazon Nova Canvas).",
+    "key_concept": "Diffusion Models"
+  },
+  {
+    "id": "AIF-D2-012",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 생성형 AI 기초 (24%)",
+    "sub_topic": "Multimodal Foundation Models",
+    "question_kr": "텍스트 질문과 제품 불량 사진, 그리고 PDF 설명서를 한 번의 API 요청에 동시에 입력해 원인 분석 리포트를 생성하려 합니다. 어떤 유형의 모델이 필요합니까?",
+    "options": [
+      "A. STT 음성 모델",
+      "B. 멀티모달 파운데이션 모델(Multimodal FM — 예: Amazon Nova Pro, Claude)",
+      "C. 단일 모달 임베딩 모델",
+      "D. 선형 회귀 모델"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "멀티모달 FM은 텍스트·이미지·문서·비디오 등 여러 양식을 단일 모델에서 통합 이해·추론합니다.",
+    "key_concept": "Multimodal Foundation Models"
+  },
+  {
+    "id": "AIF-D2-013",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 생성형 AI 기초 (24%)",
+    "sub_topic": "Amazon Bedrock Core Value",
+    "question_kr": "엔터프라이즈 팀이 GPU 서버 프로비저닝이나 모델 호스팅 인프라 관리 없이 단일 API로 Amazon Nova, Anthropic Claude, Meta Llama 등 다양한 파운데이션 모델을 선택·전환해 쓰려 합니다. 최적의 AWS 서비스는?",
+    "options": [
+      "A. AWS Batch",
+      "B. Amazon Bedrock",
+      "C. Amazon Redshift",
+      "D. Amazon EC2 Bare Metal"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "Amazon Bedrock은 완전 관리형 서버리스 API로 다양한 선도 FM과 RAG·Agents·Guardrails를 통합 제공합니다.",
+    "key_concept": "Amazon Bedrock Core Value"
+  },
+  {
+    "id": "AIF-D2-014",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 생성형 AI 기초 (24%)",
+    "sub_topic": "Amazon Nova Models",
+    "question_kr": "Amazon Bedrock에서 제공되는 AWS 자체 개발(First-Party) 차세대 프론티어 멀티모달 파운데이션 모델 패밀리는?",
+    "options": [
+      "A. Amazon Neptune",
+      "B. Amazon Kinesis",
+      "C. Amazon Nova",
+      "D. Amazon Aurora"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Amazon Nova는 텍스트·이미지·비디오 이해와 생성을 아우르는 AWS 자체 개발 최신 FM 패밀리입니다.",
+    "key_concept": "Amazon Nova Models"
+  },
+  {
+    "id": "AIF-D2-015",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 생성형 AI 기초 (24%)",
+    "sub_topic": "Amazon Q Business",
+    "question_kr": "별도의 앱 개발 없이 사내 SharePoint, Confluence, Slack, S3 문서를 기존 직원 접근 권한(ACL) 그대로 연결해 전 직원이 즉시 사용하는 엔터프라이즈 생성형 AI 업무 비서는?",
+    "options": [
+      "A. Amazon Lex",
+      "B. Amazon Comprehend",
+      "C. Amazon Q Developer",
+      "D. Amazon Q Business"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Amazon Q Business는 사내 데이터 커넥터와 기존 ACL 권한을 존중하는 턴키 엔터프라이즈 AI 어시스턴트입니다.",
+    "key_concept": "Amazon Q Business"
+  },
+  {
+    "id": "AIF-D2-016",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 생성형 AI 기초 (24%)",
+    "sub_topic": "Amazon Q Developer",
+    "question_kr": "개발자가 IDE(VS Code/IntelliJ)와 AWS 콘솔, SageMaker Unified Studio에서 코드 자동 완성, 버그 수정, 보안 취약점 스캔, Java 버전 업그레이드 변환을 지원받는 AI 비서는?",
+    "options": [
+      "A. Amazon Q Business",
+      "B. Amazon Q Developer",
+      "C. Amazon Kendra",
+      "D. Amazon Polly"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "Amazon Q Developer는 소프트웨어 개발 수명주기 전반과 AWS 아키텍처 설계를 지원하는 개발자 특화 생성형 AI 비서입니다.",
+    "key_concept": "Amazon Q Developer"
+  },
+  {
+    "id": "AIF-D2-017",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 생성형 AI 기초 (24%)",
+    "sub_topic": "PartyRock Prototyping",
+    "question_kr": "비개발자 프로덕트 매니저가 AWS 계정 설정이나 코딩 없이 웹 브라우저에서 5분 만에 프롬프트 체이닝 기반 생성형 AI 앱 아이디어를 시험해보고 팀원과 공유할 수 있는 AWS 플레이그라운드는?",
+    "options": [
+      "A. AWS Direct Connect",
+      "B. Amazon SageMaker HyperPod",
+      "C. PartyRock (Amazon Bedrock Playground)",
+      "D. AWS CloudFormation"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "PartyRock은 AWS 계정 없이도 노코드로 생성형 AI 미니 앱을 빠르게 실험·공유할 수 있는 Bedrock 기반 샌드박스입니다.",
+    "key_concept": "PartyRock Prototyping"
+  },
+  {
+    "id": "AIF-D2-018",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 생성형 AI 기초 (24%)",
+    "sub_topic": "Bedrock On-Demand vs Provisioned",
+    "question_kr": "생성형 AI 서비스가 성숙기에 접어들어 24시간 매우 높은 고정 트래픽이 발생하며, 커스텀 파인튜닝 모델을 일관된 저지연 SLA로 서빙해야 합니다. 어떤 Bedrock 과금 옵션을 선택해야 합니까?",
+    "options": [
+      "A. Provisioned Throughput (전용 모델 유닛 예약)",
+      "B. PartyRock 무료 티어",
+      "C. On-Demand (토큰당 종량제)",
+      "D. Batch Inference"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "지속적 대량 트래픽의 처리량·지연 보장과 커스텀 Fine-Tuning 모델 서빙에는 Bedrock Provisioned Throughput이 필수입니다.",
+    "key_concept": "Bedrock On-Demand vs Provisioned"
+  },
+  {
+    "id": "AIF-D2-019",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 생성형 AI 기초 (24%)",
+    "sub_topic": "Bedrock Batch Inference",
+    "question_kr": "매일 새벽 10만 건의 고객 리뷰를 비실시간으로 일괄 요약·분류해 S3에 저장하려 합니다. On-Demand 대비 최대 50% 비용을 절감할 수 있는 Bedrock 기능은?",
+    "options": [
+      "A. Real-Time Streaming",
+      "B. Provisioned Throughput 6개월 약정",
+      "C. EC2 Dedicated Hosts",
+      "D. Amazon Bedrock Batch Inference"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Bedrock Batch Inference는 대량의 비실시간 추론 작업을 S3 기반으로 일괄 처리해 On-Demand 대비 최대 50% 저렴합니다.",
+    "key_concept": "Bedrock Batch Inference"
+  },
+  {
+    "id": "AIF-D2-020",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 생성형 AI 기초 (24%)",
+    "sub_topic": "Bedrock Agents",
+    "question_kr": "고객이 '내 최근 주문을 취소하고 환불 영수증을 이메일로 보내줘'라고 요청하면, LLM이 스스로 단계별 계획을 세우고 사내 주문 API(Lambda)를 호출해 실제 작업을 완수하게 하는 Bedrock 기능은?",
+    "options": [
+      "A. Amazon Bedrock Agents (다단계 추론 + Action Groups / Lambda 도구 호출)",
+      "B. Amazon Rekognition",
+      "C. Amazon Translate",
+      "D. Amazon Bedrock Knowledge Bases만 사용"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "Bedrock Agents는 ReAct 기반 추론으로 Action Groups(Lambda/API)과 Knowledge Bases를 자율 조율해 실제 작업을 실행합니다.",
+    "key_concept": "Bedrock Agents"
+  },
+  {
+    "id": "AIF-D2-021",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 생성형 AI 기초 (24%)",
+    "sub_topic": "SageMaker Unified Studio",
+    "question_kr": "데이터 엔지니어링(Glue/Athena/Redshift), 거버넌스(DataZone), ML 학습(SageMaker AI), 그리고 Amazon Bedrock 생성형 AI 앱 프로토타이핑을 하나의 거버넌스 웹 환경으로 통합한 최신 AWS 스튜디오는?",
+    "options": [
+      "A. Amazon Lightsail",
+      "B. Amazon SageMaker Unified Studio",
+      "C. AWS Cloud9",
+      "D. AWS OpsWorks"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "SageMaker Unified Studio는 데이터·분석·ML·생성형 AI 개발과 거버넌스를 단일 협업 환경으로 통합합니다.",
+    "key_concept": "SageMaker Unified Studio"
+  },
+  {
+    "id": "AIF-D2-022",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 생성형 AI 기초 (24%)",
+    "sub_topic": "Trainium vs Inferentia",
+    "question_kr": "AWS가 자체 설계한 AI 전용 가속기 중 대규모 파운데이션 모델의 '학습(Training)'에 최적화된 칩과 '추론(Inference)'에 최적화된 칩의 올바른 짝은?",
+    "options": [
+      "A. 학습: AWS Trainium / 추론: AWS Inferentia",
+      "B. 학습: AWS Inferentia / 추론: AWS Trainium",
+      "C. 학습: AWS Snowball / 추론: AWS Outposts",
+      "D. 학습: AWS Graviton / 추론: AWS Nitro"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "Trainium(Trn1/Trn2)은 딥러닝 학습 전용, Inferentia(Inf1/Inf2)는 저단가·고처리량 추론 전용 커스텀 실리콘입니다.",
+    "key_concept": "Trainium vs Inferentia"
+  },
+  {
+    "id": "AIF-D2-023",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 생성형 AI 기초 (24%)",
+    "sub_topic": "Model Selection Trade-offs",
+    "question_kr": "단순 고객 문의 의도 분류(5개 카테고리) API를 하루 500만 건 호출합니다. 최상위 대형 프론티어 모델 대신 경량·고속 모델(예: Amazon Nova Micro/Lite, Claude Haiku)을 선택해야 하는 핵심 이유는?",
+    "options": [
+      "A. 대형 모델은 영문만 지원하기 때문이다",
+      "B. 경량 모델은 Context Window가 무제한이기 때문이다",
+      "C. 대형 모델은 분류를 못 하기 때문이다",
+      "D. 단순 분류 태스크에서 정확도 차이는 미미하면서 추론 지연시간(Latency)과 토큰 비용을 70~90% 절감할 수 있기 때문이다"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "태스크 복잡도에 맞는 최적 크기 모델 선택(Right-Sizing / Model Tiering)이 GenAI 지연·비용 최적화의 핵심입니다.",
+    "key_concept": "Model Selection Trade-offs"
+  },
+  {
+    "id": "AIF-D2-024",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 생성형 AI 기초 (24%)",
+    "sub_topic": "Non-Determinism Handling",
+    "question_kr": "같은 프롬프트를 입력해도 LLM 응답 문장이 매번 미세하게 달라지는 비결정성(Non-determinism) 때문에 하위 파싱 코드가 자주 깨집니다. 가장 효과적인 완화 조합은?",
+    "options": [
+      "A. Top-P를 1.0으로 올린다",
+      "B. 프롬프트를 무작위로 섞는다",
+      "C. Temperature를 1.0으로 올린다",
+      "D. Temperature를 0에 가깝게 낮추고 엄격한 JSON 스키마(Tool Use/Structured Output)와 출력 파서 검증을 적용한다"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "낮은 Temperature + 구조화 출력 스키마 + 결정론적 파싱/검증 조합으로 비결정성 리스크를 통제합니다.",
+    "key_concept": "Non-Determinism Handling"
+  },
+  {
+    "id": "AIF-D2-025",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 생성형 AI 기초 (24%)",
+    "sub_topic": "FM Lifecycle Stages",
+    "question_kr": "파운데이션 모델(FM)이 처음 탄생해 실제 비즈니스 앱으로 운영되기까지의 일반적인 수명주기 순서는?",
+    "options": [
+      "A. 데이터 삭제 → 배포 → 학습",
+      "B. 데이터 선택 → 사전학습(Pre-training) → 최적화/정렬(Fine-Tuning/RLHF) → 평가(Evaluation) → 배포 → 피드백·지속 개선",
+      "C. 배포 → 사전학습 → 데이터 선택 → 평가",
+      "D. 평가 → 배포 → 사전학습 → 정렬"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "FM 수명주기는 대규모 데이터 선택, 사전학습, 미세조정·정렬, 정량 평가, 배포 및 피드백 루프로 이어집니다.",
+    "key_concept": "FM Lifecycle Stages"
+  },
+  {
+    "id": "AIF-D2-026",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 생성형 AI 기초 (24%)",
+    "sub_topic": "Bedrock Model Distillation",
+    "question_kr": "고성능 대형 교사 모델(Teacher Model)의 응답 지식을 소형 학생 모델(Student Model)로 전이해, 비슷한 품질을 유지하면서 추론 속도를 크게 높이고 비용을 절감하는 기법은?",
+    "options": [
+      "A. 원-핫 인코딩",
+      "B. 모델 증류(Model Distillation)",
+      "C. 데이터 중독(Data Poisoning)",
+      "D. 배치 정규화"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "Model Distillation(지식 증류)은 대형 모델의 출력으로 소형 모델을 학습시켜 저지연·저비용 프로덕션 서빙을 달성합니다.",
+    "key_concept": "Bedrock Model Distillation"
+  },
+  {
+    "id": "AIF-D2-027",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 생성형 AI 기초 (24%)",
+    "sub_topic": "Vector Database Role",
+    "question_kr": "RAG 아키텍처에서 Amazon OpenSearch Serverless나 Aurora PostgreSQL(pgvector) 같은 벡터 데이터베이스가 수행하는 핵심 역할은?",
+    "options": [
+      "A. 문서 청크의 고차원 임베딩 벡터를 색인화해 사용자 질문 벡터와 의미적으로 가장 유사한 청크를 밀리초 내에 검색한다",
+      "B. DNS 도메인을 해석한다",
+      "C. LLM의 신경망 가중치를 직접 학습한다",
+      "D. HTML 웹페이지를 렌더링한다"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "벡터 DB는 고차원 임베딩의 근사 최근접 이웃(ANN) 검색으로 RAG 컨텍스트를 고속 조회합니다.",
+    "key_concept": "Vector Database Role"
+  },
+  {
+    "id": "AIF-D2-028",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 생성형 AI 기초 (24%)",
+    "sub_topic": "Bedrock vs SageMaker Hosting",
+    "question_kr": "공개된 오픈웨이트 모델을 사내 커스텀 C++ 추론 엔진과 특수 GPU 인스턴스 설정으로 완전 제어하며 호스팅해야 합니다. Amazon Bedrock 대신 어떤 AWS 서비스가 적합합니까?",
+    "options": [
+      "A. Amazon Q Business",
+      "B. PartyRock",
+      "C. Amazon SageMaker AI (커스텀 컨테이너 & 전용 GPU 엔드포인트)",
+      "D. Amazon Comprehend"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "인프라·커스텀 컨테이너·특수 GPU 완전 제어가 필요할 때는 Bedrock보다 SageMaker AI가 적합합니다.",
+    "key_concept": "Bedrock vs SageMaker Hosting"
+  },
+  {
+    "id": "AIF-D2-029",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 생성형 AI 기초 (24%)",
+    "sub_topic": "Streaming Responses TTFT",
+    "question_kr": "긴 보고서를 생성하는 AI 챗봇에서 전체 완료까지 15초를 기다리는 대신 첫 토큰이 생성되자마자 화면에 실시간으로 글자를 출력해 체감 응답 속도(TTFT)를 개선하는 Bedrock API 방식은?",
+    "options": [
+      "A. Batch Inference",
+      "B. SQS Long Polling",
+      "C. S3 Multipart Upload",
+      "D. InvokeModelWithResponseStream / ConverseStream (응답 스트리밍)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "스트리밍 API를 사용하면 첫 토큰 도달 시간(TTFT)이 수백 ms로 줄어 사용자 체감 대기 시간이 획기적으로 개선됩니다.",
+    "key_concept": "Streaming Responses TTFT"
+  },
+  {
+    "id": "AIF-D2-030",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 생성형 AI 기초 (24%)",
+    "sub_topic": "GenAI Business Value Metrics",
+    "question_kr": "AI PM이 고객 지원 생성형 AI 어시스턴트 도입의 비즈니스 ROI를 경영진에게 보고하려 합니다. 단순 모델 정확도 외에 함께 측정해야 할 핵심 비즈니스 지표 조합은?",
+    "options": [
+      "A. 학습 에포크 수만 보고",
+      "B. GPU 팬 회전 속도만 측정",
+      "C. 평균 상담 처리 시간(AHT) 단축률, 자동 해결률(Deflection Rate), CSAT(고객만족도), 요청당 토큰 원가(Cost per Resolution)",
+      "D. 모델 파라미터 수만 보고"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "실무 AI 프로젝트는 기술 지표(지연·정확도)와 비즈니스 KPI(처리 시간, 해결률, CSAT, 요청당 원가)를 반드시 연결해야 합니다.",
+    "key_concept": "GenAI Business Value Metrics"
+  }
+]

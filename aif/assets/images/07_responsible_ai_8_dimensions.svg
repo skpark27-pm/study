@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 545" width="1100" height="545">
+
+  <defs>
+    <linearGradient id="hdrGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#3b0764"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrowPurple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+  <style>
+    text { font-family: Inter, 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif; }
+    .title { font-size: 20px; font-weight: 800; fill: #ffffff; }
+    .subtitle { font-size: 12px; font-weight: 500; fill: #e9d5ff; }
+    .badge { font-size: 11px; font-weight: 800; fill: #f59e0b; letter-spacing: 0.06em; }
+    .sec-hdr { font-size: 12.5px; font-weight: 800; fill: #1e293b; }
+    .foot { font-size: 10.5px; fill: #64748b; }
+  </style>
+
+  <rect width="1100" height="545" rx="14" fill="#f8fafc"/>
+  <rect width="1100" height="82" rx="14" fill="url(#hdrGrad)"/>
+  <rect y="68" width="1100" height="14" fill="url(#hdrGrad)"/>
+  <text x="28" y="25" class="badge">FIGURE 07 · AWS RESPONSIBLE AI FRAMEWORK</text>
+  <text x="28" y="50" class="title">AWS Responsible AI 8대 핵심 차원 &amp; 거버넌스·설명가능성 도구 매핑</text>
+  <text x="28" y="70" class="subtitle">공정성·설명가능성·안전성·제어가능성·진실성·투명성과 Clarify/Guardrails/Model Cards/A2I 연계</text>
+
+  <text x="28" y="106" class="sec-hdr">⚖️ AWS Responsible AI 8대 핵심 차원 (Core Dimensions) &amp; 실전 구현 도구 매핑</text>
+  
+  <g filter="url(#shadow)">
+    <rect x="28" y="118" width="252" height="142" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+    <rect x="28" y="118" width="252" height="32" rx="10" fill="#2563eb"/>
+    <rect x="28" y="140" width="252" height="10" fill="#2563eb"/>
+    <text x="154" y="139" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff">1. 공정성 (Fairness)</text>
+    <text x="42" y="176" font-size="10.5" font-weight="600" fill="#1e293b">인구통계 집단 간 차별·편향 최소화</text>
+    <rect x="40" y="200" width="228" height="44" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="50" y="218" font-size="9.5" font-weight="700" fill="#64748b">AWS 핵심 구현 도구:</text>
+    <text x="50" y="235" font-size="10.2" font-weight="800" fill="#2563eb">SageMaker Clarify 편향 지표</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="292" y="118" width="252" height="142" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+    <rect x="292" y="118" width="252" height="32" rx="10" fill="#7c3aed"/>
+    <rect x="292" y="140" width="252" height="10" fill="#7c3aed"/>
+    <text x="418" y="139" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff">2. 설명 가능성 (Explainability)</text>
+    <text x="306" y="176" font-size="10.5" font-weight="600" fill="#1e293b">예측 근거를 인간이 이해 가능하게 설명</text>
+    <rect x="304" y="200" width="228" height="44" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="314" y="218" font-size="9.5" font-weight="700" fill="#64748b">AWS 핵심 구현 도구:</text>
+    <text x="314" y="235" font-size="10.2" font-weight="800" fill="#7c3aed">Clarify SHAP 특성 중요도</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="556" y="118" width="252" height="142" rx="10" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
+    <rect x="556" y="118" width="252" height="32" rx="10" fill="#dc2626"/>
+    <rect x="556" y="140" width="252" height="10" fill="#dc2626"/>
+    <text x="682" y="139" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff">3. 프라이버시 &amp; 보안</text>
+    <text x="570" y="176" font-size="10.5" font-weight="600" fill="#1e293b">데이터·모델 무단 접근·유출 차단</text>
+    <rect x="568" y="200" width="228" height="44" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="578" y="218" font-size="9.5" font-weight="700" fill="#64748b">AWS 핵심 구현 도구:</text>
+    <text x="578" y="235" font-size="10.2" font-weight="800" fill="#dc2626">KMS · PrivateLink · Macie</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="820" y="118" width="252" height="142" rx="10" fill="#ffffff" stroke="#ea580c" stroke-width="2"/>
+    <rect x="820" y="118" width="252" height="32" rx="10" fill="#ea580c"/>
+    <rect x="820" y="140" width="252" height="10" fill="#ea580c"/>
+    <text x="946" y="139" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff">4. 안전성 (Safety)</text>
+    <text x="834" y="176" font-size="10.5" font-weight="600" fill="#1e293b">유해·폭력·혐오·위험 출력 방지</text>
+    <rect x="832" y="200" width="228" height="44" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="842" y="218" font-size="9.5" font-weight="700" fill="#64748b">AWS 핵심 구현 도구:</text>
+    <text x="842" y="235" font-size="10.2" font-weight="800" fill="#ea580c">Bedrock Guardrails 필터</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="28" y="276" width="252" height="142" rx="10" fill="#ffffff" stroke="#0d9488" stroke-width="2"/>
+    <rect x="28" y="276" width="252" height="32" rx="10" fill="#0d9488"/>
+    <rect x="28" y="298" width="252" height="10" fill="#0d9488"/>
+    <text x="154" y="297" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff">5. 제어 가능성 (Controllability)</text>
+    <text x="42" y="334" font-size="10.5" font-weight="600" fill="#1e293b">AI 동작 모니터링·중단·인간 개입</text>
+    <rect x="40" y="358" width="228" height="44" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="50" y="376" font-size="9.5" font-weight="700" fill="#64748b">AWS 핵심 구현 도구:</text>
+    <text x="50" y="393" font-size="10.2" font-weight="800" fill="#0d9488">Amazon A2I (HITL) · Kill-Switch</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="292" y="276" width="252" height="142" rx="10" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+    <rect x="292" y="276" width="252" height="32" rx="10" fill="#059669"/>
+    <rect x="292" y="298" width="252" height="10" fill="#059669"/>
+    <text x="418" y="297" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff">6. 진실성 &amp; 견고성 (Veracity)</text>
+    <text x="306" y="334" font-size="10.5" font-weight="600" fill="#1e293b">환각 억제 · 적대적 입력에도 일관성</text>
+    <rect x="304" y="358" width="228" height="44" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="314" y="376" font-size="9.5" font-weight="700" fill="#64748b">AWS 핵심 구현 도구:</text>
+    <text x="314" y="393" font-size="10.2" font-weight="800" fill="#059669">RAG · Contextual Grounding</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="556" y="276" width="252" height="142" rx="10" fill="#ffffff" stroke="#4f46e5" stroke-width="2"/>
+    <rect x="556" y="276" width="252" height="32" rx="10" fill="#4f46e5"/>
+    <rect x="556" y="298" width="252" height="10" fill="#4f46e5"/>
+    <text x="682" y="297" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff">7. 거버넌스 (Governance)</text>
+    <text x="570" y="334" font-size="10.5" font-weight="600" fill="#1e293b">전 수명주기 정책·감사·책임 체계</text>
+    <rect x="568" y="358" width="228" height="44" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="578" y="376" font-size="9.5" font-weight="700" fill="#64748b">AWS 핵심 구현 도구:</text>
+    <text x="578" y="393" font-size="10.2" font-weight="800" fill="#4f46e5">Audit Manager · Model Registry</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="820" y="276" width="252" height="142" rx="10" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+    <rect x="820" y="276" width="252" height="32" rx="10" fill="#d97706"/>
+    <rect x="820" y="298" width="252" height="10" fill="#d97706"/>
+    <text x="946" y="297" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff">8. 투명성 (Transparency)</text>
+    <text x="834" y="334" font-size="10.5" font-weight="600" fill="#1e293b">AI 사용 사실·한계·데이터 출처 공개</text>
+    <rect x="832" y="358" width="228" height="44" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="842" y="376" font-size="9.5" font-weight="700" fill="#64748b">AWS 핵심 구현 도구:</text>
+    <text x="842" y="393" font-size="10.2" font-weight="800" fill="#d97706">Model Cards · AI Service Cards</text>
+  </g>
+  <rect x="28" y="446" width="1044" height="72" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="1.5"/>
+  <text x="48" y="472" font-size="12" font-weight="800" fill="#065f46">🔍 SageMaker Model Cards vs AWS AI Service Cards 구분 (단골 시험 포인트):</text>
+  <text x="48" y="496" font-size="10.8" font-weight="600" fill="#1e293b">• Model Cards: 고객이 직접 구축한 커스텀 SageMaker 모델의 의도·위험·평가 기록  |  • AI Service Cards: AWS가 제공하는 관리형 AI(Rekognition/Textract 등)의 공식 투명성 문서</text>
+
+  <text x="28" y="531" class="foot">study.askpapa.net/aif · AWS Certified AI Practitioner (AIF-C01) &amp; GenAI Reference</text>
+</svg>
