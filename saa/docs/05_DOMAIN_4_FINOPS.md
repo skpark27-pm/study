@@ -1,0 +1,108 @@
+# 💰 Domain 4: 비용 최적화 & 클라우드 FinOps 아키텍처 (20%)
+
+> **클라우드 청구서는 곧 아키텍처의 성적표다 — AI PM이 수익성(Gross Margin)을 지키기 위해 반드시 알아야 할 비용 공학**  
+> **Task 4.1** 비용 최적화 스토리지 · **Task 4.2** 비용 최적화 컴퓨트 · **Task 4.3** 비용 최적화 DB · **Task 4.4** 비용 최적화 네트워크  
+> 공식 참조: [Cost Optimization Pillar](https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/welcome.html) · [AWS Savings Plans](https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html) · [VPC Pricing](https://aws.amazon.com/vpc/pricing/)
+
+---
+
+## 1. AI PM과 아키텍트가 반드시 잡아야 할 3대 클라우드 비용 함정
+
+많은 스타트업과 엔터프라이즈 AI 팀이 CPU/GPU 요금만 쳐다보다가 **네트워크 전송비와 방치된 스토리지에서 월 수천~수만 달러를 누수**합니다.
+
+<figure class="textbook-figure">
+  <img src="./assets/images/08_cloud_finops_cost_traps.svg" alt="클라우드 FinOps 핵심 비용 함정 해부도 및 AWS 비용 거버넌스 전략" />
+  <figcaption><strong>[그림 8]</strong> NAT Gateway $0.045/GB 함정과 무료 Gateway Endpoint 해법, Cross-AZ·Egress 비용 구조, 컴퓨트 계층화 및 AWS FinOps 4대 거버넌스 도구</figcaption>
+</figure>
+
+### 1.1 함정 #1: NAT Gateway 데이터 처리비 (\$0.045/GB) 폭탄
+
+- **발생 구조**: 프라이빗 서브넷의 EC2/EKS/SageMaker 노드가 S3의 AI 학습 데이터셋이나 DynamoDB에 접근할 때, 라우팅 테이블에 기본 경로(`0.0.0.0/0 → NAT Gateway`)만 있으면 모든 트래픽이 NAT Gateway를 통과합니다.
+- **실제 비용 충격**: `us-east-1` 기준 NAT Gateway는 시간당 \$0.045(월 ~\$32.85) 외에 **통과하는 모든 데이터 1GB당 \$0.045**를 부과합니다. 월 100TB의 S3 데이터를 읽으면 **NAT 데이터 처리비만으로 매월 \$4,500(약 600만 원)**이 날아갑니다.
+- **원클릭 해법**: VPC에 **S3 & DynamoDB Gateway Endpoint**를 연결하면 **시간당 \$0.00, 데이터 처리비 \$0.00(완전 무료)**으로 트래픽이 AWS 내부 백본으로 직결되어 \$4,500가 즉시 \$0이 됩니다.
+
+### 1.2 함정 #2: Cross-AZ 데이터 전송비 (\$0.01/GB 양방향 = \$0.02/GB 왕복)
+
+- **발생 구조**: 같은 리전이라도 AZ-a와 AZ-b 사이를 오가는 트래픽은 **양방향 각각 \$0.01/GB**가 과금됩니다.
+  - 대표 사례 ①: 비용을 아낀다며 AZ-a에만 NAT Gateway 1개를 두고 AZ-b/AZ-c 인스턴스가 공유하면, Cross-AZ 비용(\$0.01/GB) + NAT 처리비(\$0.045/GB)가 이중 부과됩니다. 월 3.3TB 이상 트래픽이라면 **AZ별 NAT Gateway 배치**가 더 저렴하고 고가용성까지 확보합니다.
+  - 대표 사례 ②: Kafka/MSK, Elasticsearch, 분산 AI 추론 클러스터가 AZ를 무작위로 넘나들며 통신하면 네트워크 요금이 컴퓨트 요금을 역전합니다 → **AZ-Aware Routing(동일 AZ 우선 호출)** 설정 필수.
+
+### 1.3 함정 #3: S3 직접 인터넷 Egress (\$0.09/GB) vs CloudFront (~\$0.085/GB + 1TB 무료)
+
+- S3에서 사용자에게 직접 파일을 전송하면 GB당 \$0.09가 과금되지만, 앞에 **Amazon CloudFront**를 두면:
+  1. **S3 → CloudFront 오리진 전송비 = \$0.00 (무료)**
+  2. CloudFront 인터넷 Egress 단가가 더 낮고(~\$0.085/GB, 대용량 구간 추가 할인), **매월 1TB 상시 무료 티어** 포함.
+  3. 엣지 캐시 히트로 오리진 요청 수까지 대폭 줄어 **속도↑ + 보안↑(OAC) + 비용↓** 3마리 토끼를 동시에 잡습니다.
+
+---
+
+## 2. 컴퓨트 & 데이터베이스 비용 계층화 전략 (Commitment Blending)
+
+### 2.1 EC2 / 컨테이너 / 서버리스 구매 옵션 정밀 비교
+
+| 구매 옵션 | 최대 할인율 | 약정 기간 | 유연성 & 적용 범위 | 최적 워크로드 |
+| :--- | :---: | :---: | :--- | :--- |
+| **On-Demand** | 0% (정가) | 없음 | 완전 유연 (초당 과금) | 단기 테스트, 예측 불가 급증 스파이크 |
+| **Compute Savings Plans** | **최대 66%** | 1년 / 3년 | **최상**: EC2(패밀리·리전·OS 무관) + **Fargate + Lambda** 자동 적용 | 아키텍처가 계속 진화하는 성장기 SaaS/AI 팀 (**1순위 추천**) |
+| **EC2 Instance Savings Plans** | **최대 72%** | 1년 / 3년 | 특정 리전·인스턴스 패밀리 고정 (사이즈·OS 유연) | 안정화된 상시 베이스라인 워크로드 |
+| **Standard / Convertible RI** | **72% / 66%** | 1년 / 3년 | 마켓플레이스 재판매 가능(Standard) · 수동 교환(Convertible) | 용량 예약(Capacity Reservation)이 필요한 특정 AZ 고정 |
+| **Spot Instances** | **최대 90%** | 없음 | **2분 전 회수 통지** (언제든 중단 가능) | CI/CD, 영상 인코딩, **체크포인트 ML 학습(SageMaker Managed Spot)** |
+| **Dedicated Hosts** | 물리 서버 단위 | On-Demand / 1~3년 | 물리 소켓/코어 가시성 제공 | **BYOL(Oracle/Windows 코어당 라이선스)** · 엄격한 규제 |
+
+### 2.2 실리콘 & 관리형 DB 비용 최적화 레버
+
+1. **AWS Graviton4 (ARM64) 전환**: EC2(`M8g`/`R8g`/`C8gn`), Lambda(arm64), ECS Fargate, RDS/Aurora, ElastiCache(Valkey)를 x86에서 Graviton으로 전환하면 코드 변경 없이(Python/Node/Go/Java/컨테이너 멀티아치) **가격 대비 성능 30~40% 즉시 개선**.
+2. **Aurora Serverless v2 vs Provisioned**: 간헐적·예측 불가 트래픽(개발/스테이징, 야간 트래픽 0인 B2B SaaS)은 **Aurora Serverless v2**로 0.5 ACU(또는 자동 일시 중지 0 ACU)까지 축소해 유휴 비용 제거.
+3. **DynamoDB On-Demand vs Provisioned**: 신규 출시·불규칙 스파이크는 **On-Demand**, 트래픽이 예측 가능한 성숙기 서비스는 **Provisioned + Auto Scaling + Reserved Capacity** 전환으로 최대 70% 절감.
+
+---
+
+## 3. 생성형 AI 워크로드 FinOps: AI PM의 수익성 방정식
+
+생성형 AI 서비스는 기존 SaaS(매출총이익률 80%+)와 달리 **호출당 변동비(토큰·GPU)**가 크기 때문에 아키텍처 레벨의 FinOps 설계가 제품 생존을 좌우합니다.
+
+| AI 비용 레버 | 안티패턴 (❌) | FinOps 정석 아키텍처 (✅) | 기대 절감 효과 |
+| :--- | :--- | :--- | :---: |
+| **모델 라우팅 (Model Tiering)** | 모든 단순 분류/요약 요청에 최상위 대형 모델 호출 | 의도 분류/요약은 경량 모델(Haiku/Nova Lite), 복합 추론만 대형 모델로 **동적 라우팅** | **50~75%↓** |
+| **Bedrock 과금 모델** | 대량 고정 트래픽을 계속 On-Demand로 호출하거나, 저트래픽에 Provisioned 예약 | 변동·초기 트래픽은 **On-Demand(토큰당)**, 24/7 고밀도 상시 트래픽·파인튜닝은 **Provisioned Throughput** | **20~40%↓** |
+| **프롬프트 & 시맨틱 캐싱** | 매 요청마다 동일한 긴 시스템 프롬프트·사내 규정 문서를 반복 전송 | **Bedrock Prompt Caching** + **ElastiCache Valkey 시맨틱 캐시** 적용 | **50~85%↓** |
+| **커스텀 학습·추론 실리콘** | 고가 범용 NVIDIA GPU On-Demand로 장시간 학습·추론 | 학습은 **AWS Trainium + Managed Spot Training(S3 체크포인트)**, 추론은 **AWS Inferentia(`Inf2`)** | **40~70%↓** |
+
+---
+
+## 4. AWS FinOps 4대 거버넌스 도구 & 실전 비용 통제
+
+| 도구 | 핵심 역할 | 실무 활용 시나리오 |
+| :--- | :--- | :--- |
+| **AWS Cost Explorer** | 과거 **13개월** 비용 추세 분석 + 미래 예측 + SP/RI 추천 | *"지난달 NAT Gateway와 Bedrock 비용이 왜 2배 뛰었는가?"* 서비스·태그별 드릴다운 |
+| **AWS Budgets** | 예산 임계치 알림(실제/예측) + **자동 조치(Budget Actions)** | 개발 계정 월 예산 \$500의 80% 도달 시 Slack 경보, 100% 초과 시 EC2 신규 생성 IAM Deny 자동 적용 |
+| **AWS Compute Optimizer** | ML 기반 EC2·EBS·Lambda·Fargate·RDS **적정 크기(Right-Sizing)** 추천 | CPU 사용률 8%인 `m6i.4xlarge` 인스턴스를 `m7g.xlarge`로 다운사이징 권고 |
+| **Cost & Usage Reports (CUR)** | 시간·리소스·태그 단위의 가장 정밀한 원본 청구서 → S3 저장 | **S3 + Athena + QuickSight**로 고객사(Tenant)·AI 기능별 **요청당 원가(Unit Economics)** 대시보드 구축 |
+
+### 4.1 실전 Lab: S3 Lifecycle 자동 티어링 & 미사용 리소스 청소
+
+```json
+// S3 Lifecycle 정책: 업로드 후 30일 Standard-IA → 90일 Glacier Instant → 365일 Deep Archive + 미완료 Multipart 7일 자동 삭제
+{
+  "Rules": [
+    {
+      "ID": "AI-Dataset-Cost-Lifecycle",
+      "Status": "Enabled",
+      "Filter": { "Prefix": "raw-datasets/" },
+      "Transitions": [
+        { "Days": 30, "StorageClass": "STANDARD_IA" },
+        { "Days": 90, "StorageClass": "GLACIER_IR" },
+        { "Days": 365, "StorageClass": "DEEP_ARCHIVE" }
+      ],
+      "AbortIncompleteMultipartUpload": {
+        "DaysAfterInitiation": 7
+      }
+    }
+  ]
+}
+```
+
+> **💡 숨겨진 FinOps 체크리스트 (월말 5분 점검)**:
+> 1. **미완료 Multipart Upload(S3)**: 업로드 중단된 대용량 조각이 눈에 보이지 않게 계속 과금됨 → Lifecycle `AbortIncompleteMultipartUpload` 필수!
+> 2. **연결 안 된 EBS 볼륨 & 미사용 Elastic IP**: EC2 종료 후 `DeleteOnTermination=false`로 남은 고아 EBS 볼륨과 미할당 EIP는 매달 조용히 과금됩니다.
+> 3. **Cost Allocation Tags (`Environment`, `Team`, `Product`, `CostCenter`)**: 태그 없는 리소스는 AWS Organizations **Tag Policy + SCP**로 생성 단계에서 차단해 100% 비용 귀속을 달성합니다.

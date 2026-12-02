@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 565" width="1100" height="565">
+
+  <defs>
+    <linearGradient id="hdrGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e3a5f"/>
+    </linearGradient>
+    <linearGradient id="awsOrange" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff9900"/>
+      <stop offset="100%" stop-color="#ea580c"/>
+    </linearGradient>
+    <linearGradient id="tealGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0d9488"/>
+      <stop offset="100%" stop-color="#0f766e"/>
+    </linearGradient>
+    <linearGradient id="blueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <linearGradient id="purpleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7c3aed"/>
+      <stop offset="100%" stop-color="#5b21b6"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrowOrange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#ea580c"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+  <style>
+    text { font-family: Inter, 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif; }
+    .title { font-size: 20px; font-weight: 800; fill: #ffffff; }
+    .subtitle { font-size: 12px; font-weight: 500; fill: #cbd5e1; }
+    .badge { font-size: 11px; font-weight: 800; fill: #ff9900; letter-spacing: 0.06em; }
+    .box-title { font-size: 13.5px; font-weight: 800; fill: #0f172a; }
+    .box-sub { font-size: 11px; font-weight: 500; fill: #475569; }
+    .box-sub-w { font-size: 11px; font-weight: 600; fill: #f8fafc; }
+    .pill { font-size: 10.5px; font-weight: 700; }
+    .sec-hdr { font-size: 12.5px; font-weight: 800; fill: #1e293b; }
+    .foot { font-size: 10.5px; fill: #64748b; }
+  </style>
+
+  <rect width="1100" height="565" rx="14" fill="#f8fafc"/>
+  <rect width="1100" height="82" rx="14" fill="url(#hdrGrad)"/>
+  <rect y="68" width="1100" height="14" fill="url(#hdrGrad)"/>
+  <text x="28" y="25" class="badge">FIGURE 04 · HIGH AVAILABILITY &amp; DISASTER RECOVERY</text>
+  <text x="28" y="50" class="title">Multi-AZ 고가용성 &amp; AWS 4대 재해 복구(DR) RTO/RPO 아키텍처</text>
+  <text x="28" y="70" class="subtitle">Backup &amp; Restore → Pilot Light → Warm Standby → Multi-Site Active-Active 및 RDS/Aurora 비교</text>
+
+  <text x="28" y="114" class="sec-hdr">⏱️ AWS 4대 재해 복구(DR) 전략 스펙트럼 — RPO(데이터 손실 허용치) &amp; RTO(복구 목표 시간)</text>
+  
+  <g filter="url(#shadow)">
+    <rect x="28" y="128" width="252" height="222" rx="10" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+    <rect x="28" y="128" width="252" height="44" rx="10" fill="#64748b"/>
+    <rect x="28" y="160" width="252" height="12" fill="#64748b"/>
+    <text x="154" y="148" text-anchor="middle" font-size="12.5" font-weight="800" fill="#fff">1. Backup &amp; Restore</text>
+    <text x="154" y="165" text-anchor="middle" font-size="10.5" font-weight="700" fill="#f8fafc">RPO: 수 시간 · RTO: 수 시간</text>
+    <rect x="42" y="184" width="110" height="22" rx="11" fill="#f1f5f9"/>
+    <text x="97" y="199" text-anchor="middle" font-size="10.5" font-weight="800" fill="#64748b">최저 비용 ($)</text>
+    <text x="42" y="228" font-size="10.5" font-weight="600" fill="#1e293b">• S3 Cross-Region Replication / AWS Backup</text>
+    <text x="42" y="254" font-size="10.5" font-weight="600" fill="#1e293b">• 장애 시 CloudFormation/Terraform으로 신규 배포</text>
+    <text x="42" y="280" font-size="10.5" font-weight="700" fill="#64748b">• 적합: 비중요 사내 툴, 배치 분석</text>
+    <rect x="42" y="302" width="224" height="34" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="154" y="323" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">복구 속도 ↑  ↔  상시 유지 비용 ↑</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="292" y="128" width="252" height="222" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+    <rect x="292" y="128" width="252" height="44" rx="10" fill="#0284c7"/>
+    <rect x="292" y="160" width="252" height="12" fill="#0284c7"/>
+    <text x="418" y="148" text-anchor="middle" font-size="12.5" font-weight="800" fill="#fff">2. Pilot Light</text>
+    <text x="418" y="165" text-anchor="middle" font-size="10.5" font-weight="700" fill="#f8fafc">RPO: 수 분 · RTO: 10~30분</text>
+    <rect x="306" y="184" width="110" height="22" rx="11" fill="#e0f2fe"/>
+    <text x="361" y="199" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0284c7">저비용 ($$)</text>
+    <text x="306" y="228" font-size="10.5" font-weight="600" fill="#1e293b">• 핵심 데이터만 실시간 복제 (Aurora/RDS Replica)</text>
+    <text x="306" y="254" font-size="10.5" font-weight="600" fill="#1e293b">• 컴퓨트(EC2/ECS)는 평소 OFF → 장애 시 기동</text>
+    <text x="306" y="280" font-size="10.5" font-weight="700" fill="#0284c7">• 적합: 핵심 B2B SaaS, 가성비 DR 표준</text>
+    <rect x="306" y="302" width="224" height="34" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="418" y="323" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">복구 속도 ↑  ↔  상시 유지 비용 ↑</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="556" y="128" width="252" height="222" rx="10" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+    <rect x="556" y="128" width="252" height="44" rx="10" fill="#d97706"/>
+    <rect x="556" y="160" width="252" height="12" fill="#d97706"/>
+    <text x="682" y="148" text-anchor="middle" font-size="12.5" font-weight="800" fill="#fff">3. Warm Standby</text>
+    <text x="682" y="165" text-anchor="middle" font-size="10.5" font-weight="700" fill="#f8fafc">RPO: 수 초~분 · RTO: 수 분</text>
+    <rect x="570" y="184" width="110" height="22" rx="11" fill="#fef3c7"/>
+    <text x="625" y="199" text-anchor="middle" font-size="10.5" font-weight="800" fill="#d97706">중비용 ($$$)</text>
+    <text x="570" y="228" font-size="10.5" font-weight="600" fill="#1e293b">• 축소된 전체 스택을 DR 리전에 상시 가동</text>
+    <text x="570" y="254" font-size="10.5" font-weight="600" fill="#1e293b">• 장애 시 Auto Scaling으로 즉시 Scale-Out</text>
+    <text x="570" y="280" font-size="10.5" font-weight="700" fill="#d97706">• 적합: 결제·커머스·미션 크리티컬 API</text>
+    <rect x="570" y="302" width="224" height="34" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="682" y="323" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">복구 속도 ↑  ↔  상시 유지 비용 ↑</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="820" y="128" width="252" height="222" rx="10" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
+    <rect x="820" y="128" width="252" height="44" rx="10" fill="#dc2626"/>
+    <rect x="820" y="160" width="252" height="12" fill="#dc2626"/>
+    <text x="946" y="148" text-anchor="middle" font-size="12.5" font-weight="800" fill="#fff">4. Multi-Site Active-Active</text>
+    <text x="946" y="165" text-anchor="middle" font-size="10.5" font-weight="700" fill="#f8fafc">RPO: ~0초 · RTO: 실시간</text>
+    <rect x="834" y="184" width="110" height="22" rx="11" fill="#fee2e2"/>
+    <text x="889" y="199" text-anchor="middle" font-size="10.5" font-weight="800" fill="#dc2626">최고 비용 ($$$$)</text>
+    <text x="834" y="228" font-size="10.5" font-weight="600" fill="#1e293b">• 다중 리전에서 동시 트래픽 처리 (Route 53)</text>
+    <text x="834" y="254" font-size="10.5" font-weight="600" fill="#1e293b">• Aurora Global DB / DSQL / DynamoDB Global</text>
+    <text x="834" y="280" font-size="10.5" font-weight="700" fill="#dc2626">• 적합: 글로벌 금융·AI 실시간 플랫폼</text>
+    <rect x="834" y="302" width="224" height="34" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="946" y="323" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">복구 속도 ↑  ↔  상시 유지 비용 ↑</text>
+  </g>
+  <!-- Bottom comparison: Multi-AZ vs Read Replica vs Aurora Global -->
+  <rect x="28" y="370" width="1044" height="168" rx="12" fill="#ffffff" stroke="#059669" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="28" y="370" width="1044" height="32" rx="12" fill="#059669"/>
+  <rect x="28" y="392" width="1044" height="10" fill="#059669"/>
+  <text x="44" y="391" font-size="12.5" font-weight="800" fill="#fff">🗄️ 데이터베이스 고가용성(HA) vs 확장성(Scaling) vs 글로벌 DR 핵심 비교</text>
+
+  <rect x="46" y="416" width="322" height="106" rx="8" fill="#ecfdf5" stroke="#6ee7b7"/>
+  <text x="62" y="438" font-size="12" font-weight="800" fill="#065f46">RDS Multi-AZ (고가용성 · 동기 복제)</text>
+  <text x="62" y="458" font-size="10.5" fill="#1e293b">• Standby로 동기(Sync) 복제 (데이터 손실 0)</text>
+  <text x="62" y="476" font-size="10.5" fill="#1e293b">• Standby는 읽기 트래픽 처리 불가 (DR 전용)</text>
+  <text x="62" y="494" font-size="10.5" fill="#1e293b">• 장애 시 DNS 자동 Failover (약 60~120초)</text>
+  <text x="62" y="512" font-size="10" font-weight="700" fill="#059669">목적: AZ 장애 대비 무중단 가용성</text>
+
+  <rect x="388" y="416" width="322" height="106" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="404" y="438" font-size="12" font-weight="800" fill="#1d4ed8">RDS Read Replicas (성능 · 비동기 복제)</text>
+  <text x="404" y="458" font-size="10.5" fill="#1e293b">• 비동기(Async) 복제 (복제 지연 가능)</text>
+  <text x="404" y="476" font-size="10.5" fill="#1e293b">• BI/리포팅 등 읽기 전용 쿼리 분산</text>
+  <text x="404" y="494" font-size="10.5" fill="#1e293b">• 동일 AZ / 타 AZ / 타 리전 생성 가능</text>
+  <text x="404" y="512" font-size="10" font-weight="700" fill="#1d4ed8">목적: 읽기 성능 확장 (승격 시 DR 활용)</text>
+
+  <rect x="730" y="416" width="324" height="106" rx="8" fill="#f5f3ff" stroke="#c4b5fd"/>
+  <text x="746" y="438" font-size="12" font-weight="800" fill="#5b21b6">Aurora Global DB &amp; Aurora DSQL</text>
+  <text x="746" y="458" font-size="10.5" fill="#1e293b">• 3 AZ 6중 스토리지 자동 확장 (최대 128 TiB)</text>
+  <text x="746" y="476" font-size="10.5" fill="#1e293b">• Global DB: 스토리지 레벨 &lt;1초 리전 복제</text>
+  <text x="746" y="494" font-size="10.5" fill="#1e293b">• DSQL(2025 GA): Active-Active 99.999% SLA</text>
+  <text x="746" y="512" font-size="10" font-weight="700" fill="#6d28d9">목적: 초저지연 글로벌 DR &amp; 무중단 확장</text>
+
+  <text x="28" y="551" class="foot">study.askpapa.net/saa · AWS Well-Architected &amp; SAA-C03 Architecture Reference</text>
+</svg>

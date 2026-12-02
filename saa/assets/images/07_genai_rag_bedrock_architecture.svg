@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 540" width="1100" height="540">
+
+  <defs>
+    <linearGradient id="hdrGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e3a5f"/>
+    </linearGradient>
+    <linearGradient id="awsOrange" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff9900"/>
+      <stop offset="100%" stop-color="#ea580c"/>
+    </linearGradient>
+    <linearGradient id="tealGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0d9488"/>
+      <stop offset="100%" stop-color="#0f766e"/>
+    </linearGradient>
+    <linearGradient id="blueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <linearGradient id="purpleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7c3aed"/>
+      <stop offset="100%" stop-color="#5b21b6"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrowOrange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#ea580c"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+  <style>
+    text { font-family: Inter, 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif; }
+    .title { font-size: 20px; font-weight: 800; fill: #ffffff; }
+    .subtitle { font-size: 12px; font-weight: 500; fill: #cbd5e1; }
+    .badge { font-size: 11px; font-weight: 800; fill: #ff9900; letter-spacing: 0.06em; }
+    .box-title { font-size: 13.5px; font-weight: 800; fill: #0f172a; }
+    .box-sub { font-size: 11px; font-weight: 500; fill: #475569; }
+    .box-sub-w { font-size: 11px; font-weight: 600; fill: #f8fafc; }
+    .pill { font-size: 10.5px; font-weight: 700; }
+    .sec-hdr { font-size: 12.5px; font-weight: 800; fill: #1e293b; }
+    .foot { font-size: 10.5px; fill: #64748b; }
+  </style>
+
+  <rect width="1100" height="540" rx="14" fill="#f8fafc"/>
+  <rect width="1100" height="82" rx="14" fill="url(#hdrGrad)"/>
+  <rect y="68" width="1100" height="14" fill="url(#hdrGrad)"/>
+  <text x="28" y="25" class="badge">FIGURE 07 · ENTERPRISE GENAI &amp; ML ARCHITECTURE</text>
+  <text x="28" y="50" class="title">엔터프라이즈 생성형 AI · Agentic RAG &amp; 커스텀 ML 파이프라인 on AWS</text>
+  <text x="28" y="70" class="subtitle">Amazon Bedrock(Guardrails · Knowledge Bases · Agents) + Valkey 시맨틱 캐시 + FSx Lustre/Trainium</text>
+
+  <!-- User &amp; App Entry -->
+  <rect x="28" y="114" width="180" height="390" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="118" y="138" text-anchor="middle" font-size="12" font-weight="800" fill="#1e40af">👤 사용자 &amp; AI 앱</text>
+  <rect x="44" y="158" width="148" height="64" rx="8" fill="#1d4ed8"/>
+  <text x="118" y="184" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff">CloudFront + WAF</text>
+  <text x="118" y="203" text-anchor="middle" font-size="9.5" fill="#dbeafe">API Gateway / Cognito</text>
+
+  <rect x="44" y="246" width="148" height="72" rx="8" fill="#0f766e"/>
+  <text x="118" y="272" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff">ElastiCache Valkey</text>
+  <text x="118" y="290" text-anchor="middle" font-size="9.5" fill="#ccfbf1">시맨틱 캐시 + 대화 세션</text>
+  <text x="118" y="305" text-anchor="middle" font-size="9.5" fill="#99f6e4">반복 LLM 토큰 비용 60%↓</text>
+
+  <rect x="44" y="342" width="148" height="140" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="118" y="366" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">AI PM 핵심 지표</text>
+  <text x="56" y="390" font-size="10" fill="#334155">• TTFT (첫 토큰 지연)</text>
+  <text x="56" y="410" font-size="10" fill="#334155">• 비용 / 1K 요청</text>
+  <text x="56" y="430" font-size="10" fill="#334155">• 환각률 &amp; 근거성</text>
+  <text x="56" y="450" font-size="10" fill="#334155">• 테넌트 데이터 격리</text>
+  <text x="56" y="470" font-size="10" font-weight="700" fill="#dc2626">• PII/프롬프트 차단</text>
+
+  <!-- Center: Amazon Bedrock Control Plane -->
+  <rect x="242" y="114" width="460" height="390" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="242" y="114" width="460" height="32" rx="12" fill="#7c3aed"/>
+  <rect x="242" y="136" width="460" height="10" fill="#7c3aed"/>
+  <text x="260" y="135" font-size="12.5" font-weight="800" fill="#fff">🧠 Amazon Bedrock — 엔터프라이즈 Agentic RAG 플랫폼</text>
+
+  <!-- Guardrails -->
+  <rect x="262" y="162" width="420" height="58" rx="8" fill="#fef2f2" stroke="#f87171" stroke-width="1.5"/>
+  <text x="278" y="184" font-size="12" font-weight="800" fill="#b91c1c">🛡️ Bedrock Guardrails (입·출력 안전 필터)</text>
+  <text x="278" y="204" font-size="10.2" fill="#7f1d1d">PII 자동 마스킹 · 프롬프트 인젝션 차단 · 금지 주제 필터 · 환각(Contextual Grounding) 검증</text>
+
+  <!-- Agents + Knowledge Bases -->
+  <rect x="262" y="236" width="202" height="122" rx="8" fill="#f5f3ff" stroke="#a78bfa"/>
+  <text x="276" y="258" font-size="12" font-weight="800" fill="#5b21b6">🤖 Bedrock Agents</text>
+  <text x="276" y="278" font-size="10.2" fill="#334155">• 다단계 추론(ReAct)</text>
+  <text x="276" y="296" font-size="10.2" fill="#334155">• Lambda Tool / API 호출</text>
+  <text x="276" y="314" font-size="10.2" fill="#334155">• Actor-Scoped 메모리</text>
+  <text x="276" y="332" font-size="10.2" fill="#334155">• 최소 권한 IAM 역할 격리</text>
+  <text x="276" y="349" font-size="9.5" font-weight="700" fill="#6d28d9">복잡 워크플로: Step Functions</text>
+
+  <rect x="480" y="236" width="202" height="122" rx="8" fill="#ecfdf5" stroke="#34d399"/>
+  <text x="494" y="258" font-size="12" font-weight="800" fill="#065f46">📚 Knowledge Bases</text>
+  <text x="494" y="278" font-size="10.2" fill="#334155">• 관리형 청킹 &amp; 임베딩</text>
+  <text x="494" y="296" font-size="10.2" fill="#334155">• 메타데이터 필터링 (ACL)</text>
+  <text x="494" y="314" font-size="10.2" fill="#334155">• 하이브리드(벡터+키워드) 검색</text>
+  <text x="494" y="332" font-size="10.2" fill="#334155">• 출처(Citation) 자동 반환</text>
+  <text x="494" y="349" font-size="9.5" font-weight="700" fill="#047857">테넌트별 데이터 격리 필수</text>
+
+  <!-- Foundation Models -->
+  <rect x="262" y="374" width="420" height="112" rx="8" fill="#0f172a"/>
+  <text x="280" y="398" font-size="12" font-weight="800" fill="#fbbf24">⚡ Foundation Models &amp; 추론 과금 전략 (VPC PrivateLink 호출)</text>
+  <text x="280" y="420" font-size="10.5" fill="#e2e8f0">• On-Demand: 입력/출력 토큰 종량제 (초기 MVP · 변동 트래픽 최적)</text>
+  <text x="280" y="440" font-size="10.5" fill="#e2e8f0">• Provisioned Throughput: 전용 모델 유닛 예약 (고정 대량 트래픽 · 파인튜닝 모델)</text>
+  <text x="280" y="460" font-size="10.5" fill="#38bdf8">• 프라이버시 보장: 고객 프롬프트는 기반 모델 재학습에 사용되지 않음 · KMS 암호화</text>
+
+  <!-- Right: Data, Vector &amp; Custom ML Training -->
+  <rect x="734" y="114" width="338" height="390" rx="12" fill="#ffffff" stroke="#0d9488" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="734" y="114" width="338" height="32" rx="12" fill="#0d9488"/>
+  <rect x="734" y="136" width="338" height="10" fill="#0d9488"/>
+  <text x="750" y="135" font-size="12" font-weight="800" fill="#fff">🗄️ 벡터 DB · 데이터 레이크 · 커스텀 학습</text>
+
+  <rect x="752" y="162" width="302" height="90" rx="8" fill="#f0fdfa" stroke="#5eead4"/>
+  <text x="766" y="184" font-size="12" font-weight="800" fill="#0f766e">🔍 Vector Stores (RAG 검색 엔진)</text>
+  <text x="766" y="204" font-size="10.2" fill="#334155">• Aurora PostgreSQL (pgvector): 기존 RDB 통합</text>
+  <text x="766" y="222" font-size="10.2" fill="#334155">• OpenSearch Serverless: 대규모 하이브리드 검색</text>
+  <text x="766" y="240" font-size="10" font-weight="700" fill="#0d9488">• KMS 암호화 + VPC PrivateLink 비공개 통신</text>
+
+  <rect x="752" y="266" width="302" height="106" rx="8" fill="#fff7ed" stroke="#fdba74"/>
+  <text x="766" y="288" font-size="12" font-weight="800" fill="#c2410c">🏋️ 커스텀 모델 학습 (SageMaker Unified Studio)</text>
+  <text x="766" y="308" font-size="10.2" fill="#334155">• 데이터: S3 Express One Zone / FSx for Lustre</text>
+  <text x="766" y="326" font-size="10.2" fill="#334155">• 학습 가속기: AWS Trainium(Trn2) / NVIDIA GPU</text>
+  <text x="766" y="344" font-size="10.2" fill="#334155">• 추론 가속기: AWS Inferentia(Inf2) 저비용 추론</text>
+  <text x="766" y="362" font-size="10" font-weight="700" fill="#ea580c">★ Managed Spot Training + S3 체크포인트 (최대 90%↓)</text>
+
+  <rect x="752" y="386" width="302" height="100" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="766" y="408" font-size="12" font-weight="800" fill="#1e293b">📊 AI 데이터 거버넌스 &amp; 관측성</text>
+  <text x="766" y="428" font-size="10.2" fill="#334155">• AWS Glue + Lake Formation: 행/열 단위 접근 제어</text>
+  <text x="766" y="446" font-size="10.2" fill="#334155">• CloudWatch + Bedrock Model Invocation Logs</text>
+  <text x="766" y="464" font-size="10.2" fill="#334155">• IAM Identity Center로 개발자 권한 중앙 통제</text>
+
+  <line x1="208" y1="190" x2="238" y2="190" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="702" y1="295" x2="730" y2="220" stroke="#0d9488" stroke-width="2" marker-end="url(#arrowGreen)"/>
+
+  <text x="28" y="526" class="foot">study.askpapa.net/saa · AWS Well-Architected &amp; SAA-C03 Architecture Reference</text>
+</svg>

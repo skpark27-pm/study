@@ -1,0 +1,902 @@
+[
+  {
+    "id": "SAA-D1-001",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 보안 아키텍처 설계 (30%)",
+    "sub_topic": "IAM Identity Center",
+    "question_kr": "엔터프라이즈 AI 스타트업이 AWS Organizations 아래 15개 계정(개발/스테이징/운영)을 운영 중입니다. 기존 사내 Okta(SAML 2.0) 계정으로 임직원이 단기 임시 자격 증명을 받아 계정에 접속하고 장기 IAM Access Key를 완전히 제거하려 합니다. 가장 운영 오버헤드가 적은 방법은?",
+    "question_en": "[IAM Identity Center] 엔터프라이즈 AI 스타트업이 AWS Organizations 아래 15개 계정(개발/스테이징/운영)을 운영 중입니다. 기존 사내 Okta(SAML 2.0) 계정으로 임직원이 단기 임시 자격 증명을 받아 계정에 접속하고 장기 IAM Access Key를 완전히 제거하려 합니다. 가장 운영 오버헤드가 적은 방법은?",
+    "options": [
+      "A. 각 계정마다 IAM User를 생성하고 Okta 비밀번호를 동기화한다",
+      "B. 모든 계정에 AWS Cognito User Pool을 생성해 콘솔 로그인을 구성한다",
+      "C. 관리 계정에 공용 IAM Role 하나만 만들고 모든 직원이 콘솔에서 수동 Switch Role하게 한다",
+      "D. AWS IAM Identity Center를 활성화해 Okta와 연동하고 Permission Set으로 계정별 역할을 할당한다"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "IAM Identity Center(구 AWS SSO)는 AWS Organizations 환경에서 외부 IdP(Okta/Entra ID)와 연동해 Permission Set 기반 단기 IAM 역할을 중앙 배포하는 AWS 공식 표준입니다.",
+    "key_concept": "IAM Identity Center"
+  },
+  {
+    "id": "SAA-D1-002",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 보안 아키텍처 설계 (30%)",
+    "sub_topic": "Organizations SCP",
+    "question_kr": "보안팀이 AWS Organizations의 Production OU에 속한 모든 멤버 계정에서 ap-northeast-2(서울)와 us-east-1 외의 리전에 리소스를 생성하지 못하도록 강제하려 합니다. 멤버 계정의 Root 사용자도 예외 없이 차단해야 합니다. 올바른 해법은?",
+    "question_en": "[Organizations SCP] 보안팀이 AWS Organizations의 Production OU에 속한 모든 멤버 계정에서 ap-northeast-2(서울)와 us-east-1 외의 리전에 리소스를 생성하지 못하도록 강제하려 합니다. 멤버 계정의 Root 사용자도 예외 없이 차단해야 합니다. 올바른 해법은?",
+    "options": [
+      "A. Production OU에 aws:RequestedRegion 조건부 Explicit Deny가 포함된 Service Control Policy(SCP)를 적용한다",
+      "B. Management Account에 Permissions Boundary를 적용한다",
+      "C. AWS Config 규칙만 활성화해 비인가 리전을 탐지한다",
+      "D. 각 멤버 계정의 모든 IAM Group에 Deny 정책을 수동 부착한다"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "AWS Organizations SCP는 멤버 계정의 Root 사용자를 포함한 모든 주체에 적용되는 최대 권한 가드레일입니다. aws:RequestedRegion 조건부 Explicit Deny로 리전 생성을 원천 차단할 수 있습니다.",
+    "key_concept": "Organizations SCP"
+  },
+  {
+    "id": "SAA-D1-003",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 보안 아키텍처 설계 (30%)",
+    "sub_topic": "SCP Management Account Trap",
+    "question_kr": "보안 아키텍트가 AWS Organizations Root에 S3 퍼블릭 액세스 생성을 금지하는 Explicit Deny SCP를 적용했습니다. 그런데 Management Account(관리 계정)의 관리자가 여전히 퍼블릭 S3 버킷을 생성할 수 있었습니다. 이유는 무엇입니까?",
+    "question_en": "[SCP Management Account Trap] 보안 아키텍트가 AWS Organizations Root에 S3 퍼블릭 액세스 생성을 금지하는 Explicit Deny SCP를 적용했습니다. 그런데 Management Account(관리 계정)의 관리자가 여전히 퍼블릭 S3 버킷을 생성할 수 있었습니다. 이유는 무엇입니까?",
+    "options": [
+      "A. SCP가 전파되는 데 24시간이 걸리기 때문이다",
+      "B. S3는 SCP가 지원하지 않는 서비스이기 때문이다",
+      "C. Explicit Deny보다 Identity Policy의 Allow가 우선하기 때문이다",
+      "D. SCP는 기본적으로 Management Account에는 적용되지 않기 때문이다"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "AWS Organizations SCP는 멤버 계정(Member Accounts)에만 적용되며, Management Account(관리 계정)에는 절대 적용되지 않습니다. 따라서 관리 계정에는 운영 워크로드를 배치하지 않는 것이 원칙입니다.",
+    "key_concept": "SCP Management Account Trap"
+  },
+  {
+    "id": "SAA-D1-004",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 보안 아키텍처 설계 (30%)",
+    "sub_topic": "IAM Permissions Boundary",
+    "question_kr": "플랫폼 팀이 서비스 개발자들에게 애플리케이션용 IAM Role을 직접 생성할 수 있도록 위임하려 합니다. 단, 개발자가 AdministratorAccess 역할을 생성해 권한 상승(Privilege Escalation)을 일으키는 것을 원천 차단해야 합니다. 가장 적합한 메커니즘은?",
+    "question_en": "[IAM Permissions Boundary] 플랫폼 팀이 서비스 개발자들에게 애플리케이션용 IAM Role을 직접 생성할 수 있도록 위임하려 합니다. 단, 개발자가 AdministratorAccess 역할을 생성해 권한 상승(Privilege Escalation)을 일으키는 것을 원천 차단해야 합니다. 가장 적합한 메커니즘은?",
+    "options": [
+      "A. CloudTrail 알림만 설정해 사후 삭제한다",
+      "B. S3 버킷 정책으로 IAM Role 생성을 제한한다",
+      "C. 개발자들에게 AWS Root 계정의 MFA만 공유한다",
+      "D. 개발자 IAM 정책에 특정 Permissions Boundary가 부착된 역할만 생성 가능하도록 조건을 강제한다"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "IAM Permissions Boundary는 위임된 사용자가 생성할 수 있는 역할의 최대 권한 상한선을 강제하여 권한 상승(Privilege Escalation)을 원천 방지합니다.",
+    "key_concept": "IAM Permissions Boundary"
+  },
+  {
+    "id": "SAA-D1-005",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 보안 아키텍처 설계 (30%)",
+    "sub_topic": "Cross-Account ExternalId",
+    "question_kr": "외부 FinOps SaaS 벤더가 자사 AWS 계정의 비용·사용량 데이터를 읽기 전용으로 분석하려 합니다. Confused Deputy(혼동된 대리인) 공격을 예방하면서 가장 안전하게 크로스 계정 접근을 허용하는 방법은?",
+    "question_en": "[Cross-Account ExternalId] 외부 FinOps SaaS 벤더가 자사 AWS 계정의 비용·사용량 데이터를 읽기 전용으로 분석하려 합니다. Confused Deputy(혼동된 대리인) 공격을 예방하면서 가장 안전하게 크로스 계정 접근을 허용하는 방법은?",
+    "options": [
+      "A. CUR S3 버킷을 퍼블릭 읽기로 개방한다",
+      "B. 벤더 계정을 자사 AWS Organizations에 편입시킨다",
+      "C. Cross-Account IAM Role을 생성하고 Trust Policy에 벤더가 제공한 고유 ExternalId 조건을 추가한다",
+      "D. 읽기 전용 IAM User를 만들어 Access Key를 이메일로 전달한다"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "서드파티에 크로스 계정 IAM Role을 위임할 때는 Trust Policy에 고유한 sts:ExternalId 조건을 명시해 Confused Deputy 공격을 차단해야 합니다.",
+    "key_concept": "Cross-Account ExternalId"
+  },
+  {
+    "id": "SAA-D1-006",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 보안 아키텍처 설계 (30%)",
+    "sub_topic": "IAM Policy Evaluation",
+    "question_kr": "동일 계정 내 한 IAM Role은 S3 버킷 읽기 Allow 정책을 갖고 있고, 해당 S3 버킷의 리소스 정책에는 이 Role에 대한 Explicit Deny가 설정되어 있습니다. 이 Role이 S3 객체를 읽으려 하면 결과는?",
+    "question_en": "[IAM Policy Evaluation] 동일 계정 내 한 IAM Role은 S3 버킷 읽기 Allow 정책을 갖고 있고, 해당 S3 버킷의 리소스 정책에는 이 Role에 대한 Explicit Deny가 설정되어 있습니다. 이 Role이 S3 객체를 읽으려 하면 결과는?",
+    "options": [
+      "A. KMS 키 정책에 따라 달라진다",
+      "B. 동일 계정이므로 두 정책의 합집합으로 허용된다",
+      "C. Identity Policy의 Allow가 우선하여 허용된다",
+      "D. Explicit Deny가 항상 최우선하므로 즉시 거부된다"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "AWS IAM 정책 평가 로직에서 Explicit Deny(명시적 거부)는 SCP·리소스 정책·ID 정책 어디에 있든 모든 Allow를 덮어쓰고 최우선으로 거부됩니다.",
+    "key_concept": "IAM Policy Evaluation"
+  },
+  {
+    "id": "SAA-D1-007",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 보안 아키텍처 설계 (30%)",
+    "sub_topic": "EC2 IAM Instance Profile",
+    "question_kr": "프라이빗 서브넷의 EC2 인스턴스에서 실행 중인 AI 추론 서버가 Amazon S3에서 모델 가중치를 내려받아야 합니다. 장기 키 유출 없이 가장 안전하고 운영 부담이 적은 인증 방식은?",
+    "question_en": "[EC2 IAM Instance Profile] 프라이빗 서브넷의 EC2 인스턴스에서 실행 중인 AI 추론 서버가 Amazon S3에서 모델 가중치를 내려받아야 합니다. 장기 키 유출 없이 가장 안전하고 운영 부담이 적은 인증 방식은?",
+    "options": [
+      "A. EC2 내부 ~/.aws/credentials 파일에 IAM User 키를 저장한다",
+      "B. EC2 User Data 스크립트에 Access Key를 평문 주입한다",
+      "C. S3 읽기 최소 권한이 부여된 IAM Role을 생성하고 EC2 Instance Profile로 연결한다",
+      "D. S3 버킷을 퍼블릭으로 열고 IP 화이트리스트만 건다"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "EC2에는 IAM Role(Instance Profile)을 연결해 IMDSv2를 통해 STS 임시 자격 증명을 자동 로테이션받는 것이 AWS 보안 기본 원칙입니다.",
+    "key_concept": "EC2 IAM Instance Profile"
+  },
+  {
+    "id": "SAA-D1-008",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 보안 아키텍처 설계 (30%)",
+    "sub_topic": "CloudFront OAC",
+    "question_kr": "정적 웹 자산과 KMS(SSE-KMS)로 암호화된 비공개 리포트를 Amazon S3에 저장하고 CloudFront로 전 세계에 배포합니다. 사용자가 S3 URL로 직접 우회 접근하는 것을 차단하면서도 SSE-KMS 버킷을 지원하려면 무엇을 구성해야 합니까?",
+    "question_en": "[CloudFront OAC] 정적 웹 자산과 KMS(SSE-KMS)로 암호화된 비공개 리포트를 Amazon S3에 저장하고 CloudFront로 전 세계에 배포합니다. 사용자가 S3 URL로 직접 우회 접근하는 것을 차단하면서도 SSE-KMS 버킷을 지원하려면 무엇을 구성해야 합니까?",
+    "options": [
+      "A. S3 버킷을 퍼블릭으로 설정하고 Referer 헤더만 검사한다",
+      "B. CloudFront Origin Access Identity(OAI)와 S3 정적 웹사이트 호스팅",
+      "C. CloudFront Origin Access Control(OAC)을 구성하고 S3 버킷 정책 및 KMS 키 정책에서 해당 CloudFront 배포만 허용한다",
+      "D. NAT Gateway를 S3 앞에 배치한다"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "CloudFront OAC(Origin Access Control)는 레거시 OAI를 대체하며 SSE-KMS 암호화 버킷과 모든 리전, 단기 IAM 자격 증명을 완벽히 지원합니다.",
+    "key_concept": "CloudFront OAC"
+  },
+  {
+    "id": "SAA-D1-009",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 보안 아키텍처 설계 (30%)",
+    "sub_topic": "CloudFront VPC Origins",
+    "question_kr": "프라이빗 서브넷에 배치된 내부 ALB를 퍼블릭 인터넷에 전혀 노출하지 않으면서(퍼블릭 IP/IGW 없음) Amazon CloudFront를 통해 안전하게 외부 사용자에게 제공하려 합니다. 최신 AWS 네이티브 기능은?",
+    "question_en": "[CloudFront VPC Origins] 프라이빗 서브넷에 배치된 내부 ALB를 퍼블릭 인터넷에 전혀 노출하지 않으면서(퍼블릭 IP/IGW 없음) Amazon CloudFront를 통해 안전하게 외부 사용자에게 제공하려 합니다. 최신 AWS 네이티브 기능은?",
+    "options": [
+      "A. ALB를 퍼블릭 서브넷으로 옮기고 Security Group을 0.0.0.0/0으로 연다",
+      "B. CloudFront VPC Origins를 사용해 프라이빗 서브넷의 ALB를 CloudFront에 직접 사설 연결한다",
+      "C. 프라이빗 ALB에 Elastic IP를 직접 할당한다",
+      "D. S3 Gateway Endpoint를 ALB에 연결한다"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "CloudFront VPC Origins는 프라이빗 서브넷의 ALB/NLB/EC2를 퍼블릭 인터넷 노출 없이 CloudFront 오리진으로 직접 연결하는 최신 보안 아키텍처입니다.",
+    "key_concept": "CloudFront VPC Origins"
+  },
+  {
+    "id": "SAA-D1-010",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 보안 아키텍처 설계 (30%)",
+    "sub_topic": "Security Group vs NACL",
+    "question_kr": "웹 서버 앞단에서 특정 해외 악성 IP 대역(203.0.113.0/24)의 반복적인 스캐닝 트래픽을 VPC 서브넷 경계에서 명시적으로 차단(Deny)해야 합니다. 어떤 방화벽 계층을 사용해야 합니까?",
+    "question_en": "[Security Group vs NACL] 웹 서버 앞단에서 특정 해외 악성 IP 대역(203.0.113.0/24)의 반복적인 스캐닝 트래픽을 VPC 서브넷 경계에서 명시적으로 차단(Deny)해야 합니다. 어떤 방화벽 계층을 사용해야 합니까?",
+    "options": [
+      "A. Route Table에서 해당 IP를 IGW로 라우팅한다",
+      "B. 해당 서브넷에 연결된 Network ACL(NACL)의 낮은 규칙 번호에 명시적 Deny 규칙을 추가한다",
+      "C. EC2에 연결된 Security Group에 Deny 규칙을 추가한다",
+      "D. IAM Policy에서 해당 IP를 차단한다"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "Security Group은 Allow 규칙만 지원하므로 특정 IP를 명시적으로 Deny하려면 Stateless 서브넷 방화벽인 Network ACL(NACL) 또는 L7 AWS WAF를 사용해야 합니다.",
+    "key_concept": "Security Group vs NACL"
+  },
+  {
+    "id": "SAA-D1-011",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 보안 아키텍처 설계 (30%)",
+    "sub_topic": "NACL Ephemeral Ports",
+    "question_kr": "보안팀이 프라이빗 서브넷의 NACL을 커스터마이징한 직후, 외부 API 호출의 응답 패킷이 모두 드롭되는 장애가 발생했습니다. 가장 유력한 원인은?",
+    "question_en": "[NACL Ephemeral Ports] 보안팀이 프라이빗 서브넷의 NACL을 커스터마이징한 직후, 외부 API 호출의 응답 패킷이 모두 드롭되는 장애가 발생했습니다. 가장 유력한 원인은?",
+    "options": [
+      "A. Security Group이 Stateless로 변경되었기 때문이다",
+      "B. NAT Gateway가 TCP 연결을 지원하지 않기 때문이다",
+      "C. Route 53 TTL이 만료되었기 때문이다",
+      "D. NACL은 Stateless이므로 인바운드 규칙에 반환 트래픽용 임시 포트(Ephemeral Ports, 1024-65535)를 허용하지 않았기 때문이다"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "NACL은 Stateless이므로 아웃바운드 요청에 대한 응답 패킷이 돌아오려면 인바운드 규칙에 임시 포트(1024-65535)를 명시적으로 허용해야 합니다.",
+    "key_concept": "NACL Ephemeral Ports"
+  },
+  {
+    "id": "SAA-D1-012",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 보안 아키텍처 설계 (30%)",
+    "sub_topic": "SSM Session Manager",
+    "question_kr": "규제 감사를 앞둔 금융 AI 기업이 프라이빗 서브넷 EC2 인스턴스의 SSH(22번 포트)와 퍼블릭 Bastion Host를 전면 제거하면서도, 엔지니어의 모든 셸 명령어를 CloudTrail 및 S3에 감사 기록하려 합니다. 최적의 솔루션은?",
+    "question_en": "[SSM Session Manager] 규제 감사를 앞둔 금융 AI 기업이 프라이빗 서브넷 EC2 인스턴스의 SSH(22번 포트)와 퍼블릭 Bastion Host를 전면 제거하면서도, 엔지니어의 모든 셸 명령어를 CloudTrail 및 S3에 감사 기록하려 합니다. 최적의 솔루션은?",
+    "options": [
+      "A. EC2에 퍼블릭 IP를 할당하고 Security Group을 사내 IP로 제한한다",
+      "B. Bastion Host를 NLB 뒤로 숨긴다",
+      "C. VPC Peering으로 개발자 노트북을 직접 연결한다",
+      "D. EC2에 SSM Agent와 적절한 IAM Role을 부여하고 AWS Systems Manager Session Manager로 접속한다"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "SSM Session Manager는 인바운드 22번 포트와 Bastion Host 없이 IAM 인증으로 안전하게 셸에 접속하고 전체 세션 로그를 S3/CloudWatch에 자동 감사 기록합니다.",
+    "key_concept": "SSM Session Manager"
+  },
+  {
+    "id": "SAA-D1-013",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 보안 아키텍처 설계 (30%)",
+    "sub_topic": "Gateway VPC Endpoint",
+    "question_kr": "완전 격리된 Isolated 서브넷의 데이터 파이프라인 인스턴스가 인터넷(IGW/NAT)을 전혀 거치지 않고 Amazon S3 및 DynamoDB에 무료로 사설 통신해야 합니다. 무엇을 구성해야 합니까?",
+    "question_en": "[Gateway VPC Endpoint] 완전 격리된 Isolated 서브넷의 데이터 파이프라인 인스턴스가 인터넷(IGW/NAT)을 전혀 거치지 않고 Amazon S3 및 DynamoDB에 무료로 사설 통신해야 합니다. 무엇을 구성해야 합니까?",
+    "options": [
+      "A. Interface VPC Endpoint(PrivateLink)를 생성한다",
+      "B. AWS Direct Connect를 연결한다",
+      "C. VPC에 S3 및 DynamoDB용 Gateway VPC Endpoint를 생성하고 서브넷 라우팅 테이블에 연결한다",
+      "D. NAT Gateway를 Isolated 서브넷에 배치한다"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Gateway VPC Endpoint는 S3와 DynamoDB 전용이며, 시간당 요금과 데이터 처리 요금이 모두 $0(무료)이면서 트래픽이 AWS 내부 백본을 벗어나지 않습니다.",
+    "key_concept": "Gateway VPC Endpoint"
+  },
+  {
+    "id": "SAA-D1-014",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 보안 아키텍처 설계 (30%)",
+    "sub_topic": "Interface VPC Endpoint PrivateLink",
+    "question_kr": "프라이빗 서브넷의 AI 백엔드 서비스가 공용 인터넷을 경유하지 않고 Amazon Bedrock과 AWS Secrets Manager API를 호출해야 하며, 온프레미스(Direct Connect)에서도 이 사설 엔드포인트에 접근할 수 있어야 합니다. 무엇이 필요합니까?",
+    "question_en": "[Interface VPC Endpoint PrivateLink] 프라이빗 서브넷의 AI 백엔드 서비스가 공용 인터넷을 경유하지 않고 Amazon Bedrock과 AWS Secrets Manager API를 호출해야 하며, 온프레미스(Direct Connect)에서도 이 사설 엔드포인트에 접근할 수 있어야 합니다. 무엇이 필요합니까?",
+    "options": [
+      "A. Gateway VPC Endpoint",
+      "B. Egress-Only Internet Gateway",
+      "C. VPC Peering",
+      "D. AWS PrivateLink 기반 Interface VPC Endpoint (ENI + Private DNS 활성화)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "S3·DynamoDB 외 대부분의 AWS 서비스(Bedrock, Secrets Manager, KMS, SQS 등) 사설 연결 및 온프레미스 접근에는 PrivateLink 기반 Interface VPC Endpoint를 사용합니다.",
+    "key_concept": "Interface VPC Endpoint PrivateLink"
+  },
+  {
+    "id": "SAA-D1-015",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 보안 아키텍처 설계 (30%)",
+    "sub_topic": "Egress-Only Internet Gateway",
+    "question_kr": "IPv6 전용 프라이빗 서브넷의 컨테이너들이 외부 IPv6 인터넷으로 보안 패치를 다운로드할 수 있어야 하지만, 외부 인터넷에서 컨테이너로 시작되는 인바운드 IPv6 연결은 모두 차단해야 합니다. 비용이 들지 않는 네이티브 솔루션은?",
+    "question_en": "[Egress-Only Internet Gateway] IPv6 전용 프라이빗 서브넷의 컨테이너들이 외부 IPv6 인터넷으로 보안 패치를 다운로드할 수 있어야 하지만, 외부 인터넷에서 컨테이너로 시작되는 인바운드 IPv6 연결은 모두 차단해야 합니다. 비용이 들지 않는 네이티브 솔루션은?",
+    "options": [
+      "A. AWS Global Accelerator를 연결한다",
+      "B. Internet Gateway에 직접 연결한다",
+      "C. NAT Gateway를 IPv6 모드로 배포한다",
+      "D. VPC에 Egress-Only Internet Gateway를 생성하고 프라이빗 서브넷의 ::/0 경로를 연결한다"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Egress-Only Internet Gateway는 IPv6 전용 아웃바운드 게이트웨이로, 외부 인바운드 연결을 차단하며 추가 비용이 무료입니다.",
+    "key_concept": "Egress-Only Internet Gateway"
+  },
+  {
+    "id": "SAA-D1-016",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 보안 아키텍처 설계 (30%)",
+    "sub_topic": "KMS Envelope Encryption",
+    "question_kr": "컴플라이언스 감사관이 S3에 저장된 50GB 규모의 고객 의료 영상 파일이 AWS KMS로 어떻게 암호화되는지 질문했습니다. KMS 봉투 암호화(Envelope Encryption)에 대한 정확한 설명은?",
+    "question_en": "[KMS Envelope Encryption] 컴플라이언스 감사관이 S3에 저장된 50GB 규모의 고객 의료 영상 파일이 AWS KMS로 어떻게 암호화되는지 질문했습니다. KMS 봉투 암호화(Envelope Encryption)에 대한 정확한 설명은?",
+    "options": [
+      "A. 50GB 파일 전체를 KMS HSM으로 직접 전송해 암호화한다",
+      "B. SSE-S3와 동일하게 고객 키 정책 제어가 불가능하다",
+      "C. KMS가 생성한 평문 DEK(Data Encryption Key)로 파일을 로컬 암호화한 뒤, 암호화된 DEK를 파일과 함께 저장하고 평문 DEK는 메모리에서 폐기한다",
+      "D. KMS Key(CMK)를 파일 헤더에 평문으로 함께 저장한다"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "KMS 봉투 암호화는 평문 DEK로 대용량 데이터를 고속 암호화하고, DEK 자체를 HSM 내부의 KMS Key로 암호화해 함께 보관함으로써 보안성과 성능을 모두 달성합니다.",
+    "key_concept": "KMS Envelope Encryption"
+  },
+  {
+    "id": "SAA-D1-017",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 보안 아키텍처 설계 (30%)",
+    "sub_topic": "S3 Bucket Keys",
+    "question_kr": "대규모 데이터 레이크에서 수억 개의 S3 객체에 SSE-KMS 암호화를 적용하자 월간 KMS API 요청 비용이 급증했습니다. 보안 수준(KMS 감사·키 정책)을 유지하면서 KMS 요청 비용을 최대 99% 절감하는 설정은?",
+    "question_en": "[S3 Bucket Keys] 대규모 데이터 레이크에서 수억 개의 S3 객체에 SSE-KMS 암호화를 적용하자 월간 KMS API 요청 비용이 급증했습니다. 보안 수준(KMS 감사·키 정책)을 유지하면서 KMS 요청 비용을 최대 99% 절감하는 설정은?",
+    "options": [
+      "A. SSE-KMS를 해제하고 암호화를 끈다",
+      "B. CloudFront OAI를 활성화한다",
+      "C. S3 버킷에서 S3 Bucket Keys 기능을 활성화한다",
+      "D. 모든 객체를 Glacier Deep Archive로 즉시 이동한다"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "S3 Bucket Keys는 버킷 수준 단기 키를 사용해 객체별 KMS 직접 호출 횟수를 획기적으로 줄여 SSE-KMS API 비용을 최대 99%까지 절감합니다.",
+    "key_concept": "S3 Bucket Keys"
+  },
+  {
+    "id": "SAA-D1-018",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 보안 아키텍처 설계 (30%)",
+    "sub_topic": "EBS Unencrypted Migration",
+    "question_kr": "보안 감사에서 운영 중인 미암호화 EBS 볼륨이 발견되었습니다. 데이터를 유지하면서 KMS Customer Managed Key로 암호화된 볼륨으로 전환하는 올바른 절차는?",
+    "question_en": "[EBS Unencrypted Migration] 보안 감사에서 운영 중인 미암호화 EBS 볼륨이 발견되었습니다. 데이터를 유지하면서 KMS Customer Managed Key로 암호화된 볼륨으로 전환하는 올바른 절차는?",
+    "options": [
+      "A. EC2 콘솔에서 실행 중인 볼륨의 '암호화 활성화' 체크박스를 클릭한다",
+      "B. EC2 인스턴스를 재부팅하면 자동으로 암호화된다",
+      "C. 미암호화 볼륨의 스냅샷을 생성 → 스냅샷 복사 시 KMS 암호화 활성화 → 암호화된 스냅샷으로 새 볼륨 생성 후 교체한다",
+      "D. EBS 볼륨을 S3에 복사했다가 다시 마운트한다"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "기존 미암호화 EBS 볼륨이나 RDS DB는 제자리(In-place) 암호화 전환이 불가하므로, 스냅샷 생성 → 암호화 복사 → 신규 복원 절차를 거쳐야 합니다.",
+    "key_concept": "EBS Unencrypted Migration"
+  },
+  {
+    "id": "SAA-D1-019",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 보안 아키텍처 설계 (30%)",
+    "sub_topic": "Secrets Manager Auto Rotation",
+    "question_kr": "금융 서비스가 Amazon Aurora PostgreSQL 데이터베이스의 마스터 비밀번호를 30일마다 애플리케이션 중단 없이 자동 교체(Rotation)해야 하며, 개발자 코드에 비밀번호가 노출되어선 안 됩니다. 최적의 서비스는?",
+    "question_en": "[Secrets Manager Auto Rotation] 금융 서비스가 Amazon Aurora PostgreSQL 데이터베이스의 마스터 비밀번호를 30일마다 애플리케이션 중단 없이 자동 교체(Rotation)해야 하며, 개발자 코드에 비밀번호가 노출되어선 안 됩니다. 최적의 서비스는?",
+    "options": [
+      "A. Systems Manager Parameter Store Standard 티어",
+      "B. S3 버킷에 JSON 파일로 암호화 저장한다",
+      "C. EC2 환경변수에 비밀번호를 저장하고 수동 변경한다",
+      "D. AWS Secrets Manager를 사용해 Aurora 네이티브 자동 로테이션을 구성한다"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "AWS Secrets Manager는 RDS/Aurora/Redshift/DocumentDB와 네이티브 통합된 Lambda 기반 자동 로테이션 기능을 기본 제공합니다.",
+    "key_concept": "Secrets Manager Auto Rotation"
+  },
+  {
+    "id": "SAA-D1-020",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 보안 아키텍처 설계 (30%)",
+    "sub_topic": "Parameter Store Cost Effective",
+    "question_kr": "마이크로서비스 30개가 계층형 경로(/prod/ai/timeout, /prod/ai/model_id)로 일반 설정값과 소수의 API 토큰(KMS 암호화)을 저장하려 합니다. 자동 로테이션은 불필요하며 비용을 최소화해야 합니다. 최적의 선택은?",
+    "question_en": "[Parameter Store Cost Effective] 마이크로서비스 30개가 계층형 경로(/prod/ai/timeout, /prod/ai/model_id)로 일반 설정값과 소수의 API 토큰(KMS 암호화)을 저장하려 합니다. 자동 로테이션은 불필요하며 비용을 최소화해야 합니다. 최적의 선택은?",
+    "options": [
+      "A. Amazon RDS 테이블에 설정값을 저장한다",
+      "B. Amazon DynamoDB Global Tables를 구축한다",
+      "C. AWS Systems Manager Parameter Store(Standard 티어, SecureString)를 사용한다",
+      "D. AWS Secrets Manager에 모든 설정값을 저장한다"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "자동 로테이션이 필요 없고 계층형 설정값과 소수의 시크릿을 최소 비용으로 관리하려면 무료 Standard 티어를 제공하는 SSM Parameter Store가 최적입니다.",
+    "key_concept": "Parameter Store Cost Effective"
+  },
+  {
+    "id": "SAA-D1-021",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 보안 아키텍처 설계 (30%)",
+    "sub_topic": "AWS WAF Rate Limiting",
+    "question_kr": "AI 챗봇 API(ALB 뒤에서 동작)에 특정 봇넷이 초당 수천 건의 프롬프트 요청을 보내 토큰 비용을 폭증시키고 있습니다. L7 계층에서 IP당 요청 속도를 제한하고 SQLi/XSS까지 방어하려면 무엇을 연결해야 합니까?",
+    "question_en": "[AWS WAF Rate Limiting] AI 챗봇 API(ALB 뒤에서 동작)에 특정 봇넷이 초당 수천 건의 프롬프트 요청을 보내 토큰 비용을 폭증시키고 있습니다. L7 계층에서 IP당 요청 속도를 제한하고 SQLi/XSS까지 방어하려면 무엇을 연결해야 합니까?",
+    "options": [
+      "A. VPC Flow Logs를 활성화한다",
+      "B. AWS Shield Standard만 활성화한다",
+      "C. ALB 또는 CloudFront에 AWS WAF를 연결하고 Rate-Based Rule 및 Managed Rules를 적용한다",
+      "D. NAT Gateway를 2대로 증설한다"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "AWS WAF는 L7 웹 방화벽으로 Rate-Based Rule을 통해 단시간 과다 요청 IP를 자동 차단하며 SQLi/XSS/봇 공격을 방어합니다.",
+    "key_concept": "AWS WAF Rate Limiting"
+  },
+  {
+    "id": "SAA-D1-022",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 보안 아키텍처 설계 (30%)",
+    "sub_topic": "AWS Shield Advanced",
+    "question_kr": "대규모 이커머스 플랫폼이 블랙프라이데이 기간 정교한 L7 DDoS 공격에 대비해 24/7 AWS 보안 전문가(SRT) 지원과, DDoS로 인한 Auto Scaling/CloudFront 요금 급증에 대한 비용 보호(Cost Protection)를 원합니다. 어떤 서비스가 필요합니까?",
+    "question_en": "[AWS Shield Advanced] 대규모 이커머스 플랫폼이 블랙프라이데이 기간 정교한 L7 DDoS 공격에 대비해 24/7 AWS 보안 전문가(SRT) 지원과, DDoS로 인한 Auto Scaling/CloudFront 요금 급증에 대한 비용 보호(Cost Protection)를 원합니다. 어떤 서비스가 필요합니까?",
+    "options": [
+      "A. AWS Shield Advanced",
+      "B. AWS Shield Standard",
+      "C. Amazon GuardDuty",
+      "D. AWS Network Firewall"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "AWS Shield Advanced는 24/7 Shield Response Team(SRT) 지원, L7 DDoS 완화 통합, 그리고 DDoS로 인한 오토스케일링 요금 환급 보호(Cost Protection)를 제공합니다.",
+    "key_concept": "AWS Shield Advanced"
+  },
+  {
+    "id": "SAA-D1-023",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 보안 아키텍처 설계 (30%)",
+    "sub_topic": "Amazon GuardDuty",
+    "question_kr": "보안 운영팀이 별도 에이전트 설치 없이 AWS 계정의 CloudTrail 로그, VPC Flow Logs, DNS 쿼리 로그를 머신러닝으로 지속 분석해 암호화폐 채굴이나 탈취된 IAM 키의 비정상 API 호출을 자동 탐지하려 합니다. 어떤 서비스입니까?",
+    "question_en": "[Amazon GuardDuty] 보안 운영팀이 별도 에이전트 설치 없이 AWS 계정의 CloudTrail 로그, VPC Flow Logs, DNS 쿼리 로그를 머신러닝으로 지속 분석해 암호화폐 채굴이나 탈취된 IAM 키의 비정상 API 호출을 자동 탐지하려 합니다. 어떤 서비스입니까?",
+    "options": [
+      "A. Amazon Macie",
+      "B. Amazon GuardDuty",
+      "C. AWS Artifact",
+      "D. Amazon Inspector"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "Amazon GuardDuty는 에이전트 없이 CloudTrail, VPC Flow Logs, DNS 로그, S3/EKS 이벤트를 ML과 위협 인텔리전스로 분석해 침해를 탐지합니다.",
+    "key_concept": "Amazon GuardDuty"
+  },
+  {
+    "id": "SAA-D1-024",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 보안 아키텍처 설계 (30%)",
+    "sub_topic": "Amazon Macie PII",
+    "question_kr": "AI 학습 데이터 레이크로 사용되는 수십 개의 S3 버킷에 고객의 주민등록번호·신용카드 번호 등 비인가 PII(개인식별정보)가 섞여 들어왔는지 머신러닝으로 자동 탐지하고 경보를 발생시켜야 합니다. 적합한 서비스는?",
+    "question_en": "[Amazon Macie PII] AI 학습 데이터 레이크로 사용되는 수십 개의 S3 버킷에 고객의 주민등록번호·신용카드 번호 등 비인가 PII(개인식별정보)가 섞여 들어왔는지 머신러닝으로 자동 탐지하고 경보를 발생시켜야 합니다. 적합한 서비스는?",
+    "options": [
+      "A. Amazon Inspector",
+      "B. Amazon GuardDuty",
+      "C. AWS KMS",
+      "D. Amazon Macie"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Amazon Macie는 S3 버킷 내 민감정보(PII, 금융정보)를 머신러닝과 패턴 매칭으로 자동 식별하고 버킷 보안 태세를 평가합니다.",
+    "key_concept": "Amazon Macie PII"
+  },
+  {
+    "id": "SAA-D1-025",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 보안 아키텍처 설계 (30%)",
+    "sub_topic": "Amazon Inspector",
+    "question_kr": "컨테이너 기반 AI 플랫폼이 Amazon ECR에 푸시되는 도커 이미지와 실행 중인 EC2 인스턴스, Lambda 함수의 패키지에서 최신 CVE 보안 취약점을 지속적으로 자동 스캔하려 합니다. 적합한 서비스는?",
+    "question_en": "[Amazon Inspector] 컨테이너 기반 AI 플랫폼이 Amazon ECR에 푸시되는 도커 이미지와 실행 중인 EC2 인스턴스, Lambda 함수의 패키지에서 최신 CVE 보안 취약점을 지속적으로 자동 스캔하려 합니다. 적합한 서비스는?",
+    "options": [
+      "A. Amazon Inspector",
+      "B. Amazon Macie",
+      "C. AWS CloudTrail",
+      "D. AWS Shield"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "Amazon Inspector는 EC2, ECR 컨테이너 이미지, AWS Lambda 함수의 소프트웨어 CVE 취약점과 네트워크 도달 가능성을 자동 지속 스캔합니다.",
+    "key_concept": "Amazon Inspector"
+  },
+  {
+    "id": "SAA-D1-026",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 보안 아키텍처 설계 (30%)",
+    "sub_topic": "AWS Config Auto Remediation",
+    "question_kr": "보안 규정상 모든 S3 버킷은 퍼블릭 액세스 차단이 유지되어야 하며, 누군가 실수로 퍼블릭으로 변경하면 설정 변경 이력을 기록하고 1분 내에 자동으로 비공개로 되돌려야 합니다. 최적의 조합은?",
+    "question_en": "[AWS Config Auto Remediation] 보안 규정상 모든 S3 버킷은 퍼블릭 액세스 차단이 유지되어야 하며, 누군가 실수로 퍼블릭으로 변경하면 설정 변경 이력을 기록하고 1분 내에 자동으로 비공개로 되돌려야 합니다. 최적의 조합은?",
+    "options": [
+      "A. Amazon CloudWatch Metrics만으로 차단한다",
+      "B. IAM Access Analyzer만 활성화한다",
+      "C. Amazon Macie로 수동 삭제한다",
+      "D. AWS Config 관리형 규칙(s3-bucket-public-read-prohibited)과 SSM Automation 자동 복구(Auto-Remediation)를 구성한다"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "AWS Config는 리소스 설정 변경 이력(드리프트)을 추적하고 규칙 위반 시 SSM Automation으로 자동 복구(Auto-Remediation)를 실행합니다.",
+    "key_concept": "AWS Config Auto Remediation"
+  },
+  {
+    "id": "SAA-D1-027",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 보안 아키텍처 설계 (30%)",
+    "sub_topic": "CloudTrail vs CloudWatch vs Config",
+    "question_kr": "어젯밤 운영 환경의 핵심 RDS 보안 그룹이 0.0.0.0/0으로 열렸습니다. '정확히 어떤 IAM 사용자가 몇 시에 AuthorizeSecurityGroupIngress API를 호출했는가'를 추적하려면 어느 서비스를 확인해야 합니까?",
+    "question_en": "[CloudTrail vs CloudWatch vs Config] 어젯밤 운영 환경의 핵심 RDS 보안 그룹이 0.0.0.0/0으로 열렸습니다. '정확히 어떤 IAM 사용자가 몇 시에 AuthorizeSecurityGroupIngress API를 호출했는가'를 추적하려면 어느 서비스를 확인해야 합니까?",
+    "options": [
+      "A. AWS CloudTrail 이벤트 기록",
+      "B. AWS Cost Explorer",
+      "C. Amazon CloudWatch Metrics",
+      "D. Amazon Inspector"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "CloudTrail은 '누가, 언제, 어떤 AWS API를 호출했는가'를 기록하는 계정 감사 로그입니다. (CloudWatch는 성능 지표/로그, Config는 리소스 설정 상태 변화)",
+    "key_concept": "CloudTrail vs CloudWatch vs Config"
+  },
+  {
+    "id": "SAA-D1-028",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 보안 아키텍처 설계 (30%)",
+    "sub_topic": "AWS Security Hub",
+    "question_kr": "멀티 계정 환경에서 GuardDuty, Inspector, Macie, AWS Config의 보안 경보를 단일 대시보드(ASFF 표준)로 통합하고 CIS Benchmark 및 AWS FSBP 준수 점수를 산출하려 합니다. 적합한 서비스는?",
+    "question_en": "[AWS Security Hub] 멀티 계정 환경에서 GuardDuty, Inspector, Macie, AWS Config의 보안 경보를 단일 대시보드(ASFF 표준)로 통합하고 CIS Benchmark 및 AWS FSBP 준수 점수를 산출하려 합니다. 적합한 서비스는?",
+    "options": [
+      "A. AWS Security Hub",
+      "B. AWS Trusted Advisor",
+      "C. AWS Artifact",
+      "D. Amazon Detective"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "AWS Security Hub는 여러 보안 서비스의 Findings를 ASFF 형식으로 통합 집계하고 자동 컴플라이언스 표준 검사를 수행하는 CSPM 서비스입니다.",
+    "key_concept": "AWS Security Hub"
+  },
+  {
+    "id": "SAA-D1-029",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 보안 아키텍처 설계 (30%)",
+    "sub_topic": "Transit Gateway Security Hub",
+    "question_kr": "기업이 45개의 VPC와 온프레미스 데이터센터(Direct Connect)를 연결하면서 모든 VPC 간 트래픽을 중앙 보안 검사 VPC(Inspection VPC)를 통해 통제하려 합니다. 가장 확장성 있는 네트워크 아키텍처는?",
+    "question_en": "[Transit Gateway Security Hub] 기업이 45개의 VPC와 온프레미스 데이터센터(Direct Connect)를 연결하면서 모든 VPC 간 트래픽을 중앙 보안 검사 VPC(Inspection VPC)를 통해 통제하려 합니다. 가장 확장성 있는 네트워크 아키텍처는?",
+    "options": [
+      "A. 단일 NAT Gateway로 45개 VPC를 묶는다",
+      "B. 45개 VPC 간 Full-Mesh VPC Peering(990개 연결)을 구성한다",
+      "C. 모든 VPC에 퍼블릭 IP를 할당해 인터넷으로 통신한다",
+      "D. AWS Transit Gateway를 허브로 두고 라우팅 테이블로 트래픽을 중앙 Inspection VPC(GWLB/Network Firewall)로 유도한다"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "VPC Peering은 비전이적(Non-transitive)이라 VPC가 많아지면 관리가 폭발합니다. Transit Gateway는 허브-앤-스포크 전이적 라우팅과 중앙 보안 검사 VPC 구성을 단순화합니다.",
+    "key_concept": "Transit Gateway Security Hub"
+  },
+  {
+    "id": "SAA-D1-030",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 보안 아키텍처 설계 (30%)",
+    "sub_topic": "VPC Peering Non-Transitive",
+    "question_kr": "VPC-A와 VPC-B가 Peering되어 있고, VPC-B와 VPC-C도 Peering되어 있습니다. VPC-A의 인스턴스가 VPC-C의 DB에 접근하려 하지만 타임아웃이 발생합니다. 원인은?",
+    "question_en": "[VPC Peering Non-Transitive] VPC-A와 VPC-B가 Peering되어 있고, VPC-B와 VPC-C도 Peering되어 있습니다. VPC-A의 인스턴스가 VPC-C의 DB에 접근하려 하지만 타임아웃이 발생합니다. 원인은?",
+    "options": [
+      "A. CIDR 블록이 서로 다르기 때문이다",
+      "B. Security Group이 Cross-VPC를 지원하지 않는다",
+      "C. VPC Peering은 전이적(Transitive) 라우팅을 지원하지 않으므로 VPC-A와 VPC-C 간 직접 Peering 또는 Transit Gateway가 필요하다",
+      "D. IGW가 연결되지 않았기 때문이다"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "VPC Peering은 1:1 비전이적 연결이므로 A-B, B-C가 연결되어 있어도 A-C 간 직접 통신이 불가능합니다.",
+    "key_concept": "VPC Peering Non-Transitive"
+  },
+  {
+    "id": "SAA-D1-031",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 보안 아키텍처 설계 (30%)",
+    "sub_topic": "S3 Object Lock WORM",
+    "question_kr": "금융 규정에 따라 거래 감사 로그를 Amazon S3에 저장한 뒤 7년간 Root 계정을 포함한 그 누구도 삭제하거나 덮어쓸 수 없도록 WORM(Write-Once-Read-Many) 불변성을 강제해야 합니다. 어떤 기능이 필요합니까?",
+    "question_en": "[S3 Object Lock WORM] 금융 규정에 따라 거래 감사 로그를 Amazon S3에 저장한 뒤 7년간 Root 계정을 포함한 그 누구도 삭제하거나 덮어쓸 수 없도록 WORM(Write-Once-Read-Many) 불변성을 강제해야 합니다. 어떤 기능이 필요합니까?",
+    "options": [
+      "A. S3 Versioning만 활성화한다",
+      "B. S3 Object Lock을 Compliance Mode(규정 준수 모드)로 활성화한다",
+      "C. S3 Glacier Flexible Retrieval로 이동한다",
+      "D. S3 버킷 정책에서 s3:DeleteObject만 제거한다"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "S3 Object Lock의 Compliance Mode는 보존 기간 동안 AWS 계정 Root 사용자를 포함한 누구도 객체를 삭제하거나 보존 기간을 단축할 수 없도록 WORM 불변성을 보장합니다.",
+    "key_concept": "S3 Object Lock WORM"
+  },
+  {
+    "id": "SAA-D1-032",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 보안 아키텍처 설계 (30%)",
+    "sub_topic": "S3 Enforce TLS",
+    "question_kr": "보안 정책상 특정 S3 버킷에 대한 모든 API 요청은 반드시 HTTPS(TLS)로 암호화 전송되어야 하며, 평문 HTTP 요청은 무조건 차단해야 합니다. 가장 확실한 방법은?",
+    "question_en": "[S3 Enforce TLS] 보안 정책상 특정 S3 버킷에 대한 모든 API 요청은 반드시 HTTPS(TLS)로 암호화 전송되어야 하며, 평문 HTTP 요청은 무조건 차단해야 합니다. 가장 확실한 방법은?",
+    "options": [
+      "A. S3 SSE-S3 암호화를 활성화한다",
+      "B. S3 버킷 정책에 aws:SecureTransport가 false일 때 s3:*를 Explicit Deny하는 구문을 추가한다",
+      "C. Security Group에서 80번 포트를 닫는다",
+      "D. S3 Versioning을 켠다"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "S3 버킷 정책의 Condition에서 Bool: { 'aws:SecureTransport': 'false' }에 Explicit Deny를 적용하면 평문 HTTP 접근을 100% 차단할 수 있습니다.",
+    "key_concept": "S3 Enforce TLS"
+  },
+  {
+    "id": "SAA-D1-033",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 보안 아키텍처 설계 (30%)",
+    "sub_topic": "ACM TLS Certificate",
+    "question_kr": "CloudFront 배포와 Application Load Balancer에 HTTPS(TLS 1.3) 인증서를 적용하고, 만료 전 자동 갱신까지 운영 부담 없이 처리하려 합니다. 무료로 제공되는 AWS 서비스는?",
+    "question_en": "[ACM TLS Certificate] CloudFront 배포와 Application Load Balancer에 HTTPS(TLS 1.3) 인증서를 적용하고, 만료 전 자동 갱신까지 운영 부담 없이 처리하려 합니다. 무료로 제공되는 AWS 서비스는?",
+    "options": [
+      "A. AWS IAM Server Certificate",
+      "B. AWS Certificate Manager(ACM) 퍼블릭 인증서",
+      "C. AWS Secrets Manager",
+      "D. AWS KMS"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "AWS Certificate Manager(ACM)는 CloudFront, ALB, API Gateway용 퍼블릭 SSL/TLS 인증서를 무료 발급하고 DNS 검증 기반 자동 갱신을 제공합니다.",
+    "key_concept": "ACM TLS Certificate"
+  },
+  {
+    "id": "SAA-D1-034",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 보안 아키텍처 설계 (30%)",
+    "sub_topic": "Cognito User vs Identity Pool",
+    "question_kr": "모바일 AI 앱 사용자가 구글/애플 소셜 로그인 후 자신의 Amazon S3 폴더에 직접 파일을 업로드해야 합니다. 사용자 인증(로그인)과 임시 AWS 자격 증명 발급을 위해 AWS Cognito를 어떻게 조합해야 합니까?",
+    "question_en": "[Cognito User vs Identity Pool] 모바일 AI 앱 사용자가 구글/애플 소셜 로그인 후 자신의 Amazon S3 폴더에 직접 파일을 업로드해야 합니다. 사용자 인증(로그인)과 임시 AWS 자격 증명 발급을 위해 AWS Cognito를 어떻게 조합해야 합니까?",
+    "options": [
+      "A. Cognito User Pool로 사용자 인증(JWT)을 처리하고, Cognito Identity Pool(Federated Identities)을 통해 S3 접근용 STS 임시 IAM Role을 발급한다",
+      "B. IAM Identity Center를 일반 소비자 앱 로그인에 사용한다",
+      "C. Cognito User Pool만으로 S3 임시 자격 증명을 직접 발급한다",
+      "D. 모바일 앱 바이너리에 IAM Access Key를 내장한다"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "Cognito User Pool은 사용자 디렉터리/인증(JWT)을 담당하고, Cognito Identity Pool은 인증된 사용자에게 S3/DynamoDB 접근용 임시 AWS STS 자격 증명을 발급합니다.",
+    "key_concept": "Cognito User vs Identity Pool"
+  },
+  {
+    "id": "SAA-D1-035",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 보안 아키텍처 설계 (30%)",
+    "sub_topic": "Bedrock Guardrails PII",
+    "question_kr": "B2B 고객 지원 AI 에이전트가 Amazon Bedrock을 호출할 때, 사용자가 입력한 주민번호·전화번호를 LLM 전달 전에 자동 마스킹하고 프롬프트 인젝션 및 경쟁사 비방 주제를 차단하려 합니다. 가장 운영 부담이 적은 네이티브 기능은?",
+    "question_en": "[Bedrock Guardrails PII] B2B 고객 지원 AI 에이전트가 Amazon Bedrock을 호출할 때, 사용자가 입력한 주민번호·전화번호를 LLM 전달 전에 자동 마스킹하고 프롬프트 인젝션 및 경쟁사 비방 주제를 차단하려 합니다. 가장 운영 부담이 적은 네이티브 기능은?",
+    "options": [
+      "A. AWS WAF만으로 LLM 프롬프트 의미를 필터링한다",
+      "B. Amazon Macie로 실시간 API 요청을 차단한다",
+      "C. Amazon Bedrock Guardrails를 구성해 PII 마스킹, Prompt Attack 필터, Denied Topics를 적용한다",
+      "D. 개발팀이 정규표현식 필터 서버를 EC2에 직접 구축한다"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Amazon Bedrock Guardrails는 PII 마스킹, 프롬프트 공격 차단, 금지 주제 필터, 환각(Contextual Grounding) 검증을 관리형으로 제공합니다.",
+    "key_concept": "Bedrock Guardrails PII"
+  },
+  {
+    "id": "SAA-D1-036",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 보안 아키텍처 설계 (30%)",
+    "sub_topic": "VPC Lattice Zero-Trust",
+    "question_kr": "여러 AWS 계정과 VPC에 흩어진 수십 개의 마이크로서비스가 복잡한 Transit Gateway 라우팅이나 사이드카 프록시 관리 없이, L7 수준에서 서비스 검색·IAM 기반 제로트러스트 인증·트래픽 가중치 라우팅을 수행하려 합니다. 적합한 최신 서비스는?",
+    "question_en": "[VPC Lattice Zero-Trust] 여러 AWS 계정과 VPC에 흩어진 수십 개의 마이크로서비스가 복잡한 Transit Gateway 라우팅이나 사이드카 프록시 관리 없이, L7 수준에서 서비스 검색·IAM 기반 제로트러스트 인증·트래픽 가중치 라우팅을 수행하려 합니다. 적합한 최신 서비스는?",
+    "options": [
+      "A. AWS Direct Connect",
+      "B. VPC Peering",
+      "C. Amazon VPC Lattice",
+      "D. Amazon Route 53 Simple Routing"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Amazon VPC Lattice는 크로스 VPC/계정 환경에서 L7 서비스 검색, IAM 인증 정책, 관측성을 사이드카 없이 제공하는 완전 관리형 애플리케이션 네트워킹 서비스입니다.",
+    "key_concept": "VPC Lattice Zero-Trust"
+  },
+  {
+    "id": "SAA-D1-037",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 보안 아키텍처 설계 (30%)",
+    "sub_topic": "RDS IAM Database Auth",
+    "question_kr": "Lambda 함수가 Amazon Aurora PostgreSQL에 접속할 때 정적 비밀번호를 관리하지 않고, IAM 역할 기반의 15분 유효 인증 토큰으로 안전하게 접속하려 합니다. 어떤 기능을 활성화해야 합니까?",
+    "question_en": "[RDS IAM Database Auth] Lambda 함수가 Amazon Aurora PostgreSQL에 접속할 때 정적 비밀번호를 관리하지 않고, IAM 역할 기반의 15분 유효 인증 토큰으로 안전하게 접속하려 합니다. 어떤 기능을 활성화해야 합니까?",
+    "options": [
+      "A. RDS Multi-AZ",
+      "B. AWS Artifact",
+      "C. S3 Presigned URL",
+      "D. RDS IAM Database Authentication"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "RDS/Aurora IAM Database Authentication은 IAM Role과 STS를 통해 15분간 유효한 임시 DB 인증 토큰을 발급받아 비밀번호 없는 접속을 구현합니다.",
+    "key_concept": "RDS IAM Database Auth"
+  },
+  {
+    "id": "SAA-D1-038",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 보안 아키텍처 설계 (30%)",
+    "sub_topic": "S3 Presigned URL",
+    "question_kr": "유료 구독자만 비공개 S3 버킷의 대용량 PDF 교재를 15분간 다운로드할 수 있도록 허용해야 합니다. 백엔드 서버가 파일 트래픽을 중계하지 않고도 안전하게 임시 접근을 부여하는 방법은?",
+    "question_en": "[S3 Presigned URL] 유료 구독자만 비공개 S3 버킷의 대용량 PDF 교재를 15분간 다운로드할 수 있도록 허용해야 합니다. 백엔드 서버가 파일 트래픽을 중계하지 않고도 안전하게 임시 접근을 부여하는 방법은?",
+    "options": [
+      "A. S3 버킷을 퍼블릭으로 열고 URL을 난수화한다",
+      "B. 사용자에게 IAM User 계정을 생성해준다",
+      "C. 백엔드 API가 구독 권한을 검증한 뒤 15분 만료 S3 Presigned URL을 생성해 클라이언트에 반환한다",
+      "D. EC2가 S3 파일을 메모리로 읽어 중계한다"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "S3 Presigned URL은 버킷을 비공개로 유지하면서도 지정된 만료 시간 동안 특정 객체의 GET/PUT을 허용해 백엔드 부하 없이 안전하게 전송합니다.",
+    "key_concept": "S3 Presigned URL"
+  },
+  {
+    "id": "SAA-D1-039",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 보안 아키텍처 설계 (30%)",
+    "sub_topic": "KMS Key Rotation",
+    "question_kr": "규제 요건상 데이터베이스와 S3 암호화에 사용하는 KMS Customer Managed Key의 암호화 키 재료(Key Material)를 매년 자동 교체해야 하며, 과거에 암호화된 데이터도 별도 재암호화 없이 복호화할 수 있어야 합니다. 올바른 방식은?",
+    "question_en": "[KMS Key Rotation] 규제 요건상 데이터베이스와 S3 암호화에 사용하는 KMS Customer Managed Key의 암호화 키 재료(Key Material)를 매년 자동 교체해야 하며, 과거에 암호화된 데이터도 별도 재암호화 없이 복호화할 수 있어야 합니다. 올바른 방식은?",
+    "options": [
+      "A. 매년 새 KMS Key를 수동 생성하고 모든 S3 데이터를 재암호화한다",
+      "B. SSE-C로 전환한다",
+      "C. KMS Key를 삭제하고 재생성한다",
+      "D. KMS Customer Managed Key에서 Automatic Key Rotation을 활성화한다"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "KMS 자동 키 로테이션은 기존 키 ID/ARN을 유지한 채 내부 키 재료만 주기적으로 갱신하며, 이전 키 버전을 보존해 기존 데이터도 투명하게 복호화합니다.",
+    "key_concept": "KMS Key Rotation"
+  },
+  {
+    "id": "SAA-D1-040",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 보안 아키텍처 설계 (30%)",
+    "sub_topic": "AWS Artifact Compliance",
+    "question_kr": "대기업 고객사가 자사 AI SaaS 도입 전 AWS 데이터센터의 SOC 2 Type II, ISO 27001 인증서 및 규정 준수 보고서 사본을 요청했습니다. 어디에서 즉시 다운로드할 수 있습니까?",
+    "question_en": "[AWS Artifact Compliance] 대기업 고객사가 자사 AI SaaS 도입 전 AWS 데이터센터의 SOC 2 Type II, ISO 27001 인증서 및 규정 준수 보고서 사본을 요청했습니다. 어디에서 즉시 다운로드할 수 있습니까?",
+    "options": [
+      "A. AWS CloudTrail",
+      "B. AWS Security Hub",
+      "C. AWS Artifact",
+      "D. AWS Trusted Advisor"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "AWS Artifact는 SOC, PCI-DSS, ISO 27001 등 AWS의 공식 보안 및 규정 준수 감사 보고서와 BAA 등 협약을 온디맨드로 제공하는 셀프서비스 포털입니다.",
+    "key_concept": "AWS Artifact Compliance"
+  },
+  {
+    "id": "SAA-D1-041",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 보안 아키텍처 설계 (30%)",
+    "sub_topic": "VPC Flow Logs",
+    "question_kr": "프라이빗 서브넷의 특정 EC2 인스턴스가 알 수 없는 외부 IP로 패킷을 전송하는지 네트워크 레벨에서 수락(ACCEPT)/거부(REJECT) 로그를 수집해 S3나 CloudWatch로 분석하려 합니다. 어떤 기능을 켜야 합니까?",
+    "question_en": "[VPC Flow Logs] 프라이빗 서브넷의 특정 EC2 인스턴스가 알 수 없는 외부 IP로 패킷을 전송하는지 네트워크 레벨에서 수락(ACCEPT)/거부(REJECT) 로그를 수집해 S3나 CloudWatch로 분석하려 합니다. 어떤 기능을 켜야 합니까?",
+    "options": [
+      "A. Route 53 Resolver",
+      "B. VPC Flow Logs",
+      "C. ALB Access Logs",
+      "D. AWS CloudTrail Data Events"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "VPC Flow Logs는 VPC, 서브넷, ENI 수준에서 오가는 IP 트래픽의 메타데이터(ACCEPT/REJECT)를 수집해 네트워크 보안 조사 및 SG/NACL 디버깅에 활용합니다.",
+    "key_concept": "VPC Flow Logs"
+  },
+  {
+    "id": "SAA-D1-042",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 보안 아키텍처 설계 (30%)",
+    "sub_topic": "IMDSv2 SSRF Defense",
+    "question_kr": "웹 애플리케이션의 SSRF(Server-Side Request Forgery) 취약점을 악용해 공격자가 EC2 메타데이터 서비스(169.254.169.254)에서 IAM Role 임시 토큰을 탈취하는 것을 방어해야 합니다. 가장 효과적인 EC2 설정은?",
+    "question_en": "[IMDSv2 SSRF Defense] 웹 애플리케이션의 SSRF(Server-Side Request Forgery) 취약점을 악용해 공격자가 EC2 메타데이터 서비스(169.254.169.254)에서 IAM Role 임시 토큰을 탈취하는 것을 방어해야 합니다. 가장 효과적인 EC2 설정은?",
+    "options": [
+      "A. S3 Versioning을 활성화한다",
+      "B. EC2 인스턴스에서 IMDSv2(세션 기반 PUT 토큰 필수)를 강제하고 Hop Limit을 1로 제한한다",
+      "C. EC2에서 IAM Role을 제거한다",
+      "D. Security Group에서 443 포트를 차단한다"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "IMDSv2는 PUT 요청과 커스텀 헤더로 세션 토큰을 발급받아야 하므로 단순 GET 기반 SSRF 공격을 효과적으로 차단합니다.",
+    "key_concept": "IMDSv2 SSRF Defense"
+  },
+  {
+    "id": "SAA-D1-043",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 보안 아키텍처 설계 (30%)",
+    "sub_topic": "Direct Connect Encryption",
+    "question_kr": "금융사가 온프레미스와 AWS 간 전용선(AWS Direct Connect)을 구축했습니다. 전용선은 사설 회선이지만 규정상 전송 구간(In-Transit)의 IPsec 암호화가 추가로 필수입니다. 가장 일반적인 구현 패턴은?",
+    "question_en": "[Direct Connect Encryption] 금융사가 온프레미스와 AWS 간 전용선(AWS Direct Connect)을 구축했습니다. 전용선은 사설 회선이지만 규정상 전송 구간(In-Transit)의 IPsec 암호화가 추가로 필수입니다. 가장 일반적인 구현 패턴은?",
+    "options": [
+      "A. NAT Gateway를 연결한다",
+      "B. S3 SSE-KMS만 활성화한다",
+      "C. Direct Connect Public VIF 위에 AWS Site-to-Site VPN(IPsec 터널)을 결합하거나 MACsec을 적용한다",
+      "D. Direct Connect 자체가 기본 IPsec 암호화되므로 추가 작업이 필요 없다"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "AWS Direct Connect는 사설 전용선이지만 기본적으로 IPsec 암호화를 제공하지 않으므로, 전송 암호화 요건 시 Direct Connect + Site-to-Site VPN 또는 MACsec을 사용합니다.",
+    "key_concept": "Direct Connect Encryption"
+  },
+  {
+    "id": "SAA-D1-044",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 보안 아키텍처 설계 (30%)",
+    "sub_topic": "AWS Control Tower",
+    "question_kr": "신규 멀티 계정 랜딩 존(Landing Zone)을 빠르게 구축하면서 계정 생성 자동화(Account Factory), 표준 SCP 가드레일, 중앙 로그 아카이브 계정을 모범 사례대로 한 번에 구성하려 합니다. 최적의 서비스는?",
+    "question_en": "[AWS Control Tower] 신규 멀티 계정 랜딩 존(Landing Zone)을 빠르게 구축하면서 계정 생성 자동화(Account Factory), 표준 SCP 가드레일, 중앙 로그 아카이브 계정을 모범 사례대로 한 번에 구성하려 합니다. 최적의 서비스는?",
+    "options": [
+      "A. AWS Control Tower",
+      "B. AWS Elastic Beanstalk",
+      "C. AWS Lightsail",
+      "D. Amazon AppFlow"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "AWS Control Tower는 AWS Organizations 위에 모범 사례 기반 멀티 계정 랜딩 존, 가드레일(SCP/Config), 중앙 로깅을 자동 구축·관리합니다.",
+    "key_concept": "AWS Control Tower"
+  },
+  {
+    "id": "SAA-D1-045",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 보안 아키텍처 설계 (30%)",
+    "sub_topic": "IAM Access Analyzer",
+    "question_kr": "수백 개의 S3 버킷, IAM Role, KMS 키, SQS 큐 중 의도치 않게 외부 AWS 계정이나 퍼블릭 인터넷에 공유된 리소스가 있는지 수학적 추론(Automated Reasoning)으로 자동 탐지하려 합니다. 어떤 도구를 사용합니까?",
+    "question_en": "[IAM Access Analyzer] 수백 개의 S3 버킷, IAM Role, KMS 키, SQS 큐 중 의도치 않게 외부 AWS 계정이나 퍼블릭 인터넷에 공유된 리소스가 있는지 수학적 추론(Automated Reasoning)으로 자동 탐지하려 합니다. 어떤 도구를 사용합니까?",
+    "options": [
+      "A. AWS X-Ray",
+      "B. AWS Compute Optimizer",
+      "C. Amazon CloudWatch Synthetics",
+      "D. AWS IAM Access Analyzer"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "IAM Access Analyzer는 리소스 정책을 자동 분석해 조직/계정 외부로 의도치 않게 공유된 S3, IAM Role, KMS, SQS, Lambda 리소스를 정확히 찾아냅니다.",
+    "key_concept": "IAM Access Analyzer"
+  },
+  {
+    "id": "SAA-D1-046",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 보안 아키텍처 설계 (30%)",
+    "sub_topic": "AWS KMS Multi-Region Keys",
+    "question_kr": "글로벌 Active-Active 서비스가 서울 리전에서 암호화한 데이터를 도쿄 리전으로 복제한 뒤, 도쿄 리전에서 원격 리전 네트워크 호출 없이 로컬에서 즉시 복호화해야 합니다. 어떤 KMS 기능이 필요합니까?",
+    "question_en": "[AWS KMS Multi-Region Keys] 글로벌 Active-Active 서비스가 서울 리전에서 암호화한 데이터를 도쿄 리전으로 복제한 뒤, 도쿄 리전에서 원격 리전 네트워크 호출 없이 로컬에서 즉시 복호화해야 합니다. 어떤 KMS 기능이 필요합니까?",
+    "options": [
+      "A. 단일 리전 KMS Key를 크로스 리전 호출한다",
+      "B. AWS KMS Multi-Region Keys를 생성해 서울과 도쿄에 동일 키 ID/재료를 복제한다",
+      "C. Secrets Manager 복제만 사용한다",
+      "D. SSE-S3를 사용한다"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "KMS Multi-Region Keys는 서로 다른 리전에서 동일한 키 재료로 암호화·복호화할 수 있어 글로벌 Active-Active 및 DR 환경의 저지연 로컬 복호화를 지원합니다.",
+    "key_concept": "AWS KMS Multi-Region Keys"
+  },
+  {
+    "id": "SAA-D1-047",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 보안 아키텍처 설계 (30%)",
+    "sub_topic": "API Gateway Private API",
+    "question_kr": "사내 내부 업무용 REST API를 Amazon API Gateway로 구축하되, 공용 인터넷에서는 절대 접근할 수 없고 오직 특정 사내 VPC 내부에서만 호출 가능하도록 제한해야 합니다. 올바른 구성은?",
+    "question_en": "[API Gateway Private API] 사내 내부 업무용 REST API를 Amazon API Gateway로 구축하되, 공용 인터넷에서는 절대 접근할 수 없고 오직 특정 사내 VPC 내부에서만 호출 가능하도록 제한해야 합니다. 올바른 구성은?",
+    "options": [
+      "A. Regional API Gateway에 WAF만 건다",
+      "B. Private API Gateway를 생성하고 Interface VPC Endpoint(execute-api) 및 리소스 정책으로 해당 VPC만 허용한다",
+      "C. Edge-Optimized API Gateway를 생성한다",
+      "D. API Gateway에 Gateway Endpoint를 연결한다"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "Private API Gateway + execute-api Interface VPC Endpoint + 리소스 정책 조합은 API를 공용 인터넷에서 완전히 격리합니다.",
+    "key_concept": "API Gateway Private API"
+  },
+  {
+    "id": "SAA-D1-048",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 보안 아키텍처 설계 (30%)",
+    "sub_topic": "S3 Block Public Access",
+    "question_kr": "신입 엔지니어가 실수로 퍼블릭 읽기 ACL이나 버킷 정책을 적용하더라도 계정 내 모든 S3 버킷이 절대 외부에 노출되지 않도록 계정 단위 안전장치를 걸려 합니다. 가장 간단한 방법은?",
+    "question_en": "[S3 Block Public Access] 신입 엔지니어가 실수로 퍼블릭 읽기 ACL이나 버킷 정책을 적용하더라도 계정 내 모든 S3 버킷이 절대 외부에 노출되지 않도록 계정 단위 안전장치를 걸려 합니다. 가장 간단한 방법은?",
+    "options": [
+      "A. 계정 수준(Account-level)에서 S3 Block Public Access 4가지 옵션을 모두 활성화한다",
+      "B. 모든 버킷에 CloudFront를 연결한다",
+      "C. S3 Intelligent-Tiering을 켠다",
+      "D. 매일 수동으로 버킷 정책을 감사한다"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "계정 수준 S3 Block Public Access는 개별 버킷 ACL이나 정책보다 우선하여 실수로 인한 S3 퍼블릭 유출 사고를 원천 차단합니다.",
+    "key_concept": "S3 Block Public Access"
+  },
+  {
+    "id": "SAA-D1-049",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 보안 아키텍처 설계 (30%)",
+    "sub_topic": "AWS Network Firewall",
+    "question_kr": "보안팀이 VPC 아웃바운드 트래픽에서 특정 도메인(FQDN) 필터링, 심층 패킷 검사(DPI), Suricata 기반 IPS 규칙을 AWS 관리형으로 적용하려 합니다. 가장 적합한 서비스는?",
+    "question_en": "[AWS Network Firewall] 보안팀이 VPC 아웃바운드 트래픽에서 특정 도메인(FQDN) 필터링, 심층 패킷 검사(DPI), Suricata 기반 IPS 규칙을 AWS 관리형으로 적용하려 합니다. 가장 적합한 서비스는?",
+    "options": [
+      "A. AWS Network Firewall",
+      "B. AWS Shield Standard",
+      "C. Security Group",
+      "D. Network ACL"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "AWS Network Firewall은 상태 저장(Stateful) L3~L7 검사, FQDN 도메인 필터링, Suricata 호환 IDS/IPS를 제공하는 완전 관리형 VPC 방화벽입니다.",
+    "key_concept": "AWS Network Firewall"
+  },
+  {
+    "id": "SAA-D1-050",
+    "domain_key": "domain1",
+    "domain": "Domain 1: 보안 아키텍처 설계 (30%)",
+    "sub_topic": "Bedrock Tenant Metadata Filtering",
+    "question_kr": "멀티테넌트 기업용 RAG 시스템이 Amazon Bedrock Knowledge Bases를 공유 벡터 스토어로 사용 중입니다. 고객사 A 직원이 프롬프트 인젝션을 시도해도 고객사 B의 문서가 검색 결과에 절대 섞이지 않게 하려면?",
+    "question_en": "[Bedrock Tenant Metadata Filtering] 멀티테넌트 기업용 RAG 시스템이 Amazon Bedrock Knowledge Bases를 공유 벡터 스토어로 사용 중입니다. 고객사 A 직원이 프롬프트 인젝션을 시도해도 고객사 B의 문서가 검색 결과에 절대 섞이지 않게 하려면?",
+    "options": [
+      "A. 시스템 프롬프트에 '타사 문서를 말하지 마세요'라고만 적는다",
+      "B. CloudFront 캐시를 켠다",
+      "C. 벡터 DB를 퍼블릭으로 열어둔다",
+      "D. 문서 수집 시 tenant_id 메타데이터를 부여하고, 검색 API 호출 시 백엔드에서 인증된 tenant_id 기반 Metadata Filtering을 강제한다"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "프롬프트 지시만으로는 인젝션을 막을 수 없습니다. 백엔드에서 인증된 테넌트 ID로 Knowledge Bases의 Metadata Filtering을 강제하는 심층 방어가 필수입니다.",
+    "key_concept": "Bedrock Tenant Metadata Filtering"
+  }
+]

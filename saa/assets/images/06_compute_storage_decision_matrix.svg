@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 585" width="1100" height="585">
+
+  <defs>
+    <linearGradient id="hdrGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e3a5f"/>
+    </linearGradient>
+    <linearGradient id="awsOrange" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff9900"/>
+      <stop offset="100%" stop-color="#ea580c"/>
+    </linearGradient>
+    <linearGradient id="tealGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0d9488"/>
+      <stop offset="100%" stop-color="#0f766e"/>
+    </linearGradient>
+    <linearGradient id="blueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <linearGradient id="purpleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7c3aed"/>
+      <stop offset="100%" stop-color="#5b21b6"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrowOrange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#ea580c"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+  <style>
+    text { font-family: Inter, 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif; }
+    .title { font-size: 20px; font-weight: 800; fill: #ffffff; }
+    .subtitle { font-size: 12px; font-weight: 500; fill: #cbd5e1; }
+    .badge { font-size: 11px; font-weight: 800; fill: #ff9900; letter-spacing: 0.06em; }
+    .box-title { font-size: 13.5px; font-weight: 800; fill: #0f172a; }
+    .box-sub { font-size: 11px; font-weight: 500; fill: #475569; }
+    .box-sub-w { font-size: 11px; font-weight: 600; fill: #f8fafc; }
+    .pill { font-size: 10.5px; font-weight: 700; }
+    .sec-hdr { font-size: 12.5px; font-weight: 800; fill: #1e293b; }
+    .foot { font-size: 10.5px; fill: #64748b; }
+  </style>
+
+  <rect width="1100" height="585" rx="14" fill="#f8fafc"/>
+  <rect width="1100" height="82" rx="14" fill="url(#hdrGrad)"/>
+  <rect y="68" width="1100" height="14" fill="url(#hdrGrad)"/>
+  <text x="28" y="25" class="badge">FIGURE 06 · COMPUTE &amp; STORAGE PERFORMANCE</text>
+  <text x="28" y="50" class="title">고성능 컴퓨트(EC2 · ECS · EKS · Lambda) &amp; 스토리지(S3 · EBS · EFS · FSx) 설계 매트릭스</text>
+  <text x="28" y="70" class="subtitle">워크로드 특성별 최적 컴퓨트 선택 기준과 S3 8대 클래스·EBS·FSx Lustre 성능/비용 비교</text>
+
+  <!-- Top: Compute Matrix -->
+  <rect x="28" y="98" width="1044" height="196" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="28" y="98" width="1044" height="30" rx="12" fill="#2563eb"/>
+  <rect x="28" y="118" width="1044" height="10" fill="#2563eb"/>
+  <text x="44" y="118" font-size="12" font-weight="800" fill="#fff">⚡ 1. 고성능 컴퓨트 선택 매트릭스 (제어권 vs 운영 오버헤드)</text>
+
+  <rect x="46" y="142" width="242" height="136" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="60" y="164" font-size="12" font-weight="800" fill="#1d4ed8">Amazon EC2 (IaaS)</text>
+  <text x="60" y="184" font-size="10.2" fill="#334155">• OS/커널/GPU(P5/Trn2/Inf2) 완전 제어</text>
+  <text x="60" y="201" font-size="10.2" fill="#334155">• Placement Group(Cluster: 초저지연)</text>
+  <text x="60" y="218" font-size="10.2" fill="#334155">• Auto Scaling(Target/Predictive)</text>
+  <text x="60" y="238" font-size="10" font-weight="700" fill="#1d4ed8">적합: 레거시, 특수 GPU/HPC, BYOL</text>
+  <text x="60" y="256" font-size="9.5" fill="#64748b">Graviton4(M8g/R8g)로 가성비 30%+↑</text>
+
+  <rect x="302" y="142" width="242" height="136" rx="8" fill="#f0fdfa" stroke="#5eead4"/>
+  <text x="316" y="164" font-size="12" font-weight="800" fill="#0f766e">ECS + AWS Fargate</text>
+  <text x="316" y="184" font-size="10.2" fill="#334155">• AWS 네이티브 컨테이너 오케스트레이션</text>
+  <text x="316" y="201" font-size="10.2" fill="#334155">• Fargate: 서버/노드 패치 관리 0</text>
+  <text x="316" y="218" font-size="10.2" fill="#334155">• 컨트롤 플레인 비용 $0 · IAM 직결</text>
+  <text x="316" y="238" font-size="10" font-weight="700" fill="#0f766e">적합: K8s 전문팀 없는 AWS 중심 SaaS</text>
+  <text x="316" y="256" font-size="9.5" fill="#64748b">Fargate Spot으로 배치 비용 70%↓</text>
+
+  <rect x="558" y="142" width="242" height="136" rx="8" fill="#f5f3ff" stroke="#c4b5fd"/>
+  <text x="572" y="164" font-size="12" font-weight="800" fill="#5b21b6">Amazon EKS (Managed K8s)</text>
+  <text x="572" y="184" font-size="10.2" fill="#334155">• 표준 CNCF 쿠버네티스 완전 호환</text>
+  <text x="572" y="201" font-size="10.2" fill="#334155">• Karpenter 초고속 노드 오토스케일링</text>
+  <text x="572" y="218" font-size="10.2" fill="#334155">• Helm/Argo CD/vLLM/Ray 생태계</text>
+  <text x="572" y="238" font-size="10" font-weight="700" fill="#5b21b6">적합: 멀티클라우드 · 대규모 AI 서빙</text>
+  <text x="572" y="256" font-size="9.5" fill="#64748b">컨트롤 플레인 클러스터당 $0.10/시간</text>
+
+  <rect x="814" y="142" width="240" height="136" rx="8" fill="#fff7ed" stroke="#fdba74"/>
+  <text x="828" y="164" font-size="12" font-weight="800" fill="#c2410c">AWS Lambda (Serverless)</text>
+  <text x="828" y="184" font-size="10.2" fill="#334155">• 호출/실행 ms 단위 과금 (유휴 $0)</text>
+  <text x="828" y="201" font-size="10.2" fill="#334155">• 제한: 최대 15분 · 10GB RAM · 6MB</text>
+  <text x="828" y="218" font-size="10.2" fill="#334155">• SnapStart(무료) / Provisioned Conc.</text>
+  <text x="828" y="238" font-size="10" font-weight="700" fill="#c2410c">적합: 이벤트 기반 API · ETL 트리거</text>
+  <text x="828" y="256" font-size="9.5" fill="#64748b">1,769MB 메모리 = 정확히 1 vCPU</text>
+
+  <!-- Bottom: Storage Decision Tree -->
+  <rect x="28" y="310" width="1044" height="248" rx="12" fill="#ffffff" stroke="#0d9488" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="28" y="310" width="1044" height="30" rx="12" fill="#0d9488"/>
+  <rect x="28" y="330" width="1044" height="10" fill="#0d9488"/>
+  <text x="44" y="330" font-size="12" font-weight="800" fill="#fff">💾 2. 스토리지 3대 패러다임 선택 가이드 (Object vs Block vs File)</text>
+
+  <!-- Object S3 -->
+  <rect x="46" y="354" width="330" height="188" rx="8" fill="#f0fdfa" stroke="#5eead4"/>
+  <text x="62" y="376" font-size="12.5" font-weight="800" fill="#0f766e">📦 객체 스토리지: Amazon S3 (11 9's)</text>
+  <text x="62" y="396" font-size="10.2" font-weight="700" fill="#0d9488">• Express One Zone: 한 자릿수 ms (AI/ML 학습)</text>
+  <text x="62" y="414" font-size="10.2" fill="#334155">• Standard: 빈번한 접근 (3+ AZ)</text>
+  <text x="62" y="432" font-size="10.2" fill="#334155">• Intelligent-Tiering: 패턴 미지수 자동 티어링</text>
+  <text x="62" y="450" font-size="10.2" fill="#334155">• Standard-IA / One Zone-IA: 최소 30일 보관</text>
+  <text x="62" y="468" font-size="10.2" fill="#334155">• Glacier Instant: 아카이브 + ms 즉시 조회 (90일)</text>
+  <text x="62" y="486" font-size="10.2" fill="#334155">• Glacier Flexible(분~시간) / Deep Archive(180일)</text>
+  <text x="62" y="510" font-size="9.5" font-weight="700" fill="#047857">★ Lifecycle 정책으로 Hot → Cold 자동 전환 필수</text>
+
+  <!-- Block EBS -->
+  <rect x="392" y="354" width="322" height="188" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="408" y="376" font-size="12.5" font-weight="800" fill="#1d4ed8">🧱 블록 스토리지: EBS &amp; Instance Store</text>
+  <text x="408" y="396" font-size="10.2" font-weight="700" fill="#2563eb">• gp3 (기본 권장): 용량·IOPS(16K)·대역폭 분리</text>
+  <text x="408" y="414" font-size="10.2" fill="#334155">• io2 Block Express: 최대 256,000 IOPS · &lt;1ms</text>
+  <text x="408" y="432" font-size="10.2" fill="#334155">  (동일 AZ Nitro 인스턴스 Multi-Attach 지원)</text>
+  <text x="408" y="450" font-size="10.2" fill="#334155">• st1 / sc1 (HDD): 순차 대용량(Kafka/로그), 부팅불가</text>
+  <text x="408" y="468" font-size="10.2" fill="#dc2626">• Instance Store: 초고속 로컬 NVMe (중지 시 소실!)</text>
+  <text x="408" y="492" font-size="10" fill="#475569">※ EBS는 단일 AZ 종속 → 타 AZ 이동 시</text>
+  <text x="408" y="510" font-size="10" font-weight="700" fill="#1d4ed8">   S3 Snapshot 생성 후 대상 AZ에서 복원</text>
+
+  <!-- File EFS &amp; FSx -->
+  <rect x="730" y="354" width="324" height="188" rx="8" fill="#fefce8" stroke="#fde047"/>
+  <text x="746" y="376" font-size="12.5" font-weight="800" fill="#a16207">🗂️ 공유 파일 시스템: EFS vs FSx 패밀리</text>
+  <text x="746" y="396" font-size="10.2" font-weight="700" fill="#854d0e">• Amazon EFS: Linux NFS · Multi-AZ 서버리스</text>
+  <text x="746" y="414" font-size="10.2" fill="#334155">  수천 EC2/Fargate/Lambda 동시 마운트</text>
+  <text x="746" y="434" font-size="10.2" font-weight="700" fill="#ea580c">• FSx for Lustre: AI/ML 학습 · HPC 전용</text>
+  <text x="746" y="452" font-size="10.2" fill="#334155">  수백 GB/s 처리량 · S3 양방향 네이티브 연동</text>
+  <text x="746" y="472" font-size="10.2" fill="#334155">• FSx for Windows: SMB · Active Directory · NTFS</text>
+  <text x="746" y="490" font-size="10.2" fill="#334155">• FSx for NetApp ONTAP: NFS+SMB+iSCSI 멀티</text>
+  <text x="746" y="512" font-size="9.5" font-weight="700" fill="#a16207">★ 공유 POSIX = EFS / 초고속 ML = FSx Lustre</text>
+
+  <text x="28" y="571" class="foot">study.askpapa.net/saa · AWS Well-Architected &amp; SAA-C03 Architecture Reference</text>
+</svg>

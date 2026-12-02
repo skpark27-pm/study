@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 570" width="1100" height="570">
+
+  <defs>
+    <linearGradient id="hdrGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e3a5f"/>
+    </linearGradient>
+    <linearGradient id="awsOrange" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff9900"/>
+      <stop offset="100%" stop-color="#ea580c"/>
+    </linearGradient>
+    <linearGradient id="tealGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0d9488"/>
+      <stop offset="100%" stop-color="#0f766e"/>
+    </linearGradient>
+    <linearGradient id="blueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <linearGradient id="purpleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7c3aed"/>
+      <stop offset="100%" stop-color="#5b21b6"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrowOrange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#ea580c"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+  <style>
+    text { font-family: Inter, 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif; }
+    .title { font-size: 20px; font-weight: 800; fill: #ffffff; }
+    .subtitle { font-size: 12px; font-weight: 500; fill: #cbd5e1; }
+    .badge { font-size: 11px; font-weight: 800; fill: #ff9900; letter-spacing: 0.06em; }
+    .box-title { font-size: 13.5px; font-weight: 800; fill: #0f172a; }
+    .box-sub { font-size: 11px; font-weight: 500; fill: #475569; }
+    .box-sub-w { font-size: 11px; font-weight: 600; fill: #f8fafc; }
+    .pill { font-size: 10.5px; font-weight: 700; }
+    .sec-hdr { font-size: 12.5px; font-weight: 800; fill: #1e293b; }
+    .foot { font-size: 10.5px; fill: #64748b; }
+  </style>
+
+  <rect width="1100" height="570" rx="14" fill="#f8fafc"/>
+  <rect width="1100" height="82" rx="14" fill="url(#hdrGrad)"/>
+  <rect y="68" width="1100" height="14" fill="url(#hdrGrad)"/>
+  <text x="28" y="25" class="badge">FIGURE 08 · CLOUD FINOPS &amp; COST OPTIMIZATION</text>
+  <text x="28" y="50" class="title">클라우드 FinOps 핵심 비용 함정 해부도 &amp; AWS 비용 거버넌스 전략</text>
+  <text x="28" y="70" class="subtitle">NAT Gateway $0.045/GB 트랩 · Cross-AZ · CloudFront Egress · Savings Plans/Spot · Cost Tools</text>
+
+  <!-- Trap 1: NAT Gateway -->
+  <rect x="28" y="102" width="512" height="202" rx="12" fill="#ffffff" stroke="#dc2626" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="28" y="102" width="512" height="32" rx="12" fill="#dc2626"/>
+  <rect x="28" y="124" width="512" height="10" fill="#dc2626"/>
+  <text x="44" y="123" font-size="12" font-weight="800" fill="#fff">🚨 FinOps 함정 #1: NAT Gateway 데이터 처리비 ($0.045/GB) 폭탄</text>
+
+  <rect x="46" y="148" width="228" height="140" rx="8" fill="#fef2f2" stroke="#fca5a5"/>
+  <text x="60" y="170" font-size="11.5" font-weight="800" fill="#991b1b">❌ 안티패턴 (월 수천 달러 누수)</text>
+  <text x="60" y="192" font-size="10.2" fill="#334155">Private EC2/EKS → NAT GW → S3</text>
+  <text x="60" y="212" font-size="10.2" fill="#7f1d1d">• NAT 시간당 $0.045 (~$32.85/월)</text>
+  <text x="60" y="230" font-size="10.2" font-weight="700" fill="#dc2626">• 데이터 처리비 $0.045 / GB</text>
+  <text x="60" y="248" font-size="10.2" fill="#7f1d1d">• AI 데이터셋 100TB 조회 시:</text>
+  <text x="60" y="268" font-size="12" font-weight="800" fill="#dc2626">  → NAT 처리비만 $4,500/월!</text>
+
+  <rect x="290" y="148" width="234" height="140" rx="8" fill="#ecfdf5" stroke="#34d399"/>
+  <text x="304" y="170" font-size="11.5" font-weight="800" fill="#065f46">✅ 정석 해법 (비용 $0.00!)</text>
+  <text x="304" y="192" font-size="10.2" fill="#334155">Private Subnet → Gateway EP → S3</text>
+  <text x="304" y="212" font-size="10.2" fill="#065f46">• S3 / DynamoDB Gateway Endpoint</text>
+  <text x="304" y="230" font-size="10.2" font-weight="700" fill="#059669">• 시간당 $0.00 · 데이터 처리 $0.00</text>
+  <text x="304" y="248" font-size="10.2" fill="#065f46">• AWS 백본 사설 통신 (보안 강화)</text>
+  <text x="304" y="268" font-size="12" font-weight="800" fill="#059669">  → 100TB 조회 비용 $0 절감!</text>
+
+  <!-- Trap 2: Egress &amp; Cross-AZ -->
+  <rect x="556" y="102" width="516" height="202" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="556" y="102" width="516" height="32" rx="12" fill="#d97706"/>
+  <rect x="556" y="124" width="516" height="10" fill="#d97706"/>
+  <text x="572" y="123" font-size="12" font-weight="800" fill="#fff">🚨 FinOps 함정 #2: Cross-AZ 전송비 &amp; 인터넷 Egress 과금</text>
+
+  <rect x="574" y="148" width="234" height="140" rx="8" fill="#fffbeb" stroke="#fcd34d"/>
+  <text x="588" y="170" font-size="11.5" font-weight="800" fill="#92400e">🔁 Cross-AZ ($0.01/GB 양방향)</text>
+  <text x="588" y="192" font-size="10.2" fill="#334155">• 왕복 시 $0.02/GB 누적 과금</text>
+  <text x="588" y="210" font-size="10.2" fill="#334155">• 단일 AZ NAT GW 공유 시 발생</text>
+  <text x="588" y="228" font-size="10.2" fill="#334155">• 마이크로서비스/Kafka AZ 간 채팅</text>
+  <text x="588" y="250" font-size="10" font-weight="700" fill="#b45309">해법: AZ별 NAT GW 배치 +</text>
+  <text x="588" y="268" font-size="10" font-weight="700" fill="#b45309">AZ-Aware Routing(동일 AZ 우선)</text>
+
+  <rect x="822" y="148" width="232" height="140" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="836" y="170" font-size="11.5" font-weight="800" fill="#1e40af">🌐 S3 직접 Egress vs CloudFront</text>
+  <text x="836" y="192" font-size="10.2" fill="#334155">• S3 직접 인터넷 전송: $0.09/GB</text>
+  <text x="836" y="210" font-size="10.2" fill="#1d4ed8">• CloudFront 전송: ~$0.085/GB</text>
+  <text x="836" y="228" font-size="10.2" font-weight="700" fill="#059669">• S3 → CloudFront 오리진 전송 $0!</text>
+  <text x="836" y="246" font-size="10.2" fill="#334155">• 매월 1TB 상시 무료 티어 제공</text>
+  <text x="836" y="268" font-size="10" font-weight="700" fill="#1d4ed8">해법: 캐시 + 속도↑ + 비용↓ 동시 달성</text>
+
+  <!-- Bottom: Compute Commitment &amp; FinOps Governance -->
+  <rect x="28" y="322" width="1044" height="222" rx="12" fill="#ffffff" stroke="#0f172a" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="28" y="322" width="1044" height="32" rx="12" fill="#0f172a"/>
+  <rect x="28" y="344" width="1044" height="10" fill="#0f172a"/>
+  <text x="44" y="343" font-size="12" font-weight="800" fill="#fff">💰 3. 컴퓨트 약정 최적화(Savings Plans · Spot · Graviton4) &amp; AWS FinOps 4대 도구</text>
+
+  <rect x="46" y="368" width="490" height="158" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="62" y="390" font-size="12" font-weight="800" fill="#0f172a">📉 컴퓨트 비용 계층화 전략 (Blending Strategy)</text>
+  <rect x="62" y="404" width="458" height="24" rx="5" fill="#dc2626"/>
+  <text x="74" y="420" font-size="10.5" font-weight="700" fill="#fff">On-Demand (정가 100%) — 예측 불가 단기 스파이크만 최소한 사용</text>
+  <rect x="62" y="434" width="458" height="24" rx="5" fill="#2563eb"/>
+  <text x="74" y="450" font-size="10.5" font-weight="700" fill="#fff">Compute Savings Plans (최대 66%↓) — EC2 · Fargate · Lambda 자동 적용</text>
+  <rect x="62" y="464" width="458" height="24" rx="5" fill="#0d9488"/>
+  <text x="74" y="480" font-size="10.5" font-weight="700" fill="#fff">EC2 Instance SP / Standard RI (최대 72%↓) — 고정 상시 베이스라인 워크로드</text>
+  <rect x="62" y="494" width="458" height="24" rx="5" fill="#059669"/>
+  <text x="74" y="510" font-size="10.5" font-weight="700" fill="#fff">Spot Instances (최대 90%↓) + Graviton4 — 배치 · CI/CD · 체크포인트 ML 학습</text>
+
+  <rect x="556" y="368" width="498" height="158" rx="8" fill="#f0fdf4" stroke="#86efac"/>
+  <text x="572" y="390" font-size="12" font-weight="800" fill="#166534">📊 AWS FinOps 4대 핵심 거버넌스 도구</text>
+  <text x="572" y="414" font-size="10.8" fill="#1e293b"><tspan font-weight="800" fill="#0f766e">1. Cost Explorer:</tspan> 13개월 추세 분석 · 미래 비용 예측 · SP/RI 구매 추천</text>
+  <text x="572" y="438" font-size="10.8" fill="#1e293b"><tspan font-weight="800" fill="#dc2626">2. AWS Budgets:</tspan> 예산 임계치 알림(SNS) + 초과 시 자동 조치(Budget Actions)</text>
+  <text x="572" y="462" font-size="10.8" fill="#1e293b"><tspan font-weight="800" fill="#2563eb">3. Compute Optimizer:</tspan> ML 기반 EC2/EBS/Lambda/Fargate/RDS 적정 크기(Right-Sizing)</text>
+  <text x="572" y="486" font-size="10.8" fill="#1e293b"><tspan font-weight="800" fill="#7c3aed">4. Cost &amp; Usage Reports (CUR):</tspan> 시간·태그별 초정밀 청구서 → S3 + Athena 분석</text>
+  <text x="572" y="512" font-size="10" font-weight="700" fill="#15803d">★ 비용 귀속(Cost Allocation Tags): 팀·서비스·AI 모델별 단가(Unit Economics) 추적 필수</text>
+
+  <text x="28" y="556" class="foot">study.askpapa.net/saa · AWS Well-Architected &amp; SAA-C03 Architecture Reference</text>
+</svg>

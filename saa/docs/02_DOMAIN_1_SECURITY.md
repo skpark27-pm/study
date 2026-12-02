@@ -1,0 +1,169 @@
+# 🛡️ Domain 1: 제로트러스트 보안 아키텍처 설계 (30%)
+
+> **SAA-C03 최다 출제 영역 (30%) · 실무 보안 사고의 80%를 예방하는 핵심 설계 기준**  
+> **Task 1.1** 리소스 보안 접근 · **Task 1.2** 워크로드·애플리케이션 보안 · **Task 1.3** 데이터 보안 통제  
+> 공식 참조: [AWS Security Pillar](https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/welcome.html) · [IAM Policy Evaluation](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html) · [VPC Security](https://docs.aws.amazon.com/vpc/latest/userguide/security.html)
+
+---
+
+## 1. 엔터프라이즈 ID · 권한 평가 및 멀티 계정 거버넌스
+
+클라우드 보안의 제1원칙은 **"장기 자격 증명(Long-Term Credentials)을 없애고, 모든 주체에 최소 권한(Least Privilege)과 단기 토큰을 강제하는 것"**입니다.
+
+<figure class="textbook-figure">
+  <img src="./assets/images/03_iam_organizations_kms_security.svg" alt="IAM 권한 평가, KMS 봉투 암호화 및 보안 관제 아키텍처" />
+  <figcaption><strong>[그림 3]</strong> IAM 다계층 권한 평가 교집합 모델(SCP ∩ Boundary ∩ Policy), AWS KMS 봉투 암호화, 그리고 SecOps 자동 대응 파이프라인</figcaption>
+</figure>
+
+### 1.1 IAM 정책 평가 로직 (시험·실무 최빈출 5단계)
+
+AWS가 API 요청의 허용(Allow) 여부를 판정하는 순서는 수학적 교집합 규칙을 따릅니다 ([공식 문서](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html)):
+
+1. **Explicit Deny (명시적 거부) 우선**: SCP, RCP, 리소스 정책, ID 정책, 권한 경계, 세션 정책 중 **어느 한 곳이라도 `Effect: Deny`**가 있으면 즉시 거부됩니다.
+2. **AWS Organizations SCP 평가**: 멤버 계정에 속한 경우, 루트부터 해당 계정까지 모든 OU의 SCP에서 명시적으로 Allow되어야 통과합니다. *(중요: SCP는 권한을 부여하지 않으며, Management Account에는 적용되지 않습니다.)*
+3. **Resource-Based Policy 평가**: 같은 계정 내 요청이라면 S3 버킷 정책·KMS 키 정책 같은 리소스 정책의 Allow만으로 허용될 수 있습니다. 반면 **크로스 계정(Cross-Account)** 요청은 **호출자 ID 정책 Allow AND 대상 리소스 정책 Allow** 둘 다 필요합니다.
+4. **Permissions Boundary & Session Policy 교집합**: 역할에 Permissions Boundary가 부착되어 있다면, `Identity Policy Allow ∩ Boundary Allow`에 포함되는 액션만 허용됩니다.
+5. **기본값 (Implicit Deny)**: 위 단계에서 명시적 Allow를 찾지 못하면 최종 거부됩니다.
+
+### 1.2 실전 IAM & Organizations 패턴 비교
+
+| 요구사항 시나리오 | 안티패턴 (❌) | 정석 아키텍처 (✅) |
+| :--- | :--- | :--- |
+| **임직원의 다중 AWS 계정 접속** | 계정마다 IAM User 생성 & Access Key 발급 | **IAM Identity Center** + 사내 IdP(Okta/Entra ID) SAML/OIDC 연동 → 단기 Role 발급 |
+| **EC2 / ECS / EKS 앱이 S3·Bedrock 접근** | 코드나 환경변수에 Access Key 하드코딩 | **IAM Role** (Instance Profile / ECS Task Role / EKS Pod Identity) → STS 자동 토큰 갱신 |
+| **전사 모든 계정에서 특정 리전 외 리소스 생성 금지** | 각 계정마다 수동으로 IAM Policy 작성 | **AWS Organizations SCP**에 `aws:RequestedRegion` 조건부 Explicit Deny 적용 |
+| **개발팀에 IAM Role 생성 위임하되 권한 상승 방지** | 개발팀에 `iam:*` 부여 | 개발팀 역할에 **Permissions Boundary** 부착 강제 조건(`iam:PermissionsBoundary`) 적용 |
+| **서드파티 SaaS 벤더에 S3 읽기 권한 부여** | 공용 IAM User 키 공유 | **Cross-Account IAM Role** + **`ExternalId` 조건** (Confused Deputy 공격 방지) |
+
+### 1.3 실전 Lab: 리전 제한 SCP & S3 TLS 강제 버킷 정책
+
+```json
+// 1. AWS Organizations SCP: 서울(ap-northeast-2)과 버지니아(us-east-1) 외 리전 리소스 생성 전면 차단
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "DenyNonApprovedRegions",
+      "Effect": "Deny",
+      "NotAction": [
+        "iam:*", "organizations:*", "route53:*", "cloudfront:*", "sts:*", "support:*"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringNotEquals": {
+          "aws:RequestedRegion": ["ap-northeast-2", "us-east-1"]
+        }
+      }
+    }
+  ]
+}
+```
+
+```json
+// 2. S3 버킷 정책: HTTPS(TLS) 암호화 전송 강제 (HTTP 평문 요청 원천 차단)
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "EnforceTLSOnly",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": "s3:*",
+      "Resource": ["arn:aws:s3:::askpapa-ai-prod-data", "arn:aws:s3:::askpapa-ai-prod-data/*"],
+      "Condition": {
+        "Bool": { "aws:SecureTransport": "false" }
+      }
+    }
+  ]
+}
+```
+
+---
+
+## 2. Zero-Trust VPC 3계층 격리 & 엣지 보안 네트워킹
+
+네트워크 보안의 핵심은 **"공격 표면(Attack Surface)을 엣지로 밀어내고, 내부 워크로드와 데이터베이스는 인터넷에서 물리적으로 도달 불가능하게 격리하는 것"**입니다.
+
+<figure class="textbook-figure">
+  <img src="./assets/images/02_zero_trust_vpc_networking.svg" alt="AWS Zero-Trust VPC 3계층 격리 및 엣지 네트워킹 아키텍처" />
+  <figcaption><strong>[그림 2]</strong> Route 53 · CloudFront OAC · WAF 엣지 방어층과 Public / Private / Isolated 3-Tier VPC, Gateway Endpoint, Transit Gateway 표준 구조</figcaption>
+</figure>
+
+### 2.1 Security Groups vs Network ACLs 정밀 비교
+
+| 항목 | Security Group (SG) | Network ACL (NACL) |
+| :--- | :--- | :--- |
+| **적용 범위** | ENI (EC2, ALB, RDS, Lambda, Interface Endpoint) | Subnet 전체 (서브넷당 1개 NACL) |
+| **상태 추적** | **Stateful** (인바운드 허용 시 응답 아웃바운드 자동 허용) | **Stateless** (인바운드·아웃바운드 및 임시 포트 `1024-65535` 모두 명시 필수) |
+| **규칙 유형** | **Allow만 지원** (명시 없으면 Implicit Deny) | **Allow 및 Deny 모두 지원** (특정 악성 IP 대역 차단에 사용) |
+| **평가 방식** | 모든 규칙을 종합 평가 후 허용 여부 결정 | **규칙 번호 오름차순** 평가 (최초 일치 규칙 즉시 적용 후 종료) |
+| **실무 Chaining 패턴** | `SG-DB` 인바운드 소스로 IP가 아닌 **`SG-App` ID 직접 지정** | 최외곽 서브넷에서 긴급 DDoS/스캐너 IP 차단 |
+
+### 2.2 Bastion Host 제거와 Zero-Trust 원격 접속
+
+과거에는 프라이빗 서브넷의 EC2에 접속하기 위해 퍼블릭 서브넷에 SSH(22번 포트)가 열린 Bastion Host를 두었습니다. 현대 AWS 보안 표준은 **SSH 22 포트를 완전히 닫고** [AWS Systems Manager Session Manager](https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager.html)를 사용합니다:
+- 퍼블릭 IP 불필요, 인바운드 포트 0개 개방.
+- 모든 접속 권한은 IAM으로 통제되며, 전체 터미널 세션 명령어가 **CloudTrail + S3/CloudWatch Logs**에 자동 감사 기록됩니다.
+
+### 2.3 CloudFront OAC, VPC Origins, WAF & Shield
+
+- **CloudFront OAC (Origin Access Control)**: 레거시 OAI를 대체하는 공식 표준 ([Docs](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html)). S3 버킷의 퍼블릭 액세스를 100% 차단하고, **SSE-KMS 암호화된 버킷**과 모든 리전(신규 Opt-in 리전 포함)을 완벽히 지원합니다.
+- **CloudFront VPC Origins**: 프라이빗 서브넷에 있는 ALB/NLB/EC2를 퍼블릭 인터넷에 노출하지 않고 CloudFront에서 직접 안전하게 호출합니다.
+- **AWS WAF + Shield**:
+  - **WAF**: L7 애플리케이션 공격(SQL Injection, XSS, 크리덴셜 스터핑, Rate-based 봇 차단, Geo-blocking).
+  - **Shield Standard**(무료, L3/L4 SYN Flood 등) vs **Shield Advanced**(유료, L7 DDoS + 24/7 SRT + **DDoS로 인한 오토스케일링 요금 환급 보호**).
+
+### 2.4 사설 AWS 통신 & 멀티 VPC 연결
+
+- **Gateway VPC Endpoint (S3 & DynamoDB 전용, 무료)**: 프라이빗 서브넷에서 인터넷(NAT Gateway)을 거치지 않고 AWS 내부 백본으로 S3·DynamoDB에 직접 접근합니다. 보안(퍼블릭 인터넷 미경유)과 FinOps(NAT \$0.045/GB 제거)를 동시에 달성합니다.
+- **Interface VPC Endpoint (AWS PrivateLink)**: KMS, Secrets Manager, Bedrock, SQS, STS 등 대부분의 AWS 서비스와 사내 마이크로서비스를 사설 ENI IP로 연결합니다. 온프레미스(Direct Connect/VPN)에서도 호출 가능합니다.
+- **VPC Peering vs Transit Gateway vs VPC Lattice**:
+  - VPC 2~3개 단순 연결 → **VPC Peering** (비전이성 주의: A-B, B-C 연결되어도 A-C 불가).
+  - 수십~수백 개 VPC + 온프레미스 중앙 허브 → **AWS Transit Gateway** (전이적 라우팅).
+  - 마이크로서비스 L7 인증/라우팅 중심 → **Amazon VPC Lattice**.
+
+---
+
+## 3. 데이터 암호화 · 비밀 관리 · SecOps 위협 탐지
+
+### 3.1 저장 데이터 암호화 (Encryption at Rest) & KMS 봉투 암호화
+
+1. **AWS KMS 봉투 암호화**: KMS는 4KB 이하 데이터만 직접 암호화하므로, S3 객체·EBS 볼륨·RDS 스토리지는 KMS가 발급한 평문 **DEK(Data Encryption Key)**로 로컬 암호화한 뒤, 암호화된 DEK만 데이터 옆에 저장하고 평문 DEK는 메모리에서 즉시 파기합니다.
+2. **S3 암호화 3종 선택 기준**:
+   - **SSE-S3**: 모든 버킷 기본 활성화(무료), AWS 완전 관리 키. 별도 키 감사 불필요 시 사용.
+   - **SSE-KMS**: **규제 산업(금융·의료·AI 개인정보) 표준**. 키 사용 권한을 IAM과 분리 통제하고, CloudTrail에 모든 복호화 이력을 남기며, **S3 Bucket Keys** 활성화로 KMS 호출 비용을 99% 절감.
+   - **SSE-C**: 고객이 매 API 요청마다 HTTPS 헤더로 암호화 키를 직접 전달 (AWS는 키 미보관).
+3. **EBS / RDS 미암호화 볼륨의 암호화 전환 (단골 실무·시험 함정)**:
+   - 기존 미암호화 EBS 볼륨이나 RDS DB는 **직접(In-place) 암호화로 바꿀 수 없습니다.**
+   - **정석 절차**: `스냅샷 생성 → 스냅샷 복사 시 KMS 암호화 활성화 → 암호화된 스냅샷에서 신규 볼륨/DB 복원`.
+
+### 3.2 Secrets Manager vs SSM Parameter Store
+
+| 비교 항목 | AWS Secrets Manager | Systems Manager Parameter Store |
+| :--- | :--- | :--- |
+| **핵심 용도** | DB 비밀번호, API 키, OAuth 토큰 | 앱 환경 설정값 + 일반 시크릿(`SecureString`) |
+| **자동 로테이션** | **네이티브 내장** (RDS/Aurora/Redshift/DocumentDB 원클릭) | 미지원 (직접 EventBridge + Lambda 구축 필요) |
+| **비용** | 시크릿당 **\$0.40/월** + API 호출당 과금 | **Standard 티어 무료** (Advanced 티어 유료) |
+| **선택 공식** | **"자동 비밀번호 교체(Auto-rotation)" 키워드 → 무조건 Secrets Manager** | **"최소 비용으로 계층형 설정값 관리" → Parameter Store** |
+
+### 3.3 SecOps 6대 서비스 조합 & 자동 대응 (Auto-Remediation)
+
+- **탐지(Detect)**:
+  - **GuardDuty**: 암호화폐 채굴, 탈취된 IAM 키의 비정상 리전 API 호출, 악성 C2 서버 통신을 ML로 탐지.
+  - **Macie**: S3 버킷 내 주민번호·여권번호·신용카드 번호 등 PII 노출 및 퍼블릭 버킷 탐지.
+  - **Inspector**: EC2 OS, ECR 도커 이미지, Lambda 패키지의 CVE 보안 취약점 지속 스캔.
+  - **AWS Config**: S3 퍼블릭 전환, 보안 그룹 `0.0.0.0/0` 개방 등 **컴플라이언스 드리프트** 실시간 감시.
+- **통합 & 자동 대응(Aggregate & Respond)**:
+  - 모든 탐지 결과는 **AWS Security Hub**로 중앙 집중 → **Amazon EventBridge** 규칙 트리거 → **AWS Lambda** 또는 **SSM Automation**이 5초 이내에 악성 보안 그룹 규칙 삭제·침해 EC2 격리·Slack 알림을 자동 실행합니다.
+
+---
+
+## 4. AI PM & 아키텍트 실전 케이스 스터디: 멀티테넌트 RAG 보안 설계
+
+> **시나리오**: B2B 엔터프라이즈 AI SaaS에서 고객사 A와 B의 사내 문서를 Amazon Bedrock Knowledge Bases로 검색합니다. 보안 감사팀이 *"프롬프트 인젝션으로 타사 문서가 유출될 위험과, LLM에 입력된 고객 개인정보가 외부 모델 재학습에 쓰일 위험을 원천 차단하라"*고 요구했습니다.
+
+- **아키텍처 해법**:
+  1. **데이터·검색 격리**: S3 버킷 SSE-KMS 암호화(고객사별 또는 테넌트 메타데이터 태그) + **Bedrock Knowledge Bases 메타데이터 필터링**으로 요청자의 IAM/JWT 테넌트 ID가 일치하는 벡터 청크만 검색(Defense-in-Depth).
+  2. **네트워크 격리**: 앱 VPC에서 **AWS PrivateLink (Interface Endpoint)**로 Bedrock API를 호출하여 프롬프트 데이터가 공용 인터넷을 전혀 경유하지 않도록 차단.
+  3. **입출력 가드레일**: **Amazon Bedrock Guardrails**로 PII(주민번호·이메일·전화번호) 자동 마스킹 + Prompt Attack 차단 필터 활성화. (Bedrock은 설계상 고객 데이터를 파운데이션 모델 학습에 사용하지 않음을 계약·기술적으로 보장.)
+  4. **감사 추적**: **Bedrock Model Invocation Logging**을 암호화된 S3 + CloudWatch Logs로 활성화하고, **Amazon Macie**로 S3 업로드 문서 내 미허가 PII를 주기 스캔.

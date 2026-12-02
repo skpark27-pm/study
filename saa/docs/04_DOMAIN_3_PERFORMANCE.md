@@ -1,0 +1,131 @@
+# ⚡ Domain 3: 고성능 컴퓨트 · 스토리지 · DB & 생성형 AI 인프라 (24%)
+
+> **워크로드의 I/O · 지연시간(P99) · 동시성 패턴을 정확히 읽어 최적의 클라우드 프리미티브를 조합하는 성능 공학**  
+> **Task 3.1** 고성능 스토리지 · **Task 3.2** 탄력적 컴퓨트 · **Task 3.3** 고성능 DB · **Task 3.4** 확장형 네트워크 · **Task 3.5** 데이터 수집·변환  
+> 공식 참조: [Performance Efficiency Pillar](https://docs.aws.amazon.com/wellarchitected/latest/performance-efficiency-pillar/welcome.html) · [S3 Storage Classes](https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html) · [Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html)
+
+---
+
+## 1. 컴퓨트 & 로드 밸런싱 성능 설계
+
+<figure class="textbook-figure">
+  <img src="./assets/images/06_compute_storage_decision_matrix.svg" alt="고성능 컴퓨트 및 스토리지 설계 매트릭스" />
+  <figcaption><strong>[그림 6]</strong> EC2 · ECS Fargate · EKS · Lambda 컴퓨트 선택 기준과 Object(S3) · Block(EBS) · File(EFS/FSx) 3대 스토리지 패러다임 매트릭스</figcaption>
+</figure>
+
+### 1.1 컴퓨트 4대 패러다임 & Auto Scaling 전략
+
+1. **Amazon EC2 & Placement Groups**:
+   - **Cluster Placement Group**: 단일 AZ 내 초근접 물리 랙 배치 → **초저지연·초고대역폭(100~200Gbps)**, HPC·분산 AI 학습에 필수.
+   - **Spread Placement Group**: 서로 다른 물리 하드웨어 랙에 최대 7대/AZ 분산 → 극단적 가용성이 필요한 소수 핵심 노드.
+   - **Partition Placement Group**: 대규모 분산 데이터(Kafka, Cassandra, Hadoop)를 논리 파티션별 랙 격리.
+2. **EC2 Auto Scaling 4대 정책**:
+   - **Target Tracking (기본 권장)**: 온도조절기 방식(`CPU = 50%` 또는 `ALBRequestCountPerTarget` 유지).
+   - **Step Scaling**: 알람 초과 폭에 따라 차등 증설(+2대 / +4대).
+   - **Predictive Scaling**: ML이 과거 14일 데이터로 향후 **48시간 부하를 예측**해, 부팅이 느린 앱을 출근 피크 **이전**에 선제 증설 ([Docs](https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-predictive-scaling.html)).
+3. **AWS Lambda 성능 튜닝 & 콜드스타트 제거**:
+   - **메모리 = CPU 비례 법칙**: Lambda는 128MB~10,240MB 설정 가능하며, **1,769MB에서 정확히 1 vCPU**를 할당받습니다. CPU 집약적 작업은 메모리를 늘리면 실행 시간이 단축되어 오히려 총비용이 내려가는 경우가 많습니다.
+   - **SnapStart (무료)** vs **Provisioned Concurrency (유료)**: Java/Python/.NET 함수의 초기화 지연은 **SnapStart**로 무료 단축(단, EFS·Provisioned Concurrency와 병행 불가). 모든 런타임에서 P99 10ms급 엄격한 SLA가 필요하면 **Provisioned Concurrency** 선택.
+4. **ECS Fargate vs Amazon EKS**:
+   - AWS 중심 빠른 운영·컨트롤 플레인 비용 \$0 → **ECS on Fargate**.
+   - 멀티클라우드 이식성·Karpenter 초고속 GPU 노드 스케일링·vLLM/Ray/Argo CD 생태계 → **Amazon EKS**.
+
+### 1.2 Elastic Load Balancing (ALB vs NLB vs GWLB) 정밀 선택
+
+| 기준 | Application Load Balancer (ALB) | Network Load Balancer (NLB) | Gateway Load Balancer (GWLB) |
+| :--- | :--- | :--- | :--- |
+| **OSI 계층** | Layer 7 (HTTP/HTTPS/gRPC/WebSocket) | Layer 4 (TCP/UDP/TLS) | Layer 3/4 (**GENEVE 포트 6081**) |
+| **핵심 강점** | URL 경로·호스트·헤더 라우팅, WAF 직결, Sticky Session | 초저지연, 초당 수백만 req, **AZ별 고정 Static/Elastic IP**, 클라이언트 IP 보존 | 서드파티 방화벽·IDS/IPS 가상 어플라이언스 투명 삽입 |
+| **Lambda 타겟** | **직접 지원 ✅** | 불가 ❌ (NLB → ALB → Lambda 체이닝 필요) | 불가 ❌ |
+
+---
+
+## 2. 스토리지 3대 패러다임 (Object · Block · File)
+
+### 2.1 Amazon S3 8대 스토리지 클래스 & 성능 최적화
+
+| 스토리지 클래스 | 최소 보관 기간 | 조회 지연 시간 | 핵심 용도 및 아키텍처 주의점 |
+| :--- | :---: | :---: | :--- |
+| **S3 Express One Zone** | 없음 | **한 자릿수 ms** | 단일 AZ 디렉터리 버킷. AI/ML 학습·실시간 분석 최강 성능. *(주의: CloudFront 직접 오리진 불가)* |
+| **S3 Standard** | 없음 | ms | 3+ AZ 내구성(11 9's). 빈번 접근 웹·앱 자산 |
+| **S3 Intelligent-Tiering** | **없음** | ms (자동 이동) | 접근 패턴을 예측할 수 없을 때 자동 티어링 (128KB 미만은 Frequent 유지) |
+| **S3 Standard-IA** | **30일** | ms | 월 1회 미만 접근 + Multi-AZ 필수 (조회 시 GB당 과금) |
+| **S3 One Zone-IA** | **30일** | ms | 재생성 가능한 썸네일·2차 백업 (Standard-IA 대비 ~20% 저렴) |
+| **S3 Glacier Instant Retrieval** | **90일** | **ms (즉시)** | 분기 1회 접근하되 **즉시(ms) 열람**이 필요한 의료영상·뉴스 아카이브 |
+| **S3 Glacier Flexible Retrieval** | **90일** | 비동기(1~5분 / 3~5시간 / 5~12시간 무료) | 규제 백업·DR 아카이브 |
+| **S3 Glacier Deep Archive** | **180일** | 비동기(12시간 / 48시간) | 7~10년 장기 법정 보관 (AWS 최저가 스토리지) |
+
+- **S3 대용량 성능 기법**:
+  - **Multipart Upload**: 100MB 이상 파일 권장, 5GB 초과 필수(병렬 조각 업로드로 속도·안정성 향상).
+  - **S3 Transfer Acceleration**: 전 세계 원거리 사용자가 AWS 엣지 로케이션을 통해 S3로 고속 업로드.
+  - **S3 Byte-Range Fetches**: 대용량 파일의 특정 바이트 구간만 병렬 다운로드.
+
+### 2.2 Amazon EBS vs EFS vs FSx 패밀리
+
+- **EBS `gp3` (범용 SSD 기본 표준)**: 용량과 IOPS(기본 3,000 → 최대 16,000)·처리량(기본 125 → 최대 1,000 MiB/s)을 완전히 독립 설정. 기존 `gp2` 대비 약 20% 저렴하고 성능 예측 가능.
+- **EBS `io2 Block Express`**: SAP HANA·Oracle 등 미션 크리티컬 DB용. 볼륨당 최대 **256,000 IOPS**, **4,000 MiB/s**, 서브 밀리초 지연 + 동일 AZ **Multi-Attach** 지원(클러스터 파일 시스템 GFS2 등 필수).
+- **EBS `st1` / `sc1` (HDD)**: Kafka 브로커·빅데이터 로그 같은 대규모 **순차(Sequential) I/O** 전용 (부팅 볼륨 불가).
+- **Amazon EFS**: 서버리스 Multi-AZ **Linux NFS** 공유 파일 시스템(수천 개 EC2/Fargate/Lambda 동시 마운트).
+- **Amazon FSx 패밀리**:
+  - **FSx for Lustre**: **AI/ML 분산 학습 & HPC 최강자**. 초당 수백 GB 처리량, 서브 ms 지연, **S3 버킷과 양방향 네이티브 동기화**.
+  - **FSx for Windows File Server**: 네이티브 SMB + Active Directory + NTFS ACL.
+  - **FSx for NetApp ONTAP**: NFS + SMB + iSCSI 멀티프로토콜 + 스냅샷·중복제거·압축.
+
+---
+
+## 3. 고성능 데이터베이스 · 인메모리 캐싱 · 데이터 분석
+
+### 3.1 워크로드별 최적 DB & 캐시 선택
+
+- **DynamoDB 성능 핵심**:
+  - **GSI (Global Secondary Index)**: 다른 파티션 키 사용 가능, 언제든 추가/삭제 가능, 독립 용량, **최종 일관성**.
+  - **LSI (Local Secondary Index)**: 동일 파티션 키 + 다른 정렬 키, **테이블 생성 시에만 정의**, 파티션당 10GB 제한, **강력한 일관성 지원**.
+  - **DAX (DynamoDB Accelerator)**: DynamoDB 전용 마이크로초 인메모리 Write-Through 캐시(읽기 집중 워크로드에 코드 변경 최소화로 10배 가속).
+- **ElastiCache: Valkey / Redis vs Memcached**:
+  - **Valkey (구 Redis OSS 후속 표준)**: AWS Graviton4 기반에서 Graviton3 대비 처리량 **47%↑**, P99 지연 **43%↓**. Sorted Set(실시간 리더보드), Pub/Sub, Multi-AZ 복제, 그리고 **생성형 AI 시맨틱 캐시 + 에이전트 세션 메모리** 표준 엔진.
+  - **Memcached**: 멀티스레드 수직/수평 단순 객체 캐시 전용 (영속성·복제 불필요 시).
+- **데이터 분석 4대 서비스 조합**:
+  - **Athena (S3 직접 SQL)** + **AWS Glue (서버리스 ETL & Data Catalog)** + **Apache Parquet 압축 + 날짜 파티셔닝** → 데이터 웨어하우스 없이 스캔량·비용 90% 절감.
+  - **Amazon Redshift**: 페타바이트급 복합 JOIN·BI 대시보드용 컬럼형 MPP 데이터 웨어하우스.
+  - **Kinesis Data Streams (AWS 네이티브)** vs **Amazon MSK (Kafka API 호환 필수)** vs **Kinesis Data Firehose (Zero-Ops S3/Redshift/OpenSearch 자동 적재)**.
+
+---
+
+## 4. 엔터프라이즈 생성형 AI & Agentic RAG 아키텍처 on AWS
+
+현대 AI PM과 클라우드 아키텍트에게 가장 중요한 실무 역량은 **생성형 AI를 보안·성능·비용 균형 속에 프로덕션화하는 능력**입니다.
+
+<figure class="textbook-figure">
+  <img src="./assets/images/07_genai_rag_bedrock_architecture.svg" alt="엔터프라이즈 생성형 AI, Agentic RAG 및 커스텀 ML 파이프라인 on AWS" />
+  <figcaption><strong>[그림 7]</strong> Amazon Bedrock(Guardrails · Knowledge Bases · Agents), ElastiCache Valkey 시맨틱 캐시, Aurora pgvector/OpenSearch, SageMaker Unified Studio &amp; FSx Lustre 통합 아키텍처</figcaption>
+</figure>
+
+### 4.1 2025–2026 엔터프라이즈 GenAI 핵심 패턴
+
+1. **Managed RAG (Bedrock Knowledge Bases + Vector Store)**:
+   - 기존 PostgreSQL/Aurora 운영팀이 있다면 **`Aurora PostgreSQL + pgvector`**로 메타데이터·관계형 데이터·벡터를 단일 DB에서 ACID 트랜잭션으로 통합.
+   - 수천만 문서 규모의 하이브리드(키워드 BM25 + 벡터) 검색이 필요하면 **`OpenSearch Serverless`** 채택.
+2. **시맨틱 캐싱(Semantic Caching)으로 TTFT & 토큰 비용 60% 절감**:
+   - **ElastiCache Serverless for Valkey**에 질문 임베딩과 LLM 응답을 캐싱해, 유사한 고객 문의가 들어올 때 Bedrock 호출 없이 10ms 내에 즉시 응답합니다.
+3. **커스텀 모델 학습 & 추론 가속 파이프라인**:
+   - **Amazon SageMaker Unified Studio**에서 데이터 거버넌스(DataZone) + ML 학습 + Bedrock 앱 프로토타이핑을 통합 관리.
+   - 대용량 학습 데이터셋 I/O 병목은 **S3 Express One Zone** 또는 **FSx for Lustre**로 해소하고, **AWS Trainium(`Trn2`)**으로 학습, **AWS Inferentia(`Inf2`)**로 저비용 고속 추론을 수행합니다.
+
+### 4.2 실전 Lab: Athena 쿼리 성능 10배 가속 & 비용 95% 절감 DDL
+
+```sql
+-- ❌ 안티패턴: S3의 비압축 JSON 1TB를 풀스캔 → Athena 스캔 비용 $5/쿼리, 45초 소요
+-- ✅ 정석 패턴: AWS Glue로 Parquet(Snappy) 변환 + 연/월/일 파티셔닝 적용 → 스캔량 20GB, $0.10/쿼리, 2초 완료
+CREATE EXTERNAL TABLE ai_inference_logs_parquet (
+  request_id STRING,
+  tenant_id STRING,
+  model_id STRING,
+  input_tokens INT,
+  output_tokens INT,
+  latency_ms INT
+)
+PARTITIONED BY (dt STRING)
+STORED AS PARQUET
+LOCATION 's3://askpapa-ai-lake/curated/inference_logs/'
+TBLPROPERTIES ('parquet.compression'='SNAPPY');
+```

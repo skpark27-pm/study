@@ -1,0 +1,114 @@
+# 🔄 Domain 2: 복원력 · 고가용성(HA) · 재해 복구(DR) 아키텍처 (26%)
+
+> **장애는 "발생할지 여부"가 아니라 "언제 발생하느냐"의 문제다 — 단일 장애점(SPOF) 제거와 연쇄 장애 차단의 공학**  
+> **Task 2.1** 확장 가능하고 느슨하게 결합된 아키텍처 · **Task 2.2** 고가용성 및 내결함성(Fault-Tolerant) 아키텍처  
+> 공식 참조: [AWS Reliability Pillar](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html) · [DR Workloads on AWS](https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html) · [Aurora Storage & Reliability](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Overview.StorageReliability.html)
+
+---
+
+## 1. Multi-AZ 고가용성(HA) vs Multi-Region 재해 복구(DR)
+
+실무 회의에서 PM과 엔지니어가 가장 자주 혼동하는 두 개념은 **고가용성(High Availability)**과 **재해 복구(Disaster Recovery)**입니다.
+
+- **Multi-AZ (고가용성 · HA)**: 동일 AWS 리전 내 물리적으로 분리된 2개 이상의 가용 영역(AZ)에 리소스를 분산 배치합니다. AZ 간 초저지연 광통신으로 **동기(Synchronous) 복제**가 가능하며, 단일 데이터센터 정전·화재 시 데이터 손실 없이 자동 복구합니다.
+- **Multi-Region (재해 복구 · DR)**: 지리적으로 떨어진 다른 리전(예: 서울 `ap-northeast-2` ↔ 도쿄 `ap-northeast-1`)으로 워크로드를 보호합니다. 광속 지연 때문에 대부분 **비동기(Asynchronous) 복제**를 사용하며, 리전 전체 장애·광역 재해·글로벌 저지연 요구에 대응합니다.
+
+<figure class="textbook-figure">
+  <img src="./assets/images/04_multi_az_dr_rto_rpo.svg" alt="Multi-AZ 고가용성과 AWS 4대 재해 복구 전략 RTO/RPO 스펙트럼" />
+  <figcaption><strong>[그림 4]</strong> AWS 4대 재해 복구(DR) 전략(Backup &amp; Restore → Pilot Light → Warm Standby → Multi-Site Active-Active)의 RTO/RPO·비용 스펙트럼과 RDS/Aurora 비교</figcaption>
+</figure>
+
+### 1.1 RPO vs RTO와 4대 재해 복구(DR) 전략 정밀 비교
+
+- **RPO (Recovery Point Objective)**: 재해 발생 시 감수할 수 있는 **최대 데이터 손실량(시간)**. *"마지막 백업/복제 이후 몇 분 치 데이터가 날아가도 괜찮은가?"*
+- **RTO (Recovery Time Objective)**: 재해 발생 후 서비스가 정상화될 때까지 허용되는 **최대 복구 시간**. *"몇 분 안에 서비스가 다시 떠야 하는가?"*
+
+| DR 전략 | DR 리전 평시 상태 | RPO | RTO | 상시 유지 비용 | AI PM / 실무 선택 기준 |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| **1. Backup & Restore** | 백업·스냅샷만 S3 CRR / AWS Backup 보관 (컴퓨트 0) | 수 시간 | 수 시간 | `$` (최저) | 사내 어드민, 일일 배치 분석, 비핵심 백오피스 |
+| **2. Pilot Light** | **핵심 DB만 실시간 복제** (Aurora/RDS Replica), 앱 서버는 중지 상태 | 수 분 | 10~30분 | `$$` (가성비) | B2B SaaS, 일반 AI API — **비용 대비 복구력 최적 표준** |
+| **3. Warm Standby** | **축소된 전체 스택**이 DR 리전에 상시 가동 → 장애 시 Auto Scaling 확장 | 수 초~분 | 수 분 | `$$$` (중상) | 결제·커머스·핵심 고객 대면 SaaS (RTO 5분 이내) |
+| **4. Multi-Site Active-Active** | 양쪽 리전이 **평시에도 동시 트래픽 처리** (Route 53 + Global DB) | ~0초 | 실시간 | `$$$$` (최고) | 글로벌 금융·실시간 AI 플랫폼 (SLA 99.995%+) |
+
+> **⚠️ AWS 공식 DR 모범 사례**: 리전 장애 시 Control Plane(EC2 신규 생성·CloudFormation 배포) API가 함께 지연될 수 있으므로, 미션 크리티컬 시스템은 Route 53 헬스체크 전환이나 사전 프로비저닝된 DB 승격 같은 **Data Plane 중심 페일오버**를 설계하고, 논리적 데이터 손상(실수 `DROP TABLE`이 복제본까지 전파되는 사고)을 막기 위해 **독립 불변 백업(AWS Backup Vault Lock / S3 Object Lock)**을 반드시 병행해야 합니다.
+
+---
+
+## 2. 데이터베이스 고가용성 & 글로벌 복제 전략
+
+### 2.1 RDS Multi-AZ vs RDS Read Replicas vs Amazon Aurora
+
+| 구분 | RDS Multi-AZ | RDS Read Replicas | Amazon Aurora (Global / DSQL) |
+| :--- | :--- | :--- | :--- |
+| **복제 방식** | **동기(Synchronous)** | **비동기(Asynchronous)** | 스토리지 레벨 **3 AZ 6중 복제** (Quorum 쓰기 4/6, 읽기 3/6) |
+| **핵심 목적** | **고가용성(HA)** 및 자동 페일오버 | **읽기 성능 확장(Read Scaling)** + 타 리전 DR | 초고성능 + 자가 치유 스토리지(최대 128 TiB) + 글로벌 DR |
+| **읽기 분산** | **불가** (Multi-AZ DB Instance 기준) | **가능** (최대 5~15개 복제본) | **가능** (최대 15개 Aurora Replica, 공유 스토리지로 복제 지연 ms) |
+| **장애 복구** | 자동 DNS 전환 (60~120초) | 수동 승격(Promote) 필요 | 자동 페일오버 (<30초) · **Global DB** 타 리전 RPO ~1초 / RTO <1분 |
+| **2025–2026 진화** | Multi-AZ DB Cluster (2개 읽기 가능 스탠바이) | 크로스 리전 지연 최소화 | **Aurora DSQL**: 서버리스 Active-Active 다중 리전 **99.999% SLA** |
+
+### 2.2 DynamoDB Global Tables & 상태 비저장(Stateless) 웹 계층
+
+1. **DynamoDB Global Tables**: 다중 리전 **Active-Active** 양방향 자동 복제(보통 1초 이내 전파, Last-Writer-Wins 충돌 해결). 글로벌 사용자 세션·AI 대화 컨텍스트·실시간 피처 스토어에 이상적입니다.
+2. **웹/앱 계층의 무상태(Stateless) 설계**:
+   - EC2 로컬 디스크나 메모리에 로그인 세션·임시 파일을 저장하면 Auto Scaling 축소나 AZ 장애 시 사용자 세션이 증발합니다.
+   - **해법**: 세션은 **ElastiCache(Valkey) 또는 DynamoDB**로 외부화하고, 업로드 파일은 **Amazon S3**에, 공유 POSIX 파일은 **Amazon EFS**에 분리 저장합니다.
+
+---
+
+## 3. 비동기 디커플링 & 이벤트 드리븐 아키텍처
+
+동기식 HTTP 호출만으로 마이크로서비스를 연결하면, 하위 서비스 하나가 느려질 때 상위 API 스레드가 전부 고갈되는 **연쇄 장애(Cascading Failure)**가 발생합니다. 이를 원천 차단하는 것이 **느슨한 결합(Loose Coupling)**입니다.
+
+<figure class="textbook-figure">
+  <img src="./assets/images/05_event_driven_decoupling.svg" alt="비동기 디커플링 및 이벤트 드리븐 아키텍처" />
+  <figcaption><strong>[그림 5]</strong> Amazon SQS · SNS · EventBridge · Step Functions 4대 디커플링 엔진과 SNS+SQS Fan-Out 및 DLQ 장애 격리 패턴</figcaption>
+</figure>
+
+### 3.1 SQS vs SNS vs EventBridge vs Step Functions 선택 공식
+
+| 서비스 | 통신 모델 | 핵심 특성 & 한계 | 실무·시험 정답 트리거 키워드 |
+| :--- | :---: | :--- | :--- |
+| **Amazon SQS** | **Pull** (큐) | Standard(무제한 TPS, 최소 1회) vs FIFO(엄격 순서·정확히 1회, `MessageGroupId`). 최대 보관 14일. | *"트래픽 급증 완충(Buffer)"*, *"워커 비동기 처리"*, *"순서 보장 + 중복 제거(FIFO)"* |
+| **Amazon SNS** | **Push** (Pub/Sub) | 1개 토픽 → 다수 구독자(SQS, Lambda, Email, SMS) 동시 발송. 메시지 영구 보관 없음. | *"하나의 이벤트를 여러 독립 시스템에 동시 전파(Fan-Out)"* |
+| **Amazon EventBridge** | **Event Bus** | JSON 본문 기반 정교한 필터링 룰, AWS 서비스 + 3rd-party SaaS(Stripe/Datadog 등) 연동, **Archive & Replay**. | *"SaaS 이벤트 연동"*, *"콘텐츠 기반 동적 라우팅"*, *"과거 이벤트 재실행(Replay)"* |
+| **AWS Step Functions** | **State Machine** | 시각적 워크플로 오케스트레이션(Retry, Catch, Parallel, Human Approval). Standard(최대 1년) vs Express(최대 5분). | *"다단계 분산 트랜잭션(Saga)"*, *"15분 초과 Lambda 작업 분할"*, *"사람 승인 대기"* |
+
+### 3.2 SQS 핵심 메커니즘 3대 실무 함정
+
+1. **Visibility Timeout (가시성 제한 시간)**: 워커가 SQS에서 메시지를 꺼내 처리하는 동안 다른 워커에게 보이지 않게 숨기는 시간(기본 30초). **처리 시간이 Visibility Timeout보다 길어지면** 다른 워커가 같은 메시지를 중복 처리하는 대형 장애가 발생합니다 → 처리 시간보다 길게 설정하거나 Heartbeat로 연장해야 합니다.
+2. **Long Polling (`WaitTimeSeconds = 20`)**: Short Polling은 큐가 비어 있어도 즉시 빈 응답을 돌려 API 호출 비용을 낭비합니다. Long Polling을 켜면 최대 20초 대기 후 메시지가 도착하는 즉시 반환하여 비용과 지연 모두 개선합니다.
+3. **Dead-Letter Queue (DLQ)**: JSON 파싱 오류 같은 **독성 메시지(Poison Pill)**가 무한 재시도하며 전체 큐를 마비시키지 않도록 `maxReceiveCount`(예: 3~5회) 초과 시 DLQ로 격리하고, CloudWatch Alarm으로 운영팀에 경보한 뒤 버그 수정 후 **DLQ Redrive**로 안전하게 재처리합니다.
+
+### 3.3 실전 Lab: SQS 백로그 기반 Auto Scaling & SNS+SQS Fan-Out
+
+```bash
+# 1. SQS 큐 깊이(ApproximateNumberOfMessagesVisible)를 확인해 워커 오토스케일링 지표로 활용
+aws sqs get-queue-attributes \
+  --queue-url https://sqs.ap-northeast-2.amazonaws.com/123456789012/ai-doc-ingest-queue \
+  --attribute-names ApproximateNumberOfMessagesVisible ApproximateNumberOfMessagesNotVisible
+
+# 2. 실무 핵심 공식: Backlog Per Instance = ApproximateNumberOfMessagesVisible / InServiceInstances
+#    → 이 커스텀 지표를 EC2/ECS Target Tracking 정책에 연결하면 CPU가 아닌 "대기 작업량" 기준으로 정밀 스케일링!
+```
+
+---
+
+## 4. 글로벌 트래픽 라우팅: Route 53 & Global Accelerator
+
+- **Amazon Route 53**: DNS 기반 글로벌 라우팅.
+  - **Failover Routing**: Active-Passive DR(헬스체크 실패 시 DR 리전으로 자동 전환).
+  - **Latency Routing**: 사용자에게 네트워크 지연이 가장 적은 리전으로 라우팅.
+  - **Geolocation vs Geoproximity**: 법적 규제(예: EU 유저는 반드시 프랑크푸르트 리전)는 **Geolocation**, 단순 물리적 거리 + 트래픽 비중 조절(Bias `-99`~`+99`)은 **Geoproximity**.
+  - **Alias Record vs CNAME**: 존 최상위(Zone Apex, `study.askpapa.net`)에는 CNAME 불가 → 반드시 **Route 53 Alias 레코드** 사용(쿼리 무료 + ALB/CloudFront/S3 직접 매핑).
+- **AWS Global Accelerator**: DNS TTL 캐싱 지연 없이 **Anycast 고정 IP 2개**를 통해 전 세계 사용자를 가장 가까운 AWS 엣지에서 AWS 사설 백본망으로 즉시 인입합니다. TCP/UDP 기반 금융·게임·실시간 음성 AI처럼 **1초 미만의 초고속 리전 페일오버**가 필요할 때 Route 53 대신(또는 함께) 사용합니다.
+
+---
+
+## 5. AI PM & 아키텍트 실전 케이스 스터디: 10배 트래픽 폭주 AI 문서 요약 파이프라인
+
+> **시나리오**: 월말 정산일에 수만 명의 기업 고객이 대용량 PDF 계약서를 동시에 업로드해 LLM 요약을 요청합니다. 현재 동기식 API(`ALB → Lambda → Bedrock`) 구조에서는 Bedrock 토큰 스로틀링(`ThrottlingException`)과 Lambda 15분 타임아웃으로 30%의 요청이 504 에러로 실패합니다.
+
+- **복원력 리팩토링 해법**:
+  1. **즉시 응답 + 비동기 버퍼링**: 클라이언트가 **S3 Presigned URL**로 PDF를 직접 업로드 → S3 Event Notification이 **Amazon SQS**에 작업 적재 (사용자 화면에는 즉시 `"분석 접수 완료"` 반환).
+  2. **멀티스텝 오케스트레이션**: **AWS Step Functions**가 `PDF 텍스트 추출(Textract) → 청크 분할 → Bedrock 병렬 요약(Map State, 동시성 제한으로 스로틀링 방지) → 결과 DB 저장`을 실행하며, `ThrottlingException` 발생 시 지수 백오프(Exponential Backoff) 자동 재시도.
+  3. **장애 격리 & 완료 알림**: 3회 재시도 실패 문서는 **DLQ**로 격리하고, 완료된 작업은 **Amazon SNS** Fan-Out으로 사용자 웹소켓 알림 + 사내 분석 파이프라인에 동시 전달.

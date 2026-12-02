@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 585" width="1100" height="585">
+
+  <defs>
+    <linearGradient id="hdrGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e3a5f"/>
+    </linearGradient>
+    <linearGradient id="awsOrange" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff9900"/>
+      <stop offset="100%" stop-color="#ea580c"/>
+    </linearGradient>
+    <linearGradient id="tealGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0d9488"/>
+      <stop offset="100%" stop-color="#0f766e"/>
+    </linearGradient>
+    <linearGradient id="blueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <linearGradient id="purpleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7c3aed"/>
+      <stop offset="100%" stop-color="#5b21b6"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrowOrange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#ea580c"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+  <style>
+    text { font-family: Inter, 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif; }
+    .title { font-size: 20px; font-weight: 800; fill: #ffffff; }
+    .subtitle { font-size: 12px; font-weight: 500; fill: #cbd5e1; }
+    .badge { font-size: 11px; font-weight: 800; fill: #ff9900; letter-spacing: 0.06em; }
+    .box-title { font-size: 13.5px; font-weight: 800; fill: #0f172a; }
+    .box-sub { font-size: 11px; font-weight: 500; fill: #475569; }
+    .box-sub-w { font-size: 11px; font-weight: 600; fill: #f8fafc; }
+    .pill { font-size: 10.5px; font-weight: 700; }
+    .sec-hdr { font-size: 12.5px; font-weight: 800; fill: #1e293b; }
+    .foot { font-size: 10.5px; fill: #64748b; }
+  </style>
+
+  <rect width="1100" height="585" rx="14" fill="#f8fafc"/>
+  <rect width="1100" height="82" rx="14" fill="url(#hdrGrad)"/>
+  <rect y="68" width="1100" height="14" fill="url(#hdrGrad)"/>
+  <text x="28" y="25" class="badge">FIGURE 02 · ZERO-TRUST NETWORK ARCHITECTURE</text>
+  <text x="28" y="50" class="title">AWS Zero-Trust VPC 3계층 격리 &amp; 엣지·하이브리드 네트워킹 아키텍처</text>
+  <text x="28" y="70" class="subtitle">CloudFront OAC + WAF + 3-Tier VPC + Gateway/Interface Endpoint + Transit Gateway 표준 설계</text>
+
+  <!-- Edge Layer -->
+  <rect x="28" y="98" width="1044" height="78" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="44" y="118" font-size="11.5" font-weight="800" fill="#1d4ed8">🌐 GLOBAL EDGE &amp; PERIMETER SECURITY LAYER</text>
+  <rect x="44" y="128" width="160" height="38" rx="8" fill="#1d4ed8"/>
+  <text x="124" y="151" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">Route 53 (DNS)</text>
+  <line x1="204" y1="147" x2="238" y2="147" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="242" y="128" width="225" height="38" rx="8" fill="#0f766e"/>
+  <text x="354" y="145" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">CloudFront + OAC</text>
+  <text x="354" y="160" text-anchor="middle" font-size="10" fill="#ccfbf1">VPC Origins / SSE-KMS 지원</text>
+  <line x1="467" y1="147" x2="500" y2="147" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="504" y="128" width="220" height="38" rx="8" fill="#dc2626"/>
+  <text x="614" y="145" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">AWS WAF + Shield</text>
+  <text x="614" y="160" text-anchor="middle" font-size="10" fill="#fee2e2">L7 SQLi/XSS 방어 + L3/L4 DDoS</text>
+
+  <rect x="760" y="128" width="296" height="38" rx="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.5"/>
+  <text x="908" y="145" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f766e">Private S3 Static Assets (OAC 전용)</text>
+  <text x="908" y="160" text-anchor="middle" font-size="10" fill="#475569">퍼블릭 차단 + CloudFront 오리진 전송 $0</text>
+  <line x1="724" y1="147" x2="756" y2="147" stroke="#059669" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#arrowGreen)"/>
+
+  <!-- VPC Boundary -->
+  <rect x="28" y="194" width="760" height="360" rx="12" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+  <rect x="28" y="194" width="760" height="30" rx="12" fill="#1e293b"/>
+  <rect x="28" y="214" width="760" height="10" fill="#1e293b"/>
+  <text x="44" y="214" font-size="12" font-weight="800" fill="#ffffff">🔒 Amazon VPC (10.0.0.0/16) — Multi-AZ (AZ-a &amp; AZ-b) · NACL(Stateless) + Security Group(Stateful)</text>
+
+  <!-- Public Subnet -->
+  <rect x="46" y="238" width="724" height="76" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="1.5"/>
+  <text x="60" y="256" font-size="11" font-weight="800" fill="#047857">Public Subnets (IGW 라우팅 · 0.0.0.0/0 → igw-id)</text>
+  <rect x="64" y="266" width="205" height="38" rx="6" fill="#059669"/>
+  <text x="166" y="283" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff">Application Load Balancer</text>
+  <text x="166" y="297" text-anchor="middle" font-size="9.5" fill="#d1fae5">L7 HTTPS 종단 · SG-ALB</text>
+
+  <rect x="300" y="266" width="215" height="38" rx="6" fill="#d97706"/>
+  <text x="407" y="283" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff">NAT Gateway (AZ별 1개)</text>
+  <text x="407" y="297" text-anchor="middle" font-size="9.5" fill="#fef3c7">아웃바운드 전용 · Cross-AZ 절감</text>
+
+  <rect x="545" y="266" width="210" height="38" rx="6" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+  <text x="650" y="283" text-anchor="middle" font-size="11" font-weight="800" fill="#047857">Bastion 제거 → SSM Session Mgr</text>
+  <text x="650" y="297" text-anchor="middle" font-size="9.5" fill="#475569">SSH 22 포트 완전 차단 (Zero-Trust)</text>
+
+  <!-- Private App Subnet -->
+  <rect x="46" y="328" width="724" height="96" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="60" y="346" font-size="11" font-weight="800" fill="#1d4ed8">Private Application Subnets (퍼블릭 IP 없음 · SG-App은 SG-ALB에서만 인바운드 허용)</text>
+  <rect x="64" y="358" width="210" height="52" rx="6" fill="#2563eb"/>
+  <text x="169" y="379" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">ECS Fargate / EKS / EC2</text>
+  <text x="169" y="397" text-anchor="middle" font-size="10" fill="#dbeafe">AZ-a · Auto Scaling Group</text>
+
+  <rect x="296" y="358" width="210" height="52" rx="6" fill="#2563eb"/>
+  <text x="401" y="379" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">ECS Fargate / EKS / EC2</text>
+  <text x="401" y="397" text-anchor="middle" font-size="10" fill="#dbeafe">AZ-b · Auto Scaling Group</text>
+
+  <rect x="528" y="358" width="226" height="52" rx="6" fill="#7c3aed"/>
+  <text x="641" y="379" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff">VPC Lattice / PrivateLink</text>
+  <text x="641" y="397" text-anchor="middle" font-size="10" fill="#ede9fe">L7 서비스 메시 · 사설 AWS API 호출</text>
+
+  <!-- Isolated Data Subnet -->
+  <rect x="46" y="438" width="724" height="100" rx="8" fill="#fef2f2" stroke="#ef4444" stroke-width="1.5"/>
+  <text x="60" y="456" font-size="11" font-weight="800" fill="#b91c1c">Isolated Data Subnets (인터넷 경로 완전 차단 · SG-DB는 SG-App 포트만 허용)</text>
+  <rect x="64" y="468" width="220" height="54" rx="6" fill="#0f172a"/>
+  <text x="174" y="490" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">Aurora Multi-AZ (Primary)</text>
+  <text x="174" y="508" text-anchor="middle" font-size="10" fill="#94a3b8">KMS 암호화 · 3 AZ 6중 스토리지</text>
+
+  <rect x="304" y="468" width="220" height="54" rx="6" fill="#334155"/>
+  <text x="414" y="490" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">Aurora Replica / ElastiCache</text>
+  <text x="414" y="508" text-anchor="middle" font-size="10" fill="#cbd5e1">Valkey 인메모리 · 읽기 분산</text>
+
+  <rect x="544" y="468" width="210" height="54" rx="6" fill="#059669"/>
+  <text x="649" y="490" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff">Gateway Endpoint ($0!)</text>
+  <text x="649" y="508" text-anchor="middle" font-size="9.5" fill="#d1fae5">S3/DynamoDB 직결 (NAT 우회)</text>
+
+  <!-- Right Side: Hybrid &amp; Multi-VPC -->
+  <rect x="806" y="194" width="266" height="360" rx="12" fill="#ffffff" stroke="#f59e0b" stroke-width="2"/>
+  <rect x="806" y="194" width="266" height="30" rx="12" fill="#d97706"/>
+  <rect x="806" y="214" width="266" height="10" fill="#d97706"/>
+  <text x="820" y="214" font-size="11.5" font-weight="800" fill="#fff">🔗 AWS 백본 &amp; 하이브리드 연결</text>
+
+  <rect x="824" y="242" width="230" height="66" rx="8" fill="#fef3c7" stroke="#f59e0b"/>
+  <text x="939" y="264" text-anchor="middle" font-size="12" font-weight="800" fill="#92400e">AWS Transit Gateway</text>
+  <text x="939" y="282" text-anchor="middle" font-size="10" fill="#78350f">Hub-and-Spoke 수백 VPC 연결</text>
+  <text x="939" y="297" text-anchor="middle" font-size="10" fill="#78350f">(VPC Peering 비전이성 한계 해결)</text>
+
+  <rect x="824" y="324" width="230" height="66" rx="8" fill="#e0f2fe" stroke="#0284c7"/>
+  <text x="939" y="346" text-anchor="middle" font-size="12" font-weight="800" fill="#075985">AWS Direct Connect (DX)</text>
+  <text x="939" y="364" text-anchor="middle" font-size="10" fill="#0c4a6e">온프레미스 전용선 (일관된 저지연)</text>
+  <text x="939" y="379" text-anchor="middle" font-size="10" fill="#0c4a6e">+ Site-to-Site VPN 백업 이중화</text>
+
+  <rect x="824" y="406" width="230" height="62" rx="8" fill="#dcfce7" stroke="#16a34a"/>
+  <text x="939" y="428" text-anchor="middle" font-size="12" font-weight="800" fill="#166534">Amazon S3 &amp; DynamoDB</text>
+  <text x="939" y="446" text-anchor="middle" font-size="10" fill="#14532d">Gateway Endpoint로 무료 사설 접근</text>
+  <text x="939" y="460" text-anchor="middle" font-size="9.5" fill="#15803d">NAT $0.045/GB 과금 원천 차단</text>
+
+  <rect x="824" y="482" width="230" height="56" rx="8" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="939" y="502" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1e293b">SG vs NACL 핵심 차이</text>
+  <text x="939" y="518" text-anchor="middle" font-size="10" fill="#475569">SG: Stateful · Allow 전용 · ENI 단위</text>
+  <text x="939" y="532" text-anchor="middle" font-size="10" fill="#475569">NACL: Stateless · Allow/Deny · Subnet</text>
+
+  <!-- Vertical flow arrows -->
+  <line x1="166" y1="176" x2="166" y2="262" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="166" y1="304" x2="166" y2="354" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="166" y1="410" x2="166" y2="464" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="754" y1="495" x2="820" y2="442" stroke="#059669" stroke-width="2" marker-end="url(#arrowGreen)"/>
+
+  <text x="28" y="571" class="foot">study.askpapa.net/saa · AWS Well-Architected &amp; SAA-C03 Architecture Reference</text>
+</svg>

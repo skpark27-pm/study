@@ -1,0 +1,902 @@
+[
+  {
+    "id": "SAA-D3-001",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 고성능 컴퓨트 · 스토리지 · AI (24%)",
+    "sub_topic": "S3 Express One Zone",
+    "question_kr": "대규모 분산 AI 모델 학습 워크로드가 수백만 개의 소형 학습 샘플을 Amazon S3에서 초당 수십만 번 읽어야 하며, 한 자릿수 밀리초(Single-digit ms)의 초저지연 접근이 필수입니다. 최적의 S3 스토리지 클래스는?",
+    "question_en": "[S3 Express One Zone] 대규모 분산 AI 모델 학습 워크로드가 수백만 개의 소형 학습 샘플을 Amazon S3에서 초당 수십만 번 읽어야 하며, 한 자릿수 밀리초(Single-digit ms)의 초저지연 접근이 필수입니다. 최적의 S3 스토리지 클래스는?",
+    "options": [
+      "A. Amazon S3 Express One Zone (디렉터리 버킷)",
+      "B. S3 Standard",
+      "C. S3 Standard-IA",
+      "D. S3 Glacier Instant Retrieval"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "S3 Express One Zone은 단일 AZ 디렉터리 버킷 기반의 고성능 스토리지 클래스로, AI/ML 학습과 실시간 분석에 한 자릿수 ms 지연과 극강의 처리량을 제공합니다.",
+    "key_concept": "S3 Express One Zone"
+  },
+  {
+    "id": "SAA-D3-002",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 고성능 컴퓨트 · 스토리지 · AI (24%)",
+    "sub_topic": "FSx for Lustre AI/ML",
+    "question_kr": "수백 대의 GPU 노드가 참여하는 대규모 딥러닝 분산 학습 작업에서 POSIX 호환 공유 파일 시스템으로 초당 수백 GB/s 처리량과 서브 밀리초 지연이 필요하며, 학습 원본 데이터셋이 있는 Amazon S3 버킷과 양방향 자동 동기화가 되어야 합니다. 최적의 스토리지는?",
+    "question_en": "[FSx for Lustre AI/ML] 수백 대의 GPU 노드가 참여하는 대규모 딥러닝 분산 학습 작업에서 POSIX 호환 공유 파일 시스템으로 초당 수백 GB/s 처리량과 서브 밀리초 지연이 필요하며, 학습 원본 데이터셋이 있는 Amazon S3 버킷과 양방향 자동 동기화가 되어야 합니다. 최적의 스토리지는?",
+    "options": [
+      "A. FSx for Windows File Server",
+      "B. EBS st1 볼륨",
+      "C. Amazon FSx for Lustre (S3 데이터 리포지토리 연동)",
+      "D. Amazon EFS Standard"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Amazon FSx for Lustre는 HPC 및 AI/ML 분산 학습 전용 고성능 POSIX 병렬 파일 시스템으로, 초당 수백 GB/s 처리량과 S3 네이티브 양방향 연동을 제공합니다.",
+    "key_concept": "FSx for Lustre AI/ML"
+  },
+  {
+    "id": "SAA-D3-003",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 고성능 컴퓨트 · 스토리지 · AI (24%)",
+    "sub_topic": "EBS gp3 vs io2 Block Express",
+    "question_kr": "미션 크리티컬 SAP HANA / 대규모 OLTP 데이터베이스가 단일 EBS 볼륨에서 150,000 IOPS, 3,000 MiB/s 처리량, 그리고 서브 밀리초(Sub-millisecond) 지연을 지속적으로 요구합니다. 어떤 EBS 볼륨 타입을 선택해야 합니까?",
+    "question_en": "[EBS gp3 vs io2 Block Express] 미션 크리티컬 SAP HANA / 대규모 OLTP 데이터베이스가 단일 EBS 볼륨에서 150,000 IOPS, 3,000 MiB/s 처리량, 그리고 서브 밀리초(Sub-millisecond) 지연을 지속적으로 요구합니다. 어떤 EBS 볼륨 타입을 선택해야 합니까?",
+    "options": [
+      "A. gp3 (최대 16,000 IOPS)",
+      "B. sc1 (Cold HDD)",
+      "C. io2 Block Express (최대 256,000 IOPS, 4,000 MiB/s)",
+      "D. st1 (Throughput Optimized HDD)"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "EBS io2 Block Express는 Nitro 기반 인스턴스에서 볼륨당 최대 256,000 IOPS, 4,000 MiB/s, 99.999% 내구성과 서브 ms 지연을 제공합니다.",
+    "key_concept": "EBS gp3 vs io2 Block Express"
+  },
+  {
+    "id": "SAA-D3-004",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 고성능 컴퓨트 · 스토리지 · AI (24%)",
+    "sub_topic": "EBS st1 Sequential IO",
+    "question_kr": "대규모 Apache Kafka 브로커 및 빅데이터 로그 수집 노드가 잦은 대규모 순차(Sequential) 읽기/쓰기를 수행하며, 500 MiB/s 수준의 처리량을 가장 저렴한 블록 스토리지로 확보해야 합니다(OS 부팅 볼륨은 별도 gp3). 적합한 데이터 볼륨은?",
+    "question_en": "[EBS st1 Sequential IO] 대규모 Apache Kafka 브로커 및 빅데이터 로그 수집 노드가 잦은 대규모 순차(Sequential) 읽기/쓰기를 수행하며, 500 MiB/s 수준의 처리량을 가장 저렴한 블록 스토리지로 확보해야 합니다(OS 부팅 볼륨은 별도 gp3). 적합한 데이터 볼륨은?",
+    "options": [
+      "A. io2 Block Express",
+      "B. EBS sc1 (Cold HDD)",
+      "C. EBS st1 (Throughput Optimized HDD)",
+      "D. S3 Glacier"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "EBS st1은 빅데이터·Kafka·로그 처리 같은 빈번한 대규모 순차 I/O에 최적화된 저비용 HDD입니다. (부팅 볼륨으로는 사용 불가)",
+    "key_concept": "EBS st1 Sequential IO"
+  },
+  {
+    "id": "SAA-D3-005",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 고성능 컴퓨트 · 스토리지 · AI (24%)",
+    "sub_topic": "EC2 Instance Store NVMe",
+    "question_kr": "실시간 초고빈도 트레이딩 분석 노드가 수백만 IOPS의 초고속 로컬 임시 스크래치 캐시 공간이 필요합니다. 인스턴스 중지/종료 시 캐시 데이터는 소실되어도 무방할 때 최고 성능 선택은?",
+    "question_en": "[EC2 Instance Store NVMe] 실시간 초고빈도 트레이딩 분석 노드가 수백만 IOPS의 초고속 로컬 임시 스크래치 캐시 공간이 필요합니다. 인스턴스 중지/종료 시 캐시 데이터는 소실되어도 무방할 때 최고 성능 선택은?",
+    "options": [
+      "A. Amazon EFS",
+      "B. Amazon S3 Standard",
+      "C. EC2 Instance Store (로컬 물리 NVMe SSD)",
+      "D. EBS gp3"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "EC2 Instance Store는 호스트에 물리적으로 직결된 임시 블록 스토리지(NVMe)로 네트워크 지연 없이 최고 IOPS를 제공하지만, 중지·종료 시 데이터가 영구 소실됩니다.",
+    "key_concept": "EC2 Instance Store NVMe"
+  },
+  {
+    "id": "SAA-D3-006",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 고성능 컴퓨트 · 스토리지 · AI (24%)",
+    "sub_topic": "EC2 Cluster Placement Group",
+    "question_kr": "HPC 유체역학 시뮬레이션 및 분산 LLM 학습을 수행하는 EC2 노드들 사이에 초저지연(최소 네트워크 홉)과 100~200 Gbps 초고대역폭(EFA) 통신이 필수입니다. 어떤 배치 전략을 사용해야 합니까?",
+    "question_en": "[EC2 Cluster Placement Group] HPC 유체역학 시뮬레이션 및 분산 LLM 학습을 수행하는 EC2 노드들 사이에 초저지연(최소 네트워크 홉)과 100~200 Gbps 초고대역폭(EFA) 통신이 필수입니다. 어떤 배치 전략을 사용해야 합니까?",
+    "options": [
+      "A. Partition Placement Group",
+      "B. Spread Placement Group",
+      "C. Multi-Region 배치",
+      "D. Cluster Placement Group (단일 AZ 내 근접 물리 랙 배치 + EFA)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Cluster Placement Group은 단일 AZ 내 물리적으로 가장 인접한 랙에 인스턴스를 배치해 초저지연·초고대역폭 노드 간 통신을 극대화합니다.",
+    "key_concept": "EC2 Cluster Placement Group"
+  },
+  {
+    "id": "SAA-D3-007",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 고성능 컴퓨트 · 스토리지 · AI (24%)",
+    "sub_topic": "ALB vs NLB Static IP",
+    "question_kr": "금융 파트너사 방화벽이 IP 화이트리스트만 지원하므로, 로드 밸런서가 AZ별 고정 Elastic IP를 가져야 하며 초당 수백만 건의 초저지연 TCP/TLS 트래픽을 클라이언트 원본 IP 보존 상태로 전달해야 합니다. 적합한 로드 밸런서는?",
+    "question_en": "[ALB vs NLB Static IP] 금융 파트너사 방화벽이 IP 화이트리스트만 지원하므로, 로드 밸런서가 AZ별 고정 Elastic IP를 가져야 하며 초당 수백만 건의 초저지연 TCP/TLS 트래픽을 클라이언트 원본 IP 보존 상태로 전달해야 합니다. 적합한 로드 밸런서는?",
+    "options": [
+      "A. Network Load Balancer (NLB)",
+      "B. Amazon API Gateway",
+      "C. Classic Load Balancer",
+      "D. Application Load Balancer (ALB)"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "NLB는 L4 계층에서 초당 수백만 요청의 초저지연 처리를 제공하며, AZ별 고정 Elastic IP 할당과 클라이언트 소스 IP 보존을 네이티브로 지원합니다.",
+    "key_concept": "ALB vs NLB Static IP"
+  },
+  {
+    "id": "SAA-D3-008",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 고성능 컴퓨트 · 스토리지 · AI (24%)",
+    "sub_topic": "ALB Direct Lambda Target",
+    "question_kr": "HTTP/HTTPS 웹 API가 URL 경로(/api/v1/chat, /api/v1/search)에 따라 서로 다른 AWS Lambda 함수를 직접 호출해야 하며, API Gateway 대신 기존 ALB 인프라에 통합하려 합니다. 가능한 구성입니까?",
+    "question_en": "[ALB Direct Lambda Target] HTTP/HTTPS 웹 API가 URL 경로(/api/v1/chat, /api/v1/search)에 따라 서로 다른 AWS Lambda 함수를 직접 호출해야 하며, API Gateway 대신 기존 ALB 인프라에 통합하려 합니다. 가능한 구성입니까?",
+    "options": [
+      "A. GWLB를 써야 한다",
+      "B. 가능하다 — ALB는 Lambda 함수를 Target Group에 직접 등록하고 경로 기반 라우팅을 네이티브 지원한다",
+      "C. NLB가 Lambda를 직접 타겟으로 지원하므로 NLB를 써야 한다",
+      "D. ALB는 EC2만 타겟으로 지원하므로 불가능하다"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "ALB는 Layer 7 경로·호스트·헤더 기반 라우팅과 함께 Lambda 함수를 Target Group에 직접 등록할 수 있습니다. (반면 NLB는 Lambda 직접 타겟 불가)",
+    "key_concept": "ALB Direct Lambda Target"
+  },
+  {
+    "id": "SAA-D3-009",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 고성능 컴퓨트 · 스토리지 · AI (24%)",
+    "sub_topic": "Lambda Memory = CPU",
+    "question_kr": "Python 기반 이미지 리사이징 AWS Lambda 함수가 현재 256MB 메모리에서 12초가 걸려 사용자 응답이 너무 느립니다. 코드 수정 없이 실행 속도를 4배 이상 단축하는 가장 간단한 튜닝은?",
+    "question_en": "[Lambda Memory = CPU] Python 기반 이미지 리사이징 AWS Lambda 함수가 현재 256MB 메모리에서 12초가 걸려 사용자 응답이 너무 느립니다. 코드 수정 없이 실행 속도를 4배 이상 단축하는 가장 간단한 튜닝은?",
+    "options": [
+      "A. Lambda 메모리 할당량을 1,769MB(1 full vCPU) 이상으로 상향 조정한다",
+      "B. SQS Long Polling을 켠다",
+      "C. S3 Transfer Acceleration을 켠다",
+      "D. Lambda 타임아웃을 15분으로 늘린다"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "AWS Lambda는 메모리에 비례해 vCPU 성능을 할당합니다(1,769MB = 1 vCPU). CPU 바운드 작업은 메모리를 올리면 실행 시간이 급감해 성능과 비용이 동시에 개선되기도 합니다.",
+    "key_concept": "Lambda Memory = CPU"
+  },
+  {
+    "id": "SAA-D3-010",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 고성능 컴퓨트 · 스토리지 · AI (24%)",
+    "sub_topic": "Lambda SnapStart vs Provisioned",
+    "question_kr": "Java/Python 기반 마이크로서비스 Lambda 함수의 콜드스타트 지연을 추가 요금 없이 대폭 단축하려 합니다(EFS 마운트 미사용). 가장 적합한 기능은?",
+    "question_en": "[Lambda SnapStart vs Provisioned] Java/Python 기반 마이크로서비스 Lambda 함수의 콜드스타트 지연을 추가 요금 없이 대폭 단축하려 합니다(EFS 마운트 미사용). 가장 적합한 기능은?",
+    "options": [
+      "A. Lambda Provisioned Concurrency",
+      "B. CloudFront OAC",
+      "C. AWS Lambda SnapStart (초기화 스냅샷 캐싱, 추가 비용 무료)",
+      "D. Lambda Reserved Concurrency"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Lambda SnapStart는 Java, Python, .NET 런타임의 초기화 Firecracker 스냅샷을 캐싱해 추가 비용 없이 콜드스타트를 크게 줄여줍니다.",
+    "key_concept": "Lambda SnapStart vs Provisioned"
+  },
+  {
+    "id": "SAA-D3-011",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 고성능 컴퓨트 · 스토리지 · AI (24%)",
+    "sub_topic": "Lambda 15-Minute Hard Limit",
+    "question_kr": "대용량 영상 트랜스코딩 배치 작업이 평균 45분 이상 소요됩니다. AWS Lambda로 실행하자 15분 만에 무조건 타임아웃으로 종료됩니다. 가장 적절한 대안 컴퓨트 아키텍처는?",
+    "question_en": "[Lambda 15-Minute Hard Limit] 대용량 영상 트랜스코딩 배치 작업이 평균 45분 이상 소요됩니다. AWS Lambda로 실행하자 15분 만에 무조건 타임아웃으로 종료됩니다. 가장 적절한 대안 컴퓨트 아키텍처는?",
+    "options": [
+      "A. AWS Fargate(ECS) 또는 AWS Batch(Spot Instances)로 장시간 컨테이너 작업을 실행하거나 Step Functions로 15분 미만 단위로 분할한다",
+      "B. Lambda 메모리를 10GB로 올린다",
+      "C. AWS Support에 티켓을 올려 Lambda 타임아웃을 60분으로 증설한다",
+      "D. API Gateway 타임아웃을 늘린다"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "AWS Lambda의 15분(900초) 실행 제한은 상향 불가능한 하드 리밋입니다. 장시간 작업은 ECS Fargate, AWS Batch, 또는 Step Functions 분할 패턴을 사용해야 합니다.",
+    "key_concept": "Lambda 15-Minute Hard Limit"
+  },
+  {
+    "id": "SAA-D3-012",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 고성능 컴퓨트 · 스토리지 · AI (24%)",
+    "sub_topic": "Auto Scaling Predictive Scaling",
+    "question_kr": "엔터프라이즈 ERP 웹 서버(EC2)는 부팅 및 JVM 워밍업에 10분이 걸립니다. 매일 오전 9시 출근 시간에 트래픽이 5배 급증할 때 반응형(Target Tracking)만으로는 10분간 지연이 발생합니다. 최적의 해결책은?",
+    "question_en": "[Auto Scaling Predictive Scaling] 엔터프라이즈 ERP 웹 서버(EC2)는 부팅 및 JVM 워밍업에 10분이 걸립니다. 매일 오전 9시 출근 시간에 트래픽이 5배 급증할 때 반응형(Target Tracking)만으로는 10분간 지연이 발생합니다. 최적의 해결책은?",
+    "options": [
+      "A. EC2 Auto Scaling의 Predictive Scaling을 활성화해 ML이 과거 패턴으로 향후 48시간 피크를 예측하고 9시 전에 선제 증설하게 한다",
+      "B. 단순 Simple Scaling을 사용한다",
+      "C. 24시간 내내 최대 용량으로 고정한다",
+      "D. 매일 오전 8시 50분에 엔지니어가 수동 증설한다"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "Predictive Scaling은 ML이 과거 지표(최소 24시간~14일)로 향후 48시간 부하를 예측해 피크 도래 전 선제적으로 인스턴스를 기동합니다.",
+    "key_concept": "Auto Scaling Predictive Scaling"
+  },
+  {
+    "id": "SAA-D3-013",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 고성능 컴퓨트 · 스토리지 · AI (24%)",
+    "sub_topic": "DynamoDB GSI vs LSI",
+    "question_kr": "이미 운영 중인 Amazon DynamoDB 주문 테이블(파티션 키: order_id)에, 'customer_email'로 주문을 빠르게 조회하는 새 액세스 패턴을 추가해야 합니다. 테이블을 재생성하지 않고 추가할 수 있는 인덱스는?",
+    "question_en": "[DynamoDB GSI vs LSI] 이미 운영 중인 Amazon DynamoDB 주문 테이블(파티션 키: order_id)에, 'customer_email'로 주문을 빠르게 조회하는 새 액세스 패턴을 추가해야 합니다. 테이블을 재생성하지 않고 추가할 수 있는 인덱스는?",
+    "options": [
+      "A. Primary Key 변경",
+      "B. DynamoDB TTL",
+      "C. Global Secondary Index (GSI) — 다른 파티션 키 사용 및 테이블 생성 후 언제든 추가/삭제 가능",
+      "D. Local Secondary Index (LSI)"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "LSI는 테이블 생성 시에만 정의할 수 있고 동일 파티션 키를 써야 합니다. 운영 중 다른 파티션 키로 인덱스를 추가하려면 반드시 GSI를 사용합니다.",
+    "key_concept": "DynamoDB GSI vs LSI"
+  },
+  {
+    "id": "SAA-D3-014",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 고성능 컴퓨트 · 스토리지 · AI (24%)",
+    "sub_topic": "DynamoDB DAX",
+    "question_kr": "읽기 비율이 95%에 달하는 초당 수백만 건의 DynamoDB 상품 카탈로그 조회에서 응답 지연을 밀리초에서 마이크로초 단위로 줄이려 합니다. 기존 DynamoDB API 코드 변경을 최소화하는 전용 인메모리 캐시는?",
+    "question_en": "[DynamoDB DAX] 읽기 비율이 95%에 달하는 초당 수백만 건의 DynamoDB 상품 카탈로그 조회에서 응답 지연을 밀리초에서 마이크로초 단위로 줄이려 합니다. 기존 DynamoDB API 코드 변경을 최소화하는 전용 인메모리 캐시는?",
+    "options": [
+      "A. Amazon DynamoDB Accelerator (DAX)",
+      "B. Amazon ElastiCache Memcached",
+      "C. Amazon CloudFront",
+      "D. Amazon RDS Proxy"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "DAX는 DynamoDB 전용 완전 관리형 Write-Through 인메모리 캐시로, DAX 클라이언트 SDK 교체만으로 마이크로초 단위 읽기 성능을 제공합니다.",
+    "key_concept": "DynamoDB DAX"
+  },
+  {
+    "id": "SAA-D3-015",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 고성능 컴퓨트 · 스토리지 · AI (24%)",
+    "sub_topic": "ElastiCache Valkey vs Memcached",
+    "question_kr": "실시간 게임 리더보드(Sorted Sets), 채팅 Pub/Sub, 그리고 생성형 AI 에이전트의 대화 세션 및 시맨틱 캐시를 Multi-AZ 고가용성으로 구축하려 합니다. 2025–2026년 AWS가 권장하는 최적의 ElastiCache 엔진은?",
+    "question_en": "[ElastiCache Valkey vs Memcached] 실시간 게임 리더보드(Sorted Sets), 채팅 Pub/Sub, 그리고 생성형 AI 에이전트의 대화 세션 및 시맨틱 캐시를 Multi-AZ 고가용성으로 구축하려 합니다. 2025–2026년 AWS가 권장하는 최적의 ElastiCache 엔진은?",
+    "options": [
+      "A. Amazon Glacier",
+      "B. Amazon ElastiCache for Valkey (Graviton4 및 Serverless 지원)",
+      "C. Amazon S3 Standard",
+      "D. ElastiCache for Memcached"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "ElastiCache for Valkey는 오픈소스 Redis 포크 표준으로, 풍부한 자료구조·Multi-AZ 복제·Graviton4 기반 압도적 P99 성능과 AI 시맨틱 캐싱에 최적화되어 있습니다.",
+    "key_concept": "ElastiCache Valkey vs Memcached"
+  },
+  {
+    "id": "SAA-D3-016",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 고성능 컴퓨트 · 스토리지 · AI (24%)",
+    "sub_topic": "ElastiCache Memcached Multi-Thread",
+    "question_kr": "영속성이나 복제가 전혀 필요 없는 단순 HTML 프래그먼트 키-값 캐싱에서, 단일 대형 노드의 멀티코어 CPU를 모두 활용(Multi-threaded)해 수직 확장하려는 워크로드에 적합한 캐시 엔진은?",
+    "question_en": "[ElastiCache Memcached Multi-Thread] 영속성이나 복제가 전혀 필요 없는 단순 HTML 프래그먼트 키-값 캐싱에서, 단일 대형 노드의 멀티코어 CPU를 모두 활용(Multi-threaded)해 수직 확장하려는 워크로드에 적합한 캐시 엔진은?",
+    "options": [
+      "A. Amazon DynamoDB Global Tables",
+      "B. ElastiCache for Memcached",
+      "C. Amazon Redshift",
+      "D. Amazon Aurora"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "Memcached는 멀티스레드 아키텍처로 단순 키-값 객체 캐싱의 수직·수평 확장에 유리하며 영속성·복제가 불필요할 때 적합합니다.",
+    "key_concept": "ElastiCache Memcached Multi-Thread"
+  },
+  {
+    "id": "SAA-D3-017",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 고성능 컴퓨트 · 스토리지 · AI (24%)",
+    "sub_topic": "S3 Transfer Acceleration",
+    "question_kr": "전 세계 50개국의 영상 크리에이터들이 10GB 이상의 대용량 원본 영상을 서울 리전 단일 S3 버킷으로 빠르게 업로드해야 합니다. 업로드 지연을 최소화하는 S3 기능은?",
+    "question_en": "[S3 Transfer Acceleration] 전 세계 50개국의 영상 크리에이터들이 10GB 이상의 대용량 원본 영상을 서울 리전 단일 S3 버킷으로 빠르게 업로드해야 합니다. 업로드 지연을 최소화하는 S3 기능은?",
+    "options": [
+      "A. Amazon S3 Transfer Acceleration (CloudFront 엣지 로케이션 경유 고속 업로드) + Multipart Upload",
+      "B. S3 Glacier Instant Retrieval",
+      "C. S3 Cross-Region Replication",
+      "D. S3 Gateway Endpoint"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "S3 Transfer Acceleration은 전 세계 가장 가까운 CloudFront 엣지 로케이션으로 데이터를 받아 AWS 최적화 백본망으로 대상 S3 리전까지 고속 전송합니다.",
+    "key_concept": "S3 Transfer Acceleration"
+  },
+  {
+    "id": "SAA-D3-018",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 고성능 컴퓨트 · 스토리지 · AI (24%)",
+    "sub_topic": "S3 Multipart Upload",
+    "question_kr": "10GB 크기의 AI 모델 체크포인트 파일을 단일 PUT 요청으로 S3에 업로드하려 하자 5GB 제한 오류로 실패했습니다. 안정적이고 고속으로 업로드하는 정석 방법은?",
+    "question_en": "[S3 Multipart Upload] 10GB 크기의 AI 모델 체크포인트 파일을 단일 PUT 요청으로 S3에 업로드하려 하자 5GB 제한 오류로 실패했습니다. 안정적이고 고속으로 업로드하는 정석 방법은?",
+    "options": [
+      "A. S3 Multipart Upload를 사용해 파일을 여러 조각으로 병렬 업로드한다",
+      "B. S3 Versioning을 끈다",
+      "C. 파일을 gzip으로 1GB로 압축한다",
+      "D. EBS로 먼저 올린다"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "S3 단일 PUT 최대 크기는 5GB입니다. 100MB 이상은 권장, 5GB 초과는 반드시 Multipart Upload(최대 5TB 객체 지원)로 병렬 업로드해야 합니다.",
+    "key_concept": "S3 Multipart Upload"
+  },
+  {
+    "id": "SAA-D3-019",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 고성능 컴퓨트 · 스토리지 · AI (24%)",
+    "sub_topic": "Athena Parquet Partitioning",
+    "question_kr": "데이터 분석팀이 S3에 저장된 5TB의 비압축 JSON 로그를 Amazon Athena로 매일 수십 번 쿼리하면서 느린 응답 속도와 과도한 스캔 요금에 시달리고 있습니다. 성능과 비용을 10배 이상 개선하는 정석 방법은?",
+    "question_en": "[Athena Parquet Partitioning] 데이터 분석팀이 S3에 저장된 5TB의 비압축 JSON 로그를 Amazon Athena로 매일 수십 번 쿼리하면서 느린 응답 속도와 과도한 스캔 요금에 시달리고 있습니다. 성능과 비용을 10배 이상 개선하는 정석 방법은?",
+    "options": [
+      "A. AWS Glue ETL로 컬럼형 Apache Parquet(Snappy 압축) 포맷으로 변환하고 날짜별(dt=YYYY-MM-DD) 파티셔닝을 적용한다",
+      "B. S3 Transfer Acceleration을 켠다",
+      "C. JSON 파일을 S3 Glacier로 이동한다",
+      "D. Athena 대신 EC2에 MySQL을 설치한다"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "Athena는 스캔한 데이터량(TB)당 과금됩니다. Parquet 컬럼형 압축과 파티셔닝은 필요한 열과 날짜만 읽어 쿼리 속도를 높이고 비용을 90%+ 절감합니다.",
+    "key_concept": "Athena Parquet Partitioning"
+  },
+  {
+    "id": "SAA-D3-020",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 고성능 컴퓨트 · 스토리지 · AI (24%)",
+    "sub_topic": "Redshift vs Athena",
+    "question_kr": "경영진 BI 대시보드가 200TB 규모의 정형 매출·재고 테이블 15개를 실시간으로 복합 JOIN 및 집계해야 하며, 수백 명의 동시 사용자가 2초 이내 응답을 요구합니다. 가장 적합한 분석 엔진은?",
+    "question_en": "[Redshift vs Athena] 경영진 BI 대시보드가 200TB 규모의 정형 매출·재고 테이블 15개를 실시간으로 복합 JOIN 및 집계해야 하며, 수백 명의 동시 사용자가 2초 이내 응답을 요구합니다. 가장 적합한 분석 엔진은?",
+    "options": [
+      "A. Amazon DynamoDB",
+      "B. Amazon SQS",
+      "C. Amazon Redshift (컬럼형 MPP 데이터 웨어하우스 / Redshift Serverless)",
+      "D. Amazon Athena"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "복합 다중 테이블 JOIN과 대규모 동시 BI 쿼리에는 페타바이트급 MPP 컬럼형 데이터 웨어하우스인 Amazon Redshift가 최적입니다.",
+    "key_concept": "Redshift vs Athena"
+  },
+  {
+    "id": "SAA-D3-021",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 고성능 컴퓨트 · 스토리지 · AI (24%)",
+    "sub_topic": "Kinesis vs Amazon MSK",
+    "question_kr": "기존 온프레미스에서 Apache Kafka, Kafka Connect, Schema Registry 생태계를 깊게 사용하던 팀이 코드 수정 없이 완전 관리형으로 AWS에 이관하려 합니다. 어떤 스트리밍 서비스를 선택해야 합니까?",
+    "question_en": "[Kinesis vs Amazon MSK] 기존 온프레미스에서 Apache Kafka, Kafka Connect, Schema Registry 생태계를 깊게 사용하던 팀이 코드 수정 없이 완전 관리형으로 AWS에 이관하려 합니다. 어떤 스트리밍 서비스를 선택해야 합니까?",
+    "options": [
+      "A. Amazon EventBridge",
+      "B. Amazon Kinesis Data Streams",
+      "C. Amazon SQS FIFO",
+      "D. Amazon MSK (Managed Streaming for Apache Kafka / MSK Serverless)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "기존 Apache Kafka API와 에코시스템 호환성을 유지하면서 클러스터 운영 부담을 없애려면 Amazon MSK가 정석입니다.",
+    "key_concept": "Kinesis vs Amazon MSK"
+  },
+  {
+    "id": "SAA-D3-022",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 고성능 컴퓨트 · 스토리지 · AI (24%)",
+    "sub_topic": "Kinesis Data Firehose",
+    "question_kr": "실시간 앱 클릭 이벤트를 별도 컨슈머 코드나 인프라 관리 없이 스트리밍으로 받아 자동으로 Parquet 변환 후 Amazon S3 데이터 레이크와 Amazon OpenSearch에 적재하려 합니다. 가장 운영 부담이 적은 서비스는?",
+    "question_en": "[Kinesis Data Firehose] 실시간 앱 클릭 이벤트를 별도 컨슈머 코드나 인프라 관리 없이 스트리밍으로 받아 자동으로 Parquet 변환 후 Amazon S3 데이터 레이크와 Amazon OpenSearch에 적재하려 합니다. 가장 운영 부담이 적은 서비스는?",
+    "options": [
+      "A. EC2에 직접 Kafka 클러스터 구축",
+      "B. Amazon SQS Standard",
+      "C. AWS DataSync",
+      "D. Amazon Data Firehose (구 Kinesis Data Firehose)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Amazon Data Firehose는 완전 서버리스(Zero-Ops)로 스트리밍 데이터를 자동 배치·압축·Parquet 변환해 S3, Redshift, OpenSearch로 직접 전달합니다.",
+    "key_concept": "Kinesis Data Firehose"
+  },
+  {
+    "id": "SAA-D3-023",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 고성능 컴퓨트 · 스토리지 · AI (24%)",
+    "sub_topic": "Bedrock Knowledge Bases + pgvector",
+    "question_kr": "이미 Amazon Aurora PostgreSQL을 주력 DB로 운영 중인 SaaS 팀이 관계형 고객 데이터와 RAG 벡터 임베딩을 단일 데이터베이스에서 ACID 트랜잭션과 함께 관리하며 Amazon Bedrock Knowledge Bases를 연동하려 합니다. 가장 적합한 벡터 스토어는?",
+    "question_en": "[Bedrock Knowledge Bases + pgvector] 이미 Amazon Aurora PostgreSQL을 주력 DB로 운영 중인 SaaS 팀이 관계형 고객 데이터와 RAG 벡터 임베딩을 단일 데이터베이스에서 ACID 트랜잭션과 함께 관리하며 Amazon Bedrock Knowledge Bases를 연동하려 합니다. 가장 적합한 벡터 스토어는?",
+    "options": [
+      "A. Amazon Aurora PostgreSQL (pgvector 확장 활성화)",
+      "B. Amazon Redshift",
+      "C. ElastiCache Memcached",
+      "D. Amazon S3 Glacier"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "Aurora PostgreSQL의 pgvector 확장은 기존 관계형 데이터와 벡터 검색을 단일 ACID 트랜잭션 DB로 통합하며 Bedrock Knowledge Bases와 네이티브 연동됩니다.",
+    "key_concept": "Bedrock Knowledge Bases + pgvector"
+  },
+  {
+    "id": "SAA-D3-024",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 고성능 컴퓨트 · 스토리지 · AI (24%)",
+    "sub_topic": "Bedrock Semantic Caching",
+    "question_kr": "고객 지원 AI 챗봇에서 전체 질문의 60%가 반복적이거나 의미가 거의 같은 FAQ 질문입니다. 첫 토큰 응답 시간(TTFT)을 2초에서 50ms 이하로 줄이고 LLM 토큰 비용도 절반 이상 절감하는 아키텍처 패턴은?",
+    "question_en": "[Bedrock Semantic Caching] 고객 지원 AI 챗봇에서 전체 질문의 60%가 반복적이거나 의미가 거의 같은 FAQ 질문입니다. 첫 토큰 응답 시간(TTFT)을 2초에서 50ms 이하로 줄이고 LLM 토큰 비용도 절반 이상 절감하는 아키텍처 패턴은?",
+    "options": [
+      "A. Bedrock 호출 앞단에 ElastiCache Serverless for Valkey 기반 시맨틱 캐시(유사 질문 임베딩 캐싱)를 배치한다",
+      "B. 더 큰 파운데이션 모델로 교체한다",
+      "C. NAT Gateway를 증설한다",
+      "D. S3 Versioning을 켠다"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "ElastiCache for Valkey의 벡터 검색을 활용한 시맨틱 캐싱은 유사 질문에 LLM을 재호출하지 않고 즉시 캐시 응답을 반환해 지연과 비용을 획기적으로 줄입니다.",
+    "key_concept": "Bedrock Semantic Caching"
+  },
+  {
+    "id": "SAA-D3-025",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 고성능 컴퓨트 · 스토리지 · AI (24%)",
+    "sub_topic": "SageMaker Unified Studio",
+    "question_kr": "데이터 엔지니어, ML 과학자, AI 앱 개발자가 S3/Redshift 데이터 거버넌스(DataZone)를 유지하면서 단일 통합 웹 워크스페이스에서 데이터 전처리, ML 학습, Amazon Bedrock 기반 생성형 AI 앱 프로토타이핑을 협업하려 합니다. 최신 AWS 서비스는?",
+    "question_en": "[SageMaker Unified Studio] 데이터 엔지니어, ML 과학자, AI 앱 개발자가 S3/Redshift 데이터 거버넌스(DataZone)를 유지하면서 단일 통합 웹 워크스페이스에서 데이터 전처리, ML 학습, Amazon Bedrock 기반 생성형 AI 앱 프로토타이핑을 협업하려 합니다. 최신 AWS 서비스는?",
+    "options": [
+      "A. AWS OpsWorks",
+      "B. Amazon Lightsail",
+      "C. Amazon SageMaker Unified Studio",
+      "D. AWS Cloud9"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Amazon SageMaker Unified Studio는 데이터 분석, DataZone 거버넌스, ML 학습, Bedrock GenAI 개발을 하나의 거버넌스 환경으로 통합한 차세대 스튜디오입니다.",
+    "key_concept": "SageMaker Unified Studio"
+  },
+  {
+    "id": "SAA-D3-026",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 고성능 컴퓨트 · 스토리지 · AI (24%)",
+    "sub_topic": "FSx for Windows vs ONTAP",
+    "question_kr": "엔터프라이즈 고객사가 온프레미스 NetApp 스토리지 환경을 AWS로 이관하며 NFS(리눅스), SMB(윈도우), iSCSI 멀티프로토콜을 동시에 지원하고 NetApp 스냅샷·중복제거·SnapMirror 복제를 그대로 활용하려 합니다. 적합한 서비스는?",
+    "question_en": "[FSx for Windows vs ONTAP] 엔터프라이즈 고객사가 온프레미스 NetApp 스토리지 환경을 AWS로 이관하며 NFS(리눅스), SMB(윈도우), iSCSI 멀티프로토콜을 동시에 지원하고 NetApp 스냅샷·중복제거·SnapMirror 복제를 그대로 활용하려 합니다. 적합한 서비스는?",
+    "options": [
+      "A. Amazon EFS",
+      "B. Amazon S3 Standard",
+      "C. Amazon FSx for NetApp ONTAP",
+      "D. Amazon FSx for Lustre"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Amazon FSx for NetApp ONTAP은 NFS/SMB/iSCSI 멀티프로토콜과 NetApp 고유의 중복제거·압축·SnapMirror 기능을 완전 관리형으로 제공합니다.",
+    "key_concept": "FSx for Windows vs ONTAP"
+  },
+  {
+    "id": "SAA-D3-027",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 고성능 컴퓨트 · 스토리지 · AI (24%)",
+    "sub_topic": "FSx for Windows File Server",
+    "question_kr": "윈도우 .NET 레거시 앱 서버 여러 대가 Active Directory 인증과 NTFS ACL 권한이 적용된 SMB 공유 드라이브를 Multi-AZ로 마운트해야 합니다. 최적의 스토리지는?",
+    "question_en": "[FSx for Windows File Server] 윈도우 .NET 레거시 앱 서버 여러 대가 Active Directory 인증과 NTFS ACL 권한이 적용된 SMB 공유 드라이브를 Multi-AZ로 마운트해야 합니다. 최적의 스토리지는?",
+    "options": [
+      "A. EBS gp3",
+      "B. Amazon FSx for Windows File Server (Multi-AZ)",
+      "C. Amazon S3",
+      "D. Amazon EFS"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "FSx for Windows File Server는 네이티브 Windows SMB, Microsoft Active Directory 통합, NTFS ACL, DFS를 완전 관리형으로 제공합니다.",
+    "key_concept": "FSx for Windows File Server"
+  },
+  {
+    "id": "SAA-D3-028",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 고성능 컴퓨트 · 스토리지 · AI (24%)",
+    "sub_topic": "ECS vs EKS Selection",
+    "question_kr": "쿠버네티스 전담 플랫폼 팀이 없는 10명 규모의 스타트업이 도커 컨테이너 마이크로서비스를 AWS에서 가장 낮은 운영 오버헤드와 컨트롤 플레인 비용 $0으로 빠르게 운영하려 합니다. 최적의 선택은?",
+    "question_en": "[ECS vs EKS Selection] 쿠버네티스 전담 플랫폼 팀이 없는 10명 규모의 스타트업이 도커 컨테이너 마이크로서비스를 AWS에서 가장 낮은 운영 오버헤드와 컨트롤 플레인 비용 $0으로 빠르게 운영하려 합니다. 최적의 선택은?",
+    "options": [
+      "A. Amazon EKS on Self-Managed Nodes",
+      "B. EC2에 직접 Kubernetes(kubeadm) 설치",
+      "C. Amazon ECS on AWS Fargate",
+      "D. AWS Elastic Beanstalk 단일 인스턴스"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Amazon ECS on Fargate는 컨트롤 플레인 추가 요금이 없고 AWS IAM/ALB와 네이티브 통합되어 K8s 전담팀이 없는 조직에서 가장 낮은 운영 부담으로 컨테이너를 운영합니다.",
+    "key_concept": "ECS vs EKS Selection"
+  },
+  {
+    "id": "SAA-D3-029",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 고성능 컴퓨트 · 스토리지 · AI (24%)",
+    "sub_topic": "EKS + Karpenter",
+    "question_kr": "대규모 멀티클라우드 AI 스타트업이 표준 Kubernetes(Helm, Argo CD, vLLM) 위에서 트래픽 변화에 따라 최적의 GPU/Graviton 노드를 30초 내에 초고속 프로비저닝하고 유휴 노드를 자동 통합하려 합니다. 최적의 조합은?",
+    "question_en": "[EKS + Karpenter] 대규모 멀티클라우드 AI 스타트업이 표준 Kubernetes(Helm, Argo CD, vLLM) 위에서 트래픽 변화에 따라 최적의 GPU/Graviton 노드를 30초 내에 초고속 프로비저닝하고 유휴 노드를 자동 통합하려 합니다. 최적의 조합은?",
+    "options": [
+      "A. EC2 수동 Launch",
+      "B. Amazon EKS + Karpenter (노드 자동 프로비저너)",
+      "C. Amazon Lightsail",
+      "D. AWS App Runner 단일 컨테이너"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "Amazon EKS와 오픈소스 Karpenter 조합은 워크로드 요구사항에 맞는 최적의 EC2/Spot/GPU 노드를 초고속 프로비저닝·통합하는 현대 K8s 표준입니다.",
+    "key_concept": "EKS + Karpenter"
+  },
+  {
+    "id": "SAA-D3-030",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 고성능 컴퓨트 · 스토리지 · AI (24%)",
+    "sub_topic": "CloudFront Functions vs Lambda@Edge",
+    "question_kr": "전 세계 CloudFront 엣지에서 모든 요청의 URL을 소문자로 정규화하고 보안 HTTP 응답 헤더를 추가해야 합니다. 초당 수백만 건의 초경량(1ms 미만) 작업을 최저 지연·최저 비용으로 실행하는 기능은?",
+    "question_en": "[CloudFront Functions vs Lambda@Edge] 전 세계 CloudFront 엣지에서 모든 요청의 URL을 소문자로 정규화하고 보안 HTTP 응답 헤더를 추가해야 합니다. 초당 수백만 건의 초경량(1ms 미만) 작업을 최저 지연·최저 비용으로 실행하는 기능은?",
+    "options": [
+      "A. CloudFront Functions (경량 JS, 엣지 로케이션 실행, <1ms, Lambda@Edge 대비 1/6 비용)",
+      "B. 리전 ALB 뒤의 EC2",
+      "C. Lambda@Edge (Node.js/Python, 외부 네트워크 호출 가능)",
+      "D. AWS Step Functions"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "URL 리라이트·헤더 조작·JWT 경량 검증 같은 1ms 미만 초고속 작업은 CloudFront Functions가 Lambda@Edge보다 훨씬 빠르고 저렴합니다.",
+    "key_concept": "CloudFront Functions vs Lambda@Edge"
+  },
+  {
+    "id": "SAA-D3-031",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 고성능 컴퓨트 · 스토리지 · AI (24%)",
+    "sub_topic": "Lambda@Edge Heavy Logic",
+    "question_kr": "CloudFront 엣지(리전 엣지 캐시)에서 요청 본문(Body)을 검사하고 외부 DynamoDB/API를 네트워크 호출해 맞춤형 동적 HTML을 생성해야 합니다. CloudFront Functions 대신 무엇을 써야 합니까?",
+    "question_en": "[Lambda@Edge Heavy Logic] CloudFront 엣지(리전 엣지 캐시)에서 요청 본문(Body)을 검사하고 외부 DynamoDB/API를 네트워크 호출해 맞춤형 동적 HTML을 생성해야 합니다. CloudFront Functions 대신 무엇을 써야 합니까?",
+    "options": [
+      "A. S3 Lifecycle",
+      "B. Lambda@Edge (네트워크·파일시스템·요청 본문 접근 및 최대 30초 실행 지원)",
+      "C. CloudFront Functions",
+      "D. Route 53 Resolver"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "CloudFront Functions는 네트워크 호출이나 요청 본문 접근이 불가합니다. 외부 DB 조회나 무거운 동적 로직은 Lambda@Edge를 사용합니다.",
+    "key_concept": "Lambda@Edge Heavy Logic"
+  },
+  {
+    "id": "SAA-D3-032",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 고성능 컴퓨트 · 스토리지 · AI (24%)",
+    "sub_topic": "AWS Graviton4 Performance",
+    "question_kr": "ElastiCache(Valkey), Aurora, EC2 마이크로서비스의 처리량을 높이고 P99 지연을 줄이면서 동시에 인프라 비용과 전력 소모까지 절감하려는 2025–2026년 최신 하드웨어 마이그레이션 전략은?",
+    "question_en": "[AWS Graviton4 Performance] ElastiCache(Valkey), Aurora, EC2 마이크로서비스의 처리량을 높이고 P99 지연을 줄이면서 동시에 인프라 비용과 전력 소모까지 절감하려는 2025–2026년 최신 하드웨어 마이그레이션 전략은?",
+    "options": [
+      "A. Dedicated Hosts로 이전한다",
+      "B. 구세대 x86(m5) 인스턴스로 다운그레이드",
+      "C. AWS Graviton4 기반 인스턴스(M8g/R8g/C8gn 및 관리형 Graviton4 엔진)로 전환한다",
+      "D. 모든 노드를 t2.micro로 바꾼다"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "AWS Graviton4는 ElastiCache 등에서 Graviton3 대비 처리량 최대 47%↑, P99 지연 43%↓, 가성비 31%↑를 제공하는 최신 커스텀 ARM64 프로세서입니다.",
+    "key_concept": "AWS Graviton4 Performance"
+  },
+  {
+    "id": "SAA-D3-033",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 고성능 컴퓨트 · 스토리지 · AI (24%)",
+    "sub_topic": "Aurora Limitless Database",
+    "question_kr": "단일 Aurora PostgreSQL 쓰기 노드의 한계를 넘어 초당 수백만 건의 쓰기(Write TPS)와 페타바이트급 데이터를 애플리케이션 수동 샤딩 없이 수평 확장해야 합니다. 어떤 Aurora 기능이 이를 해결합니까?",
+    "question_en": "[Aurora Limitless Database] 단일 Aurora PostgreSQL 쓰기 노드의 한계를 넘어 초당 수백만 건의 쓰기(Write TPS)와 페타바이트급 데이터를 애플리케이션 수동 샤딩 없이 수평 확장해야 합니다. 어떤 Aurora 기능이 이를 해결합니까?",
+    "options": [
+      "A. Amazon Aurora PostgreSQL Limitless Database (자동 수평 쓰기 샤딩)",
+      "B. RDS Proxy",
+      "C. RDS Read Replica",
+      "D. Aurora Fast Cloning"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "Aurora PostgreSQL Limitless Database는 분산 라우터와 샤드를 자동 관리해 애플리케이션 코드 변경 없이 쓰기 처리량과 스토리지를 수평 확장합니다.",
+    "key_concept": "Aurora Limitless Database"
+  },
+  {
+    "id": "SAA-D3-034",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 고성능 컴퓨트 · 스토리지 · AI (24%)",
+    "sub_topic": "AWS DataSync Migration",
+    "question_kr": "온프레미스 NFS/SMB 파일 서버의 50TB 데이터를 Direct Connect를 통해 Amazon EFS 및 S3로 주기적·고속·증분 동기화(메타데이터·권한 보존 + 전송 암호화 + 무결성 검증)하려 합니다. 최적의 서비스는?",
+    "question_en": "[AWS DataSync Migration] 온프레미스 NFS/SMB 파일 서버의 50TB 데이터를 Direct Connect를 통해 Amazon EFS 및 S3로 주기적·고속·증분 동기화(메타데이터·권한 보존 + 전송 암호화 + 무결성 검증)하려 합니다. 최적의 서비스는?",
+    "options": [
+      "A. 수동 scp 명령어",
+      "B. AWS DataSync",
+      "C. AWS Snowcone 우편 발송",
+      "D. Amazon Athena"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "AWS DataSync는 온프레미스 스토리지와 AWS(S3/EFS/FSx) 간 데이터를 고속 프로토콜로 자동 증분 전송·검증하는 온라인 마이그레이션 서비스입니다.",
+    "key_concept": "AWS DataSync Migration"
+  },
+  {
+    "id": "SAA-D3-035",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 고성능 컴퓨트 · 스토리지 · AI (24%)",
+    "sub_topic": "AWS Snowball Edge Offline",
+    "question_kr": "네트워크 대역폭이 50Mbps에 불과한 원격 연구소에서 200TB의 과학 영상 데이터를 2주 내에 Amazon S3로 이관해야 합니다. 네트워크 전송으로는 1년 이상 걸릴 때 최적의 해법은?",
+    "question_en": "[AWS Snowball Edge Offline] 네트워크 대역폭이 50Mbps에 불과한 원격 연구소에서 200TB의 과학 영상 데이터를 2주 내에 Amazon S3로 이관해야 합니다. 네트워크 전송으로는 1년 이상 걸릴 때 최적의 해법은?",
+    "options": [
+      "A. VPC Peering을 연결한다",
+      "B. AWS Snowball Edge Storage Optimized 장비를 여러 대 주문해 오프라인으로 물리 배송 이관한다",
+      "C. AWS DataSync를 실행한다",
+      "D. S3 Transfer Acceleration으로 전송한다"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "대역폭이 극도로 제한된 환경에서 수십~수백 TB를 단기간에 옮길 때는 오프라인 물리 전송 장비인 AWS Snowball Edge(또는 페타바이트급 Snowmobile)를 사용합니다.",
+    "key_concept": "AWS Snowball Edge Offline"
+  },
+  {
+    "id": "SAA-D3-036",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 고성능 컴퓨트 · 스토리지 · AI (24%)",
+    "sub_topic": "AWS Storage Gateway File",
+    "question_kr": "온프레미스 영상 편집 팀이 자주 쓰는 최근 2TB 파일은 로컬 LAN 속도(저지연 캐시)로 편집하면서, 전체 500TB 아카이브는 Amazon S3에 안전하게 보관하는 하이브리드 구조가 필요합니다. 최적의 서비스는?",
+    "question_en": "[AWS Storage Gateway File] 온프레미스 영상 편집 팀이 자주 쓰는 최근 2TB 파일은 로컬 LAN 속도(저지연 캐시)로 편집하면서, 전체 500TB 아카이브는 Amazon S3에 안전하게 보관하는 하이브리드 구조가 필요합니다. 최적의 서비스는?",
+    "options": [
+      "A. Amazon EBS",
+      "B. AWS DataSync",
+      "C. AWS Storage Gateway (Amazon S3 File Gateway)",
+      "D. AWS Direct Connect만 연결"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "S3 File Gateway는 온프레미스 가상 어플라이언스에 핫 데이터를 로컬 캐싱해 저지연 NFS/SMB 접근을 제공하면서 모든 데이터를 S3 객체로 영구 저장합니다.",
+    "key_concept": "AWS Storage Gateway File"
+  },
+  {
+    "id": "SAA-D3-037",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 고성능 컴퓨트 · 스토리지 · AI (24%)",
+    "sub_topic": "AWS Glue Data Catalog",
+    "question_kr": "Amazon Athena, Redshift Spectrum, Amazon EMR이 S3 데이터 레이크의 동일한 테이블 스키마와 파티션 메타데이터를 중복 정의 없이 중앙에서 공유하려 합니다. 핵심 메타스토어 서비스는?",
+    "question_en": "[AWS Glue Data Catalog] Amazon Athena, Redshift Spectrum, Amazon EMR이 S3 데이터 레이크의 동일한 테이블 스키마와 파티션 메타데이터를 중복 정의 없이 중앙에서 공유하려 합니다. 핵심 메타스토어 서비스는?",
+    "options": [
+      "A. AWS Glue Data Catalog",
+      "B. Amazon DynamoDB",
+      "C. AWS Config",
+      "D. Amazon ElastiCache"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "AWS Glue Data Catalog는 Hive Metastore 호환 중앙 메타데이터 저장소로 Athena, Redshift Spectrum, EMR, SageMaker가 공통 스키마를 즉시 공유하게 합니다.",
+    "key_concept": "AWS Glue Data Catalog"
+  },
+  {
+    "id": "SAA-D3-038",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 고성능 컴퓨트 · 스토리지 · AI (24%)",
+    "sub_topic": "OpenSearch Full-Text & Hybrid",
+    "question_kr": "이커머스 및 AI 문서 포털에서 오타 교정(Fuzzy), 형태소 전문 검색(BM25), 패싯 필터링, 그리고 벡터 유사도 하이브리드 검색을 100ms 이내에 제공해야 합니다. 최적의 관리형 검색 엔진은?",
+    "question_en": "[OpenSearch Full-Text & Hybrid] 이커머스 및 AI 문서 포털에서 오타 교정(Fuzzy), 형태소 전문 검색(BM25), 패싯 필터링, 그리고 벡터 유사도 하이브리드 검색을 100ms 이내에 제공해야 합니다. 최적의 관리형 검색 엔진은?",
+    "options": [
+      "A. Amazon RDS MySQL LIKE 쿼리",
+      "B. Amazon Glacier",
+      "C. Amazon OpenSearch Service (또는 OpenSearch Serverless)",
+      "D. Amazon Athena"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Amazon OpenSearch Service는 대규모 전문(Full-Text) 검색, 로그 분석, 그리고 벡터+키워드 하이브리드 RAG 검색에 최적화된 관리형 엔진입니다.",
+    "key_concept": "OpenSearch Full-Text & Hybrid"
+  },
+  {
+    "id": "SAA-D3-039",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 고성능 컴퓨트 · 스토리지 · AI (24%)",
+    "sub_topic": "AWS DMS Migration",
+    "question_kr": "온프레미스 Oracle 데이터베이스를 Amazon Aurora PostgreSQL로 이기종(Heterogeneous) 마이그레이션하면서 전환 중 다운타임을 최소화(CDC 실시간 변경분 복제)하려 합니다. 필요한 도구 조합은?",
+    "question_en": "[AWS DMS Migration] 온프레미스 Oracle 데이터베이스를 Amazon Aurora PostgreSQL로 이기종(Heterogeneous) 마이그레이션하면서 전환 중 다운타임을 최소화(CDC 실시간 변경분 복제)하려 합니다. 필요한 도구 조합은?",
+    "options": [
+      "A. AWS SCT (Schema Conversion Tool)로 스키마 변환 + AWS DMS (Database Migration Service) CDC 복제",
+      "B. AWS DataSync",
+      "C. S3 Multipart Upload",
+      "D. EBS Snapshot 복사"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "이기종 DB 마이그레이션은 AWS SCT로 스키마·스토어드 프로시저를 변환하고, AWS DMS의 CDC(Change Data Capture) 기능으로 무중단에 가깝게 데이터를 동기화합니다.",
+    "key_concept": "AWS DMS Migration"
+  },
+  {
+    "id": "SAA-D3-040",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 고성능 컴퓨트 · 스토리지 · AI (24%)",
+    "sub_topic": "AWS AppSync GraphQL",
+    "question_kr": "모바일 협업 앱이 단일 GraphQL API로 DynamoDB와 Aurora의 데이터를 조합해 조회하고, 실시간 WebSocket 구독과 오프라인 데이터 동기화를 최소 코드로 구현하려 합니다. 최적의 서비스는?",
+    "question_en": "[AWS AppSync GraphQL] 모바일 협업 앱이 단일 GraphQL API로 DynamoDB와 Aurora의 데이터를 조합해 조회하고, 실시간 WebSocket 구독과 오프라인 데이터 동기화를 최소 코드로 구현하려 합니다. 최적의 서비스는?",
+    "options": [
+      "A. Application Load Balancer",
+      "B. Amazon API Gateway REST",
+      "C. AWS AppSync (관리형 GraphQL & 실시간 구독)",
+      "D. Amazon SQS"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "AWS AppSync는 완전 관리형 GraphQL API 서비스로, 다중 데이터 소스 통합·실시간 WebSocket 구독·오프라인 동기화를 네이티브 제공합니다.",
+    "key_concept": "AWS AppSync GraphQL"
+  },
+  {
+    "id": "SAA-D3-041",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 고성능 컴퓨트 · 스토리지 · AI (24%)",
+    "sub_topic": "EFS Performance Throughput",
+    "question_kr": "Amazon EFS에 저장된 파일 총 용량은 50GB로 작지만, 수백 대의 컨테이너가 동시에 대량의 읽기/쓰기를 수행해 높은 처리량(Throughput)이 지속적으로 필요합니다. 어떤 EFS 처리량 모드를 선택해야 합니까?",
+    "question_en": "[EFS Performance Throughput] Amazon EFS에 저장된 파일 총 용량은 50GB로 작지만, 수백 대의 컨테이너가 동시에 대량의 읽기/쓰기를 수행해 높은 처리량(Throughput)이 지속적으로 필요합니다. 어떤 EFS 처리량 모드를 선택해야 합니까?",
+    "options": [
+      "A. EBS sc1으로 교체한다",
+      "B. EFS Infrequent Access로만 이동한다",
+      "C. Elastic Throughput(권장, 자동 확장) 또는 Provisioned Throughput 모드를 선택한다",
+      "D. Bursting Throughput 모드만 유지한다"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "EFS Bursting 모드는 저장 용량에 비례해 처리량이 제한됩니다. 용량은 작지만 높은 처리량이 필요할 때는 Elastic 또는 Provisioned Throughput 모드를 사용합니다.",
+    "key_concept": "EFS Performance Throughput"
+  },
+  {
+    "id": "SAA-D3-042",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 고성능 컴퓨트 · 스토리지 · AI (24%)",
+    "sub_topic": "RDS Read Replica Lag & Aurora",
+    "question_kr": "기존 RDS MySQL Read Replica에서 쓰기가 폭증할 때 복제 지연(Replication Lag)이 수십 초까지 벌어져 사용자가 방금 작성한 글이 조회되지 않습니다. 복제 지연을 수 밀리초(10~20ms) 수준으로 획기적으로 줄이는 DB 전환은?",
+    "question_en": "[RDS Read Replica Lag & Aurora] 기존 RDS MySQL Read Replica에서 쓰기가 폭증할 때 복제 지연(Replication Lag)이 수십 초까지 벌어져 사용자가 방금 작성한 글이 조회되지 않습니다. 복제 지연을 수 밀리초(10~20ms) 수준으로 획기적으로 줄이는 DB 전환은?",
+    "options": [
+      "A. RDS Multi-AZ를 끈다",
+      "B. EBS gp3를 st1으로 바꾼다",
+      "C. RDS Read Replica를 10개로 늘린다",
+      "D. Amazon Aurora로 마이그레이션한다 (최대 15개 Aurora Replica가 동일 분산 스토리지 볼륨을 공유)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Aurora Replicas는 Primary와 동일한 공유 스토리지 볼륨을 바라보므로 데이터 복사 대신 가벼운 메타데이터만 갱신해 복제 지연이 수십 ms 이내로 극소화됩니다.",
+    "key_concept": "RDS Read Replica Lag & Aurora"
+  },
+  {
+    "id": "SAA-D3-043",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 고성능 컴퓨트 · 스토리지 · AI (24%)",
+    "sub_topic": "EC2 Enhanced Networking ENA",
+    "question_kr": "패킷 처리량(PPS)이 매우 높은 네트워크 집약적 앱에서 EC2 인스턴스의 네트워크 지연을 줄이고 100 Gbps 이상 대역폭을 안정적으로 뽑아내기 위해 활성화해야 하는 기능은?",
+    "question_en": "[EC2 Enhanced Networking ENA] 패킷 처리량(PPS)이 매우 높은 네트워크 집약적 앱에서 EC2 인스턴스의 네트워크 지연을 줄이고 100 Gbps 이상 대역폭을 안정적으로 뽑아내기 위해 활성화해야 하는 기능은?",
+    "options": [
+      "A. Enhanced Networking (ENA: Elastic Network Adapter) 및 EFA(HPC용)",
+      "B. ClassicLink",
+      "C. VPC Flow Logs",
+      "D. NAT Gateway"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "ENA(Elastic Network Adapter) 기반 Enhanced Networking은 SR-IOV를 활용해 높은 PPS와 초저지연·고대역폭 네트워크 성능을 제공합니다.",
+    "key_concept": "EC2 Enhanced Networking ENA"
+  },
+  {
+    "id": "SAA-D3-044",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 고성능 컴퓨트 · 스토리지 · AI (24%)",
+    "sub_topic": "CloudFront Dynamic Content",
+    "question_kr": "글로벌 사용자들이 미국 동부 리전의 동적 API(ALB)에 접속할 때 TCP/TLS 핸드셰이크 지연과 공용 인터넷 경로 혼잡으로 응답이 느립니다. 캐싱이 불가능한 동적 API임에도 CloudFront를 앞단에 두면 빨라지는 이유는?",
+    "question_en": "[CloudFront Dynamic Content] 글로벌 사용자들이 미국 동부 리전의 동적 API(ALB)에 접속할 때 TCP/TLS 핸드셰이크 지연과 공용 인터넷 경로 혼잡으로 응답이 느립니다. 캐싱이 불가능한 동적 API임에도 CloudFront를 앞단에 두면 빨라지는 이유는?",
+    "options": [
+      "A. 사용자 가장 가까운 엣지에서 TCP/TLS 연결을 조기 종료하고, 엣지-오리진 간 지속 연결(Keep-Alive)과 AWS 사설 백본망을 사용하기 때문이다",
+      "B. ALB CPU를 대신 연산해주기 때문이다",
+      "C. S3로 자동 변환하기 때문이다",
+      "D. 동적 응답을 무조건 1년간 캐싱하기 때문이다"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "CloudFront는 캐싱 불가 동적 콘텐츠에서도 엣지 TLS 종단, 오리진 지속 연결 재사용, 최적화된 AWS 글로벌 백본 라우팅으로 지연을 크게 단축합니다.",
+    "key_concept": "CloudFront Dynamic Content"
+  },
+  {
+    "id": "SAA-D3-045",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 고성능 컴퓨트 · 스토리지 · AI (24%)",
+    "sub_topic": "DynamoDB Adaptive Capacity",
+    "question_kr": "DynamoDB 테이블에서 특정 인기 상품의 파티션 키로 트래픽이 몰리는 'Hot Partition' 현상이 발생해 Throttling이 일어납니다. 근본적인 스키마 설계 해결책은?",
+    "question_en": "[DynamoDB Adaptive Capacity] DynamoDB 테이블에서 특정 인기 상품의 파티션 키로 트래픽이 몰리는 'Hot Partition' 현상이 발생해 Throttling이 일어납니다. 근본적인 스키마 설계 해결책은?",
+    "options": [
+      "A. PITR을 끈다",
+      "B. 파티션 키를 카디널리티가 낮은 'status(active/inactive)'로 바꾼다",
+      "C. LSI를 5개 추가한다",
+      "D. 높은 카디널리티의 파티션 키를 설계하고 필요 시 Write Sharding(접미사 분산)과 DAX 읽기 캐싱을 병행한다"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "DynamoDB 성능의 핵심은 높은 카디널리티 파티션 키로 트래픽을 균등 분산하는 것이며, 극단적 핫 키에는 Write Sharding과 DAX를 조합합니다.",
+    "key_concept": "DynamoDB Adaptive Capacity"
+  },
+  {
+    "id": "SAA-D3-046",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 고성능 컴퓨트 · 스토리지 · AI (24%)",
+    "sub_topic": "AWS Batch HPC",
+    "question_kr": "신약 개발·금융 리스크 몬테카를로 시뮬레이션처럼 수만 개의 독립 컨테이너 배치 작업을 작업 의존성(Job Dependency)과 우선순위 큐에 따라 EC2/Fargate/Spot 자원을 자동 프로비저닝해 실행하려 합니다. 최적의 서비스는?",
+    "question_en": "[AWS Batch HPC] 신약 개발·금융 리스크 몬테카를로 시뮬레이션처럼 수만 개의 독립 컨테이너 배치 작업을 작업 의존성(Job Dependency)과 우선순위 큐에 따라 EC2/Fargate/Spot 자원을 자동 프로비저닝해 실행하려 합니다. 최적의 서비스는?",
+    "options": [
+      "A. Amazon LightSail",
+      "B. Amazon API Gateway",
+      "C. AWS Lambda",
+      "D. AWS Batch"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "AWS Batch는 수십만 개의 배치 컴퓨팅 작업을 큐·의존성 기반으로 스케줄링하고 최적의 EC2/Spot/Fargate 컴퓨트 환경을 자동 프로비저닝합니다.",
+    "key_concept": "AWS Batch HPC"
+  },
+  {
+    "id": "SAA-D3-047",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 고성능 컴퓨트 · 스토리지 · AI (24%)",
+    "sub_topic": "AWS Inferentia vs Trainium",
+    "question_kr": "자체 파인튜닝한 대규모 AI 모델의 24/7 실시간 추론(Inference) 처리량을 극대화하면서 기존 범용 GPU 대비 추론 단가를 대폭 절감하려 합니다. AWS 커스텀 AI 실리콘 중 추론 전용 칩은?",
+    "question_en": "[AWS Inferentia vs Trainium] 자체 파인튜닝한 대규모 AI 모델의 24/7 실시간 추론(Inference) 처리량을 극대화하면서 기존 범용 GPU 대비 추론 단가를 대폭 절감하려 합니다. AWS 커스텀 AI 실리콘 중 추론 전용 칩은?",
+    "options": [
+      "A. AWS Trainium (Trn1/Trn2)",
+      "B. AWS Nitro Enclave",
+      "C. AWS Inferentia (Inf1/Inf2)",
+      "D. AWS Snowcone"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "AWS Inferentia(Inf1/Inf2)는 고처리량·저단가 딥러닝 추론 전용 칩이며, AWS Trainium(Trn1/Trn2)은 대규모 모델 학습 전용 칩입니다.",
+    "key_concept": "AWS Inferentia vs Trainium"
+  },
+  {
+    "id": "SAA-D3-048",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 고성능 컴퓨트 · 스토리지 · AI (24%)",
+    "sub_topic": "GWLB Transparent Appliance",
+    "question_kr": "보안 규정상 모든 인바운드/아웃바운드 VPC 트래픽이 서드파티 가상 방화벽(Palo Alto/Fortinet) 어플라이언스 Auto Scaling 그룹을 투명하게(bump-in-the-wire) 통과해야 합니다. 어떤 로드 밸런서가 필수입니까?",
+    "question_en": "[GWLB Transparent Appliance] 보안 규정상 모든 인바운드/아웃바운드 VPC 트래픽이 서드파티 가상 방화벽(Palo Alto/Fortinet) 어플라이언스 Auto Scaling 그룹을 투명하게(bump-in-the-wire) 통과해야 합니다. 어떤 로드 밸런서가 필수입니까?",
+    "options": [
+      "A. Gateway Load Balancer (GWLB — L3/L4 GENEVE 프로토콜 포트 6081)",
+      "B. Network Load Balancer",
+      "C. Application Load Balancer",
+      "D. CloudFront"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "Gateway Load Balancer(GWLB)는 L3 게이트웨이와 L4 로드 밸런서를 결합해 GENEVE(6081) 프로토콜로 서드파티 보안 어플라이언스를 투명하게 확장·연동합니다.",
+    "key_concept": "GWLB Transparent Appliance"
+  },
+  {
+    "id": "SAA-D3-049",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 고성능 컴퓨트 · 스토리지 · AI (24%)",
+    "sub_topic": "S3 Byte-Range Fetches",
+    "question_kr": "데이터 파이프라인이 S3에 저장된 20GB 대용량 로그 파일에서 전체를 받지 않고 앞부분 헤더(첫 4KB)와 특정 바이트 구간만 병렬로 빠르게 내려받으려 합니다. 어떤 S3 기법을 사용합니까?",
+    "question_en": "[S3 Byte-Range Fetches] 데이터 파이프라인이 S3에 저장된 20GB 대용량 로그 파일에서 전체를 받지 않고 앞부분 헤더(첫 4KB)와 특정 바이트 구간만 병렬로 빠르게 내려받으려 합니다. 어떤 S3 기법을 사용합니까?",
+    "options": [
+      "A. S3 Glacier Restore",
+      "B. S3 Byte-Range Fetches (HTTP Range 헤더 병렬 조회)",
+      "C. S3 Multipart Upload",
+      "D. S3 Versioning"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "S3 Byte-Range Fetches는 HTTP Range 헤더로 대용량 파일의 필요한 구간만 병렬 다운로드해 응답 속도를 높이고 네트워크 비용을 절감합니다.",
+    "key_concept": "S3 Byte-Range Fetches"
+  },
+  {
+    "id": "SAA-D3-050",
+    "domain_key": "domain3",
+    "domain": "Domain 3: 고성능 컴퓨트 · 스토리지 · AI (24%)",
+    "sub_topic": "Neptune Graph DB",
+    "question_kr": "소셜 네트워크 친구 추천, 금융 자금세탁 사기 탐지(Fraud Ring), 지식 그래프(GraphRAG)처럼 수십억 개의 노드와 복잡한 다단계 관계(Edge)를 밀리초 단위로 탐색해야 합니다. 최적의 데이터베이스는?",
+    "question_en": "[Neptune Graph DB] 소셜 네트워크 친구 추천, 금융 자금세탁 사기 탐지(Fraud Ring), 지식 그래프(GraphRAG)처럼 수십억 개의 노드와 복잡한 다단계 관계(Edge)를 밀리초 단위로 탐색해야 합니다. 최적의 데이터베이스는?",
+    "options": [
+      "A. Amazon S3",
+      "B. Amazon Redshift",
+      "C. Amazon RDS MySQL",
+      "D. Amazon Neptune (완전 관리형 그래프 데이터베이스)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Amazon Neptune은 Property Graph(Gremlin/openCypher)와 RDF(SPARQL)를 지원하는 완전 관리형 그래프 DB로 복잡한 관계 탐색과 GraphRAG에 최적화되어 있습니다.",
+    "key_concept": "Neptune Graph DB"
+  }
+]

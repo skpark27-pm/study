@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 565" width="1100" height="565">
+
+  <defs>
+    <linearGradient id="hdrGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e3a5f"/>
+    </linearGradient>
+    <linearGradient id="awsOrange" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff9900"/>
+      <stop offset="100%" stop-color="#ea580c"/>
+    </linearGradient>
+    <linearGradient id="tealGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0d9488"/>
+      <stop offset="100%" stop-color="#0f766e"/>
+    </linearGradient>
+    <linearGradient id="blueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <linearGradient id="purpleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7c3aed"/>
+      <stop offset="100%" stop-color="#5b21b6"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrowOrange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#ea580c"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+  <style>
+    text { font-family: Inter, 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif; }
+    .title { font-size: 20px; font-weight: 800; fill: #ffffff; }
+    .subtitle { font-size: 12px; font-weight: 500; fill: #cbd5e1; }
+    .badge { font-size: 11px; font-weight: 800; fill: #ff9900; letter-spacing: 0.06em; }
+    .box-title { font-size: 13.5px; font-weight: 800; fill: #0f172a; }
+    .box-sub { font-size: 11px; font-weight: 500; fill: #475569; }
+    .box-sub-w { font-size: 11px; font-weight: 600; fill: #f8fafc; }
+    .pill { font-size: 10.5px; font-weight: 700; }
+    .sec-hdr { font-size: 12.5px; font-weight: 800; fill: #1e293b; }
+    .foot { font-size: 10.5px; fill: #64748b; }
+  </style>
+
+  <rect width="1100" height="565" rx="14" fill="#f8fafc"/>
+  <rect width="1100" height="82" rx="14" fill="url(#hdrGrad)"/>
+  <rect y="68" width="1100" height="14" fill="url(#hdrGrad)"/>
+  <text x="28" y="25" class="badge">FIGURE 03 · IDENTITY, ENCRYPTION &amp; SECOPS</text>
+  <text x="28" y="50" class="title">엔터프라이즈 IAM 권한 평가 · KMS 봉투 암호화 · 보안 관제 아키텍처</text>
+  <text x="28" y="70" class="subtitle">AWS Organizations SCP, STS 임시 권한, KMS DEK 암호화, GuardDuty/Macie/Security Hub 통합</text>
+
+  <!-- Left: Identity &amp; Policy Evaluation -->
+  <rect x="28" y="100" width="510" height="250" rx="12" fill="#ffffff" stroke="#dc2626" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="28" y="100" width="510" height="32" rx="12" fill="#dc2626"/>
+  <rect x="28" y="122" width="510" height="10" fill="#dc2626"/>
+  <text x="44" y="121" font-size="12.5" font-weight="800" fill="#fff">🔐 1. IAM 다계층 권한 평가 모델 (Explicit Deny 최우선)</text>
+
+  <rect x="46" y="146" width="145" height="58" rx="8" fill="#fef2f2" stroke="#fca5a5"/>
+  <text x="118" y="168" text-anchor="middle" font-size="11.5" font-weight="800" fill="#991b1b">IAM Identity Center</text>
+  <text x="118" y="185" text-anchor="middle" font-size="9.5" fill="#7f1d1d">SAML/OIDC IdP 연동</text>
+  <text x="118" y="198" text-anchor="middle" font-size="9.5" fill="#7f1d1d">장기 Access Key 제거</text>
+
+  <line x1="191" y1="175" x2="218" y2="175" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="222" y="146" width="130" height="58" rx="8" fill="#fff7ed" stroke="#fdba74"/>
+  <text x="287" y="168" text-anchor="middle" font-size="11.5" font-weight="800" fill="#9a3412">STS AssumeRole</text>
+  <text x="287" y="185" text-anchor="middle" font-size="9.5" fill="#7c2d12">임시 보안 자격 증명</text>
+  <text x="287" y="198" text-anchor="middle" font-size="9.5" fill="#7c2d12">(15분~12시간 만료)</text>
+
+  <line x1="352" y1="175" x2="378" y2="175" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="382" y="146" width="140" height="58" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="452" y="168" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1e40af">최종 유효 권한</text>
+  <text x="452" y="185" text-anchor="middle" font-size="9.5" fill="#1e3a8a">SCP ∩ Boundary</text>
+  <text x="452" y="198" text-anchor="middle" font-size="9.5" fill="#1e3a8a">∩ Identity Policy</text>
+
+  <rect x="46" y="218" width="476" height="118" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="62" y="238" font-size="11.5" font-weight="800" fill="#0f172a">⚡ 권한 평가 순서 (시험·실무 최빈출 함정)</text>
+  <text x="62" y="258" font-size="10.5" font-weight="700" fill="#dc2626">① Explicit Deny (명시적 거부) 발견 시 → 무조건 즉시 거부 (어디서든 최우선)</text>
+  <text x="62" y="276" font-size="10.5" font-weight="600" fill="#334155">② AWS Organizations SCP: 조직 전체 가드레일 (권한 부여 X, 최대 한계선만 설정)</text>
+  <text x="62" y="294" font-size="10.5" font-weight="600" fill="#334155">③ Permission Boundary: 위임된 관리자가 생성할 수 있는 역할의 최대 상한선</text>
+  <text x="62" y="312" font-size="10.5" font-weight="600" fill="#059669">④ Identity + Resource Policy: 명시적 Allow 없으면 기본값 Implicit Deny</text>
+
+  <!-- Right: KMS Envelope Encryption -->
+  <rect x="556" y="100" width="516" height="250" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="556" y="100" width="516" height="32" rx="12" fill="#7c3aed"/>
+  <rect x="556" y="122" width="516" height="10" fill="#7c3aed"/>
+  <text x="572" y="121" font-size="12.5" font-weight="800" fill="#fff">🔑 2. AWS KMS 봉투 암호화(Envelope Encryption) &amp; 비밀 관리</text>
+
+  <rect x="574" y="148" width="135" height="62" rx="8" fill="#f5f3ff" stroke="#a78bfa"/>
+  <text x="641" y="170" text-anchor="middle" font-size="11.5" font-weight="800" fill="#5b21b6">KMS Key (CMK)</text>
+  <text x="641" y="187" text-anchor="middle" font-size="9.5" fill="#6d28d9">HSM 내부 보호</text>
+  <text x="641" y="201" text-anchor="middle" font-size="9.5" fill="#6d28d9">절대 외부 유출 불가</text>
+
+  <line x1="709" y1="179" x2="740" y2="179" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="744" y="148" width="142" height="62" rx="8" fill="#eff6ff" stroke="#60a5fa"/>
+  <text x="815" y="170" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1d4ed8">GenerateDataKey</text>
+  <text x="815" y="187" text-anchor="middle" font-size="9.5" fill="#1e40af">평문 DEK (암호화 후 폐기)</text>
+  <text x="815" y="201" text-anchor="middle" font-size="9.5" fill="#1e40af">암호화된 DEK (저장)</text>
+
+  <line x1="886" y1="179" x2="914" y2="179" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="918" y="148" width="136" height="62" rx="8" fill="#ecfdf5" stroke="#34d399"/>
+  <text x="986" y="170" text-anchor="middle" font-size="11.5" font-weight="800" fill="#065f46">S3 / EBS / RDS</text>
+  <text x="986" y="187" text-anchor="middle" font-size="9.5" fill="#047857">대용량 데이터 암호화</text>
+  <text x="986" y="201" text-anchor="middle" font-size="9.5" fill="#047857">+ 암호화 DEK 동반 저장</text>
+
+  <rect x="574" y="224" width="232" height="112" rx="8" fill="#faf5ff" stroke="#d8b4fe"/>
+  <text x="588" y="244" font-size="11.5" font-weight="800" fill="#5b21b6">S3 암호화 3종 비교</text>
+  <text x="588" y="264" font-size="10.2" fill="#334155">• SSE-S3: 기본값, AWS 관리 키</text>
+  <text x="588" y="282" font-size="10.2" fill="#334155">• SSE-KMS: 키 정책·감사(CloudTrail)</text>
+  <text x="588" y="300" font-size="10.2" fill="#334155">  + S3 Bucket Keys로 KMS 비용 99%↓</text>
+  <text x="588" y="318" font-size="10.2" fill="#334155">• SSE-C: 고객 직접 키 관리 (HTTPS)</text>
+
+  <rect x="818" y="224" width="236" height="112" rx="8" fill="#fffbeb" stroke="#fcd34d"/>
+  <text x="832" y="244" font-size="11.5" font-weight="800" fill="#92400e">Secrets Mgr vs Parameter Store</text>
+  <text x="832" y="264" font-size="10.2" fill="#334155">• Secrets Manager: DB 자격 증명</text>
+  <text x="832" y="282" font-size="10.2" font-weight="700" fill="#b45309">  자동 로테이션(Lambda) 내장 ($0.40/월)</text>
+  <text x="832" y="300" font-size="10.2" fill="#334155">• SSM Parameter Store: 설정값/비밀</text>
+  <text x="832" y="318" font-size="10.2" fill="#334155">  Standard 무료 · 계층형 경로 관리</text>
+
+  <!-- Bottom: Detection &amp; Audit Pipeline -->
+  <rect x="28" y="368" width="1044" height="170" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="28" y="368" width="1044" height="32" rx="12" fill="#0f766e"/>
+  <rect x="28" y="390" width="1044" height="10" fill="#0f766e"/>
+  <text x="44" y="389" font-size="12.5" font-weight="800" fill="#fff">🛡️ 3. 지속적 위협 탐지 · 컴플라이언스 · 자동 대응 파이프라인 (SecOps)</text>
+
+  <rect x="46" y="416" width="180" height="104" rx="8" fill="#f0fdfa" stroke="#5eead4"/>
+  <text x="136" y="438" text-anchor="middle" font-size="12" font-weight="800" fill="#0f766e">CloudTrail</text>
+  <text x="136" y="456" text-anchor="middle" font-size="10" fill="#334155">누가·언제·무슨 API 호출?</text>
+  <text x="136" y="473" text-anchor="middle" font-size="10" fill="#334155">계정 감사 로그 (거버넌스)</text>
+  <text x="136" y="494" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0d9488">vs CloudWatch(성능/메트릭)</text>
+
+  <rect x="242" y="416" width="180" height="104" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="332" y="438" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">AWS Config</text>
+  <text x="332" y="456" text-anchor="middle" font-size="10" fill="#334155">리소스 설정 변경 이력 추적</text>
+  <text x="332" y="473" text-anchor="middle" font-size="10" fill="#334155">규정 위반 자동 탐지 &amp; 복구</text>
+  <text x="332" y="494" text-anchor="middle" font-size="9.5" font-weight="700" fill="#2563eb">예: 퍼블릭 S3/미암호화 EBS</text>
+
+  <rect x="438" y="416" width="188" height="104" rx="8" fill="#fef2f2" stroke="#fca5a5"/>
+  <text x="532" y="438" text-anchor="middle" font-size="12" font-weight="800" fill="#dc2626">Amazon GuardDuty</text>
+  <text x="532" y="456" text-anchor="middle" font-size="10" fill="#334155">ML 기반 지능형 위협 탐지</text>
+  <text x="532" y="473" text-anchor="middle" font-size="10" fill="#334155">CloudTrail·VPC Flow·DNS 분석</text>
+  <text x="532" y="494" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b91c1c">암호화폐 채굴·비정상 API</text>
+
+  <rect x="642" y="416" width="196" height="104" rx="8" fill="#fefce8" stroke="#fde047"/>
+  <text x="740" y="438" text-anchor="middle" font-size="12" font-weight="800" fill="#a16207">Macie &amp; Inspector</text>
+  <text x="740" y="456" text-anchor="middle" font-size="10" fill="#334155">Macie: S3 내 PII 민감정보 탐지</text>
+  <text x="740" y="473" text-anchor="middle" font-size="10" fill="#334155">Inspector: EC2/ECR/Lambda</text>
+  <text x="740" y="494" text-anchor="middle" font-size="9.5" font-weight="700" fill="#854d0e">CVE 취약점 지속 스캔</text>
+
+  <rect x="854" y="416" width="200" height="104" rx="8" fill="#0f172a"/>
+  <text x="954" y="438" text-anchor="middle" font-size="12" font-weight="800" fill="#38bdf8">AWS Security Hub</text>
+  <text x="954" y="458" text-anchor="middle" font-size="10" fill="#e2e8f0">단일 보안 대시보드(ASFF)</text>
+  <text x="954" y="476" text-anchor="middle" font-size="10" fill="#e2e8f0">CIS / PCI-DSS / FSBP 점수화</text>
+  <text x="954" y="496" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fbbf24">→ EventBridge → Lambda 자동 격리</text>
+
+  <text x="28" y="551" class="foot">study.askpapa.net/saa · AWS Well-Architected &amp; SAA-C03 Architecture Reference</text>
+</svg>

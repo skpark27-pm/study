@@ -1,0 +1,902 @@
+[
+  {
+    "id": "SAA-D2-001",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 복원력 · 고가용성 & DR (26%)",
+    "sub_topic": "DR Pilot Light",
+    "question_kr": "B2B SaaS 기업이 리전 전체 장애 시 RPO 5분 이내, RTO 20분 이내를 요구하면서도 평시 DR 리전의 컴퓨트 유지 비용을 최소화하려 합니다. 가장 적합한 AWS 재해 복구(DR) 전략은?",
+    "question_en": "[DR Pilot Light] B2B SaaS 기업이 리전 전체 장애 시 RPO 5분 이내, RTO 20분 이내를 요구하면서도 평시 DR 리전의 컴퓨트 유지 비용을 최소화하려 합니다. 가장 적합한 AWS 재해 복구(DR) 전략은?",
+    "options": [
+      "A. Pilot Light (DR 리전에 핵심 DB만 실시간 복제하고 앱 컴퓨트는 중지 유지, 장애 시 IaC로 즉시 기동)",
+      "B. Multi-Site Active-Active (양쪽 리전 100% 상시 가동)",
+      "C. 단일 리전 Multi-AZ 구성",
+      "D. Backup & Restore (S3 백업만 보관)"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "Pilot Light는 핵심 데이터 계층만 실시간 복제하고 컴퓨트는 꺼두어 비용을 절감하면서 수 분 RPO·십수 분 RTO를 달성하는 가성비 표준 DR 전략입니다.",
+    "key_concept": "DR Pilot Light"
+  },
+  {
+    "id": "SAA-D2-002",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 복원력 · 고가용성 & DR (26%)",
+    "sub_topic": "DR Warm Standby",
+    "question_kr": "결제 플랫폼이 리전 장애 시 RTO 3분 이내, RPO 1분 이내를 보장해야 하며, DR 리전에서 장애 직전에도 소규모 트래픽 헬스체크가 상시 통과해야 합니다. 비용이 Active-Active보다는 낮아야 할 때 적합한 DR 전략은?",
+    "question_en": "[DR Warm Standby] 결제 플랫폼이 리전 장애 시 RTO 3분 이내, RPO 1분 이내를 보장해야 하며, DR 리전에서 장애 직전에도 소규모 트래픽 헬스체크가 상시 통과해야 합니다. 비용이 Active-Active보다는 낮아야 할 때 적합한 DR 전략은?",
+    "options": [
+      "A. Warm Standby (축소된 전체 스택을 DR 리전에 상시 가동하고 페일오버 시 Auto Scaling 확장)",
+      "B. Backup & Restore",
+      "C. Pilot Light",
+      "D. 단일 AZ 스냅샷"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "Warm Standby는 축소된 전체 애플리케이션 스택을 DR 리전에 상시 실행해 두어 장애 시 즉시 스케일아웃으로 수 분 내 RTO를 달성합니다.",
+    "key_concept": "DR Warm Standby"
+  },
+  {
+    "id": "SAA-D2-003",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 복원력 · 고가용성 & DR (26%)",
+    "sub_topic": "DR Multi-Site Active-Active",
+    "question_kr": "글로벌 실시간 AI 플랫폼이 리전 장애 시 RTO 0초에 가까운 무중단 서비스와 전 세계 저지연 응답을 동시에 요구합니다. 비용 제약이 없을 때 선택할 DR 아키텍처는?",
+    "question_en": "[DR Multi-Site Active-Active] 글로벌 실시간 AI 플랫폼이 리전 장애 시 RTO 0초에 가까운 무중단 서비스와 전 세계 저지연 응답을 동시에 요구합니다. 비용 제약이 없을 때 선택할 DR 아키텍처는?",
+    "options": [
+      "A. RDS Multi-AZ 단일 리전",
+      "B. Backup & Restore",
+      "C. Pilot Light",
+      "D. Multi-Site Active-Active (Route 53 Latency/Health Check + Aurora Global DB / DynamoDB Global Tables)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Multi-Site Active-Active는 다중 리전이 평시에도 동시에 실트래픽을 처리하여 리전 장애 시 즉각적인 RTO ~0초 전환을 제공합니다.",
+    "key_concept": "DR Multi-Site Active-Active"
+  },
+  {
+    "id": "SAA-D2-004",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 복원력 · 고가용성 & DR (26%)",
+    "sub_topic": "RDS Multi-AZ vs Read Replica",
+    "question_kr": "운영 중인 Amazon RDS PostgreSQL에서 AZ 장애 발생 시 데이터 손실(RPO=0) 없이 자동 페일오버되어야 합니다. 동시에 BI 팀의 무거운 대시보드 읽기 쿼리가 운영 쓰기 성능에 영향을 주지 않아야 합니다. 올바른 구성은?",
+    "question_en": "[RDS Multi-AZ vs Read Replica] 운영 중인 Amazon RDS PostgreSQL에서 AZ 장애 발생 시 데이터 손실(RPO=0) 없이 자동 페일오버되어야 합니다. 동시에 BI 팀의 무거운 대시보드 읽기 쿼리가 운영 쓰기 성능에 영향을 주지 않아야 합니다. 올바른 구성은?",
+    "options": [
+      "A. RDS Multi-AZ(동기 복제 HA)를 활성화하고, 별도로 RDS Read Replica(비동기 복제)를 생성해 BI 읽기 쿼리를 분리한다",
+      "B. 매일 밤 스냅샷만 생성한다",
+      "C. Read Replica만 2개 생성한다",
+      "D. RDS Multi-AZ만 활성화하고 BI 쿼리를 Standby 인스턴스로 보낸다"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "RDS Multi-AZ(DB Instance)의 Standby는 읽기 트래픽을 처리할 수 없습니다. HA는 Multi-AZ로, 읽기 분산은 Read Replica로 분리하는 것이 정석입니다.",
+    "key_concept": "RDS Multi-AZ vs Read Replica"
+  },
+  {
+    "id": "SAA-D2-005",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 복원력 · 고가용성 & DR (26%)",
+    "sub_topic": "Aurora Storage Architecture",
+    "question_kr": "Amazon Aurora가 기존 상용 RDBMS나 일반 RDS 대비 스토리지 내구성과 장애 복구력이 압도적으로 뛰어난 구조적 이유는 무엇입니까?",
+    "question_en": "[Aurora Storage Architecture] Amazon Aurora가 기존 상용 RDBMS나 일반 RDS 대비 스토리지 내구성과 장애 복구력이 압도적으로 뛰어난 구조적 이유는 무엇입니까?",
+    "options": [
+      "A. 수동으로 매일 EBS 볼륨을 증설한다",
+      "B. 단일 AZ에 RAID-0 디스크를 사용한다",
+      "C. 모든 데이터를 EC2 Instance Store 메모리에만 보관한다",
+      "D. 3개 가용 영역(AZ)에 걸쳐 6개의 스토리지 복제본을 자동 유지하며(쓰기 4/6, 읽기 3/6 쿼럼) 최대 128 TiB까지 자동 확장·자가 치유한다"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Aurora의 분산 스토리지 엔진은 3개 AZ에 6중 복제본을 유지해 최대 2개 복제본 손실 시에도 쓰기, 3개 손실 시에도 읽기를 무중단 유지합니다.",
+    "key_concept": "Aurora Storage Architecture"
+  },
+  {
+    "id": "SAA-D2-006",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 복원력 · 고가용성 & DR (26%)",
+    "sub_topic": "Aurora Global Database",
+    "question_kr": "글로벌 핀테크 앱이 서울 리전을 메인으로 쓰면서 도쿄 리전에 RPO 1초 미만, RTO 1분 미만의 초고속 크로스 리전 DR과 일본 현지 저지연 읽기를 구현하려 합니다. 최적의 데이터베이스 기능은?",
+    "question_en": "[Aurora Global Database] 글로벌 핀테크 앱이 서울 리전을 메인으로 쓰면서 도쿄 리전에 RPO 1초 미만, RTO 1분 미만의 초고속 크로스 리전 DR과 일본 현지 저지연 읽기를 구현하려 합니다. 최적의 데이터베이스 기능은?",
+    "options": [
+      "A. RDS 수동 스냅샷 크로스 리전 복사",
+      "B. ElastiCache Memcached",
+      "C. Amazon Aurora Global Database (스토리지 레벨 <1초 물리 복제)",
+      "D. EC2 자체 MySQL 논리 복제"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Aurora Global Database는 DB 컴퓨트 부하 없이 스토리지 계층에서 1초 미만으로 타 리전에 복제하여 초고속 DR(RTO <1분)과 로컬 읽기를 지원합니다.",
+    "key_concept": "Aurora Global Database"
+  },
+  {
+    "id": "SAA-D2-007",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 복원력 · 고가용성 & DR (26%)",
+    "sub_topic": "Aurora DSQL",
+    "question_kr": "글로벌 다중 리전에서 Active-Active 쓰기와 강한 일관성(Strong Consistency)을 PostgreSQL 호환 서버리스 환경에서 99.999% 가용성으로 제공하려는 2025년 이후 최신 AWS 데이터베이스 서비스는?",
+    "question_en": "[Aurora DSQL] 글로벌 다중 리전에서 Active-Active 쓰기와 강한 일관성(Strong Consistency)을 PostgreSQL 호환 서버리스 환경에서 99.999% 가용성으로 제공하려는 2025년 이후 최신 AWS 데이터베이스 서비스는?",
+    "options": [
+      "A. Amazon Redshift",
+      "B. Amazon Athena",
+      "C. Amazon RDS for MySQL Single-AZ",
+      "D. Amazon Aurora DSQL"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Amazon Aurora DSQL은 인프라 프로비저닝 없는 서버리스 분산 SQL 데이터베이스로 다중 리전 Active-Active 강한 일관성과 99.999% 가용성 설계를 제공합니다.",
+    "key_concept": "Aurora DSQL"
+  },
+  {
+    "id": "SAA-D2-008",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 복원력 · 고가용성 & DR (26%)",
+    "sub_topic": "DynamoDB Global Tables",
+    "question_kr": "전 세계 3개 대륙에 배포된 AI 챗봇이 사용자 대화 세션 상태를 모든 리전에서 밀리초 단위로 읽고 쓸 수 있어야 하며, 한 리전이 다운되어도 서비스가 중단되지 않아야 합니다. 최적의 NoSQL 선택은?",
+    "question_en": "[DynamoDB Global Tables] 전 세계 3개 대륙에 배포된 AI 챗봇이 사용자 대화 세션 상태를 모든 리전에서 밀리초 단위로 읽고 쓸 수 있어야 하며, 한 리전이 다운되어도 서비스가 중단되지 않아야 합니다. 최적의 NoSQL 선택은?",
+    "options": [
+      "A. Amazon S3 Standard-IA",
+      "B. 단일 리전 DynamoDB + DAX",
+      "C. Amazon DynamoDB Global Tables (다중 리전 Active-Active 자동 양방향 복제)",
+      "D. RDS Read Replica"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "DynamoDB Global Tables는 완전 관리형 다중 리전·다중 액티브(Active-Active) 데이터베이스로 보통 1초 이내 자동 복제와 리전 장애 내성을 제공합니다.",
+    "key_concept": "DynamoDB Global Tables"
+  },
+  {
+    "id": "SAA-D2-009",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 복원력 · 고가용성 & DR (26%)",
+    "sub_topic": "SNS + SQS Fan-Out",
+    "question_kr": "전자상거래 플랫폼에서 '주문 완료' 이벤트가 발생하면 결제 정산, 재고 차감, 배송 알림, AI 추천 갱신 등 4개의 독립 마이크로서비스가 각자 속도에 맞춰 안정적으로 처리해야 합니다. 한 서비스가 일시 장애가 나도 다른 서비스에 영향이 없고 메시지가 유실되면 안 됩니다. 정석 패턴은?",
+    "question_en": "[SNS + SQS Fan-Out] 전자상거래 플랫폼에서 '주문 완료' 이벤트가 발생하면 결제 정산, 재고 차감, 배송 알림, AI 추천 갱신 등 4개의 독립 마이크로서비스가 각자 속도에 맞춰 안정적으로 처리해야 합니다. 한 서비스가 일시 장애가 나도 다른 서비스에 영향이 없고 메시지가 유실되면 안 됩니다. 정석 패턴은?",
+    "options": [
+      "A. 모든 서비스를 단일 EC2에 통합한다",
+      "B. 단일 SQS 큐에서 4개 서비스가 동시에 폴링하게 한다",
+      "C. Amazon SNS 토픽에 4개의 독립 Amazon SQS 큐를 구독시키는 Fan-Out 패턴을 구성한다",
+      "D. 주문 서비스가 4개 서비스에 동기 REST API를 순차 호출한다"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "SNS + 다수 SQS Fan-Out 패턴은 1개 이벤트를 여러 소비자에게 동시 전파하면서도 각 소비자별 독립 버퍼링·재시도·DLQ 격리를 보장하는 AWS 최빈출 패턴입니다.",
+    "key_concept": "SNS + SQS Fan-Out"
+  },
+  {
+    "id": "SAA-D2-010",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 복원력 · 고가용성 & DR (26%)",
+    "sub_topic": "SQS Standard vs FIFO",
+    "question_kr": "금융 계좌 입출금 이벤트 처리 시스템에서 동일 계좌의 트랜잭션이 반드시 발생한 순서대로 처리되어야 하며, 네트워크 재시도로 인한 중복 출금(이중 처리)이 절대 일어나면 안 됩니다. 어떤 큐를 선택해야 합니까?",
+    "question_en": "[SQS Standard vs FIFO] 금융 계좌 입출금 이벤트 처리 시스템에서 동일 계좌의 트랜잭션이 반드시 발생한 순서대로 처리되어야 하며, 네트워크 재시도로 인한 중복 출금(이중 처리)이 절대 일어나면 안 됩니다. 어떤 큐를 선택해야 합니까?",
+    "options": [
+      "A. Amazon SQS Standard Queue",
+      "B. Amazon SNS Standard Topic",
+      "C. Amazon SQS FIFO Queue (MessageGroupId + MessageDeduplicationId 활용)",
+      "D. Amazon Kinesis Firehose"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "SQS FIFO 큐는 MessageGroupId 단위로 엄격한 선입선출(FIFO) 순서를 보장하며, 정확히 1회(Exactly-Once) 중복 제거 처리를 지원합니다.",
+    "key_concept": "SQS Standard vs FIFO"
+  },
+  {
+    "id": "SAA-D2-011",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 복원력 · 고가용성 & DR (26%)",
+    "sub_topic": "SQS Visibility Timeout",
+    "question_kr": "SQS 워커(EC2)가 대용량 PDF를 처리하는 데 평균 90초가 걸립니다. 그런데 큐의 Visibility Timeout이 기본값(30초)으로 설정되어 있어, 같은 PDF가 3번씩 중복 처리되는 문제가 발생했습니다. 올바른 해결책은?",
+    "question_en": "[SQS Visibility Timeout] SQS 워커(EC2)가 대용량 PDF를 처리하는 데 평균 90초가 걸립니다. 그런데 큐의 Visibility Timeout이 기본값(30초)으로 설정되어 있어, 같은 PDF가 3번씩 중복 처리되는 문제가 발생했습니다. 올바른 해결책은?",
+    "options": [
+      "A. SQS Visibility Timeout을 최대 처리 시간(예: 120~180초) 이상으로 늘리거나 처리 중 ChangeMessageVisibility로 연장한다",
+      "B. SQS를 SNS로 교체한다",
+      "C. DLQ를 삭제한다",
+      "D. Long Polling을 끈다"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "Visibility Timeout이 실제 작업 처리 시간보다 짧으면 메시지가 큐에 다시 노출되어 다른 워커가 중복 소비하게 됩니다.",
+    "key_concept": "SQS Visibility Timeout"
+  },
+  {
+    "id": "SAA-D2-012",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 복원력 · 고가용성 & DR (26%)",
+    "sub_topic": "SQS Dead-Letter Queue",
+    "question_kr": "SQS 큐에 손상된 JSON 형식의 '독성 메시지(Poison Pill)'가 유입되어 Lambda 워커가 무한 재시도하며 정상 메시지 처리를 지연시키고 비용을 낭비하고 있습니다. 이를 격리하는 표준 메커니즘은?",
+    "question_en": "[SQS Dead-Letter Queue] SQS 큐에 손상된 JSON 형식의 '독성 메시지(Poison Pill)'가 유입되어 Lambda 워커가 무한 재시도하며 정상 메시지 처리를 지연시키고 비용을 낭비하고 있습니다. 이를 격리하는 표준 메커니즘은?",
+    "options": [
+      "A. SQS에 Dead-Letter Queue(DLQ)와 Redrive Policy(maxReceiveCount)를 설정하고 CloudWatch 알람을 연결한다",
+      "B. Lambda 타임아웃을 15분으로 늘린다",
+      "C. SQS 큐를 삭제 후 재생성한다",
+      "D. Visibility Timeout을 0초로 줄인다"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "DLQ는 지정된 횟수(maxReceiveCount) 이상 실패한 독성 메시지를 별도 큐로 격리해 정상 파이프라인을 보호하고, 원인 수정 후 DLQ Redrive로 재처리할 수 있게 합니다.",
+    "key_concept": "SQS Dead-Letter Queue"
+  },
+  {
+    "id": "SAA-D2-013",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 복원력 · 고가용성 & DR (26%)",
+    "sub_topic": "SQS Long Polling",
+    "question_kr": "트래픽이 간헐적인 SQS 워커가 빈 큐를 매초 폴링하면서 불필요한 ReceiveMessage API 비용이 과다 청구되고 있습니다. 코드 변경을 최소화하면서 빈 응답과 API 비용을 줄이는 설정은?",
+    "question_en": "[SQS Long Polling] 트래픽이 간헐적인 SQS 워커가 빈 큐를 매초 폴링하면서 불필요한 ReceiveMessage API 비용이 과다 청구되고 있습니다. 코드 변경을 최소화하면서 빈 응답과 API 비용을 줄이는 설정은?",
+    "options": [
+      "A. Short Polling을 유지하고 워커를 늘린다",
+      "B. Visibility Timeout을 12시간으로 늘린다",
+      "C. SQS FIFO로 전환한다",
+      "D. SQS 큐의 ReceiveMessageWaitTimeSeconds를 최대 20초로 설정해 Long Polling을 활성화한다"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "SQS Long Polling(최대 20초)은 메시지가 도착할 때까지 연결을 유지해 빈 응답(Empty Receive) 횟수와 API 과금을 크게 줄입니다.",
+    "key_concept": "SQS Long Polling"
+  },
+  {
+    "id": "SAA-D2-014",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 복원력 · 고가용성 & DR (26%)",
+    "sub_topic": "EventBridge SaaS & Replay",
+    "question_kr": "Stripe 결제 웹훅과 Zendesk 티켓 이벤트를 수신해 JSON 페이로드의 금액/우선순위 필드 값에 따라 서로 다른 Lambda와 Step Functions로 동적 라우팅하고, 장애 복구 시 지난 3일 치 이벤트를 다시 재생(Replay)해야 합니다. 최적의 서비스는?",
+    "question_en": "[EventBridge SaaS & Replay] Stripe 결제 웹훅과 Zendesk 티켓 이벤트를 수신해 JSON 페이로드의 금액/우선순위 필드 값에 따라 서로 다른 Lambda와 Step Functions로 동적 라우팅하고, 장애 복구 시 지난 3일 치 이벤트를 다시 재생(Replay)해야 합니다. 최적의 서비스는?",
+    "options": [
+      "A. Amazon ElastiCache",
+      "B. Amazon SQS Standard",
+      "C. Amazon SNS",
+      "D. Amazon EventBridge (SaaS 파트너 연동 + 콘텐츠 필터링 + Archive & Replay)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Amazon EventBridge는 3rd-party SaaS 네이티브 연동, 정교한 JSON 콘텐츠 필터링, 그리고 과거 이벤트 Archive & Replay 기능을 모두 제공합니다.",
+    "key_concept": "EventBridge SaaS & Replay"
+  },
+  {
+    "id": "SAA-D2-015",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 복원력 · 고가용성 & DR (26%)",
+    "sub_topic": "Step Functions Saga",
+    "question_kr": "여행 예약 시스템이 항공권 예약 → 호텔 예약 → 결제 승인의 3단계를 수행하며, 결제 실패 시 앞서 예약한 항공권과 호텔을 자동 취소(보상 트랜잭션)하고, 때로는 담당자 수동 승인을 며칠간 대기해야 합니다. 최적의 오케스트레이터는?",
+    "question_en": "[Step Functions Saga] 여행 예약 시스템이 항공권 예약 → 호텔 예약 → 결제 승인의 3단계를 수행하며, 결제 실패 시 앞서 예약한 항공권과 호텔을 자동 취소(보상 트랜잭션)하고, 때로는 담당자 수동 승인을 며칠간 대기해야 합니다. 최적의 오케스트레이터는?",
+    "options": [
+      "A. AWS Step Functions (Standard Workflow: Retry/Catch 보상 트랜잭션 + Callback Token 승인 대기)",
+      "B. 단일 AWS Lambda 함수 내부에서 sleep 대기한다",
+      "C. CloudWatch Events Cron",
+      "D. Amazon SQS만으로 구현한다"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "Step Functions Standard Workflow는 최대 1년간 상태를 유지하며 Saga 패턴 보상 트랜잭션과 Task Token 기반 사람 승인 대기를 네이티브로 구현합니다.",
+    "key_concept": "Step Functions Saga"
+  },
+  {
+    "id": "SAA-D2-016",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 복원력 · 고가용성 & DR (26%)",
+    "sub_topic": "Stateless Web Tier",
+    "question_kr": "Auto Scaling Group 뒤의 웹 서버 EC2 인스턴스가 축소(Scale-in)될 때마다 로그인한 사용자들이 강제 로그아웃되는 문제가 발생합니다. 아키텍처를 무상태(Stateless)로 전환하는 정석 해법은?",
+    "question_en": "[Stateless Web Tier] Auto Scaling Group 뒤의 웹 서버 EC2 인스턴스가 축소(Scale-in)될 때마다 로그인한 사용자들이 강제 로그아웃되는 문제가 발생합니다. 아키텍처를 무상태(Stateless)로 전환하는 정석 해법은?",
+    "options": [
+      "A. Auto Scaling 축소를 비활성화한다",
+      "B. EBS 볼륨을 모든 EC2에 공유한다",
+      "C. 사용자 세션 데이터를 EC2 로컬 메모리에서 분리해 Amazon ElastiCache(Valkey) 또는 DynamoDB에 중앙 저장한다",
+      "D. ALB Sticky Sessions만 영구 활성화한다"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "ALB Sticky Sessions는 인스턴스 장애·종료 시 세션 유실을 막지 못합니다. 세션을 ElastiCache(Valkey)나 DynamoDB로 외부화해야 진정한 무상태 고가용성이 완성됩니다.",
+    "key_concept": "Stateless Web Tier"
+  },
+  {
+    "id": "SAA-D2-017",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 복원력 · 고가용성 & DR (26%)",
+    "sub_topic": "Route 53 Failover Routing",
+    "question_kr": "메인 리전(서울)의 웹 서비스에 장애가 발생하면 도쿄 DR 리전의 정적 안내 페이지 또는 Warm Standby ALB로 DNS 트래픽을 자동 전환(Active-Passive)하려 합니다. Route 53의 어떤 라우팅 정책을 사용합니까?",
+    "question_en": "[Route 53 Failover Routing] 메인 리전(서울)의 웹 서비스에 장애가 발생하면 도쿄 DR 리전의 정적 안내 페이지 또는 Warm Standby ALB로 DNS 트래픽을 자동 전환(Active-Passive)하려 합니다. Route 53의 어떤 라우팅 정책을 사용합니까?",
+    "options": [
+      "A. Failover Routing Policy (+ Route 53 Health Check)",
+      "B. Weighted Routing (50:50)",
+      "C. Geolocation Routing",
+      "D. Simple Routing"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "Route 53 Failover Routing은 Primary 엔드포인트의 헬스체크가 실패할 때 자동으로 Secondary DR 엔드포인트로 트래픽을 전환합니다.",
+    "key_concept": "Route 53 Failover Routing"
+  },
+  {
+    "id": "SAA-D2-018",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 복원력 · 고가용성 & DR (26%)",
+    "sub_topic": "Route 53 Alias Record",
+    "question_kr": "도메인 최상위(Zone Apex: study.askpapa.net)를 Application Load Balancer의 DNS 이름에 직접 매핑하려 합니다. CNAME 레코드는 DNS 표준상 Zone Apex에 사용할 수 없을 때 Route 53의 해결책은?",
+    "question_en": "[Route 53 Alias Record] 도메인 최상위(Zone Apex: study.askpapa.net)를 Application Load Balancer의 DNS 이름에 직접 매핑하려 합니다. CNAME 레코드는 DNS 표준상 Zone Apex에 사용할 수 없을 때 Route 53의 해결책은?",
+    "options": [
+      "A. ALB의 현재 퍼블릭 IP를 A 레코드에 하드코딩한다",
+      "B. TXT 레코드에 ALB 주소를 적는다",
+      "C. 서브도메인 www로만 서비스한다",
+      "D. Route 53 Alias 레코드(A 타입)를 사용해 ALB를 직접 지정한다"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Route 53 Alias 레코드는 Zone Apex에 ALB/CloudFront/S3를 무료 쿼리로 직접 매핑하며, AWS 리소스 IP 변경을 자동 추적합니다.",
+    "key_concept": "Route 53 Alias Record"
+  },
+  {
+    "id": "SAA-D2-019",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 복원력 · 고가용성 & DR (26%)",
+    "sub_topic": "Route 53 Weighted Canary",
+    "question_kr": "신규 AI 추천 엔진 v2를 전체 트래픽의 5%에만 먼저 노출해 에러율과 지연시간을 검증한 뒤 점진적으로 100%까지 확대하려 합니다. Route 53의 어떤 정책이 적합합니까?",
+    "question_en": "[Route 53 Weighted Canary] 신규 AI 추천 엔진 v2를 전체 트래픽의 5%에만 먼저 노출해 에러율과 지연시간을 검증한 뒤 점진적으로 100%까지 확대하려 합니다. Route 53의 어떤 정책이 적합합니까?",
+    "options": [
+      "A. Failover Routing",
+      "B. Geolocation Routing",
+      "C. Weighted Routing Policy (v1=95, v2=5)",
+      "D. Latency Routing"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Route 53 Weighted Routing은 가중치 비율대로 트래픽을 분산해 카나리(Canary) 배포와 A/B 테스트를 안전하게 수행할 수 있습니다.",
+    "key_concept": "Route 53 Weighted Canary"
+  },
+  {
+    "id": "SAA-D2-020",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 복원력 · 고가용성 & DR (26%)",
+    "sub_topic": "Route 53 Geolocation vs Geoproximity",
+    "question_kr": "유럽연합(EU) 데이터 주권 법규상 독일과 프랑스 사용자의 요청은 반드시 프랑크푸르트 리전으로만 라우팅되어야 하며, 지연시간이 더 짧더라도 미국 리전으로 가면 안 됩니다. 어떤 Route 53 정책을 써야 합니까?",
+    "question_en": "[Route 53 Geolocation vs Geoproximity] 유럽연합(EU) 데이터 주권 법규상 독일과 프랑스 사용자의 요청은 반드시 프랑크푸르트 리전으로만 라우팅되어야 하며, 지연시간이 더 짧더라도 미국 리전으로 가면 안 됩니다. 어떤 Route 53 정책을 써야 합니까?",
+    "options": [
+      "A. Simple Routing",
+      "B. Geolocation Routing Policy",
+      "C. Latency Routing",
+      "D. Multivalue Answer Routing"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "법적·라이선스 제약으로 특정 국가/대륙 사용자를 지정 리전에 엄격히 고정해야 할 때는 Geolocation Routing을 사용합니다.",
+    "key_concept": "Route 53 Geolocation vs Geoproximity"
+  },
+  {
+    "id": "SAA-D2-021",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 복원력 · 고가용성 & DR (26%)",
+    "sub_topic": "AWS Global Accelerator",
+    "question_kr": "글로벌 실시간 게임·금융 트레이딩 플랫폼이 UDP/TCP 프로토콜을 사용하며, 리전 장애 시 DNS TTL 캐싱 지연 없이 1초 이내에 정상 리전으로 자동 페일오버하고 고정 Anycast IP 2개를 고객사 방화벽에 등록해야 합니다. 최적의 서비스는?",
+    "question_en": "[AWS Global Accelerator] 글로벌 실시간 게임·금융 트레이딩 플랫폼이 UDP/TCP 프로토콜을 사용하며, 리전 장애 시 DNS TTL 캐싱 지연 없이 1초 이내에 정상 리전으로 자동 페일오버하고 고정 Anycast IP 2개를 고객사 방화벽에 등록해야 합니다. 최적의 서비스는?",
+    "options": [
+      "A. NAT Gateway",
+      "B. AWS Global Accelerator",
+      "C. Amazon CloudFront",
+      "D. Amazon Route 53 Simple"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "AWS Global Accelerator는 고정 Anycast IP 2개를 제공하며, DNS 캐싱에 의존하지 않고 AWS 엣지에서 사설 백본망으로 즉시 라우팅·초고속 페일오버합니다.",
+    "key_concept": "AWS Global Accelerator"
+  },
+  {
+    "id": "SAA-D2-022",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 복원력 · 고가용성 & DR (26%)",
+    "sub_topic": "NAT Gateway Multi-AZ HA",
+    "question_kr": "프라이빗 서브넷의 고가용성 앱이 AZ-a와 AZ-b에 분산되어 있으나, NAT Gateway는 AZ-a에만 1개 배포되어 있습니다. AZ-a에 장애가 발생하면 AZ-b 인스턴스의 외부 API 호출은 어떻게 됩니까?",
+    "question_en": "[NAT Gateway Multi-AZ HA] 프라이빗 서브넷의 고가용성 앱이 AZ-a와 AZ-b에 분산되어 있으나, NAT Gateway는 AZ-a에만 1개 배포되어 있습니다. AZ-a에 장애가 발생하면 AZ-b 인스턴스의 외부 API 호출은 어떻게 됩니까?",
+    "options": [
+      "A. AZ-b 인스턴스도 인터넷 아웃바운드 연결이 완전히 끊기는 단일 장애점(SPOF)이 발생하므로 AZ별 NAT Gateway와 독립 라우팅 테이블을 구성해야 한다",
+      "B. IGW로 자동 우회한다",
+      "C. AWS가 자동으로 AZ-b에 NAT Gateway를 생성한다",
+      "D. VPC Endpoint가 외부 API를 대신 호출한다"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "NAT Gateway는 단일 AZ 리소스입니다. 진정한 Multi-AZ 고가용성과 Cross-AZ 비용 절감을 위해 각 AZ마다 NAT Gateway와 전용 라우팅 테이블을 배치해야 합니다.",
+    "key_concept": "NAT Gateway Multi-AZ HA"
+  },
+  {
+    "id": "SAA-D2-023",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 복원력 · 고가용성 & DR (26%)",
+    "sub_topic": "ASG Multi-AZ & Health Checks",
+    "question_kr": "ALB 뒤의 Auto Scaling Group이 2개 AZ에 걸쳐 EC2를 운영 중입니다. 앱 프로세스가 죽어 HTTP 500을 반환하지만 EC2 OS 자체는 살아 있어 ASG가 인스턴스를 교체하지 않고 있습니다. 무엇을 변경해야 합니까?",
+    "question_en": "[ASG Multi-AZ & Health Checks] ALB 뒤의 Auto Scaling Group이 2개 AZ에 걸쳐 EC2를 운영 중입니다. 앱 프로세스가 죽어 HTTP 500을 반환하지만 EC2 OS 자체는 살아 있어 ASG가 인스턴스를 교체하지 않고 있습니다. 무엇을 변경해야 합니까?",
+    "options": [
+      "A. ASG Health Check 유형을 기본 EC2에서 ELB Health Check로 활성화한다",
+      "B. EC2 인스턴스 타입을 업그레이드한다",
+      "C. Security Group을 초기화한다",
+      "D. ASG 최소 용량을 0으로 줄인다"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "기본 EC2 헬스체크는 하이퍼바이저/OS 상태만 봅니다. ELB Health Check를 켜야 앱 레벨 HTTP 장애를 감지해 비정상 인스턴스를 자동 종료·교체합니다.",
+    "key_concept": "ASG Multi-AZ & Health Checks"
+  },
+  {
+    "id": "SAA-D2-024",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 복원력 · 고가용성 & DR (26%)",
+    "sub_topic": "ASG Lifecycle Hooks",
+    "question_kr": "Auto Scaling 축소(Scale-in)로 EC2 인스턴스가 종료되기 전, 로컬에 남아 있는 감사 로그를 S3로 안전하게 업로드하고 진행 중인 요청을 마무리할 3분의 유예 시간이 필요합니다. 어떤 기능을 사용합니까?",
+    "question_en": "[ASG Lifecycle Hooks] Auto Scaling 축소(Scale-in)로 EC2 인스턴스가 종료되기 전, 로컬에 남아 있는 감사 로그를 S3로 안전하게 업로드하고 진행 중인 요청을 마무리할 3분의 유예 시간이 필요합니다. 어떤 기능을 사용합니까?",
+    "options": [
+      "A. Auto Scaling Lifecycle Hooks (Terminating:Wait 상태 활용)",
+      "B. EC2 Stop Protection",
+      "C. ASG Termination Protection",
+      "D. Scheduled Scaling"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "ASG Lifecycle Hooks는 인스턴스 시작/종료 시 일시 대기(Wait) 상태를 만들어 로그 수집·소프트웨어 초기화·정상 드레이닝 작업을 안전하게 완료하게 해줍니다.",
+    "key_concept": "ASG Lifecycle Hooks"
+  },
+  {
+    "id": "SAA-D2-025",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 복원력 · 고가용성 & DR (26%)",
+    "sub_topic": "S3 Cross-Region Replication",
+    "question_kr": "규제 요건상 서울 리전 S3 버킷에 업로드되는 모든 신규 문서를 자동으로 도쿄 리전 S3 버킷에 비동기 복제해 재해 복구 복사본을 유지해야 합니다. 활성화 전 반드시 선행되어야 하는 필수 설정은?",
+    "question_en": "[S3 Cross-Region Replication] 규제 요건상 서울 리전 S3 버킷에 업로드되는 모든 신규 문서를 자동으로 도쿄 리전 S3 버킷에 비동기 복제해 재해 복구 복사본을 유지해야 합니다. 활성화 전 반드시 선행되어야 하는 필수 설정은?",
+    "options": [
+      "A. S3 Requester Pays",
+      "B. 원본 및 대상 S3 버킷 모두에서 S3 Versioning(버전 관리) 활성화",
+      "C. S3 Transfer Acceleration",
+      "D. S3 Static Website Hosting"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "S3 Cross-Region Replication(CRR)과 Same-Region Replication(SRR)은 원본과 대상 버킷 모두에 Versioning이 활성화되어 있어야 작동합니다.",
+    "key_concept": "S3 Cross-Region Replication"
+  },
+  {
+    "id": "SAA-D2-026",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 복원력 · 고가용성 & DR (26%)",
+    "sub_topic": "AWS Backup Centralized DR",
+    "question_kr": "기업이 EC2, EBS, RDS, Aurora, DynamoDB, EFS, FSx 등 여러 AWS 서비스의 백업 주기와 보존 기간을 중앙 정책으로 통합 관리하고, 랜섬웨어 방지를 위해 삭제 불가능한 불변 백업을 타 리전으로 자동 복사하려 합니다. 최적의 서비스는?",
+    "question_en": "[AWS Backup Centralized DR] 기업이 EC2, EBS, RDS, Aurora, DynamoDB, EFS, FSx 등 여러 AWS 서비스의 백업 주기와 보존 기간을 중앙 정책으로 통합 관리하고, 랜섬웨어 방지를 위해 삭제 불가능한 불변 백업을 타 리전으로 자동 복사하려 합니다. 최적의 서비스는?",
+    "options": [
+      "A. AWS Backup (중앙 Backup Plan + Cross-Region Copy + Backup Vault Lock)",
+      "B. Amazon S3 Lifecycle만 사용한다",
+      "C. 각 서비스마다 커스텀 Lambda 백업 스크립트를 작성한다",
+      "D. AWS CloudFormation"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "AWS Backup은 다수 AWS 서비스의 백업을 중앙 정책화하고 Cross-Region/Cross-Account 복사 및 WORM 불변성(Vault Lock)을 일괄 제공합니다.",
+    "key_concept": "AWS Backup Centralized DR"
+  },
+  {
+    "id": "SAA-D2-027",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 복원력 · 고가용성 & DR (26%)",
+    "sub_topic": "RDS Proxy Connection Pooling",
+    "question_kr": "트래픽 급증 시 수천 개의 AWS Lambda 함수가 동시에 Amazon RDS PostgreSQL에 연결을 열면서 DB 커넥션 풀이 고갈되고 장애가 발생합니다. 또한 DB 페일오버 시간도 최대 66% 단축하려 합니다. 무엇을 앞단에 배치해야 합니까?",
+    "question_en": "[RDS Proxy Connection Pooling] 트래픽 급증 시 수천 개의 AWS Lambda 함수가 동시에 Amazon RDS PostgreSQL에 연결을 열면서 DB 커넥션 풀이 고갈되고 장애가 발생합니다. 또한 DB 페일오버 시간도 최대 66% 단축하려 합니다. 무엇을 앞단에 배치해야 합니까?",
+    "options": [
+      "A. AWS Glue",
+      "B. Amazon ElastiCache Memcached",
+      "C. Amazon RDS Proxy",
+      "D. Network Load Balancer"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Amazon RDS Proxy는 완전 관리형 DB 커넥션 풀링 프록시로, Lambda 급증 시 DB 커넥션 고갈을 방지하고 Multi-AZ 페일오버 시간을 대폭 단축합니다.",
+    "key_concept": "RDS Proxy Connection Pooling"
+  },
+  {
+    "id": "SAA-D2-028",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 복원력 · 고가용성 & DR (26%)",
+    "sub_topic": "SQS Backlog Scaling",
+    "question_kr": "비동기 영상 인코딩 워커(EC2 ASG)가 SQS 큐에서 작업을 가져옵니다. CPU 사용률보다 '큐에 쌓인 대기 작업 수'가 폭증할 때 즉각 스케일아웃해야 합니다. 가장 정확한 Auto Scaling 지표 설계는?",
+    "question_en": "[SQS Backlog Scaling] 비동기 영상 인코딩 워커(EC2 ASG)가 SQS 큐에서 작업을 가져옵니다. CPU 사용률보다 '큐에 쌓인 대기 작업 수'가 폭증할 때 즉각 스케일아웃해야 합니다. 가장 정확한 Auto Scaling 지표 설계는?",
+    "options": [
+      "A. Backlog Per Instance(ApproximateNumberOfMessagesVisible / InServiceInstances) 커스텀 CloudWatch 지표 기반 Target Tracking",
+      "B. 수동으로 매일 증설한다",
+      "C. EC2 CPUUtilization만 사용한다",
+      "D. 네트워크 아웃바운드 바이트 수만 본다"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "SQS 워커 스케일링의 AWS 공식 모범 사례는 인스턴스당 백로그(Backlog Per Instance) 커스텀 지표를 Target Tracking에 연결하는 것입니다.",
+    "key_concept": "SQS Backlog Scaling"
+  },
+  {
+    "id": "SAA-D2-029",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 복원력 · 고가용성 & DR (26%)",
+    "sub_topic": "Direct Connect Resilience",
+    "question_kr": "온프레미스 데이터센터와 AWS 간 99.99% 가용성의 하이브리드 연결이 필요합니다. 단일 Direct Connect 회선이 끊겨도 트래픽이 중단되지 않으면서 비용 효율적인 백업 경로를 빠르게 확보하는 방법은?",
+    "question_en": "[Direct Connect Resilience] 온프레미스 데이터센터와 AWS 간 99.99% 가용성의 하이브리드 연결이 필요합니다. 단일 Direct Connect 회선이 끊겨도 트래픽이 중단되지 않으면서 비용 효율적인 백업 경로를 빠르게 확보하는 방법은?",
+    "options": [
+      "A. AWS Direct Connect를 메인으로 두고 AWS Site-to-Site VPN을 자동 페일오버 백업 경로(BGP)로 구성하거나 이중 DX 로케이션을 구성한다",
+      "B. VPC Peering으로 온프레미스를 연결한다",
+      "C. NAT Gateway를 온프레미스에 연결한다",
+      "D. 단일 Direct Connect 회선에 SLA만 믿고 운영한다"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "단일 DX 회선은 SPOF입니다. 비용 효율적 백업은 Site-to-Site VPN(BGP 자동 전환), 최고 가용성은 서로 다른 2개 DX 로케이션 이중화입니다.",
+    "key_concept": "Direct Connect Resilience"
+  },
+  {
+    "id": "SAA-D2-030",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 복원력 · 고가용성 & DR (26%)",
+    "sub_topic": "EFS Multi-AZ Resilience",
+    "question_kr": "여러 가용 영역(AZ)에 분산된 리눅스 웹 서버 클러스터가 동일한 업로드 문서 디렉터리를 실시간으로 읽고 써야 하며, 단일 AZ 장애 시에도 파일 접근이 중단되면 안 됩니다. 적합한 스토리지는?",
+    "question_en": "[EFS Multi-AZ Resilience] 여러 가용 영역(AZ)에 분산된 리눅스 웹 서버 클러스터가 동일한 업로드 문서 디렉터리를 실시간으로 읽고 써야 하며, 단일 AZ 장애 시에도 파일 접근이 중단되면 안 됩니다. 적합한 스토리지는?",
+    "options": [
+      "A. Amazon EFS (Standard Multi-AZ 스토리지 클래스)",
+      "B. S3 One Zone-IA",
+      "C. EBS gp3 볼륨",
+      "D. EC2 Instance Store"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "Amazon EFS Standard는 여러 AZ에 데이터를 자동 중복 저장하고 각 AZ의 Mount Target을 통해 수천 개 인스턴스가 동시 POSIX 접근할 수 있습니다.",
+    "key_concept": "EFS Multi-AZ Resilience"
+  },
+  {
+    "id": "SAA-D2-031",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 복원력 · 고가용성 & DR (26%)",
+    "sub_topic": "Lambda Asynchronous DLQ",
+    "question_kr": "S3 이벤트로 비동기 호출되는 AWS Lambda 함수가 간헐적 외부 API 오류로 기본 재시도(2회) 후에도 실패한 이벤트를 놓치지 않고 별도 보관해 추후 재처리해야 합니다. 무엇을 설정해야 합니까?",
+    "question_en": "[Lambda Asynchronous DLQ] S3 이벤트로 비동기 호출되는 AWS Lambda 함수가 간헐적 외부 API 오류로 기본 재시도(2회) 후에도 실패한 이벤트를 놓치지 않고 별도 보관해 추후 재처리해야 합니다. 무엇을 설정해야 합니까?",
+    "options": [
+      "A. S3 Versioning을 끈다",
+      "B. Lambda 동시성을 1로 낮춘다",
+      "C. Lambda 비동기 호출 설정에서 On-Failure Destination(SQS/SNS) 또는 Dead-Letter Queue(DLQ)를 구성한다",
+      "D. CloudFront 캐시를 활성화한다"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "비동기 Lambda 호출은 실패 시 자동 2회 재시도 후 폐기되므로, 이벤트 유실 방지를 위해 Lambda Destination(권장) 또는 DLQ를 반드시 설정해야 합니다.",
+    "key_concept": "Lambda Asynchronous DLQ"
+  },
+  {
+    "id": "SAA-D2-032",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 복원력 · 고가용성 & DR (26%)",
+    "sub_topic": "Kinesis Data Streams Replay",
+    "question_kr": "실시간 클릭스트림 데이터를 여러 독립 분석 컨슈머(실시간 추천, 사기 탐지, 데이터 레이크 적재)가 동시에 읽고, 컨슈머 버그 수정 후 최대 7일(또는 365일) 전 데이터부터 다시 읽어 복구해야 합니다. 최적의 서비스는?",
+    "question_en": "[Kinesis Data Streams Replay] 실시간 클릭스트림 데이터를 여러 독립 분석 컨슈머(실시간 추천, 사기 탐지, 데이터 레이크 적재)가 동시에 읽고, 컨슈머 버그 수정 후 최대 7일(또는 365일) 전 데이터부터 다시 읽어 복구해야 합니다. 최적의 서비스는?",
+    "options": [
+      "A. Amazon SNS",
+      "B. Amazon ElastiCache",
+      "C. Amazon SQS Standard",
+      "D. Amazon Kinesis Data Streams (데이터 보존 + 다중 컨슈머 Enhanced Fan-Out)"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "SQS는 소비 후 메시지가 삭제되지만, Kinesis Data Streams는 샤드 내 스트림을 최대 365일 보존해 다수 컨슈머가 독립적으로 읽고 과거 시점부터 재처리(Replay)할 수 있습니다.",
+    "key_concept": "Kinesis Data Streams Replay"
+  },
+  {
+    "id": "SAA-D2-033",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 복원력 · 고가용성 & DR (26%)",
+    "sub_topic": "DynamoDB PITR",
+    "question_kr": "운영자가 실수로 DynamoDB 테이블의 핵심 항목 10만 건을 삭제하는 스크립트를 실행했습니다. 지난 35일 내의 '어제 오후 2시 14분 30초' 시점으로 초 단위 정밀 복구를 수행하려면 어떤 기능이 활성화되어 있어야 합니까?",
+    "question_en": "[DynamoDB PITR] 운영자가 실수로 DynamoDB 테이블의 핵심 항목 10만 건을 삭제하는 스크립트를 실행했습니다. 지난 35일 내의 '어제 오후 2시 14분 30초' 시점으로 초 단위 정밀 복구를 수행하려면 어떤 기능이 활성화되어 있어야 합니까?",
+    "options": [
+      "A. DynamoDB Point-in-Time Recovery (PITR)",
+      "B. DynamoDB TTL",
+      "C. DynamoDB DAX",
+      "D. DynamoDB Streams"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "DynamoDB PITR은 지난 35일 내의 임의의 초(Second) 단위로 테이블을 복구할 수 있는 연속 백업 기능입니다.",
+    "key_concept": "DynamoDB PITR"
+  },
+  {
+    "id": "SAA-D2-034",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 복원력 · 고가용성 & DR (26%)",
+    "sub_topic": "EBS Multi-Attach Caution",
+    "question_kr": "고가용성 클러스터 앱을 위해 EBS io2 볼륨의 Multi-Attach를 활성화해 같은 AZ 내 2대 EC2에 동시 연결했습니다. 일반 ext4/XFS 파일 시스템을 마운트하면 어떤 위험이 발생합니까?",
+    "question_en": "[EBS Multi-Attach Caution] 고가용성 클러스터 앱을 위해 EBS io2 볼륨의 Multi-Attach를 활성화해 같은 AZ 내 2대 EC2에 동시 연결했습니다. 일반 ext4/XFS 파일 시스템을 마운트하면 어떤 위험이 발생합니까?",
+    "options": [
+      "A. 자동으로 Multi-AZ 복제가 된다",
+      "B. 성능이 2배 빨라진다",
+      "C. 일반 파일 시스템은 동시 쓰기를 조율하지 못해 데이터 손상(Corruption)이 발생하므로 반드시 GFS2 같은 클러스터 인식 파일 시스템이나 앱 레벨 락이 필요하다",
+      "D. 자동으로 S3에 백업된다"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "EBS Multi-Attach는 동일 AZ 내 io1/io2 볼륨만 지원하며, 데이터 손상을 막기 위해 반드시 클러스터 인식 파일 시스템(Cluster-aware FS)이 필요합니다.",
+    "key_concept": "EBS Multi-Attach Caution"
+  },
+  {
+    "id": "SAA-D2-035",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 복원력 · 고가용성 & DR (26%)",
+    "sub_topic": "ALB Cross-Zone Load Balancing",
+    "question_kr": "AZ-a에 EC2 2대, AZ-b에 EC2 8대가 실행 중인 Application Load Balancer(ALB)에서 모든 인스턴스에 트래픽이 균등하게(각 10%) 분산되는 이유는 무엇입니까?",
+    "question_en": "[ALB Cross-Zone Load Balancing] AZ-a에 EC2 2대, AZ-b에 EC2 8대가 실행 중인 Application Load Balancer(ALB)에서 모든 인스턴스에 트래픽이 균등하게(각 10%) 분산되는 이유는 무엇입니까?",
+    "options": [
+      "A. NAT Gateway가 트래픽을 분산하기 때문이다",
+      "B. Route 53이 인스턴스별 IP를 직접 분배하기 때문이다",
+      "C. NACL이 부하를 조절하기 때문이다",
+      "D. ALB는 기본적으로 Cross-Zone Load Balancing이 활성화(비활성화 불가 수준 기본값)되어 있기 때문이다"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "ALB는 Cross-Zone Load Balancing이 기본 활성화되어 AZ 간 인스턴스 수가 달라도 전체 타겟에 균등 분배합니다. (반면 NLB는 기본 비활성화)",
+    "key_concept": "ALB Cross-Zone Load Balancing"
+  },
+  {
+    "id": "SAA-D2-036",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 복원력 · 고가용성 & DR (26%)",
+    "sub_topic": "Blue/Green Deployment",
+    "question_kr": "대규모 DB 스키마 및 앱 버전 업그레이드 시 다운타임을 0에 가깝게 줄이고, 치명적 버그 발견 시 10초 이내에 이전 버전으로 완벽히 롤백(Rollback)하려 합니다. 가장 안전한 배포 전략은?",
+    "question_en": "[Blue/Green Deployment] 대규모 DB 스키마 및 앱 버전 업그레이드 시 다운타임을 0에 가깝게 줄이고, 치명적 버그 발견 시 10초 이내에 이전 버전으로 완벽히 롤백(Rollback)하려 합니다. 가장 안전한 배포 전략은?",
+    "options": [
+      "A. 수동 SSH 접속 후 파일 교체",
+      "B. Blue/Green 배포 (신규 Green 환경 검증 후 ALB/Route 53 트래픽 즉시 전환, 문제 시 Blue로 원복)",
+      "C. 백업 없이 단일 인스턴스 재시작",
+      "D. In-Place 전체 동시 덮어쓰기"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "Blue/Green 배포는 기존 Blue 환경을 그대로 둔 채 Green을 검증 후 전환하므로 무중단 배포와 즉각적인 롤백이 가능합니다.",
+    "key_concept": "Blue/Green Deployment"
+  },
+  {
+    "id": "SAA-D2-037",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 복원력 · 고가용성 & DR (26%)",
+    "sub_topic": "Aurora Cloning",
+    "question_kr": "운영 중인 10TB 규모의 Amazon Aurora 데이터베이스와 동일한 데이터로 스테이징 환경에서 부하 테스트와 스키마 마이그레이션 리허설을 빠르게 수행하려 합니다. 스토리지 복사 시간과 비용을 최소화하는 기능은?",
+    "question_en": "[Aurora Cloning] 운영 중인 10TB 규모의 Amazon Aurora 데이터베이스와 동일한 데이터로 스테이징 환경에서 부하 테스트와 스키마 마이그레이션 리허설을 빠르게 수행하려 합니다. 스토리지 복사 시간과 비용을 최소화하는 기능은?",
+    "options": [
+      "A. pg_dump로 S3에 내보낸 뒤 가져오기",
+      "B. RDS Read Replica 생성",
+      "C. Amazon Aurora Fast Cloning (Copy-on-Write 방식으로 수 분 내 복제, 변경 블록만 추가 과금)",
+      "D. 10TB 스냅샷 생성 후 새 클러스터로 전체 복원"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "Aurora Fast Cloning은 Copy-on-Write 프로토콜로 10TB DB도 수 분 내 복제하며, 실제로 수정된 데이터 페이지만 추가 스토리지 비용을 부과합니다.",
+    "key_concept": "Aurora Cloning"
+  },
+  {
+    "id": "SAA-D2-038",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 복원력 · 고가용성 & DR (26%)",
+    "sub_topic": "S3 Eventual vs Strong Consistency",
+    "question_kr": "분산 AI 파이프라인에서 워커 A가 Amazon S3에 결과 JSON을 PUT한 직후(1ms 뒤) 워커 B가 즉시 해당 객체를 GET합니다. S3의 데이터 일관성 모델에 대한 정확한 설명은?",
+    "question_en": "[S3 Eventual vs Strong Consistency] 분산 AI 파이프라인에서 워커 A가 Amazon S3에 결과 JSON을 PUT한 직후(1ms 뒤) 워커 B가 즉시 해당 객체를 GET합니다. S3의 데이터 일관성 모델에 대한 정확한 설명은?",
+    "options": [
+      "A. S3 Versioning을 켜야만 강한 일관성이 보장된다",
+      "B. S3 Express One Zone에서만 강한 일관성이 보장된다",
+      "C. 신규 객체는 최종 일관성이므로 5초 대기해야 한다",
+      "D. Amazon S3는 모든 리전에서 신규 PUT 및 덮어쓰기·삭제에 대해 강력한 읽기 후 쓰기 일관성(Strong Read-after-Write Consistency)을 기본 제공한다"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "Amazon S3는 모든 객체 작업(PUT, DELETE, LIST)에 대해 추가 비용 없이 강력한 일관성(Strong Consistency)을 기본 보장합니다.",
+    "key_concept": "S3 Eventual vs Strong Consistency"
+  },
+  {
+    "id": "SAA-D2-039",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 복원력 · 고가용성 & DR (26%)",
+    "sub_topic": "ECS Service Auto Scaling",
+    "question_kr": "Amazon ECS on Fargate 서비스가 평소 2개 태스크로 동작하다가 트래픽 급증 시 20개까지 자동 확장되며, 단일 AZ 장애에도 최소 가용성을 유지해야 합니다. 필수 구성은?",
+    "question_en": "[ECS Service Auto Scaling] Amazon ECS on Fargate 서비스가 평소 2개 태스크로 동작하다가 트래픽 급증 시 20개까지 자동 확장되며, 단일 AZ 장애에도 최소 가용성을 유지해야 합니다. 필수 구성은?",
+    "options": [
+      "A. 최소 2개 이상의 AZ 프라이빗 서브넷에 ECS 서비스를 배포하고 ALB + ECS Service Auto Scaling(Target Tracking)을 연결한다",
+      "B. EC2 인스턴스를 수동으로 추가한다",
+      "C. 단일 프라이빗 서브넷에 태스크 배치",
+      "D. NLB 대신 NAT Gateway를 앞단에 둔다"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "ECS on Fargate는 Multi-AZ 서브넷 분산 + ALB 헬스체크 + Service Auto Scaling 조합으로 서버 관리 없이 고가용성과 탄력성을 달성합니다.",
+    "key_concept": "ECS Service Auto Scaling"
+  },
+  {
+    "id": "SAA-D2-040",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 복원력 · 고가용성 & DR (26%)",
+    "sub_topic": "AWS Fault Injection Service",
+    "question_kr": "Well-Architected Reliability 원칙 중 '복구 절차를 정기적으로 테스트(Game Day)'를 실천하기 위해, 운영과 유사한 환경에서 의도적으로 AZ 격리·EC2 종료·네트워크 지연을 주입해 복원력을 검증하는 AWS 서비스는?",
+    "question_en": "[AWS Fault Injection Service] Well-Architected Reliability 원칙 중 '복구 절차를 정기적으로 테스트(Game Day)'를 실천하기 위해, 운영과 유사한 환경에서 의도적으로 AZ 격리·EC2 종료·네트워크 지연을 주입해 복원력을 검증하는 AWS 서비스는?",
+    "options": [
+      "A. AWS Inspector",
+      "B. AWS Fault Injection Service (FIS)",
+      "C. AWS Trusted Advisor",
+      "D. AWS X-Ray"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "AWS Fault Injection Service(FIS)는 카오스 엔지니어링(Chaos Engineering) 실험을 안전하게 실행해 장애 복구 능력을 사전에 검증하는 관리형 서비스입니다.",
+    "key_concept": "AWS Fault Injection Service"
+  },
+  {
+    "id": "SAA-D2-041",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 복원력 · 고가용성 & DR (26%)",
+    "sub_topic": "Step Functions Express vs Standard",
+    "question_kr": "IoT 센서에서 초당 10,000건씩 쏟아지는 짧은(3초 이내) 데이터 변환 워크플로를 Step Functions로 오케스트레이션하려 합니다. 높은 처리량과 낮은 비용이 최우선일 때 선택할 워크플로 유형은?",
+    "question_en": "[Step Functions Express vs Standard] IoT 센서에서 초당 10,000건씩 쏟아지는 짧은(3초 이내) 데이터 변환 워크플로를 Step Functions로 오케스트레이션하려 합니다. 높은 처리량과 낮은 비용이 최우선일 때 선택할 워크플로 유형은?",
+    "options": [
+      "A. Step Functions Express Workflow (초고속 대량 처리, 최대 5분, 실행 횟수+지속시간 기반 저비용)",
+      "B. Step Functions Standard Workflow",
+      "C. AWS Batch",
+      "D. EC2 Cron Job"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "Express Workflow는 초당 100,000건 이상의 고처리량·단기(5분 이내) 이벤트 스트리밍 오케스트레이션에 최적화되어 Standard 대비 훨씬 저렴합니다.",
+    "key_concept": "Step Functions Express vs Standard"
+  },
+  {
+    "id": "SAA-D2-042",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 복원력 · 고가용성 & DR (26%)",
+    "sub_topic": "ElastiCache Multi-AZ Failover",
+    "question_kr": "실시간 AI 세션 저장소로 사용 중인 Amazon ElastiCache(Valkey)에서 Primary 노드에 장애가 발생했을 때 수동 개입 없이 Replica가 자동으로 Primary로 승격되려면 무엇을 활성화해야 합니까?",
+    "question_en": "[ElastiCache Multi-AZ Failover] 실시간 AI 세션 저장소로 사용 중인 Amazon ElastiCache(Valkey)에서 Primary 노드에 장애가 발생했을 때 수동 개입 없이 Replica가 자동으로 Primary로 승격되려면 무엇을 활성화해야 합니까?",
+    "options": [
+      "A. RDS Proxy를 연결한다",
+      "B. Memcached 엔진으로 전환한다",
+      "C. DAX를 활성화한다",
+      "D. Valkey/Redis Replication Group에서 Multi-AZ with Automatic Failover를 활성화한다"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "ElastiCache for Valkey/Redis는 Multi-AZ + Automatic Failover를 활성화하면 Primary 장애 시 Replica를 자동 승격하고 DNS 엔드포인트를 갱신합니다.",
+    "key_concept": "ElastiCache Multi-AZ Failover"
+  },
+  {
+    "id": "SAA-D2-043",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 복원력 · 고가용성 & DR (26%)",
+    "sub_topic": "API Gateway Throttling",
+    "question_kr": "외부 파트너사 1곳의 버그로 인해 API 호출이 폭주하면서 자사 백엔드 Lambda와 DB 전체가 마비되는 것을 방지하려 합니다. 파트너사별 API 키 단위로 초당 요청 한도(Rate)와 월간 할당량(Quota)을 강제하는 기능은?",
+    "question_en": "[API Gateway Throttling] 외부 파트너사 1곳의 버그로 인해 API 호출이 폭주하면서 자사 백엔드 Lambda와 DB 전체가 마비되는 것을 방지하려 합니다. 파트너사별 API 키 단위로 초당 요청 한도(Rate)와 월간 할당량(Quota)을 강제하는 기능은?",
+    "options": [
+      "A. Route 53 Weighted Routing",
+      "B. API Gateway Usage Plans + API Keys 기반 Throttling",
+      "C. Security Group",
+      "D. S3 Lifecycle"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "API Gateway Usage Plans는 클라이언트(API Key)별 초당 호출 수(Rate/Burst)와 일/월 할당량(Quota)을 제한해 백엔드 과부하를 방지합니다.",
+    "key_concept": "API Gateway Throttling"
+  },
+  {
+    "id": "SAA-D2-044",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 복원력 · 고가용성 & DR (26%)",
+    "sub_topic": "Route 53 Multivalue Answer",
+    "question_kr": "로드 밸런서 없이 DNS 수준에서 최대 8개의 정상(Healthy) 웹 서버 IP를 무작위 순서로 반환하고, 헬스체크에 실패한 서버 IP는 자동으로 응답에서 제외하려 합니다. 어떤 Route 53 정책을 사용합니까?",
+    "question_en": "[Route 53 Multivalue Answer] 로드 밸런서 없이 DNS 수준에서 최대 8개의 정상(Healthy) 웹 서버 IP를 무작위 순서로 반환하고, 헬스체크에 실패한 서버 IP는 자동으로 응답에서 제외하려 합니다. 어떤 Route 53 정책을 사용합니까?",
+    "options": [
+      "A. Multivalue Answer Routing Policy (+ Health Checks)",
+      "B. Failover Routing",
+      "C. Simple Routing",
+      "D. Geoproximity Routing"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "Multivalue Answer Routing은 헬스체크를 통과한 최대 8개 레코드를 반환해 DNS 수준 기본 가용성을 제공합니다. (단, ELB를 완전히 대체하지는 않음)",
+    "key_concept": "Route 53 Multivalue Answer"
+  },
+  {
+    "id": "SAA-D2-045",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 복원력 · 고가용성 & DR (26%)",
+    "sub_topic": "S3 Replication Time Control",
+    "question_kr": "규제 요건상 서울 리전 S3에 업로드된 금융 거래 증빙 파일의 99.99%가 반드시 15분 이내에 도쿄 DR 리전 S3로 복제 완료됨을 SLA로 보장받아야 합니다. 어떤 S3 옵션을 추가해야 합니까?",
+    "question_en": "[S3 Replication Time Control] 규제 요건상 서울 리전 S3에 업로드된 금융 거래 증빙 파일의 99.99%가 반드시 15분 이내에 도쿄 DR 리전 S3로 복제 완료됨을 SLA로 보장받아야 합니다. 어떤 S3 옵션을 추가해야 합니까?",
+    "options": [
+      "A. S3 Replication Time Control (S3 RTC)",
+      "B. S3 Transfer Acceleration",
+      "C. S3 Intelligent-Tiering",
+      "D. S3 Select"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "S3 Replication Time Control(RTC)은 신규 업로드 객체의 99.99%를 15분 이내에 대상 리전으로 복제하는 AWS 공식 SLA를 제공합니다.",
+    "key_concept": "S3 Replication Time Control"
+  },
+  {
+    "id": "SAA-D2-046",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 복원력 · 고가용성 & DR (26%)",
+    "sub_topic": "CloudFront Origin Failover",
+    "question_kr": "CloudFront가 메인 S3 버킷(서울)에서 정적 콘텐츠를 제공하다가 서울 버킷에서 5xx 장애나 404 오류가 발생하면 자동으로 도쿄 리전의 보조 S3 버킷에서 응답하도록 구성하려 합니다. 어떤 기능을 사용합니까?",
+    "question_en": "[CloudFront Origin Failover] CloudFront가 메인 S3 버킷(서울)에서 정적 콘텐츠를 제공하다가 서울 버킷에서 5xx 장애나 404 오류가 발생하면 자동으로 도쿄 리전의 보조 S3 버킷에서 응답하도록 구성하려 합니다. 어떤 기능을 사용합니까?",
+    "options": [
+      "A. CloudFront Origin Groups (Primary + Secondary Origin Failover)",
+      "B. Lambda@Edge로만 구현",
+      "C. CloudFront OAI",
+      "D. S3 Static Hosting 리다이렉트"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "CloudFront Origin Groups는 Primary 오리진이 지정된 HTTP 오류 코드(5xx 등)를 반환할 때 자동으로 Secondary 오리진으로 페일오버합니다.",
+    "key_concept": "CloudFront Origin Failover"
+  },
+  {
+    "id": "SAA-D2-047",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 복원력 · 고가용성 & DR (26%)",
+    "sub_topic": "DynamoDB Streams + Lambda",
+    "question_kr": "DynamoDB 주문 테이블에 새 항목이 추가되거나 수정될 때마다 실시간으로 변경 내역을 캡처해 1초 이내에 Lambda 함수를 트리거하고 OpenSearch 인덱스를 동기화하려 합니다. 최적의 패턴은?",
+    "question_en": "[DynamoDB Streams + Lambda] DynamoDB 주문 테이블에 새 항목이 추가되거나 수정될 때마다 실시간으로 변경 내역을 캡처해 1초 이내에 Lambda 함수를 트리거하고 OpenSearch 인덱스를 동기화하려 합니다. 최적의 패턴은?",
+    "options": [
+      "A. AWS DataSync를 실행한다",
+      "B. 5분마다 Lambda가 DynamoDB 테이블 전체를 Scan한다",
+      "C. RDS Read Replica를 생성한다",
+      "D. DynamoDB Streams를 활성화하고 Lambda Event Source Mapping으로 연결한다"
+    ],
+    "answer_index": 3,
+    "answer_letter": "D",
+    "explanation": "DynamoDB Streams는 항목 수준의 삽입·수정·삭제 이벤트를 순서대로 스트리밍해 Lambda와 결합한 실시간 이벤트 드리븐 동기화를 구현합니다.",
+    "key_concept": "DynamoDB Streams + Lambda"
+  },
+  {
+    "id": "SAA-D2-048",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 복원력 · 고가용성 & DR (26%)",
+    "sub_topic": "VPC Endpoint HA",
+    "question_kr": "프라이빗 서브넷의 미션 크리티컬 서비스가 AWS PrivateLink(Interface Endpoint)를 통해 Secrets Manager에 접근합니다. 단일 AZ 장애 시에도 Secrets Manager 호출이 끊기지 않게 하려면?",
+    "question_en": "[VPC Endpoint HA] 프라이빗 서브넷의 미션 크리티컬 서비스가 AWS PrivateLink(Interface Endpoint)를 통해 Secrets Manager에 접근합니다. 단일 AZ 장애 시에도 Secrets Manager 호출이 끊기지 않게 하려면?",
+    "options": [
+      "A. NAT Gateway로 우회한다",
+      "B. 최소 2개 이상의 가용 영역(AZ) 서브넷에 Interface Endpoint ENI를 분산 배치한다",
+      "C. Gateway Endpoint로 변경한다",
+      "D. 단일 서브넷에만 Interface Endpoint ENI를 만든다"
+    ],
+    "answer_index": 1,
+    "answer_letter": "B",
+    "explanation": "Interface VPC Endpoint는 서브넷별 ENI로 생성되므로 고가용성을 위해 반드시 워크로드가 배치된 모든 AZ의 서브넷을 선택해야 합니다.",
+    "key_concept": "VPC Endpoint HA"
+  },
+  {
+    "id": "SAA-D2-049",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 복원력 · 고가용성 & DR (26%)",
+    "sub_topic": "SQS Large Payload Extended Client",
+    "question_kr": "비동기 파이프라인에서 각 메시지의 크기가 5MB(이미지 포함)에 달해 Amazon SQS의 최대 메시지 크기 제한(256KB)을 초과합니다. 아키텍처를 깨지 않고 처리하는 AWS 공식 패턴은?",
+    "question_en": "[SQS Large Payload Extended Client] 비동기 파이프라인에서 각 메시지의 크기가 5MB(이미지 포함)에 달해 Amazon SQS의 최대 메시지 크기 제한(256KB)을 초과합니다. 아키텍처를 깨지 않고 처리하는 AWS 공식 패턴은?",
+    "options": [
+      "A. Amazon SQS Extended Client Library 패턴을 사용해 5MB 본문은 S3에 저장하고 SQS 메시지에는 S3 포인터(경로)만 담아 전송한다",
+      "B. SQS를 포기하고 동기 HTTP로 바꾼다",
+      "C. 메시지를 20개로 수동 쪼개 SQS Standard에 넣는다",
+      "D. SNS로 변경한다"
+    ],
+    "answer_index": 0,
+    "answer_letter": "A",
+    "explanation": "SQS 최대 메시지 크기는 256KB입니다. 대용량 페이로드는 S3에 저장하고 SQS에는 S3 객체 메타데이터 포인터만 전달하는 Extended Client 패턴이 정석입니다.",
+    "key_concept": "SQS Large Payload Extended Client"
+  },
+  {
+    "id": "SAA-D2-050",
+    "domain_key": "domain2",
+    "domain": "Domain 2: 복원력 · 고가용성 & DR (26%)",
+    "sub_topic": "Data Plane vs Control Plane DR",
+    "question_kr": "리전 대규모 장애 시 AWS의 Control Plane(신규 EC2 런칭, IAM 변경 등) API가 지연될 수 있습니다. 미션 크리티컬 시스템의 DR 복구 성공률을 극대화하는 핵심 원칙은?",
+    "question_en": "[Data Plane vs Control Plane DR] 리전 대규모 장애 시 AWS의 Control Plane(신규 EC2 런칭, IAM 변경 등) API가 지연될 수 있습니다. 미션 크리티컬 시스템의 DR 복구 성공률을 극대화하는 핵심 원칙은?",
+    "options": [
+      "A. 장애 발생 후 처음부터 CloudFormation으로 전체 리소스를 신규 생성한다",
+      "B. 단일 AZ에만 리소스를 집중한다",
+      "C. 장애 시점에는 신규 리소스 프로비저닝(Control Plane) 의존도를 최소화하고, 사전 준비된 리소스의 Route 53 전환·DB 승격 같은 Data Plane 동작 위주로 페일오버를 설계한다",
+      "D. 수동 콘솔 클릭에 의존한다"
+    ],
+    "answer_index": 2,
+    "answer_letter": "C",
+    "explanation": "AWS Reliability Pillar의 핵심 DR 원칙은 장애 상황에서 Control Plane 의존성을 줄이고 고도로 복원력 있는 Data Plane 경로로 페일오버하는 것입니다.",
+    "key_concept": "Data Plane vs Control Plane DR"
+  }
+]
