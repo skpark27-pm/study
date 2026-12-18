@@ -138,3 +138,43 @@
 
 ### 4.8 Azure AI Bot Service & M365 Copilot Extensibility
 - **핵심 정의**: Teams, Web Chat, Slack 등 다중 채널로 에이전트를 연결하는 **Bot Service**와, Declarative Agent / Custom Engine Agent를 Microsoft 365 Copilot 생태계에 통합하는 아키텍처입니다.
+
+
+---
+
+## 제5장. Azure ML · 엔터프라이즈 데이터 · 거버넌스 심화
+
+### 5.1 Azure Machine Learning (Managed Compute · Pipelines · Model Registry)
+- **핵심 정의**: 대규모 커스텀 ML 모델(Tabular, PyTorch, TensorFlow)을 Compute Cluster에서 분산 학습하고, MLflow 기반으로 **Model Registry**에 버전 등록 후 **Managed Online Endpoint**(실시간 REST) 또는 **Batch Endpoint**(대량 비동기)로 배포하는 MLOps 플랫폼입니다.
+- **실전/시험 함정**: Foundry가 생성형 AI 앱·에이전트 오케스트레이션 허브라면, 전통적 딥러닝/회귀·분류 모델의 대규모 GPU 학습과 하이퍼파라미터 스윕에는 **Azure ML**이 핵심입니다.
+
+### 5.2 Automated ML (AutoML) & Responsible AI Dashboard
+- **핵심 정의**: 피처 전처리와 알고리즘 탐색을 자동화하는 **AutoML**과, 학습된 모델의 **오류 분석(Error Analysis), 반사실적 설명(Counterfactuals), SHAP 피처 중요도, 공정성(Fairness) 지표**를 단일 대시보드에서 검증하는 **RAI Dashboard**입니다.
+
+### 5.3 Azure AI Foundry Prompt Flow (DAG Orchestration)
+- **핵심 정의**: LLM 호출, Python 스크립트, Azure AI Search 벡터 조회, 조건 분기를 시각적 DAG(Directed Acyclic Graph)로 연결하고, 대규모 골든 데이터셋으로 **Batch Run + Evaluation**을 자동 실행하는 개발 워크플로우입니다.
+
+### 5.4 Chunking & Overlap Strategies in Azure AI Search
+- **핵심 정의**: 긴 문서를 벡터화할 때 토큰 한도와 검색 정밀도를 맞추기 위해 분할하는 전략입니다.
+- **동작 원리**: **Fixed-size with Overlap** (예: 512 토큰 청크 + 10~20% 오버랩으로 문맥 단절 방지), **Markdown/Document Layout 기반 구조 분할** (제목·표 단위 유지), **Parent-Child Hierarchical Chunking** 등이 있습니다.
+
+### 5.5 Azure Cosmos DB for NoSQL (DiskANN Vector Search)
+- **핵심 정의**: 글로벌 분산 멀티모달 NoSQL DB인 Cosmos DB에 Microsoft Research의 **DiskANN** 벡터 인덱싱을 내장해, 운영 채팅 히스토리(Agent Memory)와 벡터 RAG 검색을 단일 DB에서 밀리초 단위로 처리하는 패턴입니다.
+
+### 5.6 Azure OpenAI Batch API & Assistants API
+- **핵심 정의**: 실시간 응답이 불필요한 대량 문서 요약·분류 작업을 JSONL 파일로 제출하면 **24시간 이내 완료 + 표준 가격 대비 50% 비용 절감**을 제공하는 **Batch API**와, Thread(대화 상태)·File Search·Code Interpreter를 관리하는 **Assistants / Foundry Agents API**입니다.
+
+### 5.7 Microsoft Purview AI Hub & Data Security Posture Management (DSPM for AI)
+- **핵심 정의**: 조직 내 AI 앱과 Copilot이 민감 데이터(Sensitivity Labels)를 어떻게 접근·생성하는지 추적하고, 프롬프트/응답 내 기밀 유출을 방지하는 **Purview DSPM for AI** 거버넌스 도구입니다.
+
+### 5.8 Azure Key Vault & Customer-Managed Keys (CMK) for Azure AI
+- **핵심 정의**: Azure OpenAI Fine-tuning 모델 가중치, AI Search 인덱스, Blob Storage의 저장 데이터를 Microsoft 기본 키가 아닌 **고객 소유 Key Vault 키(CMK)** 로 이중 암호화하고 필요 시 즉시 키를 회수(Revoke)하는 규제 준수 구성입니다.
+
+### 5.9 Fine-Tuning Methods (SFT vs DPO vs RFT) in Foundry
+- **핵심 정의**:
+  - **SFT (Supervised Fine-Tuning)**: 질문-정답 쌍(JSONL)으로 출력 스타일·포맷·도메인 어조 학습.
+  - **DPO (Direct Preference Optimization)**: 선호 응답(Preferred) vs 비선호 응답(Rejected) 쌍을 비교 학습해 정렬(Alignment) 극대화.
+  - **RFT (Reinforcement Fine-Tuning)**: 검증기(Grader) 보상을 기반으로 추론 모델(`o4-mini` 등)의 복잡한 도메인 추론 능력 강화.
+
+### 5.10 Azure AI Content Safety Custom Categories & Blocklists
+- **핵심 정의**: 기본 4대 유해 카테고리 외에 기업 고유의 금지 용어·경쟁사명·내부 프로젝트 코드를 정확히 차단하는 **Blocklists**, 그리고 소량의 예시만으로 기업 맞춤형 유해/부적절 기준을 정의하는 **Custom Categories**입니다.

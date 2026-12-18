@@ -85,3 +85,38 @@ WHERE NOT EXISTS (SELECT 1 FROM emp m WHERE m.mgr_id = e.emp_id);
 | **`DROP`** | **DDL** | 테이블 데이터 + **구조·정의·제약조건 전체 삭제** | **불가** (Auto Commit) | 즉시 삭제 |
 
 - **Oracle DDL과 트랜잭션 주의**: Oracle에서는 `CREATE`, `ALTER`, `DROP`, `TRUNCATE` 같은 DDL을 실행하면 **그 직전까지 수행했던 미커밋 DML(`INSERT/UPDATE/DELETE`)도 자동으로 `COMMIT`** 되어 롤백할 수 없게 됩니다! (SQL Server/PostgreSQL은 트랜잭션 내 DDL 롤백 가능).
+
+
+---
+
+## 5. 실전 SQLD · ADsP 핸즈온 Lab: 윈도우 함수 · 계층형 쿼리 · 통계 검정
+
+```sql
+-- 1. SQLD 최고 빈출: PARTITION BY + ORDER BY + ROWS/RANGE 프레임 차이!
+SELECT
+    dept_id,
+    emp_name,
+    salary,
+    RANK()       OVER (PARTITION BY dept_id ORDER BY salary DESC) AS rnk,        -- 1, 2, 2, 4
+    DENSE_RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC) AS dense_rnk,  -- 1, 2, 2, 3
+    ROW_NUMBER() OVER (PARTITION BY dept_id ORDER BY salary DESC) AS row_num,    -- 1, 2, 3, 4
+    -- 누적 합계: ORDER BY만 쓰면 기본값이 RANGE UNBOUNDED PRECEDING (동점자 합산!)
+    SUM(salary)  OVER (PARTITION BY dept_id ORDER BY salary DESC
+                       ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running_sum
+FROM employees;
+
+-- 2. ROLLUP vs CUBE vs GROUPING SETS (집계 행 수 비교!)
+-- ROLLUP(A, B): (A,B), (A), () -> N+1 = 3개 조합
+-- CUBE(A, B):   (A,B), (A), (B), () -> 2^N = 4개 조합
+SELECT dept_id, job_id, SUM(salary), GROUPING(dept_id) AS is_total
+FROM employees
+GROUP BY ROLLUP(dept_id, job_id);
+```
+
+### ADsP 통계 · 데이터 마이닝 핵심 판별표
+| 분석 목적 | 데이터 척도 / 조건 | 선택 통계/마이닝 기법 |
+| :--- | :--- | :--- |
+| **두 범주형 변수의 독립성 검정** | 명목척도 × 명목척도 (교차표) | **카이제곱 검정 ($\chi^2$ Test)** |
+| **3개 이상 집단 평균 비교** | 범주형(독립) × 연속형(종속) | **일원분산분석 (One-way ANOVA)** → 사후검정(Tukey/Scheffe) |
+| **차원 축소 (다중공선성 제거)** | 연속형 변수들 간의 선형 결합 | **주성분 분석 (PCA)** (비지도 학습, 분산 최대화 직교축) |
+| **불균형 이진 분류 모델 평가** | 양성 비율이 극히 낮음 (예: 사기 1%) | **F1-Score, PR-AUC, ROC-AUC** (단순 Accuracy 함정 주의!) |

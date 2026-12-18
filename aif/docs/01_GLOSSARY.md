@@ -132,3 +132,97 @@
 - **AWS Artifact**: AWS 자체의 SOC/ISO(ISO 42001 포함)/PCI 인증 보고서 온디맨드 다운로드.
 - **Amazon Macie**: S3 학습/RAG 버킷 내 PII 민감정보 자동 탐지.
 - **Bedrock Model Invocation Logging**: 프롬프트·응답·토큰 감사 로그를 암호화된 CloudWatch/S3에 기록 (기본 비활성화, 고객 제어).
+
+
+---
+
+## 제7장. ML 기초 · 평가 지표 · SageMaker 생태계 심화
+
+### 7.1 Supervised vs Unsupervised vs Reinforcement Learning (RLHF)
+- **핵심 정의**: 정답 레이블이 있는 **지도 학습(Supervised: 분류/회귀)**, 레이블 없이 패턴을 군집·차원 축소하는 **비지도 학습(Unsupervised: K-Means, PCA)**, 그리고 환경과의 보상(Reward) 상호작용으로 정책을 학습하는 **강화 학습(RL: DeepRacer, RLHF)** 입니다.
+- **실전/시험 함정**: LLM을 인간의 가치·안전 기준에 맞추는 **RLHF (Reinforcement Learning from Human Feedback)** 는 강화 학습과 지도 미세조정의 결합입니다.
+
+### 7.2 Confusion Matrix · Precision vs Recall · F1-Score · ROC-AUC
+- **핵심 정의**: 분류 모델의 4대 예측 결과(`TP, FP, TN, FN`)에서 파생되는 평가 지표입니다.
+  - **Precision (정밀도)**: `TP / (TP + FP)` — 모델이 양성이라 한 것 중 실제 양성 비율 (**스팸 메일 분류**처럼 False Positive 비용이 클 때 중시).
+  - **Recall (재현율)**: `TP / (TP + FN)` — 실제 양성 중 모델이 찾아낸 비율 (**암 진단·사기 탐지**처럼 놓치면 치명적인 False Negative 방지에 필수).
+  - **F1-Score**: Precision과 Recall의 조화 평균 (불균형 데이터셋 표준).
+  - **RMSE / MAE / R²**: 회귀(Regression) 연속값 예측 모델의 오차 측정 지표.
+
+### 7.3 Overfitting vs Underfitting (Bias-Variance Tradeoff)
+- **핵심 정의**: 훈련 데이터에 과도하게 맞춰져 새 데이터 일반화에 실패하는 **과적합(Overfitting: High Variance)** 과, 모델이 너무 단순해 훈련 데이터조차 못 맞추는 **과소적합(Underfitting: High Bias)** 입니다.
+- **해결책**: Overfitting → **더 많은 학습 데이터, Dropout, L1/L2 Regularization, Early Stopping, 교차 검증(Cross-Validation)** / Underfitting → **더 복잡한 모델, 피처 엔지니어링, 학습 Epoch 증가**.
+
+### 7.4 Amazon SageMaker Unified Studio · Autopilot · Data Wrangler · Clarify
+- **핵심 정의**: 데이터 전처리(**Data Wrangler**), 노코드 AutoML(**SageMaker Autopilot**), 편향성·SHAP 설명 가능성(**SageMaker Clarify**), 드리프트 감시(**Model Monitor**), 피처 재사용(**Feature Store**)으로 이어지는 엔드투엔드 ML 플랫폼입니다.
+- **실전/시험 함정**: "비전문가 분석가가 CSV 데이터만으로 최적의 분류 모델을 자동 탐색·학습하고 설명 가능성까지 확보하라" → **SageMaker Autopilot (Canvas)** + **Clarify**가 정답입니다.
+
+### 7.5 SageMaker JumpStart vs Amazon Bedrock
+- **핵심 정의**: 오픈소스/서드파티 모델(Llama, Falcon, Stable Diffusion)의 **가중치와 전용 EC2 GPU 인스턴스를 직접 제어·호스팅**해야 할 때는 **SageMaker JumpStart**, 서버리스 API 호출만으로 파운데이션 모델을 소비하려면 **Amazon Bedrock**을 선택합니다.
+
+### 7.6 AWS Inferentia2 & AWS Trainium2 (커스텀 AI 실리콘)
+- **핵심 정의**: GPU 비용을 대폭 절감하기 위해 AWS가 자체 설계한 딥러닝 **추론 전용 칩(Inferentia2 — `Inf2` 인스턴스)** 과 **학습 전용 칩(Trainium2 — `Trn2` 인스턴스)** 입니다.
+
+---
+
+## 제8장. 생성형 AI · Bedrock · Prompt Engineering · 에이전트 심화
+
+### 8.1 Transformer Self-Attention · Tokens · Context Window
+- **핵심 정의**: 입력 시퀀스의 모든 토큰 간 관계를 병렬로 계산하는 **Self-Attention** 메커니즘과, 모델이 한 번에 기억·처리할 수 있는 최대 입력+출력 토큰 한도인 **Context Window**입니다.
+- **실전/시험 함정**: Context Window가 200K 토큰이더라도 중간 정보 손실(Lost in the Middle)과 비용·지연 증가 때문에 대량 사내 문서는 전체 프롬프트 주입 대신 **RAG(청킹 + 벡터 검색)** 를 사용합니다.
+
+### 8.2 Inference Parameters (`temperature` · `top_p` · `top_k` · `stop_sequences`)
+- **핵심 정의**: 다음 토큰 확률 분포의 샘플링을 제어하는 추론 파라미터입니다.
+  - **`temperature` (0~1+)**: 낮을수록(`0.0~0.2`) 가장 확률 높은 결정론적 답변(코드·SQL·사실 요약), 높을수록(`0.7~1.0`) 창의적 브레인스토밍.
+  - **`top_p` (Nucleus Sampling)**: 누적 확률 상위 `p`% 토큰 풀에서만 선택.
+  - **`top_k`**: 확률 상위 `k`개 토큰만 후보로 제한.
+
+### 8.3 Prompt Engineering 5대 기법 (Zero-Shot · Few-Shot · CoT · System Prompt · Prompt Chaining)
+- **핵심 정의**:
+  - **Zero-Shot**: 예시 없이 지시만 전달.
+  - **Few-Shot**: 입출력 예시 2~5개를 프롬프트에 포함해 출력 포맷·분류 기준 정렬.
+  - **Chain-of-Thought (CoT)**: `"단계별로 생각해 보자(Let's think step by step)"` 로 다단계 논리/수학 추론 정확도 향상.
+  - **Prompt Chaining**: 복잡한 작업을 작은 하위 프롬프트 단계로 분해해 이전 출력을 다음 입력으로 전달.
+
+### 8.4 Prompt Injection · Jailbreaking · Data Poisoning
+- **핵심 정의**: 악의적 입력으로 시스템 프롬프트를 무력화하거나 기밀을 탈취하는 **Prompt Injection(직접/간접)**, 안전 필터를 우회하는 **Jailbreaking**, 학습/RAG 데이터에 오염된 샘플을 심는 **Data Poisoning**입니다.
+
+### 8.5 Amazon Bedrock Knowledge Bases (RAG) & Chunking Strategies
+- **핵심 정의**: S3 문서를 자동 청킹·임베딩(Titan Embeddings / Cohere Embed)해 벡터 DB(OpenSearch Serverless, Aurora pgvector, Pinecone)에 적재하고, 질의 시 출처(Citation)와 함께 답변을 생성하는 완전 관리형 RAG입니다.
+- **청킹 전략**: Fixed-size(고정 크기), Hierarchical(계층형: 부모-자식 청크로 문맥과 정밀도 동시 확보), Semantic(의미 경계 기반 분할).
+
+### 8.6 Amazon Bedrock Agents & Flows & Action Groups
+- **핵심 정의**: 사용자 요청을 스스로 분해(ReAct 추론 루프)해 **Knowledge Bases(검색)** 와 **Action Groups(OpenAPI 스키마 + AWS Lambda 실행)** 를 호출하여 실제 업무(예: 항공권 예약, 환불 처리)를 완수하는 자율 에이전트입니다.
+
+### 8.7 Model Customization Ladder (Prompt → RAG → CPT → Fine-Tuning → Pre-training)
+- **핵심 정의**: 비용과 난이도가 낮은 **Prompt Engineering** → 최신/비공개 지식 주입 **RAG** → 도메인 비지도 적응 **Continued Pre-training (CPT)** → 특정 어조/작업 최적화 **Fine-Tuning** → **From-Scratch Pre-training** 순서의 비용·효과 사다리입니다.
+- **실전/시험 함정**: Bedrock에서 **Fine-Tuning**을 하면 **Provisioned Throughput(유료 전용 처리량)** 구매가 필수인 경우가 많고 실시간 사내 데이터 반영에 부적합하므로, 최신 데이터 반영은 항상 **RAG**가 정답입니다.
+
+### 8.8 ROUGE · BLEU · BERTScore · LLM-as-a-Judge (Bedrock Model Evaluation)
+- **핵심 정의**: 요약 품질(**ROUGE**), 기계 번역(**BLEU**), 임베딩 의미 유사도(**BERTScore**), 그리고 대규모 평가 자동화(**LLM-as-a-Judge** + **Human Evaluation**)를 결합한 생성형 AI 평가 체계입니다.
+
+---
+
+## 제9장. AWS 관리형 AI 서비스 & 책임 있는 AI (Responsible AI)
+
+### 9.1 Amazon Q Business & Amazon Q Developer
+- **핵심 정의**: 사내 40+ 커넥터(Slack, Jira, Confluence, S3, SharePoint)와 Entra ID/ACL 권한을 연동해 임직원 질의에 답하는 **Q Business**와, IDE/CLI에서 코드 생성·보안 취약점 스캔·Java/IaC 업그레이드를 지원하는 **Q Developer**입니다.
+
+### 9.2 Amazon Textract · Comprehend · Rekognition · Transcribe · Polly · Translate · Kendra
+- **핵심 정의**: AWS 사전 학습 AI 서비스 7종입니다.
+  - **Textract**: 스캔 문서/PDF에서 텍스트 + 표(Table) + 양식(Form) 키-값 추출 (단순 OCR 이상).
+  - **Comprehend / Comprehend Medical**: NLP 감성 분석, 개체명(NER), PII 탐지, 의료 엔티티 추출.
+  - **Rekognition**: 이미지/비디오 객체·얼굴·부적절 콘텐츠(Content Moderation) 탐지.
+  - **Transcribe**: 음성-텍스트(STT) + 화자 분리(Speaker Diarization) + 커스텀 어휘/PII 마스킹.
+  - **Polly**: 텍스트-음성(TTS) 신경망 합성.
+  - **Translate**: 실시간/배치 다국어 신경망 번역.
+  - **Kendra**: ML 기반 엔터프라이즈 지능형 검색 엔진.
+
+### 9.3 Responsible AI 6대 핵심 차원 & Model Cards / Service Cards
+- **핵심 정의**: 공정성(**Fairness**), 설명 가능성(**Explainability**), 개인정보·보안(**Privacy & Security**), 안전성(**Safety**), 제어 가능성(**Controllability**), 진실성·강건성(**Veracity & Robustness**), 투명성(**Transparency** — **AWS AI Service Cards** & **SageMaker Model Cards** 제공)입니다.
+
+### 9.4 Bedrock Data Privacy Guarantee (Zero-Retention & No Training)
+- **핵심 정의**: Amazon Bedrock을 통해 전송되는 고객의 프롬프트, 완성(Completion), 파인튜닝 데이터는 **절대 기본 파운데이션 모델(Anthropic/Meta/Amazon 등) 학습에 재사용되지 않으며**, 모델 제공자(서드파티)와 공유되지 않고 고객의 AWS 리전 내부에만 머무릅니다.
+
+### 9.5 Amazon Bedrock Provisioned Throughput vs On-Demand vs Batch Inference
+- **핵심 정의**: 토큰당 종량제 **On-Demand**, 대량·고정 지연시간 SLA 또는 커스텀(Fine-tuned) 모델 서빙용 시간당 약정 **Provisioned Throughput**, 그리고 비동기 대용량 일괄 처리 시 **On-Demand 대비 50% 할인**되는 **Batch Inference**입니다.

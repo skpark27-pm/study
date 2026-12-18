@@ -77,3 +77,49 @@ VACUUM prod.silver.orders; -- RETAIN 168 HOURS 가 기본값
 ```
 
 > **🎯 실전/시험 함정**: **`VACUUM` 을 실행하면 보존 기간(기본 7일 / 168시간) 이전의 데이터 파일이 물리적으로 영구 삭제**됩니다. 따라서 `VACUUM` 실행 후에는 그 이전 버전으로 **Time Travel 조회나 `RESTORE` 가 불가능**해집니다. 또한 `RETAIN 0 HOURS` 를 강제하려면 안전 검사(`spark.databricks.delta.retentionDurationCheck.enabled = false`)를 꺼야 하며, 동시 실행 중인 스트리밍/배치 리더의 파일 읽기가 실패할 수 있으므로 프로덕션에서는 절대 권장되지 않습니다.
+
+
+---
+
+## 5. 실전 Lakehouse Lab: PySpark · Auto Loader · DLT · Unity Catalog CLI
+
+```python
+# 1. Auto Loader (cloudFiles): S3/ADLS에서 스키마 진화를 지원하며 증분 스트리밍 수집
+df = (spark.readStream
+    .format("cloudFiles")
+    .option("cloudFiles.format", "json")
+    .option("cloudFiles.schemaLocation", "dbfs:/checkpoints/orders_schema")
+    .option("cloudFiles.schemaEvolutionMode", "addNewColumns")
+    .load("abfss://raw@datalake.dfs.core.windows.net/orders/")
+)
+
+(df.writeStream
+    .option("checkpointLocation", "dbfs:/checkpoints/orders_bronze")
+    .option("mergeSchema", "true")
+    .trigger(availableNow=True) # 배치처럼 모든 대기 파일 처리 후 자동 종료 (비용 절감!)
+    .toTable("prod_catalog.bronze.orders")
+)
+```
+
+```sql
+-- 2. Delta Lake Time Travel, OPTIMIZE + LIQUID CLUSTERING, VACUUM
+SELECT * FROM prod_catalog.silver.orders VERSION AS OF 12;
+RESTORE TABLE prod_catalog.silver.orders TO VERSION AS OF 12;
+
+-- 최신 Liquid Clustering: 기존 Z-ORDER 대체, 재작성 없이 클러스터링 키 변경 가능!
+ALTER TABLE prod_catalog.silver.orders CLUSTER BY (customer_id, order_date);
+OPTIMIZE prod_catalog.silver.orders;
+VACUUM prod_catalog.silver.orders RETAIN 168 HOURS; -- 기본 7일(168시간) 미만 삭제 금지!
+```
+
+```sql
+-- 3. Unity Catalog 3-Level Namespace & Fine-Grained Row/Column Security
+GRANT USAGE ON CATALOG prod_catalog TO `data_analysts`;
+GRANT USAGE ON SCHEMA prod_catalog.gold TO `data_analysts`;
+GRANT SELECT ON TABLE prod_catalog.gold.sales_summary TO `data_analysts`;
+
+-- 행 수준 필터(Row Filter) & 컬럼 마스킹(Column Mask)
+CREATE FUNCTION prod_catalog.security.region_filter(region STRING)
+RETURN IF(IS_ACCOUNT_GROUP_MEMBER('global_admins'), true, region = 'APAC');
+ALTER TABLE prod_catalog.gold.sales_summary SET ROW FILTER prod_catalog.security.region_filter ON (region);
+```

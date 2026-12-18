@@ -199,3 +199,40 @@
 ### 6.5 Data Drift vs Concept Drift & Kill-Switch / Circuit Breaker
 * **Data Drift**: 입력 분포 변화 / **Concept Drift**: 입력과 정답 간의 근본 관계 변화.
 * **Kill-Switch & Circuit Breaker**: 심각한 환각·기밀 유출·비용 폭주 시 **재배포 없이 1초 내 AI 경로를 차단하고 안전한 규칙 기반 시스템으로 우회(Graceful Degradation)** 하는 비상 안전장치.
+
+
+---
+
+## 제6장. 글로벌 AI 규제 · 기술 표준 · 실전 레드팀 심화 (Advanced AIGP)
+
+### AI Act Fundamental Rights Impact Assessment (FRIA)
+- **핵심 정의**: EU AI Act 제27조에 따라 고위험(High-Risk) AI 시스템을 공공기관이나 필수 민간 서비스(신용평가, 보험, 채용, 교육)에 **배치(Deploy)하기 전** 배포자(Deployer)가 반드시 수행해야 하는 기본권 영향 평가입니다.
+- **실전/시험 함정**: DPIA(GDPR 데이터 보호 영향 평가)와 별개로 또는 보완적으로 수행되며, 영향받는 개인·집단의 권리 침해 위험과 인간 감독(Human Oversight) 조치를 문서화해야 합니다.
+
+### Conformity Assessment & CE Marking (EU AI Act)
+- **핵심 정의**: 고위험 AI 시스템 제공자(Provider)가 EU 시장 출시 전 품질관리시스템(QMS), 기술 문서, 로깅, 정확성·견고성 요건을 충족했음을 입증하고 **CE 마크**를 부착하는 법적 적합성 평가 절차입니다.
+
+### GPAI with Systemic Risk (10^25 FLOPs Threshold)
+- **핵심 정의**: EU AI Act에서 누적 학습 연산량이 **$10^{25}$ FLOPs** 를 초과하는 범용 AI(GPAI) 모델에 부여되는 가중 규제 등급으로, 적대적 테스트(Model Evaluation), 전신적 위험 평가·완화, 중대 사고 보고, 사이버보안 강화 의무가 추가됩니다.
+
+### ISO/IEC 23894 (AI Risk Management) & ISO/IEC 22989 (AI Concepts)
+- **핵심 정의**: ISO/IEC 42001(AIMS)을 뒷받침하는 핵심 자매 표준으로, **23894**는 AI 특화 리스크 식별·분석·대응 프로세스를, **22989**는 AI 시스템 수명주기·역할(Provider/Producer/Customer/Partner) 표준 용어를 정의합니다.
+
+### NIST AI 600-1 (Generative AI Profile)
+- **핵심 정의**: NIST AI RMF 1.0을 생성형 AI(GenAI) 환경에 맞춰 확장한 프로파일로, CBRN 위험, 환각(Confabulation), 데이터 프라이버시, 지적재산권, 정보 무결성 등 **12대 GenAI 특화 리스크**와 400+ 완화 액션을 제시합니다.
+
+### Automated Decision-Making (GDPR Article 22)
+- **핵심 정의**: 개인에게 법적 또는 이와 유사한 중대한 영향을 미치는 결정을 **인간의 개입 없이 오직 자동화된 처리(프로파일링 포함)만으로 내리지 않을 권리**입니다.
+- **예외 및 안전장치**: 계약 체결/이행 필수, EU/회원국 법률 허용, 명시적 동의 시 허용되나, 이 경우에도 **인간 개입 요구권, 의견 표명권, 결정 이의제기권**을 반드시 보장해야 합니다.
+
+### AI Red Teaming & OWASP Top 10 for LLM Applications
+- **핵심 정의**: 공격자 관점에서 프롬프트 인젝션(`LLM01`), 민감 정보 노출(`LLM02`), 공급망 취약점(`LLM03`), 데이터·모델 중독(`LLM04`), 과도한 에이전트 권한(`LLM06: Excessive Agency`) 등을 모의 공격해 가드레일의 빈틈을 찾는 선제적 보안 검증입니다.
+
+### Differential Privacy & Federated Learning (PETs)
+- **핵심 정의**: 개인정보 보호 강화 기술(Privacy-Enhancing Technologies)의 양대 축으로, 통계 쿼리/학습 기울기에 수학적 노이즈($\epsilon$)를 추가해 특정 개인 포함 여부를 역추적할 수 없게 하는 **차분 프라이버시(Differential Privacy)** 와, 원본 데이터를 중앙 서버로 모으지 않고 엣지/병원/디바이스 로컬에서 학습한 가중치만 집계하는 **연합 학습(Federated Learning)** 입니다.
+
+### Model Collapse & Synthetic Data Governance
+- **핵심 정의**: AI가 생성한 합성 데이터를 정제 없이 차세대 모델 학습에 반복 재투입할 때 분포의 꼬리(다양성)가 사라지고 출력이 붕괴하는 **모델 붕괴(Model Collapse)** 현상과, 이를 막기 위한 데이터 출처(Provenance)·워터마킹 거버넌스입니다.
+
+### Shadow AI Governance & Acceptable Use Policy (AUP)
+- **핵심 정의**: 임직원이 회사 승인 없이 외부 무료 생성형 AI 웹서비스에 사내 소스코드·고객 PII를 붙여넣는 **Shadow AI** 리스크를 통제하기 위해, AUP(허용 사용 정책) 수립 + DLP/CASB 차단 + 사내 승인 엔터프라이즈 AI 대안 제공을 결합하는 거버넌스입니다.
