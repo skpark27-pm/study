@@ -75,3 +75,21 @@ ORDER SIBLINGS BY emp_name;         -- 동일 레벨(형제) 간에만 정렬 �
 ### Top-N 쿼리: `ROWNUM` 함정 vs `FETCH FIRST` / `ROW_NUMBER()`
 
 Oracle에서 `WHERE ROWNUM <= 5 ORDER BY sal DESC` 를 쓰면 **`ORDER BY` 보다 `WHERE ROWNUM` 이 먼저 실행**되어 정렬 전 임의의 5건을 먼저 뽑은 뒤 정렬하는 오답이 됩니다! 반드시 인라인 뷰로 정렬을 먼저 수행하거나, ANSI 표준 `ORDER BY sal DESC FETCH FIRST 5 ROWS ONLY` (또는 `WITH TIES`)를 사용해야 합니다.
+
+
+---
+
+## 5. 실전 SQLD · ADsP 오답 함정 총정리 (시험 직전 필수 암기 10선)
+
+| # | 혼동 개념 | 시험에서 무조건 나오는 정답/함정 포인트 |
+| :---: | :--- | :--- |
+| **1** | **NULL 연산 & 집계 함수** | `NULL + 100 = NULL`, `NULL = NULL`은 `UNKNOWN(거짓)`. 단, `SUM/AVG/COUNT(컬럼)` 은 **NULL 제외**하고 계산, `COUNT(*)`만 NULL 행 포함! |
+| **2** | **SQL 논리 실행 순서** | `FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY` (따라서 `WHERE`에서 `SELECT` 별칭 사용 불가, `ORDER BY`에서는 가능!) |
+| **3** | **DELETE vs TRUNCATE vs DROP** | `DELETE`: DML(로그 기록, `WHERE` 가능, **ROLLBACK 가능**) / `TRUNCATE`: DDL(구조 유지·전체 행 삭제, **ROLLBACK 불가**) / `DROP`: DDL(테이블 자체 삭제) |
+| **4** | **제1·2·3정규형(1NF·2NF·3NF)** | 1NF: 원자값(반복 속성 제거) → 2NF: **부분 함수 종속 제거**(복합키 일부에만 종속 분리) → 3NF: **이행 함수 종속 제거**($A \to B \to C$ 분리) → BCNF: 모든 결정자가 후보키 |
+| **5** | **식별 관계 vs 비식별 관계** | 식별(실선): 부모 PK가 자식 **PK**에 포함 / 비식별(점선): 부모 PK가 자식의 **일반 FK**로 편입 |
+| **6** | **계층형 쿼리 (`CONNECT BY`)** | `START WITH`(루트 조건), `CONNECT BY PRIOR 자식 = 부모`(순방향: 루트→리프), `ORDER SIBLINGS BY`(계층 유지 정렬) |
+| **7** | **유의확률 ($p$-value) 해석** | **$p$-value < 유의수준 $\alpha$ (0.05)** 이면 **귀무가설($H_0$) 기각**, 대립가설($H_1$) 채택! (제1종 오류 $\alpha$: 참인 $H_0$ 기각) |
+| **8** | **다중회귀 & 다중공선성** | 독립변수 간 상관관계가 높으면 분산팽창요인(**VIF > 10**) 발생 → 변수 제거, **Ridge(L2) / Lasso(L1)** 정규화, 또는 **PCA** 적용 |
+| **9** | **군집 분석 (K-Means vs DBSCAN)** | `K-Means`: 구형 군집, $K$ 사전 지정, 이상치 민감 / `DBSCAN`: 밀도 기반, $K$ 불필요, 비선형 군집 & **노이즈(이상치) 자동 분리** |
+| **10** | **연관규칙 3대 지표** | **지지도(Support)**: $P(A \cap B)$ / **신뢰도(Confidence)**: $P(B|A)$ / **향상도(Lift)**: $P(B|A)/P(B)$ (**Lift > 1** 이면 양의 상관!) |

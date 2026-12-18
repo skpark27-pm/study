@@ -107,3 +107,43 @@ databricks bundle validate -t prod   # 문법 및 리소스 스키마 검증
 databricks bundle deploy -t prod     # 워크스페이스에 Jobs/Pipelines 배포
 databricks bundle run etl_job -t prod
 ```
+
+
+---
+
+## 5. 실전 Databricks DLT (Delta Live Tables) & Medallion Architecture 심화 Lab
+
+```python
+import dlt
+from pyspark.sql.functions import col, current_timestamp
+
+# 1. Bronze: 원본 JSON 스트리밍 무손실 적재 (Auto Loader)
+@dlt.table(comment="Raw clickstream events")
+def bronze_clicks():
+    return (
+        spark.readStream.format("cloudFiles")
+        .option("cloudFiles.format", "json")
+        .load("/mnt/landing/clicks/")
+    )
+
+# 2. Silver: DLT Expectations로 데이터 품질 검증 및 정제 (위반 레코드는 드롭/격리)
+@dlt.table(comment="Cleaned and validated clickstream")
+@dlt.expect_or_drop("valid_user_id", "user_id IS NOT NULL")
+@dlt.expect_or_fail("valid_timestamp", "event_ts >= '2025-01-01'")
+def silver_clicks():
+    return (
+        dlt.read_stream("bronze_clicks")
+        .dropDuplicates(["event_id"])
+        .withColumn("processed_at", current_timestamp())
+    )
+
+# 3. Gold: 비즈니스 집계 Materialized View
+@dlt.table(comment="Daily active users by country")
+def gold_dau_summary():
+    return dlt.read("silver_clicks").groupBy("country", "event_date").count()
+```
+
+### Databricks 컴퓨트 & 최적화 핵심 함정 총정리
+- **All-Purpose Cluster vs Job Cluster**: 개발·노트북 탐색용 `All-Purpose`는 비용이 약 2배 비싸므로, 프로덕션 스케줄 파이프라인(Workflows)은 반드시 실행 시 생성·종료되는 **`Job Cluster`**(또는 Serverless Workflows)를 사용해야 합니다!
+- **`VACUUM` 기본 7일(168시간) 규칙**: `RETAIN 0 HOURS`를 강제 실행하면 진행 중인 리더(Reader) 쿼리가 참조하는 Parquet 파일이 삭제되어 테이블이 손상되고 **Time Travel이 불가능**해집니다.
+- **Broadcast Hash Join**: 큰 테이블과 작은 차원 테이블(<10MB, `spark.sql.autoBroadcastJoinThreshold`) 조인 시 셔플(Shuffle) 없이 작은 테이블을 모든 Executor에 복제해 성능을 10배 이상 높입니다.

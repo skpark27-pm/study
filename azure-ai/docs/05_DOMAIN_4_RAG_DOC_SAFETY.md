@@ -41,3 +41,42 @@
 | **2. Prompt Shields** | **직접 탈옥(User Prompt Attack)** + **간접 문서 공격(Document Attack / XPIA)** | 외부 RAG 문서·이메일·웹페이지에 숨겨진 프롬프트 인젝션(XPIA)을 실시간 차단 |
 | **3. Groundedness Detection** | RAG·요약 환각(Hallucination) | 응답이 제공된 출처 문서에 근거하는지 탐지하고 필요 시 **자동 교정(Correction)** |
 | **4. Protected Material** | 저작권 텍스트(가사·기사) & 오픈소스 코드 복제 | Microsoft Customer Copyright Commitment(저작권 면책) 요건 충족의 핵심 필터 |
+
+
+---
+
+## 5. 실전 Microsoft Foundry SDK · Azure AI Search Hybrid Query & Content Safety Lab
+
+```python
+from azure.identity import DefaultAzureCredential
+from azure.search.documents import SearchClient
+from azure.search.documents.models import VectorizableTextQuery, QueryType
+
+# Keyless 인증(Entra ID Managed Identity)으로 Azure AI Search Hybrid + Semantic Reranker 호출
+search_client = SearchClient(
+    endpoint="https://corp-ai-search.search.windows.net",
+    index_name="enterprise-kb-index",
+    credential=DefaultAzureCredential()
+)
+
+results = search_client.search(
+    search_text="연차 이월 규정 2026", # 1. BM25 키워드 검색
+    vector_queries=[
+        VectorizableTextQuery(
+            text="연차 이월 규정 2026", # 2. Integrated Vectorization 자동 임베딩
+            k_nearest_neighbors=50,
+            fields="content_vector"
+        )
+    ],
+    filter="allowed_groups/any(g: g eq 'hr-staff-oid')", # 3. Document-Level ACL Security Trimming
+    query_type=QueryType.SEMANTIC,                       # 4. L2 Semantic Ranker 재정렬
+    semantic_configuration_name="kb-semantic-config",
+    top=5
+)
+```
+
+### Azure AI 보안 & 거버넌스 4중 방어선 (Defense in Depth)
+1. **네트워크 계층**: `PublicNetworkAccess = Disabled` + **Private Endpoint** + Managed VNet.
+2. **인증 계층**: `disableLocalAuth = true` (API 키 완전 비활성화) + **Entra ID Managed Identity** (`Cognitive Services OpenAI User`).
+3. **입출력 가드레일**: **Azure AI Content Safety** (4대 유해 카테고리) + **Prompt Shields** (UPIA 직접 탈옥 + **XPIA** RAG 문서 간접 인젝션 차단) + **Groundedness Detection**.
+4. **감사 & 데이터 거버넌스**: **Microsoft Purview DSPM for AI** + **Application Insights OpenTelemetry Tracing** + **Customer-Managed Keys (CMK)**.

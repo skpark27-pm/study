@@ -87,3 +87,24 @@ AI (인공지능: 인간의 지능을 모방하는 모든 기술)
 | 음성·채팅 예약 봇(Intent/Slot 대화 흐름) 구축 | **Amazon Lex** |
 | 이커머스 실시간 개인화 상품 추천 | **Amazon Personalize** |
 | 사내 여러 저장소에 흩어진 문서를 자연어 질문으로 시맨틱 검색 | **Amazon Kendra** (또는 생성형 요약 포함 시 **Amazon Q Business**) |
+
+
+---
+
+## 5. 실전 ML 평가 지표 & 하이퍼파라미터 튜닝 심화 (Deep-Dive)
+
+### 5.1 비즈니스 시나리오별 최적 평가 지표 선택 매트릭스
+
+| 문제 유형 / 비즈니스 시나리오 | 오분류 비용(Cost of Error) | 최우선 선택 지표 | 시험 함정 (피해야 할 지표) |
+| :--- | :--- | :--- | :--- |
+| **암 조기 진단 / 신용카드 사기 탐지** | 실제 양성을 놓치면(FN) 치명적 | **Recall (재현율)** / **PR-AUC** | 단순 **Accuracy(정확도)** (99% 정상 데이터면 무조건 정상 찍어도 99% 나옴!) |
+| **스팸 메일 필터 / 어린이 유해물 차단** | 정상을 오탐(FP)하면 중요 메일 누락 | **Precision (정밀도)** | Recall만 높이면 정상 메일까지 전부 스팸 처리됨 |
+| **불균형 다중/이진 분류 균형 평가** | FP와 FN 모두 중요 | **F1-Score** / **ROC-AUC** | Accuracy 단독 사용 |
+| **주택 가격 / 수요 예측 (연속값)** | 큰 오차(이상치)에 민감한 패널티 필요 | **RMSE** (제곱 오차라 이상치에 민감) vs **MAE** (이상치에 강건) | R²만 보고 과적합 여부 간과 |
+
+### 5.2 SageMaker vs Bedrock vs JumpStart vs Q 서비스 선택 결정 트리
+
+1. **사내 문서/Slack/Jira를 연결해 직원용 AI 비서를 코드 없이 1일 만에 구축**: → **Amazon Q Business**
+2. **REST API로 Claude/Nova/Llama를 호출하고 S3 기반 관리형 RAG + 가드레일 적용**: → **Amazon Bedrock (Knowledge Bases + Guardrails)**
+3. **오픈소스 모델(Llama 3, Mistral)을 전용 EC2 GPU에 올려 가중치·커스텀 추론 컨테이너를 직접 제어**: → **Amazon SageMaker JumpStart**
+4. **표 형태(Tabular) CSV 데이터로 이탈 예측/매출 예측 모델을 코딩 없이 학습**: → **Amazon SageMaker Canvas / Autopilot**

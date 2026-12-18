@@ -78,3 +78,31 @@ AI PM이 가장 자주 받는 질문은 *"우리 사내 문서를 모델에 파�
 1. **자동 평가 (Automatic / Algorithmic)**: 내장 또는 S3 커스텀 데이터셋으로 정확도·견고성(오타/동의어 흔들림)·유해성(Toxicity)을 빠르고 저렴하게 대량 채점.
 2. **LLM-as-a-Judge (모델 심판 평가)**: 고성능 심판 모델(예: Claude / Nova Pro)이 후보 모델의 출력을 **정확성(Correctness), 완전성(Completeness), 충실성(Faithfulness), 유용성(Helpfulness), 일관성(Coherence), 지시 준수(Instruction Following)** 기준으로 점수 + 자연어 근거까지 자동 채점 ([Docs](https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation-judge.html)).
 3. **인간 평가 (Human Evaluation)**: 사내 도메인 전문가(SME)가 나란히(Side-by-Side) 비교하거나 커스텀 루브릭으로 브랜드 톤·고난도 전문성을 정성 평가 (비용·시간은 크지만 최종 골든 기준).
+
+
+---
+
+## 5. 실전 Amazon Bedrock SDK (Boto3 `converse` API) & RAG 아키텍처 패턴
+
+```python
+import boto3
+
+client = boto3.client("bedrock-runtime", region_name="ap-northeast-2")
+
+# Converse API: 모델 제공자(Anthropic, Amazon Nova, Meta Llama)에 무관한 단일 통합 호출 표준!
+response = client.converse(
+    modelId="anthropic.claude-3-5-sonnet-20241022-v2:0",
+    system=[{"text": "당신은 AWS 보안 아키텍트입니다. 근거가 없으면 '모르겠습니다'라고 답하세요."}],
+    messages=[{"role": "user", "content": [{"text": "S3 MRAP에서 RTC의 SLA는?"}]}],
+    inferenceConfig={"temperature": 0.1, "maxTokens": 512, "topP": 0.9},
+    guardrailConfig={"guardrailIdentifier": "gr-prod-sec", "guardrailVersion": "1"}
+)
+print(response["output"]["message"]["content"][0]["text"])
+```
+
+### RAG 정확도 극대화 5대 엔지니어링 전략
+1. **청킹(Chunking) 최적화**: 너무 작으면(100토큰) 문맥 손실, 너무 크면(2,000토큰) 노이즈 증가 → **Hierarchical Chunking**(자식 300토큰으로 정밀 검색, 부모 1,500토큰을 LLM에 전달) 권장.
+2. **Hybrid Search**: 벡터 유사도 검색(의미 검색) + BM25 키워드 검색(에러 코드 `0x80070005`, 사번, 제품명 정확 매칭) 결합.
+3. **Metadata Filtering**: 검색 시 `department == 'HR'` 및 `year >= 2025` 필터를 먼저 걸어 엉뚱한 구버전 문서 검색 차단.
+4. **Reranking**: 1차 검색 상위 20개 청크를 Cohere Rerank 모델로 재정렬해 Top-5만 LLM 컨텍스트에 주입.
+5. **Contextual Grounding Check**: Bedrock Guardrails로 응답이 검색된 청크에 근거했는지(Grounding Score) 검증해 환각 차단.

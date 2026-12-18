@@ -64,3 +64,22 @@
 * **ISO/IEC 42001 (AIMS)**: 세계 최초의 **제3자 공인 인증이 가능한 AI 경영시스템 국제 표준**.
   * `ISO 27001`(정보보안)과 동일한 Annex SL 구조(`Plan-Do-Check-Act`)를 채택해 기존 보안/프라이버시 경영시스템과 통합하기 쉬우며, **Annex A 38개 통제항목**과 **적용성 선언서(SoA)** 를 요구합니다.
 * **ISO/IEC 23894**: AI 리스크 관리 세부 가이드라인 (ISO 31000의 AI 확장판, 인증 표준 아님).
+
+
+---
+
+## 5. 실전 AIGP 거버넌스 프레임워크: EU AI Act 4단계 위험 등급 & 생애주기 게이트
+
+| EU AI Act 등급 | 대표 AI 시스템 예시 | 핵심 법적 의무 & 위반 시 과징금 |
+| :--- | :--- | :--- |
+| **1. Unacceptable Risk (금지)** | 사회적 신용 점수(Social Scoring), 잠재의식 조작, 직장/학교 감정 인식, 무차별 얼굴 스크래핑 | **시장 출시·사용 전면 금지** (과징금 최대 **3,500만 유로** 또는 전 세계 매출 **7%**) |
+| **2. High-Risk (고위험)** | 채용·승진 평가, 신용대출·보험 심사, 의료기기, 핵심 인프라(전력/수도), 법집행/출입국 | **Conformity Assessment + CE 마킹**, QMS, 기술 문서, 데이터 거버넌스, **Human Oversight**, **FRIA(배포자)**, EU DB 등록 (과징금 최대 **1,500만 유로 / 3%**) |
+| **3. Limited Risk (투명성 의무)** | 챗봇(AI 상호작용 고지), 딥페이크/합성 미디어(워터마크·라벨링) | 사용자가 AI와 대화 중이거나 합성 콘텐츠임을 **명확히 고지(Transparency)** |
+| **4. Minimal Risk (최소 위험)** | 스팸 필터, AI 비디오 게임, 추천 최적화 | 법적 강제 의무 없음 (자율 행동강령 권장) |
+
+### 엔터프라이즈 AI 생애주기 5단계 Go/No-Go 거버넌스 게이트
+1. **Gate 1 (Intake & Risk Triage)**: AI 사용 사례 등록 → EU AI Act 위험 등급 분류 + Shadow AI 여부 점검.
+2. **Gate 2 (Data & Privacy Review)**: 학습 데이터 라이선스·저작권 확인, **DPIA(GDPR)** 및 PII 비식별화 검증.
+3. **Gate 3 (Pre-Deployment Testing)**: 편향성/공정성 메트릭(Demographic Parity, Equalized Odds), **AI Red Teaming**, 환각률 검증.
+4. **Gate 4 (Human Oversight & Release)**: **Human-in-the-Loop(HITL)** 승인 플로우, Model Card / Transparency Notice 발행, Kill-Switch 준비.
+5. **Gate 5 (Post-Market Monitoring)**: 데이터/개념 드리프트 감시, 중대 사고 15일 내 규제기관 보고(EU AI Act Art. 73), 정기 재감사.
