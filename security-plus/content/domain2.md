@@ -74,3 +74,16 @@
 
 - **3-2-1-1-0 백업 원칙**: 사본 **3**개, 서로 다른 **2**종 매체, **1**개는 오프사이트, **1**개는 오프라인/불변(**Immutable/Air-gapped**, 랜섬웨어 방어), 복구 테스트 오류 **0**건.
 - **RAID 핵심**: **RAID 0**(스트라이핑, 내결함성 0), **RAID 1**(미러링, 디스크 50% 효율), **RAID 5**(분산 패리티, 디스크 1개 장애 허용, 최소 3개), **RAID 6**(이중 패리티, 디스크 **2개** 장애 허용, 최소 4개), **RAID 10**(미러+스트라이프, 최소 4개, 고성능+고가용성).
+
+
+---
+
+## 5. 실전 Security+ (SY0-701) 암호화 · 인증 프로토콜 비교 마스터표
+
+| 프로토콜 / 알고리즘 | 구분 | 핵심 동작 및 보안 강점 | 시험 함정 (레거시/취약) |
+| :--- | :--- | :--- | :--- |
+| **AES-256 (GCM)** | 대칭키 블록 암호 | 인증된 암호화(AEAD: 기밀성+무결성 동시 보장), 하드웨어 가속 | **ECB 모드** (동일 평문 블록이 동일 암호문으로 노출 → 절대 금지!) / **DES, 3DES, RC4** 폐기 |
+| **RSA vs ECC (ECDSA/ECDH)** | 비대칭키 | ECC는 **256-bit 키로 RSA 3072-bit 수준의 보안** (모바일/IoT 최적) | ECDHE = **PFS(Perfect Forward Secrecy)** 보장 |
+| **SHA-256 / SHA-3 / Argon2id** | 해시 / KDF | 무결성 검증(SHA-256), 비밀번호 저장(**Argon2id / bcrypt** — 솔트+메모리 하드) | **MD5, SHA-1** 충돌 취약점으로 폐기 |
+| **Kerberos (Port 88)** | 티켓 기반 SSO | AS → **TGT** 발급 → TGS → **Service Ticket** (시간 동기화 NTP 5분 필수!) | Pass-the-Ticket / Golden Ticket 공격 주의 |
+| **SAML 2.0 vs OIDC vs OAuth 2.0** | 연합 인증/인가 | **SAML**(XML 기업 SSO), **OAuth 2.0**(인가 Authorization), **OIDC**(OAuth 위 JWT 인증 Layer) | OAuth 2.0 단독은 인증(Authentication) 프로토콜이 아님! |

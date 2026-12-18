@@ -81,3 +81,22 @@
 | **Inference (추론)** | 인가된 일반 질의 결과와 공개 정보를 **논리적으로 연역·추론**하여 미인가 기밀을 알아냄 | **Polyinstantiation (다중 인스턴스화)**, 셀 억제(Cell Suppression), 노이즈 추가 |
 
 > **🎯 실전/시험 함정**: **Polyinstantiation**은 동일한 기본키(Primary Key)에 대해 사용자의 보안 등급(Clearance)에 따라 **서로 다른 값의 행(Row)을 공존**시킴으로써, 하위 등급 사용자가 상위 등급 데이터의 존재 자체를 추론(Inference)하지 못하게 막는 핵심 DB 방어 기법입니다.
+
+
+---
+
+## 5. 실전 CISSP 네트워크·소프트웨어·운영 보안 심화 비교표
+
+### 5.1 OSI 7계층별 주요 보안 프로토콜 & 공격/방어 매핑
+| 계층 | 보안 프로토콜 / 표준 | 대표 공격 기법 | 핵심 방어 통제 |
+| :--- | :--- | :--- | :--- |
+| **L7 (응용)** | HTTPS(TLS 1.3), OAuth 2.0, OIDC, SAML 2.0, DNSSEC | SQLi, XSS, CSRF, SSRF, DNS Cache Poisoning | WAF, Prepared Statements, CSP, SameSite Cookie |
+| **L4 (전송)** | TLS/SSL, SSH, DTLS | SYN Flood, Session Hijacking | SYN Cookies, Stateful Firewall |
+| **L3 (네트워크)** | **IPsec (AH / ESP — Transport vs Tunnel)** | IP Spoofing, Smurf, ICMP Flood | Ingress/Egress Filtering, **IPsec VPN (ESP 암호화+인증)** |
+| **L2 (데이터링크)** | **802.1X (EAP/RADIUS)**, MACsec, ARP Inspection | ARP Spoofing, MAC Flooding, VLAN Hopping | **DAI (Dynamic ARP Inspection)**, Port Security, DHCP Snooping |
+
+### 5.2 소프트웨어 개발 보안 (SDLC) 4대 테스트 기법
+- **SAST (정적 분석)**: 소스코드 실행 없이 컴파일 전 취약점 탐지 (IDE/PR 단계, 오탐 가능).
+- **DAST (동적 분석)**: 실행 중인 웹 앱에 블랙박스 공격 요청 전송 (운영 유사 스테이징, 인증/세션·설정 오류 탐지).
+- **IAST (대화형 분석)**: 앱 내부 계측 에이전트로 SAST + DAST 결합.
+- **SCA (소프트웨어 구성 분석)**: 오픈소스 서드파티 라이브러리 CVE 및 라이선스 위험 분석 (**SBOM: CycloneDX/SPDX** 생성).

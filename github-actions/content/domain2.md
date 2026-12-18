@@ -114,3 +114,39 @@ jobs:
 
 > **🎯 실전/시험 함정: `services:` 헬스체크 누락으로 인한 Flaky 테스트**
 > `services:`에 `--health-cmd` 옵션을 지정하지 않으면 GitHub Actions는 컨테이너가 `Running` 상태가 되자마자 즉시 첫 번째 Step을 시작합니다. 이 경우 PostgreSQL이나 MySQL 프로세스가 아직 초기화 중이어서 `Connection refused` 오류가 발생합니다. 반드시 `--health-cmd`와 `--health-retries`를 설정해 서비스 준비 완료 후 Step이 실행되도록 보장해야 합니다.
+
+
+---
+
+## 5. 실전 GitHub Actions 고급 캐싱·매트릭스·디버깅 Lab
+
+```yaml
+# 동적 매트릭스(fromJSON) + Path 필터링 + 캐시 최적화 실전 패턴
+jobs:
+  detect-changes:
+    runs-on: ubuntu-latest
+    outputs:
+      services: ${{ steps.filter.outputs.changes }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: dorny/paths-filter@de90cc6fb38fc0963ad72b210f1f284cd68cea36 # v3.0.2
+        id: filter
+        with:
+          filters: |
+            auth-api: ['services/auth/**']
+            billing-api: ['services/billing/**']
+
+  test-changed-services:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.services != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: ${{ fromJSON(needs.detect-changes.outputs.services) }}
+    steps:
+      - run: echo "Testing ${{ matrix.service }}..."
+```
+
+### GitHub Actions 디버그 로깅 활성화
+- 리포지토리 Secrets/Variables에 **`ACTIONS_STEP_DEBUG = true`** 및 **`ACTIONS_RUNNER_DEBUG = true`** 를 설정하거나 UI에서 *Re-run jobs → Enable debug logging* 을 체크하면 러너 내부 환경변수·컨텍스트 평가·캐시 키 매칭 상세 로그를 확인할 수 있습니다.

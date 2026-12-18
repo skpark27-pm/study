@@ -98,3 +98,25 @@ aws ec2 modify-instance-metadata-options \
 > **🎯 실전/시험 함정 — TGW Appliance Mode & IMDSv2 Hop Limit**
 > - Transit Gateway를 통해 Inspection VPC의 Network Firewall로 트래픽을 보낼 때, 서로 다른 가용 영역(AZ) 간 비대칭 라우팅으로 패킷이 드롭되는 문제가 나오면 정답은 **TGW Attachment의 Appliance Mode 활성화**입니다.
 > - EC2 위 Docker 컨테이너에서 IMDSv2 호출이 타임아웃(실패) 나는 문제는 기본 `HopLimit`이 `1`이기 때문이며, 컨테이너에 호스트 메타데이터 접근을 차단하려면 `1`을 유지하고 **Pod/Task IAM Role(IRSA/Task Role)**을 부여해야 합니다.
+
+
+---
+
+## 5. 실전 AWS Security Specialty (SCS-C02) 트러블슈팅 & 로그 분석 Lab
+
+```sql
+-- CloudTrail Lake / Athena: 지난 24시간 내 AccessDenied 또는 KMS 복호화 실패 이력 추적
+SELECT eventTime, userIdentity.arn, eventSource, eventName, sourceIPAddress, errorCode, errorMessage
+FROM cloudtrail_logs
+WHERE eventTime >= date_format(current_timestamp - interval '24' hour, '%Y-%m-%dT%H:%i:%sZ')
+  AND errorCode IN ('AccessDenied', 'UnauthorizedOperation', 'AccessDeniedException')
+ORDER BY eventTime DESC
+LIMIT 100;
+```
+
+### AWS 보안 트러블슈팅 5대 시나리오
+1. **Cross-Account S3 `AccessDenied`**: 버킷 정책만 열어도 안 됨 → 호출자 IAM Role + S3 버킷 정책 + **S3 객체가 SSE-KMS로 암호화된 경우 KMS Key Policy + 호출자 `kms:Decrypt` 권한**까지 4곳 모두 허용되어야 함!
+2. **ALB 뒤 EC2에서 WAF가 공격자 IP를 못 막고 ALB IP만 보임**: CloudFront/프록시 뒤라면 `X-Forwarded-For` 헤더를 읽도록 WAF IP Match 조건 설정.
+3. **IAM Role이 `sts:AssumeRole` 불가**: Trust Policy(`Principal`) 누락 또는 외부 파트너 연동 시 **`sts:ExternalId`** 조건 불일치.
+4. **S3 Bucket Policy 잠금(Lockout) 사고**: 잘못된 `Deny *` 버킷 정책으로 관리자까지 접근 불가 → **Management/Account Root User**로 로그인해서만 해당 버킷 정책을 삭제할 수 있음 (단, Organizations SCP가 Root까지 막지 않았을 때).
+5. **Secrets Manager 자동 로테이션 실패**: Lambda 로테이션 함수가 프라이빗 서브넷의 RDS에 접근하지 못함 → **Secrets Manager VPC Endpoint (PrivateLink)** 생성 및 Lambda SG → RDS SG 인바운드 허용.

@@ -69,3 +69,22 @@ IA 설계에서 가장 중요한 원칙은 **Generative(구조 생성)**와 **Ev
 3. **Pogo-sticking**: 목록(List)과 상세(Detail) 페이지를 반복해서 들락날락하는 행동. 목록 페이지의 **Information Scent(정보 냄새, 미리보기 단서)**가 부족할 때 발생합니다.
 
 > **🎯 실전/시험 함정**: Tree Testing에서 "성공률(Success Rate)은 80%인데 직행률(Directness)이 35%"라면, 사용자는 결국 정답을 찾긴 했지만 여러 카테고리를 헤매다 우연히 발견한 것입니다. 이 경우 **IA가 통과했다고 판단하면 오답**이며, 사용자가 처음 잘못 클릭한 1차 카테고리(First-Click)의 라벨과 구조를 반드시 재설계해야 합니다.
+
+
+---
+
+## 5. 실전 NN/g UX 심화: 정보 구조(IA) · 카드 소팅 · 트리 테스트 & HEART 지표
+
+### 5.1 IA 검증 2대 기법: Card Sorting vs Tree Testing
+- **Open Card Sorting**: 사용자가 직접 항목을 그룹핑하고 카테고리 이름을 지음 → **초기 메뉴/IA 구조 발산 설계**에 사용.
+- **Closed Card Sorting**: 미리 정해진 카테고리 안에 항목을 배치 → **기존 카테고리 명명법 검증**에 사용.
+- **Tree Testing (Reverse Card Sorting)**: 디자인 시안(UI) 없이 오직 텍스트 계층 트리만으로 `"어디에서 [환불 신청]을 찾으시겠습니까?"` 태스크를 수행 → **내비게이션 구조 자체의 찾기 쉬움(Findability)** 을 정량 검증!
+
+### 5.2 Google HEART UX 프레임워크
+| 차원 | 정의 | 대표 측정 지표 (Metrics) |
+| :--- | :--- | :--- |
+| **H**appiness (만족도) | 주관적 태도 및 만족감 | NPS, CSAT, **SUS 점수** |
+| **E**ngagement (참여도) | 일정 기간 내 상호작용 깊이 | 주간 활성 일수, 세션당 체류/방문 빈도 |
+| **A**doption (도입률) | 신규 사용자/신규 기능 채택 | 온보딩 완료율, 신규 기능 7일 내 첫 사용률 |
+| **R**etention (유지율) | 기존 사용자의 지속적 재방문 | D7/D30 리텐션, 구독 갱신률(Churn 역수) |
+| **T**ask Success (과업 성공) | 효율성·효과성·오류율 | **Task Completion Rate**, Time-on-Task, Error Rate |

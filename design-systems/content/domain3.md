@@ -89,3 +89,15 @@ figma.connect(
 1. **Ready for Dev 상태 표시**: 작업 중인 시안(WIP)과 개발 착수 가능 섹션을 명확히 분리.
 2. **Edge Case 명세**: 정상 상태(Happy Path) 외에 **Empty State, Loading(Skeleton), Error State, 2줄 이상 텍스트 Overflow(Truncation)** 시안 필수 포함.
 3. **Annotations (주석)**: 키보드 Tab 순서, 스크린리더 대체 텍스트, 애니메이션 이징(Easing)/지속시간 명시.
+
+
+---
+
+## 5. 실전 Design Systems 거버넌스: 컴포넌트 API 설계 · Versioning · Contribution 모델
+
+### 5.1 컴포넌트 API 설계 5대 원칙 (React/Web Components)
+1. **Composition over Configuration**: `title`, `subtitle`, `icon`, `badge` 등 수십 개 Props 나열 대신 **Slots / Children 합성 패턴**(`<Card><Card.Header>...</Card.Header></Card>`) 사용.
+2. **Polymorphic `as` / `asChild` 패턴**: 시각적 스타일은 `<Button>`을 유지하되 시맨틱 HTML은 `<a>`(링크) 또는 `<button>`으로 렌더링 가능하게 설계.
+3. **Controlled & Uncontrolled 동시 지원**: `value` + `onChange`와 `defaultValue`를 모두 지원해 사용 편의성 극대화.
+4. **Accessible by Default**: 컴포넌트 내부에 `aria-expanded`, `aria-controls`, 포커스 링, 키보드 네비게이션을 기본 내장.
+5. **Semantic Versioning (SemVer) + Deprecation Codemod**: Breaking Change(`MAJOR` 업데이트) 시 최소 1개 마이너 버전 동안 `@deprecated` 경고와 자동 마이그레이션 스크립트(Codemod) 제공.

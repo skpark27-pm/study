@@ -38,3 +38,15 @@ IAAP **CPACC (Certified Professional in Accessibility Core Competencies)** 커�
 | **Section 508** | 미국 연방 | 미국 연방정부 기관 및 납품 소프트웨어/SaaS | WCAG 2.0 AA 준용 (VPAT/ACR 문서 제출 필수) |
 
 > **🎯 실전/시험 함정**: "EU EAA(2025.06.28 시행)는 유럽 공공기관 웹사이트에만 적용된다"는 말은 **완전한 오답**입니다. 기존 Web Accessibility Directive(WAD)가 공공기관 대상이었던 반면, **EAA는 EU 시장에 서비스·제품을 제공하는 민간 기업(이커머스, 핀테크, SaaS, 항공사 등)까지 법적 강제 대상**으로 삼습니다. 한국 기업이라도 EU 소비자에게 온라인 판매를 하면 적용 대상이 됩니다(10인 미만 & 연매출 200만 유로 미만 초소기업만 일부 면제).
+
+
+---
+
+## 5. 실전 웹 접근성(WCAG 2.2) 자동화·수동 감사(Audit) 6단계 파이프라인
+
+1. **자동 정적/런타임 스캔 (약 30~40% 이슈 탐지)**: CI/CD에 `axe-core` / `eslint-plugin-jsx-a11y` / Lighthouse CI 통합 → 명도 대비(`4.5:1`), 누락된 `alt`, `label` 미연결 폼 자동 차단.
+2. **키보드 전용 탐색 테스트 (Mouse Unplugged)**: `Tab`, `Shift+Tab`, `Enter`, `Space`, `Esc`, 화살표 키만으로 모든 기능 100% 완수 여부 및 **포커스 트랩/포커스 가림(2.4.11)** 검증.
+3. **200% 텍스트 확대 & 320px Reflow (1.4.4 / 1.4.10)**: 브라우저 400% 확대(=320px 뷰포트) 시 가로 스크롤바 없이 모든 콘텐츠·버튼이 정상 표시되는지 확인.
+4. **스크린 리더 실전 검증**: macOS **VoiceOver + Safari**, Windows **NVDA + Firefox/Chrome**, 모바일 **TalkBack/VoiceOver**로 동적 알림(`aria-live`), 모달, 에러 메시지 낭독 확인.
+5. **고대비 & 강제 색상 모드 (`forced-colors: active`)**: Windows 고대비 모드에서 SVG 아이콘·포커스 아웃라인(`outline: 2px solid transparent` 활용!)이 사라지지 않는지 확인.
+6. **VPAR / ACR (VPAT 2.5) 문서화**: WCAG 2.2 AA 기준 적합성 보고서(Supports / Partially Supports / Does Not Support) 작성 및 지속 모니터링.
