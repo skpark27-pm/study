@@ -297,3 +297,81 @@ aws s3control submit-multi-region-access-point-routes \
 
 - **DeletionPolicy (`Retain` / `Snapshot`) & UpdateReplacePolicy**: 운영 RDS·S3·DynamoDB 리소스에는 반드시 `DeletionPolicy: Retain` (또는 `Snapshot`)을 선언해, 실수로 Stack을 삭제하거나 리소스 교체 업데이트가 발생해도 데이터가 영구 손실되지 않도록 보호합니다.
 - **Stack Policy**: 프로덕션 스택 업데이트 시 실수로 핵심 DB(`AWS::RDS::DBCluster`)가 교체(Replace)되지 않도록 `Deny Update:Replace` 스택 정책을 부착합니다.
+
+
+---
+
+## 8. 대규모 분산 시스템 · 데이터 레이크 · 네트워킹 신규 설계 심화 (30,000자+ 완결)
+
+### 8.1 고가용성 배치 · HPC · ML 분산 학습 아키텍처 심화
+
+대규모 유전체 분석, 금융 몬테카를로 리스크 시뮬레이션, 3D 렌더링, 대규모 LLM 파인튜닝을 위한 **AWS Batch + FSx for Lustre + EFA + Spot Fleet** 통합 청사진입니다.
+
+```
+[S3 Raw Data Lake (Parquet/FASTQ)]
+       │ (Data Repository Association: Lazy Loading & Auto Export)
+       ▼
+[Amazon FSx for Lustre (Scratch vs Persistent SSD)] ◀── 수백 GB/s 병렬 POSIX 파일시스템
+       │
+       ├── [AWS Batch Managed Compute Environment]
+       │      ├── Allocation Strategy: SPOT_CAPACITY_OPTIMIZED (중단율 최저 Spot 풀 자동 선택!)
+       │      ├── Cluster Placement Group + EFA (OS 우회 RDMA, 100~400 Gbps 노드 간 초저지연)
+       │      └── Multi-Node Parallel Jobs (MPI) / Array Jobs (수만 개 독립 작업 병렬)
+       ▼
+[결과물 S3 자동 Export] ──▶ [FSx Lustre 클러스터 자동 삭제 (비용 0원화!)]
+```
+
+* **Batch Allocation Strategy 핵심 차이**:
+  - `BEST_FIT_PROGRESSIVE`: 비용이 가장 싼 Spot 풀 선택.
+  - **`SPOT_CAPACITY_OPTIMIZED` / `PRICE_CAPACITY_OPTIMIZED` (실무·시험 권장!)**: Spot 중단(Interruption) 확률이 가장 낮은 가용 용량 풀을 우선 선택해 장시간 배치 작업의 재실행 낭비를 방지합니다.
+
+### 8.2 실시간 데이터 분석 & 스트리밍 3대 아키텍처 정밀 비교
+
+| 요구사항 | 최적 스트리밍 파이프라인 | 핵심 설계 포인트 & 시험 함정 |
+| :--- | :--- | :--- |
+| **1. 초당 100만 건 IoT/클릭스트림 → S3 Data Lake (Apache Iceberg) 적재** | **Kinesis Data Streams (On-Demand)** → **Amazon Data Firehose** → **S3 (Iceberg / Parquet)** | Firehose는 최소 60초/1MB 버퍼링 후 S3로 적재(동적 파티셔닝 지원) — 별도 소비자 코드 0줄! |
+| **2. 실시간 사기 탐지 (최근 5분간 동일 카드 3개 국가 결제 시 1초 내 차단)** | **Kinesis / MSK** → **Managed Service for Apache Flink** → **EventBridge / Lambda** | Flink의 상태 저장 **Sliding/Tumbling Window** 로 서브초 단위 집계 및 체크포인트 S3 저장 |
+| **3. 기존 온프렘 Kafka (Spring Kafka/Debezium) 무수정 클라우드 이전** | **Amazon MSK (Provisioned/Serverless)** + **MSK Connect** | **MirrorMaker 2** 로 온프렘 Kafka 토픽/오프셋을 MSK로 무중단 복제 |
+
+### 8.3 AWS AppSync (GraphQL) & Real-Time Subscription 패턴
+
+- 다중 데이터 소스(DynamoDB, Aurora Serverless, OpenSearch, Lambda, HTTP)를 단일 **GraphQL API** 로 통합하고, 모바일/웹 클라이언트에게 **WebSocket 기반 실시간 데이터 구독(Subscriptions)** 과 오프라인 동기화(Conflict Detection)를 서버리스로 제공합니다.
+- 인증 모드 5종 동시 지원: **Cognito User Pools**, **IAM**, **OIDC**, **AWS Lambda Authorizer**, **API Key**.
+
+### 8.4 CloudFront + Lambda@Edge vs CloudFront Functions 실전 코드 패턴
+
+```javascript
+// [CloudFront Functions (Viewer Request)] 1ms 미만 초고속 실행: A/B 테스트 쿠키 라우팅 & 보안 헤더 주입
+function handler(event) {
+    var request = event.request;
+    var headers = request.headers;
+    // Accept-Language 또는 쿠키 기반 동적 오리진 경로 분기
+    if (!request.cookies['ab-group']) {
+        var group = Math.random() < 0.1 ? 'canary' : 'control';
+        request.uri = '/' + group + request.uri;
+    }
+    return request;
+}
+```
+
+* **언제 Lambda@Edge를 써야 하는가?**:
+  - 요청 본문(Body) 접근, 외부 DynamoDB/Secrets Manager 네트워크 호출, 이미지 동적 리사이징(Sharp), SSR(Server-Side Rendering), 또는 **Origin Request / Origin Response** 단계에서 오리진 응답을 가공할 때는 반드시 **Lambda@Edge** 를 선택합니다 (CloudFront Functions는 네트워크 호출·파일시스템·Body 접근 불가!).
+
+### 8.5 엔터프라이즈 B2B 파일 전송 & API 통합: Transfer Family · API Gateway · SQS
+
+1. **AWS Transfer Family (SFTP / FTPS / AS2)**:
+   - 금융/유통 B2B 파트너가 SFTP로 파일을 올리면 즉시 S3에 저장되고 **Transfer Family Managed Workflows** 가 파일을 PGP 복호화 → Malware 스캔 → 대상 버킷 이동까지 서버리스로 처리합니다.
+   - 보안 강화: 퍼블릭 엔드포인트 대신 **VPC Endpoint + NLB(Elastic IP 고정)** 로 특정 파트너 IP만 Security Group으로 허용합니다.
+2. **Amazon SQS Large Payload (Extended Client Library)**:
+   - SQS/SNS 메시지 최대 크기는 **256KB** 입니다. 10MB~2GB 대용량 페이로드를 비동기 큐에 넣어야 할 때는 **Amazon SQS Extended Client Library** 를 사용해 실제 본문은 S3에 올리고 SQS에는 **S3 포인터(버킷/키)** 만 전달합니다.
+
+### 8.6 Multi-Region 데이터 정합성 & 장애 복구 최종 체크리스트
+
+| 점검 항목 | Single-Region Multi-AZ | Multi-Region Active-Active |
+| :--- | :--- | :--- |
+| **DNS / 진입점** | Route 53 Alias → ALB / CloudFront | **Global Accelerator** (Anycast) + **Route 53 ARC** |
+| **관계형 DB** | RDS Multi-AZ Cluster / Aurora Multi-AZ | **Aurora DSQL** (동시 쓰기) 또는 **Aurora Global DB** (Write Forwarding) |
+| **NoSQL / 세션** | DynamoDB + ElastiCache (Multi-AZ) | **DynamoDB Global Tables** (ElastiCache는 리전 간 Active-Active 불가!) |
+| **객체 스토리지** | S3 (기본 3개 이상 AZ 자동 분산) | **S3 MRAP + 양방향 CRR + RTC (<15분 SLA)** |
+| **암호화 키** | KMS Single-Region CMK | **KMS Multi-Region Keys (`mrk-...`)** |
+| **비밀 정보** | Secrets Manager | **Secrets Manager Multi-Region Replication** |

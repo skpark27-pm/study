@@ -386,3 +386,15 @@
 
 ### 8.15 Amazon Q Developer & Bedrock Agents
 - **핵심 정의**: IDE/CLI/AWS 콘솔에서 아키텍처 트러블슈팅·코드 변환(Java 8→17, .NET 포팅)을 지원하는 **Amazon Q Developer**와, ReAct 루프 + Knowledge Bases + Lambda Action Groups로 기업 업무를 자율 실행하는 **Bedrock Agents**입니다.
+
+
+### 8.16 AWS DataSync Discovery & Snowcone / Transfer Family
+- **핵심 정의**: 온프레미스 스토리지(NetApp, Dell EMC, NFS/SMB)의 실제 용량·성능·접근 패턴을 자동 분석해 이관 계획을 세우는 **DataSync Discovery**, 8TB~14TB 초소형 엣지 장치 **Snowcone**, 그리고 기존 SFTP/FTPS/AS2 B2B 파일 전송 파이프라인을 코드 변경 없이 S3/EFS로 이관하는 완전 관리형 **AWS Transfer Family**입니다.
+- **실전/시험 함정**: 파트너사가 여전히 SFTP/AS2 프로토콜만 지원하고 S3 API를 호출할 수 없을 때 EC2에 직접 OpenSSH 서버를 띄우지 말고 **AWS Transfer Family (VPC Endpoint + Custom Identity Provider)** 를 선택합니다.
+
+### 8.17 Amazon VPC Lattice vs AWS PrivateLink vs Transit Gateway
+- **핵심 정의**:
+  - **Transit Gateway**: L3 IP 라우팅 허브-스포크 (CIDR 중복 불가).
+  - **AWS PrivateLink**: L4 NLB 기반 특정 서비스 포트 단방향 사설 노출 (CIDR 중복 허용).
+  - **Amazon VPC Lattice**: L7 HTTP/gRPC 서비스 메시형 통신, **CIDR 중복 허용 + EKS/ECS/Lambda/EC2 이기종 통합 + IAM Auth Policy + 가중치 카나리 라우팅**.
+- **실전/시험 함정**: "CIDR이 겹치는 여러 계정의 EKS 파드와 Lambda가 서로 HTTP API를 호출하며 요청 경로별 세밀한 IAM 인증이 필요하다" → **VPC Lattice**가 정답입니다.

@@ -259,3 +259,68 @@ LIMIT 50;
 ### 6.5 AWS Trusted Advisor · Resilience Hub · Well-Architected Tool 통합 거버넌스
 - **AWS Trusted Advisor (Enterprise Support)**: 115개 이상 모범 사례 자동 점검 (오래된 IAM 액세스 키, 루트 MFA 미설정, 유휴 Load Balancer, 미사용 EBS, S3 퍼블릭 버킷) + EventBridge 연동으로 주간 자동 정리.
 - **AWS Resilience Hub**: 프로덕션 애플리케이션(CloudFormation/Terraform/EKS/ECS)을 등록해 설정한 목표 RTO/RPO(예: RTO 5분, RPO 1분) 대비 **Resiliency Score** 를 산출하고, 미흡한 부분(예: DynamoDB PITR 미활성화, Multi-AZ 누락)을 구체적 코드/FIS 실험으로 제안합니다.
+
+
+---
+
+## 7. 엔터프라이즈 운영 우수성 · 성능 · FinOps 고급 실전 플레이북 (30,000자+ 완결)
+
+### 7.1 AWS Service Catalog + Organizations + Terraform/CloudFormation 셀프 서비스 거버넌스
+
+대규모 엔터프라이즈에서 개발팀에게 무제한 AWS 콘솔 권한을 주면 보안 사고와 비용 폭탄이 발생하고, 반대로 인프라팀이 모든 티켓을 수동 처리하면 병목이 생깁니다. **AWS Service Catalog** 는 이 딜레마를 해결합니다.
+
+```
+[중앙 플랫폼 팀] ──▶ 검증된 Product 등록 (예: "보안 강화된 EKS + Aurora 패키지")
+       │                 └── Launch Constraint Role: iam-service-catalog-launcher (고권한)
+       ▼
+[개발자 (최소 권한)] ──▶ Service Catalog 포털/CLI에서 파라미터(앱명, 환경)만 입력해 실행
+                             └── 개발자에게는 EC2/RDS/IAM 생성 권한이 0개여도 안전하게 배포됨!
+```
+
+* **핵심 포인트**:
+  - **Portfolio Sharing**: Hub 계정에서 만든 Portfolio를 **AWS Organizations 단위(OU)** 로 공유하면 수백 개 계정에서 동일한 표준 아키텍처 카탈로그를 즉시 사용할 수 있습니다.
+  - **Terraform Engine for Service Catalog**: 기존에 CloudFormation만 지원하던 Service Catalog가 **Terraform Open Source / HCP Terraform** 구성까지 네이티브 제품으로 감싸서 배포할 수 있습니다.
+
+### 7.2 대규모 로깅 · 감사 · SIEM 파이프라인 비용 및 성능 최적화
+
+수백 개 계정에서 쏟아지는 VPC Flow Logs, CloudTrail, ALB Access Logs, EKS Control Plane Logs를 무작정 CloudWatch Logs에 쌓으면 **월 수천만 원의 수집·저장 비용**이 발생합니다.
+
+| 로그 유형 | 비효율적 구성 (비용 폭증) | 엔터프라이즈 최적화 아키텍처 |
+| :--- | :--- | :--- |
+| **VPC Flow Logs** | 모든 서브넷 → CloudWatch Logs (`Never Expire`) | **S3 직접 전송 (Apache Parquet 포맷 + 10분 집계)** → **80%+ 비용 절감** + Athena 즉시 쿼리 |
+| **실시간 알람 불필요 앱 디버그 로그** | CloudWatch Logs Standard 클래스 | **CloudWatch Logs Infrequent Access** 클래스 (수집 비용 **50% 절감**, Logs Insights 쿼리 가능) |
+| **보안팀 외부 SIEM (Splunk/Datadog) 연동** | 계정마다 개별 HTTP Forwarder Lambda 운영 | **Organization CloudTrail / Security Hub → Central Log Account → Data Firehose → Splunk/S3** |
+| **S3 대용량 서버 액세스 로그 분석** | 수백만 개 소형 텍스트 파일 직접 Athena 스캔 | **Glue / Lambda로 일별 Parquet 병합 + Partition Projection** 설정 |
+
+### 7.3 데이터베이스 & 마이크로서비스 고부하 장애 복구 플레이북
+
+1. **Connection Storm (연결 폭풍) 복구**:
+   - 현상: 장애 복구 직후 수천 개 ECS 태스크/Lambda가 동시에 RDS에 재연결 시도 → DB CPU 100%로 재다운(Cascading Failure).
+   - 해법: **Amazon RDS Proxy** 도입 + 애플리케이션에 **Exponential Backoff with Full Jitter** 재시도 로직 적용 + Circuit Breaker 패턴.
+2. **Thundering Herd (캐시 쇄도 / Cache Stampede) 방어**:
+   - 현상: ElastiCache(Redis)의 인기 키(예: 메인 배너/상품 목록) TTL이 만료되는 순간 수만 건의 요청이 동시에 DB로 직행.
+   - 해법: **Probabilistic Early Expiration(만료 전 확률적 선갱신)**, 백그라운드 비동기 워커 갱신, 또는 **Distributed Lock (Redlock)** 으로 단 1개 요청만 DB를 조회해 캐시를 채우도록 제어.
+3. **DynamoDB Hot Partition & Burst Capacity 고갈 해결**:
+   - 현상: 특정 파티션 키(`status = "ACTIVE"`)를 GSI 파티션 키로 잡아 모든 쓰기가 단일 물리 파티션에 몰려 `ProvisionedThroughputExceededException` 발생.
+   - 해법: **Adaptive Capacity** 가 자동 분산해 주지만, 단일 파티션 물리 한계(1,000 WCU / 3,000 RCU) 초과 시 반드시 **Write Sharding (`ACTIVE#0`..`#19`)** 또는 카디널리티가 높은 복합 키로 재설계해야 합니다.
+
+### 7.4 FinOps 거버넌스: Compute Optimizer · Budgets · Cost Anomaly Detection 자동화
+
+```bash
+# 1. Compute Optimizer로 조직 전체 과잉 프로비저닝 EC2/EBS/Lambda 추천 일괄 조회
+aws compute-optimizer get-ec2-instance-recommendations \
+  --filters Name=Finding,Values=OVER_PROVISIONED \
+  --region ap-northeast-2
+
+# 2. Cost Anomaly Detection: 평소 추세 대비 급격한 비용 이상 징후(예: $500 이상 스파이크) 즉시 SNS/Slack 경보
+aws ce create-anomaly-monitor \
+  --anomaly-monitor '{"MonitorName":"OrgServiceMonitor","MonitorType":"DIMENSIONAL","MonitorDimension":"SERVICE"}'
+```
+
+* **AWS Budgets Actions 자동 방어**:
+  - Sandbox/Dev 계정의 월 예산이 **100%** 에 도달하면 AWS Budgets Action이 자동으로 해당 계정의 개발자 Role에 **`Deny ec2:RunInstances, rds:CreateDBInstance` IAM 정책을 부착**하거나, 실행 중인 비핵심 EC2/RDS를 **자동 중지(Stop)** 해 과금 폭탄을 원천 차단합니다!
+
+### 7.5 지속가능성(Sustainability Pillar) 아키텍처 최적화 원칙
+1. **지역 선택**: 동일한 워크로드라도 탄소 집약도가 낮은 리전(재생 에너지 비율이 높은 리전) 우선 배치.
+2. **하드웨어 효율**: x86 대비 와트당 성능이 최대 60% 높은 **AWS Graviton4 (ARM64)** 및 AI 추론 전용 **Inferentia2** 채택.
+3. **유휴 자원 제거**: `Scale-to-Zero` 서버리스(Lambda, Aurora Serverless v2, Fargate) 및 사용하지 않는 데이터(S3 Lifecycle 만료 삭제) 정리로 스토리지·전력 낭비 최소화 (**AWS Customer Carbon Footprint Tool** 로 월별 탄소 배출량 추적).

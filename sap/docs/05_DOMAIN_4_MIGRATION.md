@@ -239,3 +239,70 @@
 
 - **AWS Migration Hub Orchestrator**: MGN(서버 복제), DMS(DB 복제), SSM(Post-launch 스크립트), 애플리케이션 헬스체크를 **단일 워크플로우 템플릿**으로 엮어 수백 대 서버의 Wave Cutover 순서를 자동 조율합니다.
 - **Cutover 실패 시 Rollback 원칙**: Cutover 직후 치명적 버그가 발견되면 AWS 신규 DB에서 발생한 쓰기 데이터를 역방향 DMS CDC로 온프렘에 재동기화하거나(사전 역방향 태스크 준비 필수!), 쓰기 Freeze 상태였다면 Route 53/Global Accelerator 가중치만 즉시 온프렘으로 원복합니다.
+
+
+---
+
+## 7. 대규모 마이그레이션 심화: 애플리케이션 · 컨테이너 · 데이터 레이크 · 거버넌스 (30,000자+ 완결)
+
+### 7.1 AWS App2Container (A2C) 기반 Java / .NET 모놀리스 컨테이너화 5단계
+
+레거시 VM(Windows IIS ASP.NET 또는 Linux Tomcat/JBoss Java)에서 실행 중인 앱을 소스 코드 전면 재작성 없이 ECS/EKS로 현대화할 때 **AWS App2Container** 를 사용합니다.
+
+```bash
+# 1. 소스 서버에서 실행 중인 앱 목록 탐색
+app2container inventory
+
+# 2. 특정 앱(예: java-tomcat-1234) 의존성·포트·네트워크 분석
+app2container analyze --application-id java-tomcat-1234
+
+# 3. Dockerfile + 컨테이너 이미지 + ECS TaskDefinition / EKS Deployment YAML 자동 생성
+app2container containerize --application-id java-tomcat-1234
+
+# 4. ECR 푸시 및 CodePipeline CI/CD 배포 아티팩트 생성
+app2container generate app-deployment --application-id java-tomcat-1234 --deploy
+```
+
+* **시험 포인트**: App2Container는 **소스 코드가 없는 레거시 바이너리(WAR/EAR/IIS 패키지)조차** 실행 중인 VM 프로세스·파일·라이브러리를 추출해 컨테이너 이미지로 패키징해 줄 수 있습니다.
+
+### 7.2 온프레미스 Hadoop / Spark / Hive 클러스터 → Amazon EMR / Glue 현대화 전략
+
+| 온프레미스 빅데이터 구성 | 클라우드 이관 전략 | 핵심 설계 포인트 & 비용 절감 |
+| :--- | :--- | :--- |
+| **상시 운영 HDFS + Spark + Hive** | **Replatform**: **Amazon EMR on EC2 / EKS + S3 (EMRFS)** | HDFS에 데이터를 두지 말고 **S3로 이관(`AWS DataSync` / `S3DistCp`)** → 컴퓨트(EMR)와 스토리지(S3) 분리로 야간 클러스터 종료 시 비용 **70%+ 절감** |
+| **임시성(Transient) 배치 Spark 잡** | **Refactor**: **EMR Serverless** 또는 **AWS Glue** | 클러스터 프로비저닝·튜닝 관리 0, 실행된 초 단위 vCPU/RAM만 과금 |
+| **Hive Metastore (온프레미스 MySQL)** | **AWS Glue Data Catalog** 로 통합 | EMR, Athena, Redshift Spectrum, Glue가 단일 카탈로그 공유 |
+
+### 7.3 하이브리드 스토리지 이관 심화: Storage Gateway 3종 정밀 비교
+
+| Storage Gateway 유형 | 노출 프로토콜 | 백엔드 AWS 저장소 | 대표 마이그레이션 / 하이브리드 시나리오 |
+| :--- | :--- | :--- | :--- |
+| **Amazon S3 File Gateway** | **NFS (v3/v4.1), SMB** | **Amazon S3** (객체 1:1 매핑!) | 온프렘 앱이 로컬 NFS/SMB로 파일 저장 → 즉시 S3 객체로 변환되어 Athena/Bedrock/S3 Lifecycle 활용 가능 |
+| **Amazon FSx File Gateway** | **SMB** (Active Directory 통합) | **Amazon FSx for Windows File Server** | 지사 사무실의 Windows 파일 공유에 로컬 SSD 캐시를 두어 1ms 접근 속도 제공 |
+| **Volume Gateway (Cached vs Stored)** | **iSCSI 블록 볼륨** | **Amazon S3 (EBS 스냅샷 생성)** | `Cached`: 주 데이터는 S3, 핫 블록만 로컬 캐싱 / `Stored`: 전체 데이터 온프렘 유지 + 비동기 S3/EBS 스냅샷 백업 |
+| **Tape Gateway (VTL)** | **iSCSI 가상 테이프(VTL)** | **S3 → Glacier Flexible / Deep Archive** | 기존 Veeam/Veritas NetBackup 테이프 백업 워크플로우를 코드 변경 없이 클라우드 아카이브로 대체 |
+
+### 7.4 데이터베이스 이관 고급 트러블슈팅: AWS DMS 에러 & 정합성 검증
+
+1. **DMS Task 실패: `ORA-01555: snapshot too old` (Oracle Full Load 중)**:
+   - 원인: 대용량 테이블 Full Load가 몇 시간 걸리는 동안 소스 Oracle의 Undo Tablespace가 덮어써짐.
+   - 해결: Oracle `UNDO_RETENTION` 상향 + DMS **Parallel Load (`MaxFullLoadSubTasks` 증가, 파티션/범위 분할 병렬 적재)** 로 Full Load 시간 단축.
+2. **DMS CDC 지연(Latency) 급증 (`CDCLatencyTarget` > 수백 초)**:
+   - 원인: 타겟 DB(RDS/Aurora)에 쓰기 병목(인덱스/FK 유지, 작은 인스턴스) 또는 DMS Batch Apply 비효율.
+   - 해결: DMS **`BatchApplyEnabled: true`** 확인, 타겟 인스턴스 일시 상향(Scale-up), 복제 인스턴스 디스크/메모리(`r6i`) 증설.
+3. **DMS Data Validation (`EnableValidation: true`)**:
+   - 이관 완료 후 `aws_dms_validation_failures_v1` 제어 테이블을 조회해 행 수 불일치나 컬럼 값 오차가 난 레코드만 자동 식별·재동기화합니다.
+
+### 7.5 마이그레이션 프로젝트 거버넌스: MRA → MRA Action Plan → Migration Factory
+
+* **AWS Migration Acceleration Program (MAP) 3단계 프레임워크**:
+  1. **Assess (평가)**: **Migration Readiness Assessment (MRA)** 로 조직의 클라우드 성숙도(비즈니스/인력/거버넌스/플랫폼/보안/운영) 6대 관점 진단 + **Migration Evaluator** TCO 산출.
+  2. **Mobilize (동원)**: Landing Zone(Control Tower) 구축, **ADS** 로 앱 의존성 분석 및 Wave 계획 수립, 파일럿 앱 2~3개 실전 이관으로 런북 검증.
+  3. **Migrate & Modernize (이관 및 현대화)**: **Migration Factory** 팀이 Wave 1~N을 반복 실행(MGN/DMS/DataSync)하고, 이관 후 **Compute Optimizer + Strangler Fig** 로 지속 최적화·현대화.
+
+### 7.6 Domain 4 실전 최종 점검 체크리스트
+- [ ] **시간 제약 극심(3개월 내 DC 철수)** → `Rehost (AWS MGN)` 또는 `Relocate (VMC)`
+- [ ] **이기종 DB 무중단(Oracle/MSSQL → Aurora)** → `AWS SCT` (스키마/SP) + `AWS DMS (Full Load + CDC)`
+- [ ] **네트워크 계산 (대역폭 vs 용량)** → 100Mbps로 수십 TB 이상 + 수 주 기한이면 무조건 `Snowball Edge`
+- [ ] **레거시 모놀리스 무중단 분해** → `Strangler Fig` (API Gateway/ALB 파사드 + CDC 동기화, Dual Write 금지!)
+- [ ] **로컬 파일 캐시 + 클라우드 확장** → `S3 File Gateway` (NFS/SMB → S3 객체) 또는 `FSx File Gateway`

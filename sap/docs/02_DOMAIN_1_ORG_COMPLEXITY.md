@@ -509,3 +509,57 @@ Resources:
 3. **VPC 내 EC2에서 PrivateLink(Interface Endpoint) 접속 시 공인 IP로 나감**:
    - 원인: VPC 설정에서 **`enableDnsHostnames`** 또는 **`enableDnsSupport`** 가 꺼져 있거나, Endpoint 생성 시 **Private DNS Name** 옵션을 비활성화함.
    - 해결: VPC DNS 2대 속성 활성화 + Interface Endpoint `PrivateDnsEnabled: true` 설정.
+
+
+---
+
+## 8. 엔터프라이즈 거버넌스 · 네트워크 보안 심화 실전 Q&A & CLI 플레이북 (30,000자+ 완결)
+
+### 8.1 AWS Organizations 위임 관리자(Delegated Administrator) 전체 매트릭스
+
+보안 모범 사례상 **Management Account(루트 결제 계정)** 에는 워크로드나 일상 보안 운영자가 로그인하지 않습니다. 아래 서비스들은 반드시 전담 `Security/Audit` 또는 `Shared Services` 계정에 위임 관리자를 지정해 운영합니다.
+
+| 서비스 | 권장 위임 계정 | 위임 시 핵심 이점 & 자동화 효과 |
+| :--- | :--- | :--- |
+| **Amazon GuardDuty** | Security Tooling (Audit) | 신규 계정이 조직에 편입되면 자동으로 GuardDuty 탐지 활성화 + 모든 Finding 중앙 집계 |
+| **AWS Security Hub** | Security Tooling (Audit) | 전 계정의 CIS/PCI/AWS Foundational 점수 통합 관리 + 중앙 EventBridge 자동 복구 |
+| **AWS Config & Conformance Packs** | Security Tooling (Audit) | 전 계정의 리소스 구성 변경 이력 및 규정 준수 상태를 `Config Aggregator`로 단일 조회 |
+| **AWS CloudTrail** | Log Archive / Security | Organization Trail 1개로 모든 계정·모든 리전 API 로그를 불변 S3(Object Lock)로 수집 |
+| **AWS Firewall Manager** | Network / Security | 전사 WAFv2, Shield Advanced, Network Firewall, VPC Security Group 기준선 강제 배포 |
+| **AWS CloudFormation StackSets** | Shared Services / Platform | Management Account 로그인 없이 `--call-as DELEGATED_ADMIN`으로 전사 IaC 배포 |
+| **Amazon VPC IPAM** | Network | 전사 IPv4/IPv6 CIDR 풀 관리 및 계정 간 CIDR 충돌 원천 차단 |
+| **AWS IAM Access Analyzer** | Security Tooling (Audit) | 조직 전체 S3·KMS·IAM Role의 외부 노출 및 90일 미사용 권한 자동 감사 |
+
+### 8.2 대규모 하이브리드 네트워크 보안 & 패킷 검증 실전 CLI
+
+```bash
+# 1. VPC Reachability Analyzer: Spoke EC2 -> TGW -> Inspection VPC -> Target RDS 경로에서
+# 어느 Security Group, NACL, 또는 Route Table이 패킷을 막고 있는지 실제 패킷 전송 없이 정적 수학 검증!
+aws ec2 create-network-insights-path \
+  --source eni-0a1b2c3d4e5f00001 \
+  --destination eni-0a1b2c3d4e5f00002 \
+  --protocol tcp --destination-port 5432
+
+aws ec2 start-network-insights-analysis \
+  --network-insights-path-id nip-0123456789abcdef0
+
+# 2. Transit Gateway Network Manager: 글로벌 TGW + Cloud WAN + DX + VPN 토폴로지 및 BGP 상태 추적
+aws networkmanager get-network-routes \
+  --global-network-id global-network-0123456789abcdef0 \
+  --route-table-identifier '{"CoreNetworkSegmentEdge":{"CoreNetworkId":"core-network-xxx","SegmentName":"prod","EdgeLocation":"ap-northeast-2"}}'
+```
+
+### 8.3 IAM Cross-Account + Resource Policy + SCP 트러블슈팅 5대 함정
+
+1. **S3 버킷 정책에 `Principal: "*"` 와 `Condition: StringNotEquals aws:PrincipalOrgID` 사용 시 AWS 서비스 차단**:
+   - CloudTrail, Config, ALB Access Logs가 S3에 로그를 쓸 때 해당 AWS 서비스 주체에는 `aws:PrincipalOrgID` 키가 없습니다.
+   - 반드시 **`BoolIfExists: { "aws:PrincipalIsAWSService": "false" }`** 를 함께 걸어 AWS 서비스 주체는 통과시켜야 합니다!
+2. **`iam:PassRole` 누락으로 인한 ECS/EC2/Lambda/Glue 배포 실패**:
+   - 개발자가 `lambda:CreateFunction`이나 `ec2:RunInstances` 권한은 있는데 해당 리소스에 붙일 Execution Role에 대한 **`iam:PassRole`** 권한이 없으면 배포가 거부됩니다.
+   - 최소 권한 원칙상 `iam:PassRole`에는 항상 `Condition: { "StringEquals": { "iam:PassedToService": "lambda.amazonaws.com" } }` 를 붙여 권한 상승을 막습니다.
+3. **STS 세션 지속 시간(MaxSessionDuration) 초과**:
+   - 기본 Role 최대 세션 시간은 **1시간(3,600초)** 이며 최대 **12시간(43,200초)** 까지 늘릴 수 있습니다. 단, IAM User가 아닌 **Role Chaining(Role A → Role B AssumeRole)** 시에는 AWS 강제 제한으로 **최대 1시간**을 넘길 수 없습니다!
+4. **VPC Endpoint Policy vs S3 Bucket Policy 교집합**:
+   - S3 Gateway Endpoint에 기본 전체 허용 정책 대신 특정 버킷만 허용하는 Endpoint Policy를 걸었다면, 호출자 IAM Role이 다른 버킷(`my-temp-bucket`) 접근 권한이 있어도 **Endpoint Policy에서 차단**됩니다.
+5. **Route 53 Resolver Inbound Endpoint의 Source IP 보안 그룹**:
+   - 온프레미스 DNS 서버가 AWS Private Hosted Zone을 질의할 때 Inbound Endpoint의 Security Group에 온프레미스 DNS 서버 IP 대역으로부터의 **`TCP 53` 및 `UDP 53`** (대용량 DNSSEC/다수 레코드 응답 시 TCP 53 전환 필수!)을 모두 열어야 합니다.
