@@ -140,3 +140,43 @@ jobs:
 
 - **`$GITHUB_OUTPUT`**: 현재 Step의 `outputs`를 설정하여 동일 Job 내 후속 Step이나(`steps.<id>.outputs.<key>`), `jobs.<id>.outputs`를 통해 다른 Job(`needs.<id>.outputs.<key>`)으로 값을 전달합니다.
 - **`$GITHUB_ENV`**: 동일 Job 내 후속 Step들의 환경 변수로 영구 주입됩니다. (다른 Job으로는 전파되지 않으며, 시크릿 값을 `GITHUB_ENV`에 평문 기록하는 것은 권장되지 않습니다.)
+
+
+---
+
+## 5. 실전 GitHub Actions 엔터프라이즈 풀 파이프라인 Lab (OIDC + Attestation + GitOps)
+
+```yaml
+name: Enterprise CI & GitOps Release
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  id-token: write       # OIDC JWT 발급
+  attestations: write   # SLSA Build Provenance 서명
+  packages: write       # GHCR 이미지 푸시
+
+jobs:
+  build-and-attest:
+    runs-on: ubuntu-latest
+    outputs:
+      digest: ${{ steps.build.outputs.digest }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: docker/login-action@9780b0c442fbb1117ed29e0efdff1e18412f7567 # v3.3.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: build
+        uses: docker/build-push-action@263435318d21b7e681c2217830c9dd6c0c205120 # v6.10.0
+        with:
+          push: true
+          tags: ghcr.io/${{ github.repository }}:${{ github.sha }}
+      - uses: actions/attest-build-provenance@1c608d11d69870c2092266b3f9a6f3abbf17002c # v2.1.0
+        with:
+          subject-name: ghcr.io/${{ github.repository }}
+          subject-digest: ${{ steps.build.outputs.digest }}
+          push-to-registry: true
+```

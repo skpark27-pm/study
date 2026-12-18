@@ -70,3 +70,27 @@
 - **개인정보보호 역할 (GDPR 기준)**:
   - **Data Controller**: 개인정보 수집·처리 **목적과 수단을 결정**하는 주체(예: 고객 데이터를 수집하는 기업).
   - **Data Processor**: Controller의 위탁을 받아 데이터를 **대신 처리**하는 주체(예: 클라우드 호스팅, 급여 대행 SaaS).
+
+
+---
+
+## 5. 실전 Security+ (SY0-701) 로그 해독 & 침해 지표(IoC) 대응 Lab
+
+```bash
+# 1. 의심스러운 비인가 리스닝 포트 및 프로세스 즉시 탐지
+ss -tulnp | grep -E ':(4444|1337|6667|9001)'
+
+# 2. 최근 24시간 내 SUID 비트가 새로 설정된 권한 상승 백도어 바이너리 탐지
+find / -perm -4000 -type f -mtime -1 2>/dev/null
+
+# 3. 웹 서버 로그에서 SQL Injection / Path Traversal / XSS 공격 패턴 추출
+grep -iE "(union(\s)+select|\.\./\.\./|<script>|%27%20or%201=1)" /var/log/nginx/access.log
+```
+
+### NIST SP 800-61 침해 대응(IR) 6단계 vs PICERL 암기
+1. **Preparation (준비)**: IR 플레이북, 점프 호스트, 포렌식 도구, 연락망 사전 구축.
+2. **Identification / Detection (탐지 및 식별)**: SIEM 상관 분석, IoC 확인, 사고 선언.
+3. **Containment (격리)**: 단기 격리(네트워크 차단/계정 잠금) → 증거 보전(메모리 덤프) → 장기 격리.
+4. **Eradication (제거)**: 악성코드·백도어·침투 경로(취약점) 완전 제거.
+5. **Recovery (복구)**: 클린 백업 복원, 패치 적용, 모니터링 강화 후 단계적 서비스 재개.
+6. **Lessons Learned (교훈 도출)**: 사고 종료 후 2주 내 포스트모템(Blameless Postmortem) 작성 및 통제 강화.

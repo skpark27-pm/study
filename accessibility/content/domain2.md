@@ -60,3 +60,31 @@ SPA(React/Vue)에서 페이지 새로고침 없이 토스트 알림, 검색 결�
 `aria-live="polite"` 컨테이너 자체를 조건부 렌더링(`{showToast && <div aria-live="polite">...</div>}`)으로 한꺼번에 DOM에 삽입하면 일부 스크린리더(NVDA/JAWS)가 이를 감지하지 못합니다. **빈 `<div aria-live="polite">` 컨테이너를 페이지 로드 시 미리 DOM에 마운트해 두고, 그 내부 텍스트만 동적으로 주입**해야 안정적으로 읽힙니다.
 
 > **🎯 실전/시험 함정**: 아이콘 버튼 `<button aria-label="삭제"><svg>...</svg></button>`에서 내부 `<svg>`에 `aria-hidden="true"`를 빠뜨리면 일부 스크린리더가 SVG 내부의 `<title>`이나 경로를 중복으로 읽을 수 있습니다. 장식용 아이콘에는 반드시 `aria-hidden="true"` (및 IE/구형 엣지 대응 `focusable="false"`)를 부여하세요.
+
+
+---
+
+## 5. 실전 WCAG 2.2 & WAI-ARIA Lab: 접근 가능한 모달 다이얼로그 & 라이브 리전
+
+```html
+<!-- 1. 네이티브 <dialog> 우선 사용 (자동 포커스 트랩, Esc 닫기, Top Layer, 배경 inert 지원!) -->
+<dialog id="confirm-dialog" aria-labelledby="dlg-title" aria-describedby="dlg-desc">
+  <h2 id="dlg-title">계정을 삭제하시겠습니까?</h2>
+  <p id="dlg-desc">삭제 후에는 30일 이내에만 복구할 수 있습니다.</p>
+  <div class="dialog-actions">
+    <button type="button" onclick="closeDialog()">취소</button>
+    <button type="button" class="danger" onclick="confirmDelete()">삭제 확인</button>
+  </div>
+</dialog>
+
+<!-- 2. 스크린 리더 실시간 상태 알림 (ARIA Live Region) -->
+<div role="status" aria-live="polite" aria-atomic="true" id="toast-region">
+  저장되었습니다.
+</div>
+```
+
+### WCAG 2.2 신규 9개 성공 기준 중 실무 최다 출제 4선
+1. **`2.4.11 Focus Not Obscured (Minimum, AA)`**: 스티키 헤더/배너/쿠키 팝업이 키보드 포커스를 받은 요소를 완전히 가리면 실패! (`scroll-margin-top` 적용 필수).
+2. **`2.5.7 Dragging Movements (AA)`**: 드래그 앤 드롭(슬라이더, 칸반 보드)만 지원하면 실패 → 단일 포인터 클릭(상하 이동 버튼, 입력창) 대안 제공 필수.
+3. **`2.5.8 Target Size (Minimum, AA)`**: 모든 인터랙티브 터치/클릭 타겟은 **최소 `24×24 CSS px`** (또는 인접 타겟과 충분한 여백) 확보 필수.
+4. **`3.3.8 Accessible Authentication (Minimum, AA)`**: 로그인 시 기억력 테스트(암호 외우기)나 퍼즐 CAPTCHA 강제 금지 → 비밀번호 관리자 붙여넣기 허용 + Passkey/이메일 매직링크 지원!

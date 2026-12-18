@@ -109,3 +109,43 @@ aws ec2 create-snapshot \
 
 > **🎯 실전/시험 함정 — IAM Role 세션 무효화**
 > - 시험에서 "IAM Role의 임시 자격 증명이 탈취되었다. 기존 세션을 즉시 무효화하는 방법은?"이 나오면 **IAM Role 삭제나 정책 수정만으로는 기존 유효 시간 내 토큰이 살아있으므로**, 반드시 **`aws:TokenIssueTime` 조건을 사용한 Explicit Deny 정책 연결**을 골라야 합니다.
+
+
+---
+
+## 5. 실전 SecOps Lab: 침해 대응(IR) 자동 격리 플레이북 & KMS Key Policy
+
+```json
+// 1. KMS Key Policy: Root 계정 권한 위임 + Key Admin과 Key User 직무 분리 (SoD)
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "EnableIAMUserPermissions",
+      "Effect": "Allow",
+      "Principal": { "AWS": "arn:aws:iam::123456789012:root" },
+      "Action": "kms:*",
+      "Resource": "*"
+    },
+    {
+      "Sid": "AllowKeyUsageOnlyViaS3InRegion",
+      "Effect": "Allow",
+      "Principal": { "AWS": "arn:aws:iam::123456789012:role/AppRole" },
+      "Action": ["kms:Decrypt", "kms:GenerateDataKey*"],
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "kms:ViaService": "s3.ap-northeast-2.amazonaws.com"
+        }
+      }
+    }
+  ]
+}
+```
+
+### 침해 의심 EC2 인스턴스 자동 격리 5단계 (GuardDuty → EventBridge → SSM Automation)
+1. **탐지**: GuardDuty `CryptoCurrency:EC2/BitcoinTool.B!DNS` 경보 발생 → EventBridge 트리거.
+2. **네트워크 격리**: 인스턴스의 Security Group을 인바운드/아웃바운드 `0.0.0.0/0` 모두 차단된 **Quarantine SG**로 교체(인스턴스를 종료하면 메모리 휘발성 증거가 사라지므로 **절대 Terminate 금지!**).
+3. **증거 보전**: EBS 스냅샷 생성 및 별도 Forensic 보안 계정으로 암호화 복사.
+4. **자격증명 무효화**: 연결된 IAM Instance Profile 분리 + `aws:TokenIssueTime` 기반 기존 STS 세션 일괄 폐기(`AWSRevokeOlderSessions`).
+5. **메모리 덤프 & 분석**: SSM Run Command(네트워크 격리 전 VPC Endpoint 경유) 또는 포렌식 VPC에서 디스크/메모리 분석 수행.

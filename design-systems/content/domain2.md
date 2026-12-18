@@ -60,3 +60,42 @@ Figma Auto Layout은 CSS **Flexbox** 모델과 1:1로 대응합니다.
 - **Focus State 필수 포함**: `Default`, `Hover`, `Active`, `Disabled` 외에 **키보드 `Focus` 상태(2px+ Focus Ring)**를 Variant에 반드시 포함해 개발자가 누락하지 않도록 합니다.
 
 > **🎯 실전/시험 함정**: "모든 경우의 수를 지원하기 위해 Card 컴포넌트 안에 20개의 Boolean 토글과 50개의 Variant를 만들었다"는 것은 **Over-engineering(과잉 설계)**입니다. 컨테이너 내부 구조가 다양하다면 Variant를 늘릴 것이 아니라 **Slot Pattern (Instance Swap)**으로 분리해 컴포저블(Composable)하게 설계해야 합니다.
+
+
+---
+
+## 5. 실전 Design Tokens Lab: W3C DTCG 3계층 토큰 JSON & 다크 모드 시맨틱 매핑
+
+```json
+{
+  "color": {
+    "primitive": {
+      "blue-600": { "$value": "#2563eb", "$type": "color" },
+      "blue-400": { "$value": "#60a5fa", "$type": "color" },
+      "slate-950": { "$value": "#020617", "$type": "color" },
+      "white": { "$value": "#ffffff", "$type": "color" }
+    },
+    "semantic": {
+      "action-primary-bg": {
+        "$value": "{color.primitive.blue-600}",
+        "$type": "color",
+        "$description": "Light mode primary CTA background; Dark mode overrides to blue-400"
+      },
+      "surface-canvas": {
+        "$value": "{color.primitive.white}",
+        "$type": "color"
+      }
+    },
+    "component": {
+      "button": {
+        "primary-bg": { "$value": "{color.semantic.action-primary-bg}", "$type": "color" }
+      }
+    }
+  }
+}
+```
+
+### Style Dictionary 멀티 플랫폼 빌드 출력
+- **Web (CSS Variables)**: `--ds-btn-primary-bg: var(--ds-action-primary-bg);` (라이트/다크 `[data-theme="dark"]` 자동 전환)
+- **iOS (SwiftUI)**: `DSColor.Button.primaryBg` (`Asset Catalog` 동적 컬러셋 생성)
+- **Android (Jetpack Compose)**: `DSTheme.colors.buttonPrimaryBg` (`MaterialTheme` 매핑)

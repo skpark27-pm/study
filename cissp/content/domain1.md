@@ -101,3 +101,23 @@
 3. **Destroy (파기)**: 소각(Incineration), 분쇄(Shredding), 용해, 천공 등 매체를 물리적으로 완전히 파괴하여 재사용 불가.
 
 > **🎯 실전/시험 함정**: "기밀 데이터가 저장된 **SSD**를 폐기 또는 외부 반납할 때 가장 적절한 방법은?"이라는 문제에서 **Degaussing**을 고르면 오답입니다. SSD는 자기 매체가 아니므로 **Cryptographic Erasure(Crypto-shredding)** 또는 물리적 분쇄(Shredding/Pulverizing)가 정답입니다.
+
+
+---
+
+## 5. 실전 CISSP 정량 위험 계산 & 암호화·접근통제 심화 요약표
+
+### 5.1 정량적 위험 분석(ALE) 실전 계산 예제
+- **시나리오**: 자산 가치($AV$) = \$500,000, 화재 발생 시 40% 손실($EF = 0.40$), 연간 발생률($ARO$) = 0.1(10년에 1회).
+  1. $SLE = AV \times EF = \$500,000 \times 0.40 = \$200,000$
+  2. $ALE_{\text{before}} = SLE \times ARO = \$200,000 \times 0.1 = \$20,000/\text{year}$
+  3. 연간 유지비 \$8,000인 스프링클러 도입 후 $ARO$가 0.02로 감소 → $ALE_{\text{after}} = \$200,000 \times 0.02 = \$4,000$
+  4. **통제 가치(Value of Safeguard)** = $\$20,000 - \$4,000 - \$8,000 = +\$8,000$ (도입 타당!)
+
+### 5.2 접근 통제 모델(DAC · MAC · RBAC · ABAC) 비교
+| 모델 | 권한 결정 주체 | 핵심 특징 및 대표 구현 |
+| :--- | :--- | :--- |
+| **DAC** (임의적) | 리소스 소유자(Owner) | ACL, POSIX `chmod` — 유연하나 트로이 목마 공격에 취약 |
+| **MAC** (강제적) | 시스템 중앙 정책(Labels) | **Bell-LaPadula (기밀성: No Read Up, No Write Down)** / **Biba (무결성: No Read Down, No Write Up)** |
+| **RBAC** (역할 기반) | 직무 역할(Role) | 기업 조직도 매핑, 직무 분리(SoD) 구현 용이 |
+| **ABAC** (속성 기반) | 주체·객체·환경 속성 | 시간, 위치, 디바이스 상태, 부서 태그 동적 평가 (Zero Trust 표준) |
