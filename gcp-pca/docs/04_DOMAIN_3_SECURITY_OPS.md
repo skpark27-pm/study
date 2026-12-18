@@ -58,3 +58,36 @@
 | **빅데이터 쿼리** | **BigQuery Partitioning + Clustering** + **Slots(Editions)** | `SELECT *` 금지! 날짜 파티션 필터링 + 필요한 컬럼만 조회해 스캔 바이트 90%+ 절감 |
 | **스토리지/네트워크** | **GCS Autoclass**, 동일 리전 내 VM-GCS 통신 (무료), NAT 대신 Private Google Access | **Cross-Region Egress**와 Cloud NAT 대용량 트래픽 비용 주의! |
 | **사전/자동 통제** | **Billing Export to BigQuery** + Budget Alerts(Pub/Sub → Cloud Run 자동 차단) + **Recommender** | 유휴 VM·과다 할당 디스크·미사용 IP는 Active Assist Recommender로 자동 식별 |
+
+
+---
+
+## 5. 실전 보안 컴플라이언스 · SRE · FinOps 심화 플레이북
+
+### 5.1 Cloud Logging Sink 라우팅 & 로그 제외(Exclusion) 비용 최적화
+
+```bash
+# 1. 보안 감사 로그만 중앙 Archive 프로젝트의 BigQuery로 실시간 라우팅
+gcloud logging sinks create org-audit-to-bq \
+  bigquery.googleapis.com/projects/sec-audit-prod/datasets/org_audit_logs \
+  --organization=123456789012 \
+  --include-children \
+  --log-filter='logName:"cloudaudit.googleapis.com"'
+
+# 2. 대용량 Health Check / 200 OK 로드밸런서 디버그 로그 비용 절감용 Exclusion Filter
+gcloud logging exclusions create drop-lb-healthcheck \
+  --project=app-prod \
+  --log-filter='resource.type="http_load_balancer" AND httpRequest.requestUrl:"/healthz" AND httpRequest.status=200'
+```
+
+### 5.2 GCP 마이그레이션 4대 서비스 선택 매트릭스
+
+| 이관 대상 | 소스 환경 | 최적 GCP 서비스 | 핵심 동작 및 주의점 |
+| :--- | :--- | :--- | :--- |
+| **VM 서버 (Lift & Shift)** | VMware vSphere, AWS EC2, Azure VM | **Migrate to Virtual Machines** | 에이전트리스/블록 복제 스트리밍 → 테스트 클론 검증 후 Cutover |
+| **관계형 DB (MySQL/PG/Oracle)** | 온프렘, AWS RDS/Aurora | **Database Migration Service (DMS)** | 초기 스냅샷 + **CDC(Change Data Capture)** 무중단 복제 (Oracle → AlloyDB/Cloud SQL PG 변환 포함) |
+| **온라인 대용량 파일/객체** | AWS S3, Azure Blob, HTTP, 온프렘 NAS | **Storage Transfer Service** | 다중 에이전트 병렬 전송, 스케줄링, 체크섬 무결성 검증 |
+| **오프라인 수백 TB~PB 데이터** | 저속 회선(<1Gbps) 또는 에어갭 데이터센터 | **Transfer Appliance** | 40TB~300TB 암호화 물리 장비 배송 → Google 데이터센터 직결 적재 |
+
+### 5.3 Org Policy & Security Command Center (SCC) Premium 자동 대응
+- **Security Command Center (SCC) Premium**: Event Threat Detection(크립토마이닝, IAM 비정상 권한 상승, 데이터 유출 시도) + Container Threat Detection(GKE 런타임 악성 바이너리 실행) + Vulnerability Assessment(Web Security Scanner)를 통합 탐지하고, **Pub/Sub → Cloud Run**으로 비준수 리소스(예: `0.0.0.0/0` SSH 오픈)를 자동 차단합니다.

@@ -129,3 +129,16 @@ aws guardduty enable-organization-admin-account \
 > **🎯 실전/시험 함정 — Management Account 예외 및 위임 관리자**
 > - **Management Account(구 Master Account)**에는 SCP와 RCP가 **절대 적용되지 않습니다.** 따라서 Management Account에는 워크로드를 배포하지 않고, 보안 모니터링 서비스(GuardDuty, Security Hub, Inspector 등)는 반드시 **전용 Security 계정을 Delegated Administrator로 지정**하여 운영해야 합니다.
 > - **Proactive Control(배포 전 차단)**을 구현하려면 AWS Config(배포 후 탐지)가 아니라 **AWS Control Tower Proactive Controls(CloudFormation Hooks)** 또는 CI/CD 파이프라인 내 `cfn-guard`를 사용해야 합니다.
+
+
+---
+
+## 5. 실전 AWS Security Specialty (SCS-C02) 네트워크·데이터·관리형 보안 심화
+
+### 5.1 KMS Key Rotation vs Multi-Region Keys vs Custom Key Store
+- **AWS Managed Keys (`aws/s3`)**: 1년 자동 회전, 정책 수정 불가, 크로스 계정 공유 불가.
+- **Customer Managed Keys (CMK)**: 회전 주기(90~2,560일, 기본 365일) 설정 가능, **온디맨드 즉시 회전** 지원, Key Policy로 크로스 계정 및 조건(`kms:ViaService`, `kms:EncryptionContext`) 세밀 제어.
+- **Imported Key Material**: 고객이 직접 생성한 키 물질 업로드(자동 회전 불가 — 수동 새 CMK 생성 후 Alias 전환 필요, 만료일 설정 가능).
+
+### 5.2 VPC Flow Logs vs DNS Query Logs vs Route 53 Resolver DNS Firewall
+- **C2 (Command & Control) 비콘 탐지**: VPC Flow Logs는 IP/포트만 기록하므로, 악성 도메인(`c2.evil-dga.com`) 질의를 탐지·차단하려면 **Route 53 Resolver Query Logging + DNS Firewall** + **GuardDuty** 조합이 필수입니다.

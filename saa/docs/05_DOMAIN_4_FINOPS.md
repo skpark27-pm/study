@@ -106,3 +106,17 @@
 > 1. **미완료 Multipart Upload(S3)**: 업로드 중단된 대용량 조각이 눈에 보이지 않게 계속 과금됨 → Lifecycle `AbortIncompleteMultipartUpload` 필수!
 > 2. **연결 안 된 EBS 볼륨 & 미사용 Elastic IP**: EC2 종료 후 `DeleteOnTermination=false`로 남은 고아 EBS 볼륨과 미할당 EIP는 매달 조용히 과금됩니다.
 > 3. **Cost Allocation Tags (`Environment`, `Team`, `Product`, `CostCenter`)**: 태그 없는 리소스는 AWS Organizations **Tag Policy + SCP**로 생성 단계에서 차단해 100% 비용 귀속을 달성합니다.
+
+
+---
+
+## 5. 실전 SAA-C03 비용 최적화(FinOps) 시나리오별 정답 매핑 6선
+
+| 시험 시나리오 | 비효율적 보기 (오답) | 최적 비용 절감 해법 (정답) |
+| :--- | :--- | :--- |
+| **1. 매일 오전 9~18시만 쓰는 개발/테스트 EC2 & RDS** | Reserved Instance 3년 약정 구매 | **AWS Instance Scheduler** (EventBridge + Lambda/SSM)로 야간·주말 자동 중지 (`Stopped` EC2는 컴퓨트 과금 0원!) |
+| **2. 중단되어도 상관없는 4시간짜리 대용량 영상 인코딩/시뮬레이션** | On-Demand 또는 1년 Savings Plans | **EC2 Spot Instances (최대 90% 할인)** + 체크포인팅(S3) + 다중 인스턴스 타입 풀 |
+| **3. S3에 수백만 개의 파일이 쌓이는데 30일 이후 거의 안 읽힘 (단, 가끔 즉시 조회 필요)** | S3 Glacier Deep Archive (복원 12시간 소요) | **S3 Standard-IA** 또는 **S3 Glacier Instant Retrieval** (밀리초 즉시 조회 + 비용 대폭 절감) |
+| **4. 100명의 데이터 분석가가 S3의 50TB CSV를 매일 Athena로 쿼리해 비용 폭증** | Redshift 대형 클러스터 상시 가동 | **AWS Glue로 Apache Parquet + Snappy 압축 + 날짜 파티셔닝 변환** → Athena 스캔 비용 **90%+ 절감!** |
+| **5. 프라이빗 서브넷의 EC2가 S3와 대용량 백업을 주고받으며 NAT Gateway 요금 폭증** | NAT Gateway 크기 증설 / IGW 연결 | **S3 Gateway VPC Endpoint** 추가 (완전 무료, 라우팅 테이블만 수정!) |
+| **6. 예측 불가능한 트래픽의 PostgreSQL 개발/스테이징 DB** | `db.r6g.2xlarge` Multi-AZ 상시 가동 | **Amazon Aurora Serverless v2** (0 ACU 자동 일시정지/최소 0.5 ACU 스케일링) |

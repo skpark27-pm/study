@@ -143,3 +143,24 @@ resource "aws_acm_certificate" "cf_cert" {
 - `terraform init -upgrade`: `.terraform.lock.hcl` 제약을 준수하면서 최신 패치 프로바이더로 Lock 파일 갱신.
 - `terraform providers lock -platform=linux_amd64 -platform=darwin_arm64`: macOS(Apple Silicon)에서 작성한 Lock 파일에 Linux CI/CD 러너용 해시까지 사전 포함시켜 CI `init -lockfile=readonly` 실패 방지!
 - `terraform apply -replace="aws_instance.web[0]"`: 구식 `terraform taint` 대신 Plan 단계에서 교체 대상을 안전하게 미리 검토 후 재생성.
+
+
+---
+
+## 6. 실전 Terraform CLI 워크플로우 · State 복구 · 모듈 설계 심화 Lab
+
+### 6.1 프로바이더 버전 제약 연산자 정밀 비교
+
+| 연산자 | 예시 | 허용되는 실제 버전 범위 | 실무 권장 여부 |
+| :--- | :--- | :--- | :--- |
+| **`=` (또는 생략)** | `= 5.80.0` | 오직 `5.80.0` 만 허용 | 보안 패치 자동 수용 불가 (특수 고정 시만 사용) |
+| **`>=`** | `>= 5.80.0` | `5.80.0` 이상 모든 버전 (`6.0.0`, `7.0.0` 포함!) | **위험!** Major Breaking Change 유입 가능 |
+| **`~>` (2자리)** | `~> 5.80` | `>= 5.80.0` 이면서 `< 6.0.0` | 모듈 작성 시 권장 (Minor 업데이트 허용) |
+| **`~>` (3자리)** | `~> 5.80.0` | `>= 5.80.0` 이면서 `< 5.81.0` | **루트 모듈 권장 (Patch 업데이트만 허용)** |
+
+### 6.2 `terraform init` 핵심 플래그 5종
+- `-upgrade`: `.terraform.lock.hcl`을 무시하고 `required_providers` 제약 내 최신 버전으로 업그레이드.
+- `-reconfigure`: 기존 State를 마이그레이션하지 않고 새 백엔드 설정으로 초기화.
+- `-migrate-state`: 로컬 State(`terraform.tfstate`)를 원격 S3/GCS/HCP 백엔드로 안전하게 이전.
+- `-lockfile=readonly`: CI/CD 파이프라인에서 `.terraform.lock.hcl` 해시가 Git 커밋과 100% 일치하지 않으면 즉시 실패(공급망 변조 방어).
+- `-backend-config=prod.s3.hcl`: 환경별 백엔드 설정(버킷명, 키)을 코드 중복 없이 동적 주입.

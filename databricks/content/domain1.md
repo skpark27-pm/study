@@ -72,3 +72,31 @@ COPY_OPTIONS ('mergeSchema' = 'true');
 | **Gold (Curated / Business)** | 비즈니스 도메인별 집계, KPI, 피처 스토어 제공 | `GROUP BY` 집계, 다차원 스타 스키마, Materialized View | BI(Databricks SQL), 대시보드, ML 모델 서빙용 저지연 조회 |
 
 > **🎯 실전/시험 함정**: Bronze 계층에서 원천 데이터의 불량 레코드를 **즉시 삭제(Drop)하면 안 됩니다**. Bronze는 원천 그대로를 보존해야 장애 시 재처리가 가능하며, 품질 필터링·중복 제거·형변환은 **Silver 계층**에서 수행하는 것이 Medallion 아키텍처의 정석입니다.
+
+
+---
+
+## 5. 실전 Databricks Lakehouse Platform · Workflows · Git Folders · SQL Warehouse 심화
+
+### 5.1 Databricks SQL Warehouse 유형 & 비용/성능 비교
+| SQL Warehouse 유형 | 콜드 스타트(기동 시간) | 자동 확장 (Scaling) | 최적 사용처 |
+| :--- | :---: | :--- | :--- |
+| **Serverless SQL Warehouse** | **2~6초 (초고속!)** | Photon 기본 탑재 + Intelligent Workload Management (IWM) 자동 큐잉 | **BI 대시보드 (Power BI/Tableau), 애드혹 분석 (최우선 권장!)** |
+| **Pro SQL Warehouse** | 3~5분 | Photon 탑재, Predictive IO 지원 | 고객 VNet 내부 프라이빗 리소스 직접 연결이 필수일 때 |
+| **Classic SQL Warehouse** | 4~6분 | 기본 Photon 미지원 | 레거시 단순 테스트용 |
+
+### 5.2 Databricks Asset Bundles (DABs) CI/CD 배포 구조
+```yaml
+# databricks.yml: GitHub Actions에서 Dev -> Prod 환경으로 Job/DLT 파이프라인 선언적 배포
+bundle:
+  name: retail-lakehouse-etl
+targets:
+  dev:
+    mode: development
+    workspace:
+      host: https://dbc-dev.cloud.databricks.com
+  prod:
+    mode: production
+    workspace:
+      host: https://dbc-prod.cloud.databricks.com
+```

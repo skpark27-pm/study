@@ -67,3 +67,17 @@ WCAG 2.2는 콘텐츠 유형에 따라 서로 다른 최소 명도 대비를 요
 - **`1.4.12` Text Spacing (AA)**: 사용자가 CSS로 줄간격(`line-height: 1.5`), 문단 간격(`2em`), 자간(`0.12em`), 단어 간격(`0.16em`)을 강제 오버라이드해도 텍스트가 잘리거나 겹치지 않아야 합니다 (고정 `height` 대신 `min-height` 사용).
 
 > **🎯 실전/시험 함정**: `2.5.8 Target Size`에서 "모든 아이콘 버튼은 무조건 24×24px 이상이어야 한다"는 말은 절반만 맞습니다. 만약 `16×16px` 버튼이라도 주변에 최소 `8px` 이상의 여백이 있어 **24px 지름의 원이 인접 타깃과 겹치지 않는다면(Spacing Exception) Level AA를 통과**합니다.
+
+
+---
+
+## 5. 실전 WCAG 2.2 키보드 패턴 & ARIA Authoring Practices (APG) 마스터
+
+### 5.1 Roving `tabindex` vs `aria-activedescendant`
+| 패턴 | 동작 방식 | 적합한 복합 위젯 |
+| :--- | :--- | :--- |
+| **Roving `tabindex`** | 그룹 내 활성 항목 1개만 `tabindex="0"`, 나머지는 `tabindex="-1"`로 두고 화살표 키로 포커스 이동 | **Tabs, Radio Group, Toolbar, Menu** (`Tab` 키 한 번으로 그룹 전체를 빠져나감!) |
+| **`aria-activedescendant`** | 실제 DOM 포커스는 입력창/컨테이너에 유지한 채, `aria-activedescendant="opt-3"` 속성만 화살표 키로 변경 | **Combobox / Autocomplete** (타이핑을 계속하면서 드롭다운 목록을 화살표로 탐색할 때 필수!) |
+
+### 5.2 Skip Link & Landmark 랜드마크 구조
+- 모든 페이지 최상단에 `<a href="#main-content" class="skip-link">본문으로 건너뛰기</a>` 를 배치하고, `<header>`(`banner`), `<nav>`(`navigation`), `<main id="main-content">`(`main`), `<footer>`(`contentinfo`) 시맨틱 랜드마크를 100% 구조화해 스크린 리더 사용자가 단축키로 즉시 섹션을 점프할 수 있게 합니다.

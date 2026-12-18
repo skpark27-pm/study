@@ -58,3 +58,24 @@
 * 자체 개발(In-house) vs 서드파티 SaaS/API(Vendor) 구분 및 사용 기반 모델(Base Model) 버전
 * **위험 등급(Risk Tier 1~3)** 및 적용 규제(EU AI Act High-Risk 여부, GDPR/PIPA PII 포함 여부)
 * 학습/RAG 데이터 출처, 마지막 편향/레드티밍 감사 일자, Kill-Switch 담당자
+
+
+---
+
+## 5. 실전 AIGP 거버넌스 조직 설계: RACI · AI Committee · ISO 42001 AIMS 구축
+
+### 5.1 엔터프라이즈 AI 거버넌스 위원회(AI Governance Board) RACI 매트릭스
+
+| 거버넌스 활동 | AI Product Owner | Data Scientist / ML Eng | CISO / Security | Legal / DPO | AI Ethics / Governance Lead |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **유즈케이스 위험 등급 분류 (Triage)** | **R** | C | C | C | **A** |
+| **학습 데이터 저작권·GDPR 적법성 검증** | C | R | I | **A** | C |
+| **편향성(Bias)·설명가능성(XAI) 테스트** | I | **R** | I | I | **A** |
+| **AI Red Teaming & 프롬프트 인젝션 방어** | I | R | **A** | I | C |
+| **고위험 AI 배포 최종 승인 (Go/No-Go)** | C | I | C | C | **A / R** |
+
+### 5.2 ISO/IEC 42001 (AIMS) PDCA 사이클 핵심 산출물
+- **Plan**: AI Policy, AI Risk Assessment Methodology, Statement of Applicability (SoA — 38개 Annex A 통제 항목 적용 여부 명시).
+- **Do**: 데이터 품질 관리, 제3자 AI 공급자(Vendor) 실사, AI System Impact Assessment (AIIA) 실행.
+- **Check**: 내부 감사, KPI/KRI 모니터링(드리프트, 오탐률), 경영진 검토(Management Review).
+- **Act**: 부적합(Nonconformity) 시정 조치 및 지속적 개선.

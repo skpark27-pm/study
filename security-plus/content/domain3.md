@@ -76,3 +76,12 @@ nmap -sS -sV -O -p 22,80,443,3389 10.10.20.0/24
 6. **원격 로그 / 아카이브 백업 매체**
 
 - **Chain of Custody (증거 연계 보관)**: 증거를 누가, 언제, 어디서 수집·이송·분석했는지 서명과 **암호화 해시(SHA-256)** 로 무결성을 입증하는 법적 문서입니다. **Legal Hold(법적 보존)** 명령이 내려지면 자동 삭제(Retention Policy)를 즉시 중지해야 합니다.
+
+
+---
+
+## 5. 실전 Security+ (SY0-701) 무선 보안 · 클라우드 모델 · 물리 보안 비교
+
+- **WPA2 vs WPA3**: WPA2-PSK는 4-Way Handshake 오프라인 사전 공격(KRACK)에 취약하지만, **WPA3-Personal**은 **SAE(Simultaneous Authentication of Equals / Dragonfly)** 로 오프라인 사전 공격을 원천 차단하고 **PFS**를 제공합니다. 기업용 **WPA3-Enterprise**는 802.1X + RADIUS + 192-bit 보안 스위트를 사용합니다.
+- **클라우드 책임 공유 모델 (Shared Responsibility)**: IaaS(고객: OS·방화벽·데이터·IAM) → PaaS(고객: 앱 코드·데이터·접근통제) → SaaS(고객: 데이터·사용자 권한·MFA 설정; 클라우드 제공자: 인프라·앱 패치).
+- **물리 보안**: **Mantrap (Access Control Vestibule)** (Tailgating/Piggybacking 방지), **Bollard** (차량 돌진 방어), **HVAC (온습도 + 정전기 방지)**, **Faraday Cage** (무선/EMI 도청 차단).

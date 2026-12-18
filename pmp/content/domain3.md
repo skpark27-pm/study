@@ -59,3 +59,15 @@
 * **하이브리드 전환 시 PM의 첫 행동**: 기존 전통적(Waterfall) 조직에 애자일을 도입할 때는 한 번에 전면 교체하지 말고 **1) 팀/조직의 애자일 준비도(Readiness) 평가 → 2) 파일럿 프로젝트 또는 리스크가 높은 영역부터 점진적 하이브리드 적용 → 3) 경영진·이해관계자 교육** 순으로 진행합니다.
 
 > **🎯 실전/시험 함정**: 스크럼 팀이 예측(Velocity)을 계속 놓치고 있다면? Velocity는 팀 간 비교나 성과 평가 도구가 아니라 **팀 내부의 계획 수립용 참고 지표**입니다. PM이 "Velocity를 20% 강제로 올리라"고 지시하면 스토리 포인트 인플레이션만 발생하므로, 회고(Retrospective)를 통해 장애물과 추정 정확도를 함께 개선해야 합니다.
+
+
+---
+
+## 5. 실전 PMP Agile & Hybrid 지표 · 테일러링 심화 비교표
+
+| 지표 / 산출물 | 목적 및 계산/해석 | 실전/시험 함정 |
+| :--- | :--- | :--- |
+| **Lead Time vs Cycle Time** | **Lead Time**: 고객 요청 ~ 최종 인도 / **Cycle Time**: 팀 작업 착수 ~ 완료 | Kanban 보드에서 WIP를 줄이면 두 시간 모두 단축됨 |
+| **Cumulative Flow Diagram (CFD)** | 각 단계별 누적 작업량 시각화 (대역 폭 = WIP, 수평 거리 = Cycle Time) | 특정 대역 폭이 계속 넓어지면 그 단계에 **병목(Bottleneck)** 발생! |
+| **Throughput** | 단위 시간(주/일)당 완료된 작업 항목 수 | Story Point가 아닌 실제 완료 카드 수 기준 |
+| **Sprint Goal vs Sprint Backlog** | **Sprint Goal**은 스프린트 동안 불변의 북극성, **Sprint Backlog**는 목표 달성을 위해 개발자가 조정 가능 | PO도 진행 중 Sprint Goal을 훼손하는 범위 추가 강제 불가 |

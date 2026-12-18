@@ -48,3 +48,19 @@
 - **Azure API Management (AI Gateway 패턴)**:
   - `azure-openai-token-limit` 정책으로 팀/테넌트별 **분당 토큰 한도(TPM)** 강제.
   - 여러 리전의 Azure OpenAI 백엔드에 서킷 브레이커 기반 **멀티 리전 로드 밸런싱** + **PTU 포화 시 Pay-As-You-Go로 자동 Spillover** 구성.
+
+
+---
+
+## 5. 실전 Microsoft Foundry 운영 & PTU 용량 산정 · APIM AI Gateway 아키텍처
+
+### 5.1 PTU (Provisioned Throughput Units) vs Pay-As-You-Go 산정 기준
+- **PTU 선택 기준**: ① 분당 토큰 처리량(TPM)이 일정 이상으로 상시 발생, ② P95 지연시간 SLA 보장 필수, ③ 다른 테넌트 트래픽 폭주(Noisy Neighbor)로부터 완전 격리 필요.
+- **Spillover (오버플로우) 패턴**: Azure API Management (APIM)의 **Circuit Breaker + Load Balancing Backend Pool**을 구성해 기본 트래픽은 **PTU**로 보내고, PTU가 `429 Too Many Requests`를 반환하면 초과 트래픽만 **PayGo Global Standard**로 자동 우회해 비용과 가용성을 동시에 잡습니다.
+
+### 5.2 Foundry Project RBAC 최소 권한 분리
+| 역할 | 권한 범위 | 대상 사용자 |
+| :--- | :--- | :--- |
+| **Azure AI Developer / Foundry User** | 모델 추론 호출, Playground, Prompt Flow 실행 (인프라/네트워크 변경 불가) | 앱 개발자, 프롬프트 엔지니어 |
+| **Cognitive Services OpenAI Contributor** | 모델 배포(Deployments) 생성·삭제, TPM 할당 조정 | MLOps / 플랫폼 엔지니어 |
+| **Cognitive Services OpenAI User** | 추론 API(`chat/completions`, `embeddings`) 호출 전용 (Managed Identity 부여 표준!) | 백엔드 마이크로서비스 (App Service / AKS) |

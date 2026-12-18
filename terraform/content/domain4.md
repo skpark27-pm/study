@@ -95,3 +95,20 @@ main = rule {
 
 ### HCP Terraform Dynamic Provider Credentials (OIDC)
 - Workspace 환경변수에 `TFC_AWS_PROVIDER_AUTH = "true"` 및 `TFC_AWS_RUN_ROLE_ARN = "arn:aws:iam::123456789012:role/tfc-prod"` 를 설정하면 정적 `AWS_ACCESS_KEY_ID` 없이 매 Run(Plan/Apply)마다 단기 OIDC STS 토큰을 자동 발급받습니다.
+
+
+---
+
+## 6. HCP Terraform 거버넌스: Projects · Variable Sets · Policy Enforcement Levels
+
+### 6.1 Sentinel / OPA Policy-as-Code 3단계 강제 수준 (Enforcement Levels)
+| 강제 수준 | 정책 위반 시 동작 | 실무 적용 예시 |
+| :--- | :--- | :--- |
+| **Advisory** | 경고(Warning)만 출력하고 **Apply 자동 진행 허용** | 신규 권장 태그(`CostCenter`) 도입 초기 계도 기간 |
+| **Soft-Mandatory** | 기본 차단되나 **권한 있는 관리자(Policy Override 권한)가 사유 입력 후 예외 승인 가능** | 비용 상한 초과 시 팀장 승인 하에 예외 배포 |
+| **Hard-Mandatory** | **어떤 관리자도 우회 불가**, 무조건 Apply 차단 | 퍼블릭 S3 버킷 생성, `0.0.0.0/0` SSH 오픈, 미암호화 RDS 차단 |
+
+### 6.2 HCP Terraform Variable Sets & VCS-Driven Workflow
+- **Variable Sets**: 조직 내 수십 개 Workspace에 공통으로 쓰이는 `region`, `corp_proxy`, OIDC Role ARN을 한 번만 정의하고 Project/Workspace 그룹에 일괄 바인딩합니다.
+- **우선순위**: Workspace 개별 변수 > Variable Set 변수 (동일 키 충돌 시 Workspace가 덮어씀).
+- **Speculative Plan (PR 코멘트)**: GitHub PR이 열릴 때마다 HCP Terraform이 자동으로 읽기 전용 `plan`을 실행해 변경 내역과 비용 추정(Cost Estimation), 정책 검사 결과를 PR에 표시하며, `main` 머지 시에만 `apply`를 실행합니다.

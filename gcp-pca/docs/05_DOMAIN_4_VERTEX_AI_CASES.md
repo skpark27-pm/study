@@ -76,3 +76,24 @@
   - **네트워크/보안**: **Dedicated/Partner Interconnect + Shared VPC + VPC Service Controls (VPC-SC)**
   - **암호화/감사**: **Cloud KMS (CMEK) / Cloud EKM + Confidential VM + Cloud Audit Logs (400일~7년 WORM 보관)**
   - **접근 통제**: **Organization Policy (`gcp.resourceLocations`, `disableServiceAccountKeyCreation`) + IAP + Workload Identity Federation**
+
+
+---
+
+## 4. 실전 BigQuery 최적화 · Dataflow Windowing · Vertex AI MLOps 심화
+
+### 4.1 BigQuery 성능 & 비용 최적화 6대 철칙 (시험 100% 출제!)
+
+1. **`SELECT *` 절대 금지**: BigQuery는 컬럼형 저장소(Capacitor)이므로 필요한 컬럼만 명시해야 스캔 바이트와 On-Demand 비용(\$6.25/TB)이 급감합니다. (`LIMIT 10`을 붙여도 전체 컬럼을 스캔하므로 비용은 동일!)
+2. **Partitioning (분할) + Clustering (정렬)**:
+   - 날짜/시간(`DATE`, `TIMESTAMP`) 또는 정수 범위로 **Partitioning**하고 (`require_partition_filter = true` 강제 권장!), 자주 필터링/집계하는 고카디널리티 컬럼(`customer_id`, `country`) 4개까지 **Clustering**을 지정합니다.
+3. **Materialized Views & BI Engine**: 반복되는 대시보드 집계 쿼리는 **Materialized View**로 사전 계산하고, Looker/Looker Studio 초저지연(<1초) 응답이 필요하면 인메모리 분석 캐시인 **BI Engine**을 켭니다.
+4. **On-Demand vs Editions (Slots)**: 간헐적 탐색 쿼리는 On-Demand, 대규모 전사 조직이 24/7 예측 가능하게 쿼리한다면 **BigQuery Editions (Standard/Enterprise/Enterprise Plus) Autoscaling Slots** 로 전환합니다.
+5. **Streaming Insert vs Storage Write API**: 실시간 적재 시 구식 `insertAll` 대신 **Storage Write API** 를 쓰면 비용이 절반 이하로 줄고 **Exactly-once** 의미론을 보장합니다.
+6. **Authorized Views / Row-Level Security / Column-Level Policy Tags**: **Dataplex Policy Tags** 로 `SSN`, `CreditCard` 컬럼을 마스킹하거나 `CREATE ROW ACCESS POLICY` 로 지사별 데이터만 조회하도록 제어합니다.
+
+### 4.2 Dataflow (Apache Beam) Windowing 3대 유형
+- **Fixed (Tumbling) Windows**: 겹치지 않는 고정 시간 간격(예: 매 5분마다 매출 집계).
+- **Sliding (Hopping) Windows**: 겹치는 이동 창(예: 매 1분마다 최근 10분 이동 평균 이상 탐지).
+- **Session Windows**: 사용자 활동이 없는 일정 간격(Gap Duration, 예: 30분 비활성)을 기준으로 동적 세션 묶기.
+- **Watermark & Allowed Lateness**: 모바일/IoT 오프라인 지연 데이터(Late Data)가 워터마크 이후에 도착해도 `allowedLateness` 설정으로 정확히 재집계합니다.

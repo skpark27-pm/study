@@ -62,3 +62,44 @@
 ### 3.2 블록 & 파일 스토리지
 - **Hyperdisk (Extreme / Balanced / Throughput)**: 차세대 블록 스토리지로, 디스크 용량과 독립적으로 **IOPS와 처리량(Throughput)을 동적 조절**할 수 있습니다.
 - **Cloud Filestore**: GKE Pod들이 동시에 `ReadWriteMany(RWX)`로 마운트해야 하는 공유 POSIX NFS 파일 시스템이 필요할 때 사용합니다.
+
+
+---
+
+## 4. 실전 컴퓨트 · 스토리지 · DB 아키텍처 심화 패턴 & CLI Lab
+
+### 4.1 GKE Autopilot vs Standard 네트워크 · 보안 · 비용 심층 비교
+
+| 아키텍처 요소 | GKE Autopilot (Google 완전 관리) | GKE Standard (사용자 노드풀 제어) |
+| :--- | :--- | :--- |
+| **과금 단위** | 실행 중인 **Pod의 CPU/Memory/Ephemeral Storage 요청량(Requests)** | **노드 VM 전체 용량** (빈 공간이 남아도 VM 전체 과금) |
+| **보안 기본값** | **Workload Identity, Shielded Nodes, Rootless, 특권 컨테이너(`privileged`) 기본 차단** | 수동 설정 필요 (특수 eBPF/커널 모듈 필요 시 선택) |
+| **업그레이드 & 오토스케일** | Node Auto-Provisioning + 자동 보안 패치 완전 자동 | Cluster Autoscaler / Node Auto-Provisioning 수동 구성 |
+| **GPU / TPU 지원** | 표준 GPU (`nvidia-tesla-t4`, `l4`, `a100`) Pod 어노테이션으로 요청 | 커스텀 GPU/TPU 토폴로지, MIG 파티셔닝, 특수 드라이버 |
+
+### 4.2 Cloud Run 트래픽 분할(Canary) · VPC Egress · 최소 인스턴스 Lab
+
+```bash
+# 1. Cloud Run 서비스 배포: 최소 인스턴스 1개(Cold Start 제거) + Direct VPC Egress + Secret Manager 연동
+gcloud run deploy payment-api \
+  --image=asia-northeast3-docker.pkg.dev/my-proj/app/payment:v2.1.0 \
+  --region=asia-northeast3 \
+  --min-instances=1 \
+  --max-instances=100 \
+  --concurrency=80 \
+  --vpc-egress=private-ranges-only \
+  --network=shared-vpc-prod \
+  --subnet=asia-ne3-run-subnet \
+  --set-secrets="DB_PASS=projects/123456/secrets/prod-db-pass:latest" \
+  --no-allow-unauthenticated
+
+# 2. 무중단 Canary 배포 (신규 리비전 v2에 10% 트래픽만 할당 후 검증)
+gcloud run services update-traffic payment-api \
+  --region=asia-northeast3 \
+  --to-revisions=payment-api-00002-xyz=10,payment-api-00001-abc=90
+```
+
+### 4.3 Cloud Storage 성능 최적화 & Signed URL / HMAC 키
+- **대용량 병렬 전송**: `gcloud storage cp -r` (구 `gsutil -m cp` 대체 — 다중 스레드/프로세스 자동 병렬화로 최대 10배 빠름) + **Composite Upload**로 단일 대용량 파일을 조각내 병렬 업로드.
+- **S3 호환 마이그레이션**: 기존 AWS S3 SDK 코드를 당장 고치기 어려울 때 GCS의 **S3 Interoperability (HMAC Keys)** 를 활성화해 엔드포인트(`storage.googleapis.com`)만 교체해 즉시 전환합니다.
+- **Signed URL**: 로그인 없는 외부 사용자에게 특정 GCS 객체의 15분 한정 업로드/다운로드 권한을 부여할 때 Service Account 서명 기반 Signed URL을 발급합니다.

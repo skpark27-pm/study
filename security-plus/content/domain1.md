@@ -80,3 +80,20 @@ openssl s_client -connect api.example.com:443 -servername api.example.com </dev/
 | **SSRF (Server-Side Request Forgery)** | 서버가 공격자 지정 내부 URL(예: `169.254.169.254`)로 요청 | 아웃바운드 URL 화이트리스트, 클라우드 **IMDSv2** 강제 |
 
 > **🎯 실전/시험 함정**: 공격자가 이미 시스템에 침투해 **권한 상승(Privilege Escalation)** 을 시도하거나 **측면 이동(Lateral Movement)** 을 수행할 때, 가장 효과적인 구조적 방어는 **최소 권한(Least Privilege)** 과 **마이크로 세그멘테이션(Micro-segmentation)** 입니다.
+
+
+---
+
+## 5. 실전 Security+ (SY0-701) 위협 인텔리전스 · 취약점 관리 · Zero Trust 심화
+
+### 5.1 CVSS v3.1/v4.0 점수 등급 & 취약점 우선순위화
+| CVSS 점수 | 심각도 | 실무 패치 SLA 권장 |
+| :---: | :---: | :--- |
+| **9.0 ~ 10.0** | **Critical** | **24~72시간 이내 긴급 패치** (특히 **CISA KEV** 등재 실제 악용 취약점!) |
+| **7.0 ~ 8.9** | **High** | 7~14일 이내 패치 |
+| **4.0 ~ 6.9** | **Medium** | 30일 이내 (정기 패치 윈도우) |
+| **0.1 ~ 3.9** | **Low** | 90일 이내 / 위험 수용 검토 |
+
+### 5.2 Zero Trust Architecture (NIST SP 800-207) 2대 평면
+- **Control Plane (제어 평면)**: **Policy Engine (PE)** + **Policy Administrator (PA)** — 사용자 ID, 디바이스 상태(EDR/패치), 위치, 리스크 점수를 매 요청마다 평가해 접근 허용/거부 결정.
+- **Data Plane (데이터 평면)**: **Policy Enforcement Point (PEP)** — Control Plane의 지시에 따라 실제 리소스(앱/DB)로 가는 연결을 열거나 닫음.

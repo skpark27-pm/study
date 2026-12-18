@@ -55,3 +55,16 @@
   * **Datasheet for Datasets**: 데이터의 출처, 수집 맥락, 결측/편향, 라이선스 기록.
   * **Model Card / System Card**: 모델의 의도된 사용 범위(Intended Use), 금지된 오용(Out-of-Scope), 하위 집단별 성능 지표, 알려진 한계 명시.
   * **영향평가 (DPIA / AIA / FRIA)**: 개인정보(DPIA), 알고리즘 전반(AIA), 기본권 영향(FRIA — EU AI Act 고위험 의무).
+
+
+---
+
+## 5. 실전 AI 공정성(Fairness) 수학적 지표 & 설명 가능성(XAI) 기법 비교
+
+| 공정성 지표 | 수학적 정의 | 상충 관계 및 적용 시나리오 |
+| :--- | :--- | :--- |
+| **Demographic Parity (Statistical Parity)** | 보호 속성(성별/인종)에 무관하게 양성 예측 비율($P(\hat{Y}=1|A=0) = P(\hat{Y}=1|A=1)$) 동일 | 채용 1차 서류 통과율 균등화 |
+| **Equal Opportunity** | 실제 양성($Y=1$)인 그룹 간 재현율(TPR) 동일 | **대출 승인·장학금 선정** (자격 있는 지원자가 성별/인종 때문에 불이익 받지 않도록) |
+| **Equalized Odds** | TPR과 FPR(위양성률) 모두 그룹 간 동일 | **재범 예측·사기 탐지** (Chouldechova 정리: 기저율이 다르면 Calibration과 동시 달성 불가!) |
+
+- **XAI 도구 선택**: 모델 내부 구조를 몰라도 되는 전역/국소 설명(**SHAP**, **LIME**) vs 신경망 이미지/텍스트 기울기 시각화(**Integrated Gradients / Grad-CAM**) vs 사용자에게 실행 가능한 대안 제시(**Counterfactual Explanations**: `"연소득이 500만 원 높았다면 승인되었을 것"`).

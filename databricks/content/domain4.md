@@ -64,3 +64,15 @@ RETURN CASE WHEN is_account_group_member('pii_authorized') THEN ssn ELSE '***-**
 | **System Tables (`system.*`)** | `system.billing.usage`(비용), `system.access.audit`(감사 로그), `system.access.table_lineage`(데이터 계보) | "지난달 가장 많은 DBU를 소비한 Job이나 특정 PII 테이블을 조회한 사용자 감사" |
 
 > **🎯 실전/시험 함정**: **DBFS Root (`/dbfs/FileStore` 등)** 는 모든 워크스페이스 사용자가 접근 가능한 레거시 공유 스토리지이므로 Unity Catalog 환경에서는 사용이 금지(Deprecated)됩니다. 비정형 파일 저장·조회는 반드시 **Unity Catalog Volumes (`/Volumes/<catalog>/<schema>/<volume>`)** 를 사용해야 합니다.
+
+
+---
+
+## 5. 실전 Unity Catalog Lineage · Delta Sharing · Lakehouse Monitoring 심화
+
+### 5.1 Delta Sharing (개방형 크로스-플랫폼 데이터 공유)
+- **핵심 원리**: 데이터 복제(ETL) 없이 **Databricks ↔ Snowflake / Power BI / Pandas / Spark** 간에 실시간 Delta 테이블을 제로 카피(Zero-Copy)로 공유합니다.
+- **2가지 공유 모드**: 수신자도 Unity Catalog를 쓰면 **Databricks-to-Databricks (D2D)** 로 간편 연동, 수신자가 외부 플랫폼이면 **Open Sharing (Bearer Token 발급)** 을 사용합니다.
+
+### 5.2 System Tables (`system.billing.usage`, `system.access.audit`, `system.lineage`)
+- Unity Catalog가 자동 적재하는 시스템 테이블을 SQL로 조회해 **클러스터별 DBU 비용 추적, 테이블 접근 감사, 컬럼 단위 데이터 계보(Column-Level Lineage)** 를 별도 서드파티 툴 없이 즉시 구축합니다.

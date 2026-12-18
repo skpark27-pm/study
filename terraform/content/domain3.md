@@ -137,3 +137,28 @@ removed {
   }
 }
 ```
+
+
+---
+
+## 6. 모듈 아키텍처 모범 사례 · 표준 파일 구조 & `import -generate-config-out` 실전
+
+### 6.1 Terraform 표준 모듈 디렉토리 구조 (Standard Module Structure)
+```text
+modules/vpc-network/
+├── main.tf        # 핵심 리소스 정의 (vpc, subnets, nat_gateway)
+├── variables.tf   # 입력 변수 (type, default, validation 블록 필수)
+├── outputs.tf     # 외부 노출 출력값 (vpc_id, private_subnet_ids)
+├── versions.tf    # terraform { required_version, required_providers }
+└── README.md      # 입출력 명세 및 사용 예시 (terraform-docs 자동 생성)
+```
+
+### 6.2 모듈 설계 4대 원칙
+1. **모듈 내부에 `provider` 블록 금지**: 모듈 안에 하드코딩된 `provider "aws" { region = ... }` 를 넣으면 호출 측의 `for_each` / `count` / `depends_on` 메타 인자를 모듈에 적용할 수 없습니다! 대신 `configuration_aliases`로 전달받습니다.
+2. **모듈 내부에 `backend` 블록 금지**: 백엔드는 오직 **루트 모듈(Root Module)** 에만 1회 선언합니다.
+3. **모듈 소스 버전 핀닝**: Public/Private Registry(`version = "~> 5.0"`) 또는 Git 태그(`?ref=v2.1.0` 또는 커밋 SHA `?ref=a1b2c3d`)로 반드시 버전을 고정합니다.
+4. **기존 인프라 자동 코드화**:
+   ```bash
+   # import 블록만 작성한 뒤 아래 명령 실행 시 generated.tf에 HCL 리소스 코드 자동 생성!
+   terraform plan -generate-config-out=generated.tf
+   ```

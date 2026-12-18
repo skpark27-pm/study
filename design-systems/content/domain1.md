@@ -73,3 +73,15 @@ Figma Variables는 DTCG 개념을 디자인 툴 내부에 구현한 기능입니
 - **Semantic 컬렉션**: `bg.*` 토큰은 Fill에만, `text.*` 토큰은 Text Fill에만, `border.*` 토큰은 Stroke에만 Scope를 허용해 오용을 원천 차단합니다.
 
 > **🎯 실전/시험 함정**: 모든 UI 속성을 무분별하게 **Tier 3 (Component Token)**로 만드는 것은 심각한 안티패턴(Token Bloat)입니다. `card.title.padding.top`처럼 수천 개의 컴포넌트 토큰을 양산하면 유지보수가 불가능해집니다. **Component 토큰은 Semantic 토큰으로 해결되지 않는 예외적 오버라이드나 외부 테마 커스터마이징이 필요한 경우에만** 제한적으로 생성해야 합니다.
+
+
+---
+
+## 5. 실전 Design Systems 아키텍처: Sub-theming · Spacing Scale · Accessibility Tokens
+
+### 5.1 4px / 8px Spatial Grid & Fluid Typography Scale
+- **Spacing Scale**: `4px` 베이스(`0.25rem`, `0.5rem`, `0.75rem`, `1rem`, `1.5rem`, `2rem`, `3rem`, `4rem`)로 일관된 시각적 리듬을 유지하며, 컴포넌트 내부 패딩(`inset`)과 요소 간 간격(`stack`/`inline`) 토큰을 분리합니다.
+- **Fluid Typography (`clamp()`)**: `font-size: clamp(1.5rem, 2.5vw + 1rem, 2.5rem);` 로 브레이크포인트 미디어 쿼리 없이 뷰포트에 따라 부드럽게 확장하되, **반드시 `rem` 단위를 혼합해 브라우저 200% 텍스트 확대(WCAG 1.4.4)가 정상 동작하도록 보장**합니다 (`vw` 단독 사용 금지!).
+
+### 5.2 멀티 브랜드 화이트라벨(Multi-Brand) 토큰 계층
+- **Core / Primitive Tokens** (고정 팔레트) → **Semantic / Alias Tokens** (`--color-brand-primary`, `--radius-control`) → **Brand Theme Override** (`[data-brand="alpha"]`, `[data-brand="beta"]`) 구조로 단일 컴포넌트 코드베이스에서 다중 브랜드를 0줄 수정으로 지원합니다.

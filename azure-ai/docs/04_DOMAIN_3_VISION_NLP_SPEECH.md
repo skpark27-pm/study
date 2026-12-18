@@ -39,3 +39,17 @@
   - **TTS & Custom Neural Voice (CNV)**: 100+ 언어 신경망 음성 합성 + **SSML**로 억양·속도·감정 제어. 브랜드 전용 음성(CNV)은 **Limited Access 승인 + 성우 동의·워터마킹** 필수.
 - **Azure AI Translator**:
   - **Text Translation** (실시간 텍스트) vs **Document Translation** (PDF/Word/Excel/PPT 파일의 **원본 레이아웃·서식을 그대로 유지**하며 일괄 번역) vs **Custom Translator** (도메인 용어집 반영).
+
+
+---
+
+## 5. 실전 Azure AI Services (Vision · Speech · Language) 컨테이너 & Limited Access 체크리스트
+
+### 5.1 Limited Access (사전 승인 필수) 기능 목록
+- **Azure AI Face**: 얼굴 식별(Identification), 1:N 검색, 얼굴 검증(Verification) — 단순 얼굴 좌표 검출(Detection)만 일반 허용.
+- **Azure AI Speech — Custom Neural Voice**: 특정 인물의 목소리를 복제(Voice Cloning)하려면 화자의 명시적 음성 동의서(Verbal Consent) 및 Microsoft 윤리 심사 승인 필수.
+- **Azure OpenAI Abuse Monitoring Opt-Out**: 프롬프트/응답의 남용 모니터링(30일 임시 저장) 면제는 승인된 엔터프라이즈 고객에게만 허용.
+
+### 5.2 Connected vs Disconnected Container 비교
+- **Connected Container**: 로컬 Docker/AKS에서 실행해 데이터가 외부로 나가지 않지만, **과금 계량(Billing Metering)** 정보만 Azure로 주기적 전송(최소 15분마다 인터넷 연결 필요).
+- **Disconnected Container**: 군사·선박·완전 폐쇄망용으로 오프라인 라이선스 파일(`.lic`) 기반 완전 에어갭 실행(별도 승인 필요).

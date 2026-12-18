@@ -45,3 +45,37 @@
 - **일반 품질 평가자 (General-Purpose Evaluators)**: Groundedness(출처 근거성 1~5), Relevance(질문 관련성), Coherence(논리 일관성), Fluency(유창성).
 - **에이전트 전용 평가자 (Agent Evaluators)**: **Task Adherence(지시 준수)**, **Tool Call Accuracy(도구 호출 정확도)**, Intent Resolution(의도 해결률).
 - **AI Red Teaming & 안전 평가**: 자동 공격 시뮬레이터로 Direct/Indirect XPIA 탈옥, 유해성, 저작권 보호 자료 유출률을 배포 전 CI/CD 파이프라인에서 자동 검증합니다.
+
+
+---
+
+## 5. 실전 Foundry Agent Service · Tool Calling · MCP 통합 패턴
+
+```python
+# Azure OpenAI Function Calling + Structured Outputs(json_schema) 실전 패턴
+from openai import AzureOpenAI
+from azure.identity import DefaultAzureCredential, get_bearer_token_provider
+
+token_provider = get_bearer_token_provider(DefaultAzureCredential(), "https://cognitiveservices.azure.com/.default")
+client = AzureOpenAI(azure_endpoint="https://my-foundry.openai.azure.com/", azure_ad_token_provider=token_provider, api_version="2025-03-01-preview")
+
+tools = [{
+    "type": "function",
+    "function": {
+        "name": "get_order_status",
+        "description": "주문 번호로 실시간 배송 상태를 조회합니다.",
+        "parameters": {
+            "type": "object",
+            "properties": {"order_id": {"type": "string"}},
+            "required": ["order_id"],
+            "additionalProperties": False
+        },
+        "strict": True
+    }
+}]
+```
+
+### 멀티 에이전트 오케스트레이션 3대 패턴
+1. **Sequential Pipeline**: Triage Agent → Policy Check Agent → Drafting Agent (순차 검증).
+2. **Router / Handoff Pattern**: 범용 프론트 에이전트가 사용자 의도에 따라 HR/IT/재무 전문 에이전트로 대화 컨텍스트를 인계.
+3. **Human-in-the-Loop (HITL) Approval**: 환불 실행·DB 수정 같은 고위험 Tool 호출 직전 에이전트를 일시 정지하고 사용자/관리자 승인을 대기.

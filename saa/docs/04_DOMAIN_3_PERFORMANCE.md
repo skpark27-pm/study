@@ -129,3 +129,24 @@ STORED AS PARQUET
 LOCATION 's3://askpapa-ai-lake/curated/inference_logs/'
 TBLPROPERTIES ('parquet.compression'='SNAPPY');
 ```
+
+
+---
+
+## 5. 실전 SAA-C03 성능 최적화 심화: 캐싱 계층 · EBS/EFS/FSx · Lambda 튜닝
+
+### 5.1 스토리지 IOPS · 처리량 · 프로토콜 정밀 비교표
+
+| 스토리지 서비스 | 연결 프로토콜 / 범위 | 최대 성능 & 핵심 특징 | 시험 오답 함정 |
+| :--- | :--- | :--- | :--- |
+| **EBS `gp3`** | 블록 (단일 EC2, 단일 AZ) | 기본 **3,000 IOPS / 125 MB/s** (최대 16,000 IOPS, 1,000 MB/s 독립 설정) | `gp2`보다 **20% 저렴**하며 용량과 IOPS가 분리됨! |
+| **EBS `io2 Block Express`** | 블록 (단일 AZ, Multi-Attach) | 최대 **256,000 IOPS**, **4,000 MB/s**, 99.999% 내구성 | **서브-밀리초 + 64,000 IOPS 이상 초고성능 DB** 전용 |
+| **EBS `st1` vs `sc1`** | HDD 블록 (EC2) | `st1`(Throughput Optimized, Big Data/Kafka, 500MB/s) vs `sc1`(Cold HDD) | **루트(OS 부팅) 볼륨으로 사용 불가!** |
+| **Amazon EFS** | **NFSv4** (다중 AZ, 수천 대 EC2/Lambda/ECS 동시 마운트) | 자동 확장, Bursting vs Elastic Throughput, **IA / Archive 티어** | Windows EC2 미지원! (Windows 공유는 **FSx for Windows**) |
+| **Amazon FSx for Lustre** | POSIX 병렬 파일시스템 | **수백 GB/s, <1ms**, S3 네이티브 양방향 동기화 | HPC, ML 학습, 자율주행 시뮬레이션 전용 |
+
+### 5.2 AWS Lambda 성능 & 비용 최적화 4대 레버
+1. **메모리 할당 = CPU 비례 증가**: Lambda는 메모리(128MB~10GB)에 비례해 vCPU가 할당됩니다(`1,769MB` = 1 vCPU). CPU 집약적 작업은 메모리를 올리면 실행 시간이 절반 이하로 줄어 **총 비용이 오히려 감소**합니다 (**AWS Lambda Power Tuning** 활용).
+2. **Global Execution Context 재사용**: DB 커넥션, SDK 클라이언트(`boto3.client`), 설정 파일은 `handler()` 함수 바깥(전역 영역)에 선언해 Warm Start 시 재사용합니다.
+3. **`/tmp` 임시 스토리지**: 기본 512MB에서 최대 **10GB**까지 확장 가능(대용량 ML 모델/PDF 임시 처리).
+4. **Lambda + EFS**: 10GB를 초과하는 거대한 ML 가중치나 공유 파일 접근이 필요할 때 Lambda를 VPC에 연결하고 EFS를 마운트합니다.

@@ -51,3 +51,15 @@ AI PM이 외부 모델 API(OpenAI, Anthropic, AWS Bedrock 등)나 AI SaaS를 도
 * **법정 사고 보고 기한 (실무 & AIGP 필수 암기!)**:
   * **GDPR & 한국 PIPA (개인정보 유출)**: 인지 후 **72시간 이내** 감독기구 보고.
   * **EU AI Act (고위험 AI 중대 사고)**: 일반 중대 사고 **최대 15일**, 사망 사고 **10일**, 광범위 침해/핵심 인프라 중단은 **2일 이내** 관할 당국 통보!
+
+
+---
+
+## 5. 실전 AI 사고 대응(AI Incident Response) & 배포 후 모니터링 플레이북
+
+1. **Concept Drift vs Data Drift 탐지**:
+   - **Data Drift (Covariate Shift)**: 입력 피처 분포($P(X)$) 변화 (예: 금리 급등으로 대출 신청자 소득 분포 변화).
+   - **Concept Drift**: 입력과 정답의 관계($P(Y|X)$) 자체 변화 (예: 코로나 이후 소비 패턴 변화로 사기 탐지 규칙 무효화) → **주기적 재학습(Retraining) 및 Champion/Challenger Shadow Deployment**로 무중단 검증 후 전환.
+2. **EU AI Act Art. 73 중대 사고(Serious Incident) 보고 기한**:
+   - 사망/중대한 건강 손상 또는 핵심 인프라 마비: **인지 즉시 ~ 최대 2~10일 이내** 보고.
+   - 일반 고위험 AI 중대 사고(기본권 침해 등): **인지 후 최대 15일 이내** 관할 감독기관 보고.
