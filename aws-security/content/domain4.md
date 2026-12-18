@@ -86,3 +86,15 @@ aws s3api put-object-lock-configuration \
 
 > **🎯 실전/시험 함정 — ACM 인증서 내보내기(Export) 제한**
 > - ACM에서 발급한 **퍼블릭 인증서의 개인 키(Private Key)는 EC2 내부 웹 서버(Nginx/Apache)에 설치하기 위해 내보낼 수 없습니다.** EC2에 직접 TLS를 적용하려면 ALB/CloudFront에서 TLS를 종료하거나, **ACM Private CA**를 통해 내보내기 가능한 사설 인증서를 발급해야 합니다.
+
+
+---
+
+## 5. 실전 AWS Security Specialty (SCS-C02) 거버넌스 & 컴플라이언스 심화 매트릭스
+
+| 컴플라이언스 / 감사 요구사항 | 최적 AWS 서비스 조합 | 시험 핵심 포인트 |
+| :--- | :--- | :--- |
+| **전사 계정의 SOC 2 / PCI-DSS 감사 증적 자동 수집** | **AWS Audit Manager** + CloudTrail + Config | 수동 스크린샷 대신 자동 증적 패키지 생성 |
+| **AWS 자체의 제3자 보안 인증서(SOC 2, ISO 27001, BAA) 열람** | **AWS Artifact** | BAA(HIPAA) 온라인 계약 체결 포함 |
+| **조직 내 모든 S3 버킷의 주민번호/카드번호 유출 자동 탐지** | **Amazon Macie (Delegated Admin)** | 1-click 전사 활성화 + Sensitive Data Discovery Job |
+| **다중 계정의 GuardDuty/Inspector/Macie 경보 단일 대시보드 통합** | **AWS Security Hub** | ASFF 표준 포맷 정규화 + EventBridge 자동 복구 연동 |

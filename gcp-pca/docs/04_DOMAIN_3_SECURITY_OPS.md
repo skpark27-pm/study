@@ -91,3 +91,37 @@ gcloud logging exclusions create drop-lb-healthcheck \
 
 ### 5.3 Org Policy & Security Command Center (SCC) Premium 자동 대응
 - **Security Command Center (SCC) Premium**: Event Threat Detection(크립토마이닝, IAM 비정상 권한 상승, 데이터 유출 시도) + Container Threat Detection(GKE 런타임 악성 바이너리 실행) + Vulnerability Assessment(Web Security Scanner)를 통합 탐지하고, **Pub/Sub → Cloud Run**으로 비준수 리소스(예: `0.0.0.0/0` SSH 오픈)를 자동 차단합니다.
+
+
+---
+
+## 6. 실전 GCP SRE · Terraform/Config Controller IaC · FinOps 자동화
+
+```yaml
+# Cloud Deploy Canary 파이프라인 예시 (clouddeploy.yaml): 25% -> 100% 검증 배포
+apiVersion: deploy.cloud.google.com/v1
+kind: DeliveryPipeline
+metadata:
+  name: payment-gke-pipeline
+serialPipeline:
+  stages:
+    - targetId: staging
+    - targetId: prod
+      strategy:
+        canary:
+          runtimeConfig:
+            kubernetes:
+              gatewayServiceMesh:
+                httpRoute: payment-route
+                service: payment-svc
+          canaryDeployment:
+            percentages: [25]
+            verify: true
+```
+
+### GCP FinOps 5대 핵심 체크리스트
+1. **Billing Export to BigQuery** + Looker Studio로 프로젝트/라벨(`env`, `team`)별 일일 비용 시각화.
+2. **Resource-based CUD vs Spend-based CUD**: GCE/GKE는 Resource CUD(vCPU/RAM), Cloud Run/AlloyDB/Spanner는 Spend-based CUD(시간당 약정).
+3. **Cloud Storage Autoclass**: 접근 빈도 불명확 시 자동 티어링 (30일 미접근 → Nearline → 90일 Coldline → 365일 Archive).
+4. **BigQuery Slots Autoscaling (Editions)**: 간헐적 분석 스파이크는 On-Demand 대신 Enterprise Edition + Baseline 0 / Max Slots Autoscaling 적용.
+5. **Active Assist Recommender**: 유휴 IP, 미사용 Persistent Disk 스냅샷, 과다 할당 GCE VM 자동 축소.

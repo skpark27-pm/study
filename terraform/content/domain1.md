@@ -164,3 +164,52 @@ resource "aws_acm_certificate" "cf_cert" {
 - `-migrate-state`: 로컬 State(`terraform.tfstate`)를 원격 S3/GCS/HCP 백엔드로 안전하게 이전.
 - `-lockfile=readonly`: CI/CD 파이프라인에서 `.terraform.lock.hcl` 해시가 Git 커밋과 100% 일치하지 않으면 즉시 실패(공급망 변조 방어).
 - `-backend-config=prod.s3.hcl`: 환경별 백엔드 설정(버킷명, 키)을 코드 중복 없이 동적 주입.
+
+
+---
+
+## 7. 실전 Terraform CLI & CI/CD 파이프라인 완전 자동화 (GitHub Actions + OIDC)
+
+```yaml
+# .github/workflows/terraform-prod.yml: Plan은 PR에서, Apply는 main 머지 시 환경 승인 후 실행
+name: Terraform Production Pipeline
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  id-token: write
+  contents: read
+  pull-requests: write
+
+jobs:
+  plan-and-apply:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: tf-prod-network
+      cancel-in-progress: false # 절대 apply 중간 취소 금지!
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: aws-actions/configure-aws-credentials@e3dd6a429d7300a6a4c196c265a71d2d20f41501
+        with:
+          role-to-assume: arn:aws:iam::123456789012:role/tf-ci-deployer
+          aws-region: ap-northeast-2
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38b388155e7214a7992c39b01
+        with:
+          terraform_version: "1.12.0"
+      - run: terraform init -lockfile=readonly
+      - run: terraform validate
+      - run: terraform plan -no-color -out=tfplan
+      - if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        run: terraform apply -auto-approve tfplan
+```
+
+### Terraform 실행 단계별 트러블슈팅 매트릭스
+| 단계 | 자주 발생하는 오류 | 근본 원인 & 즉시 해결책 |
+| :--- | :--- | :--- |
+| **`init`** | `Failed to install provider: checksum mismatch` | `.terraform.lock.hcl` 에 Linux용 해시가 없음 → `terraform providers lock -platform=linux_amd64 -platform=darwin_arm64` |
+| **`plan`** | `Reference to undeclared resource` / `Invalid index` | `count` 또는 `for_each` 리소스 참조 시 `[0]` 또는 `["key"]` 인덱스 누락 |
+| **`apply`** | `Provider produced inconsistent final plan` | 프로바이더 버그 또는 외부 값이 Apply 중 변함 → 프로바이더 패치 업그레이드 또는 `ignore_changes` |
+| **`destroy`** | `BucketNotEmpty` / `DependencyViolation` | S3 `force_destroy = true` 또는 ENI/VPC 의존성 정리 (`prevent_destroy` 해제 확인) |

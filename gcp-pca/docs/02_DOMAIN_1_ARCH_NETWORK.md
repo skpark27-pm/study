@@ -98,3 +98,17 @@ gcloud compute ssh private-backend-vm \
 | **Global External Proxy Network LB** | 글로벌 (단일 Anycast IP) | TCP / SSL (비-HTTP) | 전 세계 SSH/SMTP/게임 TCP 트래픽 SSL 종료 및 멀티 리전 페일오버 |
 | **Regional External Passthrough Network LB** | 단일 리전 | TCP / UDP (DSR) | **클라이언트 원본 IP 보존**, 초저지연, 비프록시 UDP/게임/IoT |
 | **Internal Application / Network LB** | 단일 리전 (VPC 내부) | HTTP(S) / TCP / UDP | 사내 마이크로서비스, **Private Service Connect(PSC) 게시** |
+
+
+---
+
+## 6. 실전 GCP 엔터프라이즈 랜딩존 · IAM Deny Policy · VPC-SC 트러블슈팅
+
+### 6.1 VPC Service Controls (VPC-SC) Access Level & Ingress/Egress 규칙
+- **Access Level (BeyondCorp)**: 특정 사내 공인 IP 대역 또는 회사 관리 디바이스(Endpoint Verification)에서 오는 요청만 VPC-SC 경계 통과 허용.
+- **Ingress / Egress Rules**: 경계 밖의 신뢰된 특정 파트너 프로젝트나 CI/CD Service Account가 경계 안의 BigQuery/GCS에 제한적으로 접근할 수 있도록 JSON/YAML 규칙 선언 (`gcloud access-context-manager perimeters dry-run` 으로 차단 전 테스트 필수!).
+
+### 6.2 Cloud DNS Split-Horizon & DNS Peering / Forwarding
+- 온프레미스(`corp.internal`) ↔ GCP Shared VPC 간 양방향 DNS 해석 시:
+  1. **Inbound Server Policy** (VPC 설정): 온프렘 DNS 서버가 GCP Private Zone을 질의할 수 있는 Forwarder IP 생성.
+  2. **Outbound Forwarding Zone**: GCP VM이 `corp.internal`을 질의하면 Cloud Router(Interconnect/HA VPN)를 타고 온프렘 DNS로 전달 (`35.199.192.0/19` 대역을 온프렘 방화벽에서 허용 필수!).

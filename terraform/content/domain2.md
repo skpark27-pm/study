@@ -210,3 +210,40 @@ resource "aws_security_group" "app" {
 3. **`for_each` map key cannot be determined until apply**: `for_each` 키로 아직 생성되지 않은 리소스의 `id`를 사용함 → 변수/정적 키(`var.subnets` 키)를 사용하거나 2단계 `-target` 적용.
 4. **리소스 이름 충돌로 `create_before_destroy` 실패**: `name = "my-sg"` 고정 이름 사용 시 새 리소스가 먼저 만들어질 때 이름 충돌 → **`name_prefix = "my-sg-"`** 사용!
 5. **모듈 소스 변경 후 `plan` 에러**: 모듈 `source`나 `version`을 바꾼 뒤에는 반드시 **`terraform init`**(또는 `init -upgrade`)을 재실행해야 `.terraform/modules` 캐시가 갱신됩니다.
+
+
+---
+
+## 7. 실전 Terraform HCL 고급 타입 시스템 · 함수 · 커스텀 검증 마스터
+
+### 7.1 HCL 복합 타입(Complex Types) & 컬렉션 함수 정밀 비교
+| 타입 / 함수 | 특징 및 문법 | 실무 활용 예시 |
+| :--- | :--- | :--- |
+| **`list(string)` vs `set(string)`** | `list`는 순서·중복 허용(`count` 적합) / `set`은 중복 불가·순서 없음(`for_each` 직접 전달 가능!) | `for_each = toset(["dev", "staging", "prod"])` |
+| **`map(any)` vs `object({...})`** | `map`은 모든 값 타입이 동일해야 함 / `object`는 필드마다 다른 타입(`string`, `number`, `bool`) 허용 | `variable "vpc_cfg" { type = object({ cidr = string, az_count = number, nat = optional(bool, true) }) }` |
+| **`flatten()`** | 중첩 리스트(`[[a, b], [c]]`)를 단일 1차원 리스트(`[a, b, c]`)로 평탄화 | 다중 VPC × 다중 서브넷 중첩 루프를 단일 `for_each` 맵으로 펼칠 때 필수! |
+| **`merge()` & `coalesce()`** | `merge(default_tags, env_tags)` (뒤 맵이 우선) / `coalesce(a, b, "fallback")` (첫 non-null 값) | 모듈 기본 태그 + 환경별 오버라이드 태그 병합 |
+| **`try()` & `can()`** | `try(var.cfg.endpoint, "default")` (에러 시 대체값) / `can(regex("^[a-z]+$", var.name))` | `validation` 블록에서 정규식/타입 검사 시 매우 유용! |
+
+### 7.2 `terraform test` (`.tftest.hcl`) 완전 자동화 예제
+```hcl
+# tests/vpc_validation.tftest.hcl
+mock_provider "aws" {}
+
+run "verify_subnet_count_and_tags" {
+  command = plan
+  variables {
+    env      = "prod"
+    vpc_cidr = "10.10.0.0/16"
+    azs      = ["ap-northeast-2a", "ap-northeast-2b"]
+  }
+  assert {
+    condition     = length(aws_subnet.private) == 2
+    error_message = "Private subnet count must match AZ count."
+  }
+  assert {
+    condition     = aws_vpc.main.tags["Environment"] == "prod"
+    error_message = "VPC Environment tag must be 'prod'."
+  }
+}
+```

@@ -112,3 +112,24 @@ main = rule {
 - **Variable Sets**: 조직 내 수십 개 Workspace에 공통으로 쓰이는 `region`, `corp_proxy`, OIDC Role ARN을 한 번만 정의하고 Project/Workspace 그룹에 일괄 바인딩합니다.
 - **우선순위**: Workspace 개별 변수 > Variable Set 변수 (동일 키 충돌 시 Workspace가 덮어씀).
 - **Speculative Plan (PR 코멘트)**: GitHub PR이 열릴 때마다 HCP Terraform이 자동으로 읽기 전용 `plan`을 실행해 변경 내역과 비용 추정(Cost Estimation), 정책 검사 결과를 PR에 표시하며, `main` 머지 시에만 `apply`를 실행합니다.
+
+
+---
+
+## 7. HCP Terraform 엔터프라이즈 아키텍처: Projects · Teams · Run Tasks · Agent
+
+### 7.1 HCP Terraform Run Tasks (서드파티 보안/비용 게이트 통합)
+- **동작 원리**: `Plan` 완료 후 `Apply` 실행 전(Pre-apply) 또는 `Post-plan` 단계에서 외부 보안 스캐너(**Snyk, Checkov, Wiz, Bridgecrew**) 또는 비용 예측 도구(**Infracost**)로 Plan JSON을 Webhook 전송해 취약점(예: 암호화 없는 EBS, 퍼블릭 RDS)이 있으면 Apply를 자동 차단합니다.
+- **강제 수준**: Mandatory(실패 시 차단) vs Advisory(경고만 표시).
+
+### 7.2 HCP Terraform Agents (프라이빗 네트워크 / 온프레미스 배포)
+- 사내 폐쇄망(Private VPC, 온프레미스 VMware/OpenShift/Vault) 리소스를 프로비저닝해야 할 때, HCP Terraform SaaS에서 직접 접속할 수 없으므로 사내망에 경량 **Terraform Cloud Agent** 컨테이너를 실행합니다.
+- Agent가 HCP Terraform으로 아웃바운드 HTTPS(443) 폴링 연결을 맺어 Job을 가져와 실행하므로 사내 방화벽 인바운드 포트를 열 필요가 없습니다.
+
+### 7.3 Terraform Associate (004) 시험 직전 최종 함정 체크리스트 6선
+1. `.terraform/` 디렉토리는 **Git에 절대 커밋하지 않고(`.gitignore`)**, **`.terraform.lock.hcl`은 반드시 Git에 커밋**합니다.
+2. `sensitive = true`는 CLI 출력만 가릴 뿐 **`terraform.tfstate`에는 평문 저장**됩니다. 진정한 State 보호는 **`ephemeral` + `*_wo`** 입니다.
+3. `terraform destroy`는 `-target` 없이 실행 시 현재 Workspace의 **모든 리소스를 삭제**하며, `terraform apply -destroy`와 동일합니다.
+4. `provisioner` (`local-exec`, `remote-exec`)는 HashiCorp가 공식적으로 **Last Resort(최후의 수단)** 로 분류하며, 실패 시 리소스가 `tainted` 상태가 되어 다음 Apply 시 교체됩니다 (`on_failure = continue` 옵션 가능).
+5. `data` 블록은 읽기 전용 조회만 수행하며 State를 수정하지 않습니다.
+6. HCP Terraform에서 `Apply` 직전 정책 검증 엔진은 **Sentinel** 및 **OPA (Open Policy Agent)** 입니다.

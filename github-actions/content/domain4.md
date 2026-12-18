@@ -86,3 +86,37 @@ jobs:
 * **Enterprise Audit Log & Metrics**: `Workflow job` / `Workflow run` 감사 로그 스트리밍(S3/Splunk/Datadog)과 GitHub Actions Performance Metrics로 큐 대기 시간, 실패율, 러너 사용량(분)을 추적합니다.
 
 > **🎯 실전/시험 함정**: PR 빌드 테스트에서는 `cancel-in-progress: true`로 이전 커밋 빌드를 취소해 비용을 아끼는 것이 정석이지만, **운영 환경(`production`) 배포 워크플로우에서 `cancel-in-progress: true`를 켜면 진행 중인 DB 마이그레이션이나 Terraform Apply가 중간에 강제 종료되어 State 손상/장애를 유발**합니다! 배포 Job에는 반드시 `cancel-in-progress: false`를 사용하세요.
+
+
+---
+
+## 5. 실전 GitHub Actions 엔터프라이즈 ARC(Actions Runner Controller) Helm & GitOps 배포 Lab
+
+```yaml
+# Argo CD Application: GitOps Pull 기반 클러스터 자동 동기화 & Self-Heal
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: checkout-service-prod
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/my-org/gitops-manifests.git
+    targetRevision: main
+    path: apps/checkout/overlays/prod
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: checkout-prod
+  syncPolicy:
+    automated:
+      prune: true      # Git에서 삭제된 리소스 자동 정리
+      selfHeal: true   # 수동 kubectl edit 드리프트 즉시 원복!
+```
+
+### 엔터프라이즈 러너 & 보안 운영 5대 원칙
+1. **퍼블릭 리포지토리 Self-Hosted 러너 연결 절대 금지** (포크 PR 임의 코드 실행 위험).
+2. **ARC Ephemeral Runner Scale Set** 으로 Job마다 새 K8s Pod 생성 후 즉시 파기(교차 오염 0%).
+3. **Runner Groups** 로 운영 배포 전용 고성능/프라이빗 러너를 특정 리포지토리·브랜치(`main`)에만 허용.
+4. **Environments Protection Rules** (Required Reviewers + Wait Timer + Branch Policy) 로 운영 시크릿·OIDC 접근 통제.
+5. **Audit Log Streaming** 으로 Org/Enterprise Actions 실행 및 시크릿 접근 이력을 S3/SIEM으로 실시간 전송.

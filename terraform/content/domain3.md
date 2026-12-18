@@ -162,3 +162,22 @@ modules/vpc-network/
    # import 블록만 작성한 뒤 아래 명령 실행 시 generated.tf에 HCL 리소스 코드 자동 생성!
    terraform plan -generate-config-out=generated.tf
    ```
+
+
+---
+
+## 7. 실전 Remote State 아키텍처 · 드리프트 복구 · State 수술(Surgery) 플레이북
+
+### 7.1 Workspace / 디렉토리 기반 환경 격리(Environment Isolation) 패턴 비교
+
+| 격리 패턴 | 장점 | 단점 & 권장 여부 |
+| :--- | :--- | :--- |
+| **디렉토리 분리 (`envs/dev/`, `envs/prod/`)** | 환경별 **독립 Backend, 독립 자격증명, 독립 모듈 버전** 적용 가능 — Prod 안전성 100% | 약간의 보일러플레이트(Terragrunt/공통 모듈로 해결) → **엔터프라이즈 표준!** |
+| **HCP Terraform Workspaces** | UI/API 기반 환경별 변수·RBAC·OIDC 자격증명·Sentinel 정책 완벽 격리 | HCP Terraform 유료/클라우드 연동 필요 → **클라우드 네이티브 팀 표준!** |
+| **OSS CLI Workspaces (`terraform workspace new prod`)** | 단일 코드베이스로 빠른 복제 | **동일한 Backend 버킷과 동일한 AWS 자격증명 공유** → 실수로 Prod 파괴 위험 높아 비권장! |
+
+### 7.2 State 복구 & 비상 수술 4대 CLI 명령
+1. **`terraform state list` / `terraform state show <addr>`**: 현재 State에 기록된 리소스 주소와 실제 속성(ID, ARN) 조회.
+2. **`terraform state pull > backup.tfstate` / `terraform state push`**: 원격 State를 로컬 JSON으로 백업 후 수동 복구(항상 수정 전 백업 필수!).
+3. **`terraform plan -refresh-only` → `terraform apply -refresh-only`**: 콘솔에서 누군가 수동 변경한 태그/설정을 안전하게 Plan 검토 후 State에 동기화.
+4. **선언적 `moved` + `import` + `removed`**: Terraform 1.5~1.7+에서는 구식 `state mv` / `import` / `state rm` 명령형 CLI 대신 **반드시 HCL 블록으로 선언해 Git PR 리뷰를 거치는 것**이 정석입니다.

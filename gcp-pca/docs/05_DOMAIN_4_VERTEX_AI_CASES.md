@@ -97,3 +97,14 @@
 - **Sliding (Hopping) Windows**: 겹치는 이동 창(예: 매 1분마다 최근 10분 이동 평균 이상 탐지).
 - **Session Windows**: 사용자 활동이 없는 일정 간격(Gap Duration, 예: 30분 비활성)을 기준으로 동적 세션 묶기.
 - **Watermark & Allowed Lateness**: 모바일/IoT 오프라인 지연 데이터(Late Data)가 워터마크 이후에 도착해도 `allowedLateness` 설정으로 정확히 재집계합니다.
+
+
+---
+
+## 5. 실전 Vertex AI · Dataflow · BigLake 아키텍처 심화 패턴
+
+### 5.1 Apache Beam (Dataflow) Dead-Letter & Exactly-Once 패턴
+- Pub/Sub → Dataflow 파이프라인에서 스키마가 깨진 JSON 메시지가 들어와 파이프라인 전체가 재시도 루프에 빠지는 것을 막으려면, **`ParDo` 변환에서 `TupleTag` (Side Output)** 으로 정상 레코드와 불량 레코드를 분리해 불량 레코드는 별도 **Dead-Letter BigQuery 테이블 / GCS 버킷**으로 우회 적재해야 합니다.
+
+### 5.2 Vertex AI Model Monitoring (Skew & Drift Detection)
+- **Training-Serving Skew**: 학습 데이터 분포 대비 현재 프로덕션 추론 입력 분포가 달라짐 (예: 학습은 평시 데이터, 서빙은 블랙프라이데이) → **Vertex AI Feature Store**로 학습/서빙 피처 일원화 + **Model Monitoring Alert** 설정 후 자동 재학습 파이프라인(Vertex AI Pipelines) 트리거.

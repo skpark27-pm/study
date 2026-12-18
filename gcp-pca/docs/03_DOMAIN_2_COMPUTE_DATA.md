@@ -103,3 +103,15 @@ gcloud run services update-traffic payment-api \
 - **대용량 병렬 전송**: `gcloud storage cp -r` (구 `gsutil -m cp` 대체 — 다중 스레드/프로세스 자동 병렬화로 최대 10배 빠름) + **Composite Upload**로 단일 대용량 파일을 조각내 병렬 업로드.
 - **S3 호환 마이그레이션**: 기존 AWS S3 SDK 코드를 당장 고치기 어려울 때 GCS의 **S3 Interoperability (HMAC Keys)** 를 활성화해 엔드포인트(`storage.googleapis.com`)만 교체해 즉시 전환합니다.
 - **Signed URL**: 로그인 없는 외부 사용자에게 특정 GCS 객체의 15분 한정 업로드/다운로드 권한을 부여할 때 Service Account 서명 기반 Signed URL을 발급합니다.
+
+
+---
+
+## 5. 실전 GCP 데이터베이스 · 스토리지 트러블슈팅 & 마이그레이션 의사결정
+
+| 장애 / 요구사항 시나리오 | 원인 진단 & GCP 정석 해법 |
+| :--- | :--- |
+| **Cloud Spanner CPU 100% 및 쓰기 지연 급증** | 단조 증가 기본 키(`AUTO_INCREMENT` 또는 `TIMESTAMP` 선두)로 인한 **Hotspotting** → `UUIDv4` 또는 `Bit-Reversed Sequence`로 스키마 재설계! |
+| **Cloud Bigtable 특정 노드만 과부하** | `Row Key` 설계 오류(예: 날짜 선두) → **Reverse Timestamp (`Long.MAX_VALUE - ts`)** 또는 **`device_id#reverse_ts`** 로 키 분산 |
+| **GKE 파드가 Cloud Storage에 접근 시 `403 Forbidden`** | GKE 노드의 기본 Compute Service Account 권한에 의존하지 말고 **GKE Workload Identity** 로 K8s SA ↔ GCP SA 매핑 |
+| **Cloud SQL 64TB 한계 임박 및 99.99% SLA 필요** | **AlloyDB for PostgreSQL** 로 온라인 마이그레이션(DMS) 또는 글로벌 분산이 필요하면 **Cloud Spanner** |
