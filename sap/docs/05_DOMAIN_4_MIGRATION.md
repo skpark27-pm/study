@@ -117,3 +117,125 @@
 4. **T+10분 (Cutover Launch)**: MGN `Launch Cutover Instances` 실행 및 대상 EC2/RDS 헬스체크 통과 확인.
 5. **T+20분 (Traffic Switch)**: Route 53 / ALB / Global Accelerator 트래픽을 AWS 신규 엔드포인트로 전환 (초기 Canary 10% → 100%).
 6. **T+2시간 (Validation & Decommission)**: CloudWatch/X-Ray 에러율 0% 확인 후 온프렘 소스 서버 전원 차단(즉시 폐기하지 않고 7~14일 Rollback Buffer 유지 후 Retire).
+
+
+---
+
+## 5. 대규모 마이그레이션 심화: 메인프레임 · VMware · Windows/SQL · 컨테이너 현대화
+
+### 5.1 VMware vSphere → AWS 이전 3가지 전략 비교
+
+| 전략 | 서비스 / 방법 | 소요 기간 & 특징 | 언제 선택하는가? |
+| :--- | :--- | :--- | :--- |
+| **1. Relocate** | **VMware Cloud on AWS (VMC)** / **Amazon EVS** | **가장 빠름 (vMotion 무중단 이관)** | 온프렘 vCenter, NSX, vSAN 운영 도구·IP·VM 포맷을 전혀 바꾸지 않고 데이터센터 철수해야 할 때 |
+| **2. Rehost** | **AWS MGN (Application Migration Service)** | 빠름, VM을 네이티브 EC2 AMI로 변환 | 장기적으로 AWS 네이티브(Auto Scaling, SSM, Graviton, EBS) 혜택을 받고 싶을 때 |
+| **3. Replatform / Refactor** | **App2Container** / **ECS·EKS** | 중간~길음 | 노후 OS/미들웨어(WebLogic/IIS)를 컨테이너화해 라이선스·운영 비용을 50% 이상 줄이고 싶을 때 |
+
+### 5.2 Microsoft Windows · SQL Server 라이선스 최적화 (BYOL vs License Included)
+
+- **Dedicated Hosts (전용 호스트)**: 기존 온프레미스 Windows Server / SQL Server Enterprise 라이선스(Software Assurance 없는 2019 이전 영구 라이선스 등)를 그대로 가져와 쓰는 **BYOL (Bring Your Own License)** 시 물리 소켓/코어 단위로 라이선스 비용을 극적으로 절감하기 위해 필수입니다 (**License Manager** 로 호스트 할당 자동화).
+- **License Included (EC2 / RDS)**: AWS가 시간당 요금에 라이선스를 포함해 제공 — 트래픽 변동이 크거나 단기 확장 시 유리.
+- **현대화(Refactor)**: SQL Server → **Amazon Aurora PostgreSQL** (Babelfish for Aurora PostgreSQL 활용 시 T-SQL 코드 수정 최소화!) 또는 .NET Framework → **.NET 8 on Linux (Graviton ECS/Lambda)** 로 전환해 SQL/Windows 라이선스 비용을 완전히 0원으로 제거합니다.
+
+### 5.3 메인프레임(IBM z/OS) & ERP(SAP) 대규모 이관 패턴
+
+1. **AWS Mainframe Modernization**:
+   - **Automated Refactoring (Blu Age)**: 수백만 줄의 COBOL/JCL/CICS 코드를 현대적인 **Java Spring Boot 마이크로서비스 + Aurora PostgreSQL** 로 자동 변환 (유지보수 인력난 해소).
+   - **Replatform (Micro Focus)**: COBOL 코드를 유지한 채 AWS 관리형 Linux/x86 런타임으로 신속 이전해 MIPS 과금 절감.
+2. **SAP on AWS**: 대규모 HANA 인메모리 DB(수 TB~24TB RAM)는 **EC2 High Memory (`u-6tb1`, `u7i`)** 인증 인스턴스 + **EBS `io2 Block Express`** + **AWS Backint Agent for SAP HANA** (S3 직접 백업) 조합이 표준입니다.
+
+### 5.4 스트리밍 · 이벤트 기반 레거시 통합 (Change Data Capture 아키텍처)
+
+레거시 모놀리스를 Strangler Fig 패턴으로 분리하는 과도기(수개월~1년) 동안, **모놀리스 DB와 신규 마이크로서비스 DB 간의 실시간 정합성**을 유지하는 표준 아키텍처입니다.
+
+```
+[레거시 Oracle / MSSQL] ──(트랜잭션 로그 읽기)──▶ [AWS DMS CDC / Debezium]
+                                                        │
+                                                        ▼
+                                        [Amazon Kinesis / MSK (Kafka)]
+                                                        │
+                                    ┌───────────────────┴───────────────────┐
+                                    ▼                                       ▼
+                        [신규 주문 마이크로서비스]              [신규 검색 OpenSearch / 분석]
+                        (ECS Fargate + DynamoDB)               (EventBridge Pipes 연동)
+```
+
+### 5.5 Domain 4 실전 마이그레이션 의사결정 Q&A 5선
+
+| 실전 시험 시나리오 | 핵심 제약 조건 | 정답 전략 & 서비스 조합 |
+| :--- | :--- | :--- |
+| **1. 온프렘 Oracle 15TB DB(저장 프로시저 200개 포함)를 최소 다운타임으로 Aurora PostgreSQL로 이전** | 이기종 DB + 저장 프로시저 + 최소 다운타임 | **AWS SCT** (스키마/프로시저 변환) + **AWS DMS (Full Load + CDC)** + Load 중 FK/보조 인덱스 비활성화 |
+| **2. 100Mbps 인터넷 회선만 있는 지방 연구소에서 120TB 유전체 데이터를 2주 안에 S3로 이전** | 저속 회선(100Mbps로 120TB는 ~110일 소요) + 2주 기한 | **AWS Snowball Edge (2대 병렬 주문)** 오프라인 전송 + 마지막 변경분만 DataSync 동기화 |
+| **3. 온프렘 VMware 300대를 2개월 안에 데이터센터 계약 만료 전까지 코드/네트워크 변경 없이 철수** | 2개월 초단기 + IP/운영 방식 변경 불가 | **Relocate: VMware Cloud on AWS (HCX vMotion 무중단 이관)** |
+| **4. 10년 된 Java 모놀리스를 한 번에 쪼개지 않고 결제·배송 기능부터 무중단으로 서버리스 전환** | 점진적 무중단 현대화 + 클라이언트 변경 X | **Strangler Fig Pattern**: API Gateway/ALB 경로 기반 라우팅 + DMS CDC 동기화 |
+| **5. 온프렘 파일 서버(SMB)를 클라우드로 옮기되, 현장 직원들이 기존처럼 1ms 로컬 속도로 CAD 파일 열람 필수** | 온프렘 캐시 유지 + 클라우드 S3 백업/확장 | **Amazon S3 File Gateway (Storage Gateway)** 로컬 SSD 캐시 배치 |
+
+
+---
+
+## 6. 대규모 마이그레이션 엔지니어링 심화: MGN · DMS · DataSync · Snowball 실전 랩
+
+### 6.1 AWS MGN (Application Migration Service) 네트워크 · 보안 · Post-Launch 자동화
+
+대규모 데이터센터 이전(예: 500대 VM) 시 MGN은 **Staging Area Subnet** 과 **Target Production Subnet** 을 엄격히 분리해 운영합니다.
+
+```
+[온프렘 데이터센터] ──(TLS 443 / TCP 1500: DX 또는 VPN)──▶ [Staging Area Subnet]
+                                                                │ (경량 Replication Server t3.small + EBS)
+                                                                ▼ (EBS Snapshot 자동 생성)
+                                                       [Target Production Subnet]
+                                                        - Launch Template (인스턴스 타입, SG, IMDSv2)
+                                                        - Post-Launch Actions (SSM Document 자동 실행!)
+```
+
+* **필수 네트워크 포트**:
+  - 소스 서버 → AWS MGN API (`mgn.<region>.amazonaws.com`): **TCP 443** (제어 평면)
+  - 소스 서버 → Staging Area Replication Server: **TCP 1500** (블록 복제 데이터 평면 — Direct Connect 또는 VPN Private IP 통신 가능!)
+* **Post-Launch Actions (Cutover 직후 자동 실행)**:
+  - Cutover로 새 EC2가 부팅되자마자 AWS Systems Manager(SSM)를 통해 **① 구식 온프레미스 백업/모니터링 에이전트 제거, ② CloudWatch Agent & CrowdStrike 설치, ③ Active Directory 도메인 조인, ④ DB 연결 문자열 치환**을 100% 무인 자동화합니다.
+
+### 6.2 AWS DMS (Database Migration Service) 아키텍처 & CDC 성능 튜닝 심화
+
+1. **Replication Instance 사이징 & Multi-AZ**:
+   - DMS는 **단순 네트워크 패스스루가 아니라 메모리에서 변환·버퍼링**을 수행합니다. 대량 LOB 변환이나 수십 개 테이블 동시 CDC 시 CPU/Memory가 부족하면 `r6i.2xlarge` 이상 메모리 최적화 인스턴스와 **Multi-AZ** 를 사용합니다.
+2. **CDC 소스 DB 필수 사전 설정**:
+   - **Oracle**: `ARCHIVELOG` 모드 + `Supplemental Logging` (PK/고유 키 전체 컬럼) 활성화 (LogMiner 또는 Binary Reader 사용 — 대량 트랜잭션 시 **Binary Reader** 권장).
+   - **PostgreSQL**: `wal_level = logical`, `max_replication_slots` 및 `max_wal_senders` 상향.
+   - **MySQL/MariaDB**: `binlog_format = ROW`, `binlog_row_image = FULL`, 보존 기간 최소 24시간(`expire_logs_days` / `binlog_expire_logs_seconds`).
+3. **S3 타겟(Data Lake) 이관 시 Parquet CDC 적재**:
+   - DMS는 온프렘 Oracle/MSSQL 변경분을 직접 **S3에 Apache Parquet 포맷**으로 적재하면서 `Op` 컬럼(`I` Insert, `U` Update, `D` Delete)을 붙여주므로, 이후 **Apache Iceberg / Hudi / Glue** 로 실시간 업서트(Upsert) 파이프라인을 구축할 수 있습니다.
+
+### 6.3 대규모 스토리지 전송 시간 계산 공식 & DataSync vs Snowball 손익분기점
+
+시험에서 네트워크 대역폭과 데이터 용량을 주고 **"온라인 전송(DataSync) vs 오프라인 전송(Snowball Edge)"** 을 고르게 하는 계산 문제가 빈출됩니다.
+
+```text
+[전송 시간 계산 공식 (네트워크 오버헤드 약 80% 효율 반영)]
+  전송 시간(초) = (데이터 용량 TB × 8 × 10^12 bits) / (회선 대역폭 bps × 0.8)
+
+예시 1) 100 TB 데이터를 100 Mbps 회선으로 전송:
+  = (100 × 8 × 10^12) / (100 × 10^6 × 0.8) = 10,000,000 초 ≈ 115일!  ──▶ Snowball Edge 필수!
+
+예시 2) 100 TB 데이터를 10 Gbps Direct Connect 전용선으로 전송:
+  = (100 × 8 × 10^12) / (10 × 10^9 × 0.8) = 100,000 초 ≈ 1.15일!   ──▶ AWS DataSync 온라인 전송 최적!
+```
+
+* **AWS DataSync 성능 튜닝**:
+  - 단일 DataSync Agent는 최대 **10 Gbps** 까지 처리 가능하며, 10Gbps를 넘는 초고속 전송이 필요하면 여러 대의 DataSync Agent를 배치해 디렉토리 프리픽스별로 병렬 태스크를 실행합니다.
+  - 온프렘에서 S3로 보낼 때 **S3 Storage Class (예: Intelligent-Tiering 또는 Glacier Instant)** 를 태스크에서 직접 지정해 불필요한 Standard 티어 비용을 막습니다.
+
+### 6.4 레거시 모놀리스 현대화 심화: Strangler Fig + Event-Driven + Database Decomposition
+
+모놀리스 애플리케이션을 마이크로서비스로 쪼갤 때 가장 어려운 부분은 **코드 분리가 아니라 공유 데이터베이스(Shared Monolithic DB) 분리**입니다.
+
+| 단계 | 아키텍처 전환 작업 | 핵심 주의사항 (시험 함정) |
+| :--- | :--- | :--- |
+| **Phase 1: Edge Facade** | 모놀리스 앞단에 **API Gateway / ALB** 배치, 모든 트래픽 통과 | 클라이언트 앱 URL/SDK 변경 없음 |
+| **Phase 2: Read-Only Offload** | 조회 트래픽(상품 카탈로그, 주문 내역)부터 신규 서비스(ECS+ElastiCache/DynamoDB)로 분리, **DMS CDC** 로 모놀리스 DB 변경분 단방향 동기화 | 모놀리스 DB의 읽기 부하 60~80% 즉시 경감 |
+| **Phase 3: Write Cutover (Outbox)** | 신규 주문/결제 쓰기를 신규 서비스로 전환하고, 기존 레거시 리포팅을 위해 역방향 이벤트(EventBridge/SQS) 발행 | **양쪽 DB 동시 쓰기(Dual Write) 절대 금지** (분산 트랜잭션 불일치 유발!) |
+| **Phase 4: Retire Monolith** | 모든 도메인이 분리되면 모놀리스 EC2/Oracle 라이선스 최종 폐기 | 막대한 상용 DB/미들웨어 라이선스 비용 100% 절감 |
+
+### 6.5 대규모 마이그레이션 거버넌스: Migration Hub Orchestrator & Wave Automation
+
+- **AWS Migration Hub Orchestrator**: MGN(서버 복제), DMS(DB 복제), SSM(Post-launch 스크립트), 애플리케이션 헬스체크를 **단일 워크플로우 템플릿**으로 엮어 수백 대 서버의 Wave Cutover 순서를 자동 조율합니다.
+- **Cutover 실패 시 Rollback 원칙**: Cutover 직후 치명적 버그가 발견되면 AWS 신규 DB에서 발생한 쓰기 데이터를 역방향 DMS CDC로 온프렘에 재동기화하거나(사전 역방향 태스크 준비 필수!), 쓰기 Freeze 상태였다면 Route 53/Global Accelerator 가중치만 즉시 온프렘으로 원복합니다.

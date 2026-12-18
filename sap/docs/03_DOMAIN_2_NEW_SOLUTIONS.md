@@ -143,3 +143,157 @@ aws s3control submit-multi-region-access-point-routes \
 2. **Amazon EKS 대규모 확장 아키텍처**:
    - **Karpenter**: 기존 Cluster Autoscaler보다 수십 초 빠르게 워크로드 Pod 스펙에 딱 맞는 EC2(Spot/On-Demand/Graviton 혼합)를 직접 프로비저닝·통합(Consolidation)해 컴퓨트 비용을 최대 40% 절감.
    - **VPC CNI Prefix Delegation**: ENI당 보조 IP 개수 한계를 극복해 단일 노드(`c6i.xlarge` 등)에 110개 이상의 Pod를 배치할 수 있게 `/28` IPv4 프리픽스를 할당.
+
+
+---
+
+## 6. 엔터프라이즈 데이터 · 메시징 · 미디어 · GenAI 신규 솔루션 심층 설계
+
+### 6.1 대규모 데이터 레이크하우스 & Zero-ETL 통합 패턴
+
+엔터프라이즈에서 운영 DB(OLTP)의 데이터를 분석 웨어하우스(OLAP)로 실시간 동기화할 때, 전통적인 Glue/Airflow 배치 ETL은 지연시간(Latency)과 운영 복잡성이 큽니다. `SAP-C03`에서는 요구사항에 따라 3가지 패턴을 정확히 구분해야 합니다.
+
+| 요구사항 | 최적 아키텍처 패턴 | 핵심 장단점 및 제약 조건 |
+| :--- | :--- | :--- |
+| **Aurora/RDS/DynamoDB → Redshift/OpenSearch 실시간 복제 (코드 0줄)** | **AWS Zero-ETL Integration** | 수 초 이내 복제, Glue ETL 스크립트 관리 불필요. 단, 복잡한 다중 테이블 조인/변환이 필요하면 부적합 |
+| **실시간 스트림 변환 + 다중 타겟 (S3 Iceberg + Redshift + OpenSearch)** | **Kinesis Data Streams / MSK → Managed Service for Apache Flink → Data Firehose** | 1초 미만 윈도우 집계·조인·이상 탐지 가능, Apache Iceberg 테이블 직접 적재 |
+| **다중 기업 간 원본 노출 없는 공동 데이터 분석** | **AWS Clean Rooms** | 파트너사와 S3/Glue 테이블을 직접 복제하지 않고 차분 프라이버시 + SQL 분석 규칙으로 협업 |
+| **페타바이트급 S3 데이터 레이크 세밀한 컬럼/행 권한 제어** | **AWS Lake Formation** | IAM만으로는 불가능한 테이블/컬럼/행/셀 단위 RBAC + Tag-Based Access Control (LF-Tags) |
+
+### 6.2 CloudFormation · CDK · Blue/Green 배포 자동화 심화
+
+1. **CloudFormation StackSets vs Nested Stacks vs Stack Exports (`Fn::ImportValue`)**:
+   - **Nested Stacks**: 단일 계정·단일 리전 내에서 재사용 가능한 하위 템플릿을 모듈화(단, 중첩 깊이 및 템플릿 크기 제한).
+   - **Cross-Stack References (`Export` + `Fn::ImportValue`)**: 네트워크 스택이 `VPC-ID`를 Export하면 앱 스택이 Import합니다. **주의: 앱 스택이 Import하고 있는 동안에는 네트워크 스택의 해당 Export 값을 삭제하거나 수정할 수 없습니다!** (유연한 결합에는 **SSM Parameter Store**에 저장하고 `resolve:ssm`으로 참조하는 것이 모범 답안!)
+   - **CloudFormation Custom Resources (`AWS::CloudFormation::CustomResource`)**: CloudFormation이 기본 지원하지 않는 서드파티 API 호출, ACM 인증서 검증 대기, DB 초기 스키마 시딩 시 Lambda/SNS를 트리거해 프로비저닝을 자동화합니다.
+
+### 6.3 고성능 파일 시스템 & 엣지/IoT 하이브리드 아키텍처
+
+```
+[공장/지사 온프레미스]                    [AWS 리전]
+  ├── [AWS Outposts] ──(< 5ms 로컬 지연)──▶ [로컬 EC2/EKS/RDS] ──▶ [리전 S3/CloudWatch]
+  ├── [Storage Gateway (File/Volume)] ──(로컬 SSD 캐시)──▶ [Amazon S3]
+  └── [IoT Greengrass (엣지 추론)] ──(MQTT/TLS)──▶ [IoT Core] ──▶ [Timestream / Kinesis]
+```
+
+* **Amazon Timestream vs Cloud Bigtable/InfluxDB**: 초당 수백만 건의 IoT 시계열 센서 데이터를 수집할 때 메모리 티어(최근 데이터 ms 조회) + 마그네틱 티어(과거 데이터 저비용 압축)를 자동 관리하는 서버리스 시계열 DB인 **Amazon Timestream**을 우선 고려합니다.
+* **AWS IoT Greengrass**: 인터넷이 간헐적으로 끊기는 공장/선박/차량 엣지 게이트웨이에서 로컬 Lambda 함수와 ML 추론 모델을 실행하고, 연결 복구 시 AWS IoT Core와 상태를 자동 동기화합니다.
+
+### 6.4 엔터프라이즈 GenAI (Amazon Bedrock) 보안 & RAG 아키텍처 설계
+
+1. **Bedrock VPC PrivateLink + Guardrails**:
+   - 프롬프트와 사내 기밀 문서가 퍼블릭 인터넷을 절대 타지 않도록 **`com.amazonaws.<region>.bedrock-runtime` Interface VPC Endpoint** 를 구성합니다.
+   - **Bedrock Guardrails** 로 PII(주민번호, 카드번호) 자동 마스킹, 금지 주제(투자 자문, 경쟁사 언급) 차단, **Contextual Grounding** 으로 RAG 검색 결과에 없는 환각(Hallucination) 출력을 차단합니다.
+2. **Cross-Region Inference Profile**: 단일 리전의 분당 토큰 한도(TPM) 스로틀링(`ThrottlingException`)을 방지하기 위해 동일 권역 내 타 리전 용량으로 자동 분산 라우팅합니다.
+
+### 6.5 대규모 서버리스 워크플로우: Step Functions Distributed Map & EventBridge Scheduler
+
+- **Step Functions Distributed Map**: S3에 저장된 **1,000만 개의 CSV/JSON/이미지 파일**을 별도 EMR/Spark 클러스터 없이 최대 **10,000개의 병렬 Lambda 실행**으로 처리하고 결과를 S3에 집계합니다 (`MaxConcurrency`로 다운스트림 DB 보호).
+- **Amazon EventBridge Scheduler**: 구식 EventBridge Rules(계정당 300개 제한)를 대체해 **수백만 개의 일회성/반복(Cron+타임존+DST 지원) 스케줄**을 관리하며, 유연한 시간 창(Flexible Time Window)으로 트래픽 스파이크를 분산합니다.
+
+### 6.6 Multi-Region Web Application 보안 4중 방어선 (CloudFront + WAF + Shield + Cognito)
+
+1. **Edge Layer**: **CloudFront** + **AWS Shield Advanced** (DDoS L3/L4/L7 자동 완화 + 24/7 SRT 지원 + DDoS 과금 보호) + **AWS WAF** (Bot Control, Rate-Based Rule: 5분당 IP별 요청 제한, Managed Rules).
+2. **Origin Protection**: S3 오리진은 **OAC (Origin Access Control)** 로 퍼블릭 차단, ALB 오리진은 **CloudFront Prefix List (`com.amazonaws.global.cloudfront.origin-facing`)** + **커스텀 비밀 헤더(`X-Origin-Verify`)** 로 CloudFront를 우회한 직접 ALB 공격 원천 차단!
+3. **Auth Layer**: **Amazon Cognito User Pools** (MFA + Adaptive Authentication) 또는 외부 SAML/OIDC IdP.
+4. **API Layer**: **API Gateway** Usage Plan / Throttling + Request Validation (백엔드 Lambda 호출 전 잘못된 JSON 스키마 사전 차단).
+
+### 6.7 Domain 2 실전 아키텍처 의사결정 심화 Q&A 5선
+
+| 실전 시험 시나리오 | 핵심 제약 조건 | 정답 아키텍처 & 이유 |
+| :--- | :--- | :--- |
+| **1. 글로벌 금융 원장 시스템: 서울·도쿄·버지니아 3개 리전에서 동시 쓰기 + 강한 ACID 일관성 + 최소 운영 부담** | Multi-Region Active-Active Write + Strong Consistency | **Amazon Aurora DSQL** + **Global Accelerator** (Aurora Global DB는 단일 Primary 쓰기 한정, DynamoDB는 최종 일관성) |
+| **2. 전 세계 100개국에 실시간 UDP 게임 패킷 전송 + 고정 IP 화이트리스트 + 30초 내 리전 페일오버** | Non-HTTP(UDP) + Static IP + Sub-minute Failover | **AWS Global Accelerator** (CloudFront는 HTTP/HTTPS 전용, Route 53 DNS는 TTL 캐시 지연) |
+| **3. S3에 매일 500만 개 이미지가 올라오며, 이를 병렬 리사이징·OCR 처리 후 결과 저장 (서버 관리 X)** | 수백만 파일 병렬 서버리스 오케스트레이션 | **Step Functions Distributed Map** (S3 Inventory/List → 최대 10,000 병렬 Lambda) |
+| **4. 200명이 동시에 접속하는 사내 AI 챗봇: 사내 SharePoint/S3 문서를 권한(ACL)에 맞게 검색하되 환각 차단** | ACL 준수 엔터프라이즈 RAG + 환각 방어 | **Amazon Q Business** (40+ 커넥터 ACL 자동 상속) 또는 **Bedrock Knowledge Bases + Guardrails (Contextual Grounding)** |
+| **5. 다중 리전 S3 버킷 간 RPO 15분 이하 복제 SLA 보장 + 장애 시 코드 변경 없이 타 리전 버킷으로 자동 전환** | 15분 복제 SLA + 단일 글로벌 엔드포인트 | **S3 MRAP + 양방향 CRR + S3 Replication Time Control (RTC)** |
+
+
+---
+
+## 7. Multi-Region Active-Active 실전 아키텍처 블루프린트 (End-to-End Blueprint)
+
+### 7.1 글로벌 핀테크 결제 플랫폼 참조 아키텍처 (RTO < 30초, RPO ~ 0)
+
+글로벌 3개 대륙(`us-east-1`, `eu-west-1`, `ap-northeast-2`)에서 동시 트래픽을 처리하며, 단일 리전 전체 장애(Region-wide Outage) 시에도 무중단으로 살아남는 엔터프라이즈 표준 청사진입니다.
+
+```
+[글로벌 사용자]
+     │
+     ├──(HTTP/S 웹/정적/API)──▶ [CloudFront + WAF + Shield Advanced]
+     │                                 │ (Origin Failover Group: Primary ALB -> Secondary ALB)
+     └──(고정 IP / 비-HTTP / 30초 Failover)──▶ [AWS Global Accelerator (Anycast 2 IP)]
+                                                       │ (Traffic Dial 100% / Route 53 ARC)
+                             ┌─────────────────────────┴─────────────────────────┐
+                             ▼                                                   ▼
+                  [Region A: ap-northeast-2]                          [Region B: us-east-1]
+                  - EKS (Karpenter) / ECS Fargate                     - EKS (Karpenter) / ECS Fargate
+                  - Aurora DSQL (Multi-Region Strong ACID)            - Aurora DSQL (동시 Active-Active 쓰기!)
+                  - DynamoDB Global Tables (세션/멱등성 키)            - DynamoDB Global Tables (자동 복제)
+                  - S3 MRAP + 양방향 CRR + RTC (<15m SLA)              - S3 MRAP + 양방향 CRR + RTC
+                  - KMS Multi-Region Key (mrk-...)                    - KMS Multi-Region Key (mrk-...)
+```
+
+### 7.2 Aurora Global Database vs DynamoDB Global Tables 장애 전환(Failover) 절차 비교
+
+| 단계 | Aurora Global Database (Managed Planned vs Unplanned) | DynamoDB Global Tables |
+| :--- | :--- | :--- |
+| **1. 정상 운영** | Primary 리전 1곳만 쓰기, Secondary는 읽기 전용(또는 Write Forwarding) | 모든 리전이 독립적으로 동시 읽기/쓰기 처리 (RPO ~1초 비동기) |
+| **2. 장애 감지** | Route 53 ARC / CloudWatch Alarm으로 Primary 리전 불능 판단 | 별도 DB 승격 불필요! 앱 트래픽만 정상 리전으로 우회 |
+| **3. 전환 실행** | **Planned Failover (Switchover)**: `failover-global-cluster` (RPO **0**, 1분 내 완료)<br>**Unplanned Failover**: `remove-from-global-cluster`로 Secondary 승격 (RPO ~1초) | **전환 시간 0초** (Global Accelerator가 30초 내 앱 트래픽만 정상 리전으로 이동) |
+| **4. 복구 후 원복** | 기존 Primary는 구 클러스터가 되므로 새로 Global DB에 재합류(Rebuild) 필요 | 장애 리전 복구 즉시 밀린 변경분 자동 동기화(Eventual Consistency) |
+
+### 7.3 Step Functions Saga 패턴 실전 ASL (Amazon States Language) 구조
+
+```json
+{
+  "Comment": "Order Payment Saga with Compensation",
+  "StartAt": "ReserveInventory",
+  "States": {
+    "ReserveInventory": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": { "FunctionName": "reserve-inventory", "Payload.$": "$" },
+      "Catch": [{ "ErrorEquals": ["States.ALL"], "Next": "OrderFailed" }],
+      "Next": "ChargePayment"
+    },
+    "ChargePayment": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": { "FunctionName": "charge-payment", "Payload.$": "$" },
+      "Retry": [{ "ErrorEquals": ["TransientError"], "IntervalSeconds": 2, "MaxAttempts": 3, "BackoffRate": 2.0 }],
+      "Catch": [{ "ErrorEquals": ["States.ALL"], "Next": "CompensateInventory" }],
+      "Next": "OrderConfirmed"
+    },
+    "CompensateInventory": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": { "FunctionName": "release-inventory", "Payload.$": "$" },
+      "Next": "OrderFailed"
+    },
+    "OrderConfirmed": { "Type": "Succeed" },
+    "OrderFailed": { "Type": "Fail", "Error": "SagaRolledBack" }
+  }
+}
+```
+
+### 7.4 대규모 컨테이너(EKS/ECS) · 서버리스 아키텍처 트레이드오프 심화
+
+1. **AWS Fargate vs EC2 Launch Type (ECS/EKS)**:
+   - **Fargate**: 서버 패치/AMI 관리 0, 태스크 단위 격리(보안 우수), 예측 가능한 중·소규모 및 스파이크 워크로드에 최적. 단, GPU 워크로드·특권 데몬셋·초저가 장기 대용량 배치에는 EC2가 유리.
+   - **Fargate Spot**: 내결함성 컨테이너 배치/CI 러너 실행 시 Fargate 대비 **최대 70% 추가 절감**.
+2. **Amazon API Gateway Throttling & Caching & Private Integration**:
+   - 백엔드 마이크로서비스(ALB/NLB)를 퍼블릭에 노출하지 않고 API Gateway에서 연결할 때는 **VPC Link** 를 사용합니다 (REST API는 NLB 필요, HTTP API는 ALB/NLB/Cloud Map 직접 연결 가능!).
+   - **Burst Limit (계정 리전당 5,000) & Rate Limit (10,000 RPS)**: 특정 고객사(Tenant)가 전체 API 한도를 독식하지 않도록 **API Key + Usage Plan (고객별 RPS/일일 할당량)** 을 적용합니다.
+
+### 7.5 대용량 미디어 · 스트리밍 · IoT 실시간 파이프라인 설계
+
+* **실시간 비디오 온디맨드(VOD) & 라이브 스트리밍**:
+  - S3 업로드 → EventBridge → **AWS Elemental MediaConvert** (HLS/DASH 다중 해상도 트랜스코딩) → S3 → **CloudFront + Signed Cookies** (구독자만 수천 개 `.ts` 세그먼트 재생 허용!).
+* **실시간 수백만 IoT 텔레메트리**:
+  - 디바이스(MQTT/mTLS X.509 인증서) → **AWS IoT Core** (Rules Engine) → **Kinesis Data Streams** → **Managed Service for Apache Flink** (1분 슬라이딩 윈도우 이상 탐지) → **Amazon Timestream** (시계열 저장) + **SNS/EventBridge** (즉시 경보).
+
+### 7.6 CloudFormation Custom Resource & Drift Prevention 심화
+
+- **DeletionPolicy (`Retain` / `Snapshot`) & UpdateReplacePolicy**: 운영 RDS·S3·DynamoDB 리소스에는 반드시 `DeletionPolicy: Retain` (또는 `Snapshot`)을 선언해, 실수로 Stack을 삭제하거나 리소스 교체 업데이트가 발생해도 데이터가 영구 손실되지 않도록 보호합니다.
+- **Stack Policy**: 프로덕션 스택 업데이트 시 실수로 핵심 DB(`AWS::RDS::DBCluster`)가 교체(Replace)되지 않도록 `Deny Update:Replace` 스택 정책을 부착합니다.

@@ -262,3 +262,127 @@
 
 ### 6.12 NAT Gateway 비용 최적화: Gateway VPC Endpoint vs Egress-Only IGW
 - **핵심 정의**: 프라이빗 서브넷의 EC2/ECS가 동일 리전 S3·DynamoDB에 접근할 때 NAT Gateway를 경유하면 GB당 데이터 처리 요금이 부과되지만, **S3/DynamoDB Gateway VPC Endpoint (완전 무료!)** 를 라우팅 테이블에 추가하면 NAT Gateway 비용과 대역폭 병목을 동시에 0으로 줄일 수 있습니다. 또한 IPv6 아웃바운드 전용 통신에는 **Egress-Only Internet Gateway (완전 무료)** 를 사용합니다.
+
+
+---
+
+## 제7장. 멀티 계정 · 네트워킹 · 데이터 · GenAI 엔터프라이즈 심화 용어 (20+ 추가)
+
+### 7.1 Amazon VPC IPAM (IP Address Manager)
+- **핵심 정의**: AWS Organizations 전체 계정과 다중 리전에 걸친 IPv4/IPv6 CIDR 계획을 중앙 자동화하고 중복 할당을 방지하는 관리형 IPAM 서비스입니다.
+- **동작 원리**: 최상위 Pool(`10.0.0.0/8`)에서 리전/환경별 하위 Pool을 쪼개어 워크로드 계정에 자동 배정하며, CloudFormation/Terraform과 연동해 수동 스프레드시트 IP 관리를 제거합니다.
+
+### 7.2 BFD (Bidirectional Forwarding Detection) on Direct Connect
+- **핵심 정의**: Direct Connect BGP 피어링에서 물리/논리 링크 단절을 **밀리초 단위(약 900ms~1초)** 로 감지해 백업 회선으로 초고속 페일오버하는 경량 헬스체크 프로토콜입니다.
+- **실전/시험 함정**: BFD 없이 기본 BGP Hold Timer만 쓰면 회선 단절 감지에 최대 **90초**가 소요되어 실시간 금융/음성 트래픽이 끊깁니다.
+
+### 7.3 MACsec (IEEE 802.1AE) on Direct Connect
+- **핵심 정의**: Dedicated Direct Connect **10Gbps / 100Gbps** 물리 링크 구간을 L2 계층에서 라인 레이트(속도 저하 없이)로 AES-256-GCM 암호화하는 하드웨어 보안 표준입니다.
+- **실전/시험 함정**: Hosted Connection(파트너 경유)이나 1Gbps 미만 회선에서는 MACsec이 지원되지 않으며, 이 경우 Public VIF 위 IPsec VPN을 사용합니다.
+
+### 7.4 Amazon Verified Access
+- **핵심 정의**: AWS Zero Trust 원칙에 기반하여 **VPN 클라이언트 없이** 사내 웹 애플리케이션에 접근할 수 있게 해주는 관리형 L7 액세스 프록시입니다.
+- **동작 원리**: 사용자 신원(IAM Identity Center/OIDC)과 디바이스 보안 상태(CrowdStrike, Jamf 등 EDR)를 매 HTTP 요청마다 실시간 평가하는 Cedar 정책 언어로 접근을 통제합니다.
+
+### 7.5 AWS IAM Identity Center (ABAC & Permission Sets)
+- **핵심 정의**: 조직 전체 AWS 계정의 인간 사용자 접근을 단일 포털에서 통합 관리하고, IdP의 사용자 속성(`Department`, `CostCenter`)을 `aws:PrincipalTag`로 전달해 동적 권한 제어를 구현하는 SSO 허브입니다.
+
+### 7.6 Confused Deputy Problem (`aws:SourceArn` & `aws:SourceAccount`)
+- **핵심 정의**: 권한이 높은 AWS 서비스(예: S3 복제, CloudTrail, EventBridge)가 제3자의 요청에 속아 내 계정의 리소스에 접근하는 취약점입니다.
+- **방어 수단**: 서비스에 부여하는 Resource Policy의 `Condition`에 반드시 **`aws:SourceArn`** 과 **`aws:SourceAccount`** 를 명시해야 합니다.
+
+### 7.7 S3 Replication Time Control (S3 RTC) & Batch Replication
+- **핵심 정의**: Cross-Region Replication(CRR) 시 새로 업로드되는 객체의 99.99%를 **15분 이내(대부분 수 초)** 에 대상 리전으로 복제 완료하도록 **SLA를 보장**하는 기능(**S3 RTC**)과, 복제 설정 이전에 **이미 존재하던 과거 객체**들을 일괄 소급 복제하는 **S3 Batch Replication**입니다.
+- **실전/시험 함정**: 버킷에 CRR을 켜더라도 **기존에 들어있던 객체는 자동 복제되지 않으므로** 반드시 **S3 Batch Replication** 작업을 별도로 실행해야 합니다!
+
+### 7.8 Aurora I/O-Optimized vs Aurora Standard
+- **핵심 정의**: Aurora 스토리지 I/O 요청 건당 과금 대신 컴퓨트/스토리지 단가에 I/O 비용을 무제한 포함하는 **Aurora I/O-Optimized** 요금 모델입니다.
+- **실전/시험 함정**: 전체 DB 비용 중 **I/O 비용이 25%를 초과**하는 I/O 집약적(대량 쓰기/읽기) 워크로드에서는 Aurora I/O-Optimized 전환 시 즉시 최대 40% 비용이 절감됩니다.
+
+### 7.9 Amazon DynamoDB On-Demand vs Provisioned + Auto Scaling
+- **핵심 정의**: 용량 계획 없이 초당 수만 요청 급증을 즉시 흡수하는 **On-Demand**(요청당 과금)와, 예측 가능한 트래픽에서 최대 70% 저렴한 **Provisioned + Auto Scaling** 모드입니다.
+- **실전/시험 함정**: 하루 1~2회 짧은 시간에 트래픽이 100배 폭증하는 예측 불가 워크로드에는 Auto Scaling 반응 지연으로 스로틀링이 발생할 수 있으므로 **On-Demand**가 정답입니다.
+
+### 7.10 AWS Lambda SnapStart & Provisioned Concurrency
+- **핵심 정의**: Java/Python/.NET 함수의 초기화 메모리/디스크 상태를 암호화 스냅샷으로 캐싱해 추가 비용 없이 Cold Start를 서브초 단위로 줄이는 **SnapStart**와, 지정된 수의 실행 환경을 항상 Warm 상태로 유지해 0ms 지연을 보장하는 **Provisioned Concurrency**입니다.
+
+### 7.11 Amazon EKS Karpenter vs Cluster Autoscaler
+- **핵심 정의**: Pod 스케줄링 실패(Pending)를 감지해 ASG를 거치지 않고 EC2 Fleet API로 직접 최적 인스턴스(Spot/Graviton/On-Demand)를 수십 초 만에 기동하고, 빈 노드를 자동 통합(Consolidation)해 비용을 대폭 줄이는 **Karpenter**입니다.
+
+### 7.12 AWS Glue Schema Registry & Glue Data Quality
+- **핵심 정의**: Kafka/MSK/Kinesis 스트리밍 데이터의 Avro/JSON/Protobuf 스키마 호환성(Backward/Forward/Full)을 중앙 검증하는 **Schema Registry**와, DQDL(Data Quality Definition Language) 규칙으로 이상 데이터 유입을 차단하는 **Glue Data Quality**입니다.
+
+### 7.13 Amazon Redshift Data Sharing & RA3 Managed Storage
+- **핵심 정의**: 컴퓨트(Compute)와 S3 기반 관리형 스토리지(Managed Storage)를 분리한 **RA3 노드**를 기반으로, 데이터를 복제하지 않고 여러 Redshift 클러스터/계정 간에 실시간 읽기 전용 데이터를 공유하는 **Redshift Data Sharing**입니다.
+
+### 7.14 AWS PrivateLink Endpoint Service (Cross-Account SaaS)
+- **핵심 정의**: NLB(Network Load Balancer) + VPC Endpoint Service 조합으로, 소비자 계정의 VPC에 Interface Endpoint(ENI)를 생성하게 해 인터넷이나 TGW 없이 사설 망으로 B2B SaaS API를 안전하게 제공하는 패턴입니다.
+
+### 7.15 AWS Resource Access Manager (RAM)
+- **핵심 정의**: Shared VPC 서브넷, Transit Gateway, Route 53 Resolver 규칙, Aurora 클러스터, ACM PCA 등을 조직 내 다중 계정에 중복 생성 없이 공유해 비용과 IP 낭비를 막는 서비스입니다.
+
+### 7.16 AWS Network Firewall (Stateful Suricata & TLS Inspection)
+- **핵심 정의**: VPC 경계에서 L3~L7 상태 저장 패킷 검사, Suricata IPS 규칙, 그리고 TLS 복호화/재암호화(TLS Inspection)를 통해 암호화된 페이로드 내부의 악성 C2 통신까지 차단하는 관리형 방화벽입니다.
+
+### 7.17 AWS Nitro Enclaves
+- **핵심 정의**: EC2 인스턴스 내부에 CPU와 메모리가 완전히 격리된(네트워크·스토리지·SSH 접근 불가) 암호화 가상 머신 공간을 만들어, 주민번호·개인키·AI 추론 데이터 같은 초고민감 데이터를 호스트 OS 관리자(Root)조차 볼 수 없게 보호하는 기밀 컴퓨팅 기능입니다.
+
+### 7.18 AWS Step Functions Distributed Map
+- **핵심 정의**: S3 버킷에 저장된 수백만 개의 파일(CSV, JSON, Parquet, 이미지)을 최대 **10,000개의 병렬 Child Workflow** 로 자동 분할 처리하는 대규모 서버리스 배치 오케스트레이션 기능입니다.
+
+### 7.19 Amazon Bedrock Cross-Region Inference & Knowledge Bases
+- **핵심 정의**: 단일 리전의 토큰/분당 요청 한도(TPM/RPM) 스로틀링을 피하기 위해 동일 권역 내 타 리전 Bedrock 용량으로 자동 분산 라우팅하는 **Cross-Region Inference Profile**과, S3+OpenSearch Serverless 기반 완전 관리형 RAG 파이프라인 **Knowledge Bases**입니다.
+
+### 7.20 AWS Clean Rooms
+- **핵심 정의**: 두 개 이상의 기업(예: 유통사 + 광고주)이 서로의 원본 고객 데이터를 복제하거나 상대방에게 노출하지 않고도, 암호화·차분 프라이버시(Differential Privacy) 보호 하에 공통 고객 인사이트를 SQL/ML로 공동 분석하는 협업 환경입니다.
+
+
+---
+
+## 제8장. SAP-C03 실전 아키텍처 심화 용어 15선 (30,000자+ 완결판)
+
+### 8.1 AWS Verified Access vs AWS Client VPN
+- **핵심 정의**: VPN 클라이언트 없이 Okta/Entra ID + 디바이스 EDR(CrowdStrike/Jamf) 신뢰 점수 기반의 Cedar 정책으로 사내 웹 앱에 접속하는 **Verified Access**와, SSH/RDP/DB 등 L3/L4 포트 접속이 필요할 때 OpenVPN 프로토콜로 VPC에 연결하는 **Client VPN**입니다.
+- **실전/시험 함정**: 사내 웹 어드민(HTTPS)만 접속하면 되는데 Client VPN을 띄우는 것보다 운영 오버헤드가 적은 해답은 **Verified Access** 또는 **CloudFront + ALB + OIDC**입니다.
+
+### 8.2 AWS Wavelength vs AWS Local Zones vs AWS Outposts
+- **핵심 정의**: 5G 통신사 기지국(MEC) 내부에 임베드해 모바일 초저지연(<10ms)을 구현하는 **Wavelength**, 대도시권에 컴퓨팅을 전진 배치하는 **Local Zones**, 온프레미스 데이터센터 랙에 AWS 하드웨어를 직접 설치하는 **AWS Outposts**입니다.
+
+### 8.3 Amazon Route 53 Traffic Flow & Alias Records
+- **핵심 정의**: Geolocation, Latency, Weighted, Failover 정책을 시각적 트리로 조합하는 **Traffic Flow**와, Zone Apex(`example.com`)에 CNAME 대신 CloudFront/ALB/S3를 무료 쿼리로 매핑하는 **Alias Record**입니다.
+
+### 8.4 AWS Step Functions Standard vs Express & Distributed Map
+- **핵심 정의**: 최대 1년·Exactly-once·감사 이력 보장의 **Standard**(결제/Saga 필수), 최대 5분·초고속 대량 이벤트용 **Express**, 그리고 S3 수백만 파일을 최대 10,000개 병렬 워커로 처리하는 **Distributed Map**입니다.
+
+### 8.5 Amazon EventBridge Global Endpoints & Pipes
+- **핵심 정의**: 리전 장애 시 Route 53 헬스체크와 연동해 이벤트 수집을 보조 리전 Event Bus로 자동 페일오버하는 **Global Endpoints**와, SQS/Kinesis/DDB Streams를 필터링·보강해 대상 서비스로 코드 없이 연결하는 **EventBridge Pipes**입니다.
+
+### 8.6 AWS Elastic Beanstalk vs AWS App Runner vs ECS Fargate
+- **핵심 정의**: Docker 이미지만 주면 ALB·TLS·오토스케일링을 완전 자동화하는 **App Runner**, EC2/ALB 세부 제어 및 `.ebextensions` 커스터마이징이 필요한 **Elastic Beanstalk**, 대규모 마이크로서비스 오케스트레이션 표준 **ECS on Fargate**입니다.
+
+### 8.7 Amazon MSK (Provisioned vs Serverless) & Kinesis Data Streams
+- **핵심 정의**: 기존 Apache Kafka 생태계(Connect, MirrorMaker 2) 무수정 이전에 쓰는 **Amazon MSK**, 그리고 서버리스 샤드 관리와 365일 보존을 지원하는 **Kinesis Data Streams (On-Demand)** 입니다.
+
+### 8.8 Amazon OpenSearch Serverless & Zero-ETL from DynamoDB/S3
+- **핵심 정의**: OCU(OpenSearch Compute Unit) 기반 자동 확장 검색/벡터 엔진 **OpenSearch Serverless**와, DynamoDB 변경분을 파이프라인 코드 없이 실시간 인덱싱하는 **Zero-ETL Integration**입니다.
+
+### 8.9 AWS Glue Crawlers · Glue Studio · Glue Data Quality
+- **핵심 정의**: S3 데이터 스키마를 자동 추론해 Data Catalog를 갱신하는 **Crawler**, 시각적 PySpark ETL **Glue Studio**, 그리고 DQDL 규칙으로 이상 레코드를 격리하는 **Glue Data Quality**입니다.
+
+### 8.10 AWS Lake Formation LF-Tags (TBAC)
+- **핵심 정의**: 수천 개 테이블과 컬럼에 일일이 IAM 정책을 붙이는 대신 `Sensitivity=Confidential` 같은 **LF-Tag**를 붙여 조직 전체 데이터 레이크 권한을 확장 가능하게 관리하는 태그 기반 접근 제어(TBAC)입니다.
+
+### 8.11 Amazon EMR on EKS vs EMR Serverless
+- **핵심 정의**: 기존 Kubernetes(EKS) 클러스터 유휴 자원을 Spark 작업과 공유하는 **EMR on EKS**와, 클러스터 프로비저닝 없이 Spark/Hive 잡을 즉시 실행·종료하는 **EMR Serverless**입니다.
+
+### 8.12 AWS License Manager & Dedicated Hosts (BYOL)
+- **핵심 정의**: 온프레미스 Windows/SQL Server/Oracle 코어·소켓 기반 영구 라이선스를 AWS Dedicated Hosts에 할당하고 라이선스 규정 준수를 강제·추적하는 거버넌스 서비스입니다.
+
+### 8.13 AWS Well-Architected Framework 6 Pillars
+- **핵심 정의**: ① Operational Excellence(운영 우수성), ② Security(보안), ③ Reliability(안정성), ④ Performance Efficiency(성능 효율), ⑤ Cost Optimization(비용 최적화), ⑥ Sustainability(지속가능성) — 모든 `SAP-C03` 트레이드오프 문제의 판단 기준입니다.
+
+### 8.14 AWS Resilience Hub & AWS Systems Manager Incident Manager
+- **핵심 정의**: 배포된 애플리케이션의 실제 RTO/RPO 달성 가능성을 지속 평가하고 FIS 실험을 추천하는 **Resilience Hub**와, 장애 발생 시 온콜 에스컬레이션·런북 자동 실행·포스트모템을 통합하는 **Incident Manager**입니다.
+
+### 8.15 Amazon Q Developer & Bedrock Agents
+- **핵심 정의**: IDE/CLI/AWS 콘솔에서 아키텍처 트러블슈팅·코드 변환(Java 8→17, .NET 포팅)을 지원하는 **Amazon Q Developer**와, ReAct 루프 + Knowledge Bases + Lambda Action Groups로 기업 업무를 자율 실행하는 **Bedrock Agents**입니다.

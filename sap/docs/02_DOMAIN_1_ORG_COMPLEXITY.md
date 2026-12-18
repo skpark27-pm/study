@@ -275,3 +275,237 @@
 2. **IPv6 Dual-Stack VPC & Egress-Only IGW**:
    - IPv4 주소 고갈(`/16` 부족)을 해결하기 위해 서브넷에 `/64` IPv6 CIDR을 할당하고, 프라이빗 서브넷의 아웃바운드 IPv6 통신은 NAT Gateway(유료) 대신 **Egress-Only Internet Gateway (완전 무료, 인바운드 차단)** 를 사용합니다.
    - 기존 IPv4 전용 온프레미스/레거시 서버와 통신할 때는 **DNS64 + NAT64 (NAT Gateway 지원)** 로 IPv6 전용 파드/인스턴스가 IPv4 엔드포인트에 투명하게 접속합니다.
+
+
+---
+
+## 5. 엔터프라이즈 IAM · KMS · 하이브리드 보안 심층 아키텍처 (Deep Architecture)
+
+### 5.1 AWS IAM Identity Center (SSO) + SCIM + ABAC 전사 통합 설계
+
+대규모 엔터프라이즈(100~1,000+ AWS 계정)에서 Okta, Microsoft Entra ID, Ping Identity 같은 외부 IdP와 연동할 때 **계정별 개별 IAM Identity Provider(SAML) 생성 방식은 운영 한계**에 부딪힙니다.
+
+| 비교 항목 | 구식 계정별 SAML IdP 연동 | 최신 AWS IAM Identity Center (Delegated Admin) |
+| :--- | :--- | :--- |
+| **IdP 연동 지점** | 모든 AWS 계정에 각각 SAML Metadata 등록 | **조직 단 1곳**에만 SAML 2.0 + SCIM 연동 |
+| **사용자/그룹 동기화** | 수동 또는 커스텀 Lambda 스크립트 | **SCIM v2.0** 프로토콜로 입사·부서이동·퇴사 시 실시간 자동 프로비저닝/해지 |
+| **권한 배포** | 계정마다 동일한 IAM Role을 CloudFormation으로 복제 | **Permission Set**을 정의해 OU/계정/그룹에 중앙 할당 |
+| **동적 세분화 (ABAC)** | 직무별 수백 개 역할 생성 필요 | IdP 속성(`CostCenter`, `Team`) → `aws:PrincipalTag` 자동 매핑 |
+
+```json
+// [ABAC Permission Set 인라인 정책 예시]
+// 사용자의 IdP 속성(aws:PrincipalTag/Project)과 리소스 태그(aws:ResourceTag/Project)가 일치할 때만 EC2/RDS 제어 허용
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AllowManageProjectResourcesByTag",
+      "Effect": "Allow",
+      "Action": ["ec2:*", "rds:*"],
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "aws:ResourceTag/Project": "${aws:PrincipalTag/Project}"
+        }
+      }
+    },
+    {
+      "Sid": "DenyModifyingProjectTagItself",
+      "Effect": "Deny",
+      "Action": ["ec2:CreateTags", "ec2:DeleteTags", "rds:AddTagsToResource", "rds:RemoveTagsFromResource"],
+      "Resource": "*",
+      "Condition": {
+        "ForAnyValue:StringEquals": {
+          "aws:TagKeys": ["Project", "Environment"]
+        }
+      }
+    }
+  ]
+}
+```
+
+> **🎯 실전/시험 함정**: ABAC 정책에서 사용자가 **`ec2:CreateTags`로 자신의 리소스 태그를 다른 팀 프로젝트명으로 바꿔치기하는 권한 상승**을 막으려면, 반드시 위 예시처럼 **`Project`/`Environment` 태그 키 수정 자체를 명시적 `Deny`** 해야 합니다!
+
+### 5.2 AWS KMS 교차 계정 · Multi-Region Key · Custom Key Store 심층 설계
+
+1. **교차 계정(Cross-Account) AMI / EBS / RDS 스냅샷 암호화 공유**:
+   - 기본 AWS 관리형 키(`aws/ebs`, `aws/rds`)로 암호화된 스냅샷은 **절대 다른 AWS 계정과 공유할 수 없습니다!**
+   - 반드시 **Customer Managed Key (CMK)** 로 암호화한 뒤, ① KMS Key Policy에서 대상 계정에 `kms:Decrypt`, `kms:CreateGrant`, `kms:DescribeKey`를 허용하고, ② 대상 계정에서 재암호화(CopySnapshot)하여 사용해야 합니다.
+2. **KMS Custom Key Store (AWS CloudHSM vs External Key Store - XKS)**:
+   - **CloudHSM Key Store**: FIPS 140-3 Level 3 전용 하드웨어 보안 모듈을 고객 VPC 내부에 두고 KMS API로 투명하게 사용.
+   - **External Key Store (XKS)**: 암호화 키가 AWS 인프라 내부로 단 한 번도 들어오지 않고 고객 온프레미스 HSM(Thales/Entrust)에 머무르며, XKS Proxy를 통해 복호화 요청마다 외부 승인을 받음 (극단적 금융/국방 규제용 — 지연시간 증가 및 가용성 주의).
+
+### 5.3 AWS Organizations SCP 엔터프라이즈 실전 가드레일 6종 세트
+
+```json
+// 엔터프라이즈 프로덕션 OU 표준 방어 SCP (루트 차단 + 보안 도구 보호 + 퍼블릭 S3 차단 + IMDSv2 강제 + EBS 암호화 강제)
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "DenyRootUser",
+      "Effect": "Deny",
+      "Action": "*",
+      "Resource": "*",
+      "Condition": { "StringLike": { "aws:PrincipalArn": ["arn:aws:iam::*:root"] } }
+    },
+    {
+      "Sid": "ProtectSecurityServices",
+      "Effect": "Deny",
+      "Action": [
+        "cloudtrail:StopLogging", "cloudtrail:DeleteTrail",
+        "guardduty:DeleteDetector", "guardduty:DisassociateFromAdministratorAccount",
+        "config:StopConfigurationRecorder", "config:DeleteDeliveryChannel",
+        "securityhub:DisableSecurityHub"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "RequireIMDSv2OnEC2Launch",
+      "Effect": "Deny",
+      "Action": "ec2:RunInstances",
+      "Resource": "arn:aws:ec2:*:*:instance/*",
+      "Condition": { "StringNotEquals": { "ec2:MetadataHttpTokens": "required" } }
+    },
+    {
+      "Sid": "DenyUnencryptedEBS",
+      "Effect": "Deny",
+      "Action": "ec2:CreateVolume",
+      "Resource": "*",
+      "Condition": { "Bool": { "ec2:Encrypted": "false" } }
+    }
+  ]
+}
+```
+
+---
+
+## 6. 엔터프라이즈 멀티 리전 하이브리드 네트워킹 심층 엔지니어링
+
+### 6.1 Transit Gateway (TGW) Route Table 격리 & Blackhole 라우팅 패턴
+
+단일 리전 내에서도 수십 개의 VPC가 연결될 때 **모든 VPC가 서로 통신하면 보안 위반**입니다. TGW Route Table을 목적별로 분리해 **논리적 네트워크 세그멘테이션**을 구현합니다.
+
+| TGW Route Table | 연결된 Attachment (Association) | 전파(Propagation) 대상 | 라우팅 규칙 요약 |
+| :--- | :--- | :--- | :--- |
+| **`Prod-RT`** | Prod VPCs | Shared Services VPC, DXGW | `10.0.0.0/8` → Inspection VPC(또는 Blackhole로 Dev 대역 차단), `0.0.0.0/0` → Inspection VPC |
+| **`NonProd-RT`** | Dev/Staging VPCs | Shared Services VPC, DXGW | Prod CIDR 대역 → **Blackhole** (완전 차단!), Dev 간 통신만 허용 |
+| **`Inspection-RT`** | Inspection VPC (Appliance Mode ON) | Prod, NonProd, Shared, DXGW | 검사 완료된 패킷을 최종 목적지 VPC/DXGW로 전달 |
+| **`DX-RT`** | Direct Connect Gateway (Transit VIF) | Prod, NonProd, Shared | 온프레미스 → Inspection VPC 우선 경유 후 Spoke VPC 전달 |
+
+### 6.2 Direct Connect MACsec · BFD · Active/Active ECMP 엔지니어링
+
+1. **MACsec (IEEE 802.1AE)**: Dedicated Direct Connect **10Gbps / 100Gbps** 물리 포트에서 L2 계층 와이어 속도 암호화(AES-GCM-256) 제공 — IPsec VPN의 1.25Gbps 터널 속도 제한 없이 **100Gbps 전체 대역폭 암호화** 달성!
+2. **BFD (Bidirectional Forwarding Detection)**: 기본 BGP Hold Timer(90초)는 링크 단절 감지에 최대 90초가 걸리지만, DX VIF에 **BFD (기본 300ms × 3 = ~1초)** 를 활성화하면 회선 장애 시 **1초 미만으로 BGP 세션을 끊고 백업 회선으로 즉시 페일오버**합니다.
+3. **ECMP (Equal-Cost Multi-Path)**: 두 개의 Active DX 회선에 동일한 Prefix, 동일한 BGP Community(`7224:7300`), 동일한 `AS_PATH` 길이를 광고하면 AWS가 트래픽을 두 회선으로 균등 분산(20Gbps 합산 대역폭)합니다.
+
+### 6.3 대규모 VPC IPAM (IP Address Manager) & BYOIP 설계
+
+- 수백 개 계정이 각자 `10.0.0.0/16`을 만들면 나중에 TGW/Cloud WAN 연동 시 **CIDR 충돌**로 전체 네트워크를 재구축해야 합니다.
+- **Amazon VPC IPAM**을 Organizations 위임 관리자(Network 계정)에서 운영하면:
+  - 전사 IP Pool 계층(`Global 10.0.0.0/8` → `APAC 10.10.0.0/12` → `Prod 10.10.0.0/16`)을 자동 할당하고 중복 할당을 원천 차단합니다.
+  - **IPAM Public IP Insights**로 조직 전체의 미사용 Elastic IP 및 공인 IP 노출 현황을 단일 대시보드에서 감사할 수 있습니다.
+  - 기존 회사가 보유한 공인 IPv4 대역(`/24` 이상)을 AWS로 가져와 쓰는 **BYOIP (Bring Your Own IP)** 도 IPAM으로 통합 관리합니다.
+
+### 6.4 AWS Verified Access vs Client VPN vs Site-to-Site VPN
+
+| 원격 접속 솔루션 | 기반 아키텍처 | 적합 시나리오 & 시험 키워드 |
+| :--- | :--- | :--- |
+| **AWS Verified Access** | **VPN 없는(VPN-less) Zero Trust L7 프록시** | 사내 웹 앱을 Okta/Entra ID + CrowdStrike/Jamf 디바이스 신뢰 점수 기반으로 인터넷에서 안전 접속 |
+| **AWS Client VPN** | 관리형 **OpenVPN** (SSL/TLS) | 엔지니어가 사내 **SSH, RDP, DB 포트(L3/L4)** 에 직접 붙어야 할 때 (AD/SAML 인증 + Split-Tunnel 지원) |
+| **AWS Site-to-Site VPN** | 관리형 **IPsec** 터널 (터널당 1.25Gbps) | 본사/지사 데이터센터 라우터와 AWS VGW/TGW 연결, DX 장애 대비 백업 터널 |
+
+
+---
+
+## 7. 엔터프라이즈 멀티 계정 · 하이브리드 네트워킹 실전 CloudFormation & CLI 아키텍처 랩
+
+### 7.1 AWS Control Tower + CfCT 기반 멀티 계정 보안 베이스라인 자동화
+
+실제 대기업 환경에서는 신규 서비스 계정이 발급될 때마다 **① CloudTrail 조직 로깅 편입, ② GuardDuty/Security Hub 위임 계정 연동, ③ 기본 VPC 삭제 및 IPAM 할당, ④ S3 퍼블릭 액세스 전사 차단, ⑤ IAM Identity Center Permission Set 바인딩**이 100% 자동으로 완료되어야 합니다.
+
+```yaml
+# [CloudFormation StackSet 템플릿 예시: 신규 계정 편입 시 자동 배포되는 보안 가드레일]
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Enterprise Baseline Security Guardrails (S3 Public Access Block + EBS Default Encryption + IMDSv2)
+
+Resources:
+  AccountS3PublicAccessBlock:
+    Type: AWS::S3::AccountPublicAccessBlock
+    Properties:
+      BlockPublicAcls: true
+      BlockPublicPolicy: true
+      IgnorePublicAcls: true
+      RestrictPublicBuckets: true
+
+  DefaultEBSEncryptionLambdaRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: EnableEBSEncryptionByDefault
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - ec2:EnableEbsEncryptionByDefault
+                  - ec2:ModifyEbsDefaultKmsKeyId
+                Resource: "*"
+```
+
+### 7.2 Inspection VPC + GWLB + Network Firewall 라우팅 테이블 완전 해부
+
+`SAP-C03` 시험에서 가장 고난도로 출제되는 **중앙 Inspection VPC의 서브넷별 라우팅 테이블 구성**을 패킷 흐름대로 정확히 이해해야 합니다.
+
+```
+[1] Spoke VPC Private Subnet (10.1.1.0/24)
+    └── Route: 0.0.0.0/0 ──▶ TGW Attachment (Spoke)
+
+[2] TGW Route Table (Spoke-RT)
+    └── Route: 0.0.0.0/0 ──▶ TGW Attachment (Inspection VPC - Appliance Mode: ENABLED!)
+
+[3] Inspection VPC - TGW Attachment Subnet (AZ-a: 10.255.0.0/28, AZ-b: 10.255.0.16/28)
+    └── Route: 0.0.0.0/0 ──▶ GWLBE (동일 AZ의 Gateway Load Balancer Endpoint!)
+    └── Route: 10.0.0.0/8 ──▶ GWLBE (East-West VPC 간 통신도 반드시 방화벽 경유!)
+
+[4] Inspection VPC - Firewall / GWLBE Subnet (AZ-a: 10.255.1.0/28)
+    └── 인터넷 아웃바운드(Egress): 0.0.0.0/0 ──▶ NAT Gateway (동일 AZ의 Public Subnet!)
+    └── 사내 내부망(East-West):   10.0.0.0/8 ──▶ TGW Attachment (Inspection)
+
+[5] Inspection VPC - Public Subnet (NAT Gateway 위치, AZ-a: 10.255.2.0/28)
+    └── Route: 0.0.0.0/0 ──▶ Internet Gateway (IGW)
+    └── Route: 10.0.0.0/8 ──▶ GWLBE (인터넷 응답 복귀 패킷도 반드시 동일 AZ 방화벽 경유!)
+```
+
+> **🎯 실전/시험 함정 (Ingress / Egress 비대칭 완전 정복)**:
+> - **5번(Public Subnet)** 에 `10.0.0.0/8 → GWLBE` 경로가 빠지고 기본 `local` 경로만 있으면, NAT Gateway로 돌아온 응답 패킷이 방화벽(GWLBE)을 거치지 않고 곧장 TGW Attachment로 빠져나가 Stateful 방화벽 세션이 깨집니다!
+> - 반대로 **3번(TGW Subnet)** 과 **4번(GWLBE Subnet)** 의 NAT Gateway가 서로 다른 AZ에 있으면 Cross-AZ 비용과 비대칭 드롭이 동시에 발생하므로, **반드시 각 AZ마다 `TGW ENI — GWLBE — NAT GW` 3종 세트를 1:1:1로 수직 정렬**해야 합니다.
+
+### 7.3 Direct Connect Gateway + 다중 리전 + 온프레미스 BGP 장애조치 시나리오
+
+| 장애 시나리오 | 장애 감지 메커니즘 | 전환 소요 시간 | 아키텍처 개선 포인트 |
+| :--- | :--- | :---: | :--- |
+| **주 DX 물리 회선 단절 (BGP Hold Timer 기본 90초)** | BGP Keepalive 타임아웃 | 최대 **90초** | **BFD (Bidirectional Forwarding Detection)** 활성화 시 **1초 미만** 전환! |
+| **DX Location (코로케이션) 전체 정전** | 단일 DX Location 2회선 모두 다운 | 복구 불가 (단일 장애점!) | **서로 다른 2개 이상의 DX Location**에 각각 회선 구성 (**Maximum Resiliency = 99.99% SLA** — 4개 연결) |
+| **DX 비용 최소화 + 장애 시 백업 필수** | DX 1회선 다운 시 BGP 경로 회수 | 수 초~수십 초 | **DX 1회선 + Site-to-Site VPN (IPsec over Internet) 백업** (단, VPN은 최대 1.25Gbps 대역폭 한계 주의!) |
+| **온프렘에서 AWS로 보낸 트래픽이 백업 VPN으로 돌아옴** | AWS → 온프렘 BGP 우선순위 | — | DX Private VIF/Transit VIF에 BGP Community **`7224:7300`** 적용 및 VPN보다 구체적인 Prefix 광고 |
+
+### 7.4 엔터프라이즈 DNS 복합 장애 진단 매트릭스
+
+1. **Private Hosted Zone (PHZ)가 다른 계정의 VPC에서 해석되지 않음**:
+   - 원인: PHZ는 생성한 계정의 VPC에만 기본 연결됨.
+   - 해결: `aws route53 create-vpc-association-authorization` (PHZ 소유 계정) → `aws route53 associate-vpc-with-hosted-zone` (타 계정 VPC) 실행! (또는 **AWS RAM** 으로 Outbound Resolver Rule 공유).
+2. **Route 53 Resolver Outbound Rule 무한 루프(DNS Loop)**:
+   - 원인: 온프레미스 DNS(`10.0.0.5`)로 `corp.local`을 포워딩하는 Rule이 걸린 VPC의 Inbound Endpoint(`10.1.0.10`)로 온프렘 DNS가 다시 `corp.local`을 포워딩함.
+   - 해결: 도메인 네임스페이스 분리(`aws.corp.local` vs `onprem.corp.local`) 또는 조건부 포워딩 예외 지정.
+3. **VPC 내 EC2에서 PrivateLink(Interface Endpoint) 접속 시 공인 IP로 나감**:
+   - 원인: VPC 설정에서 **`enableDnsHostnames`** 또는 **`enableDnsSupport`** 가 꺼져 있거나, Endpoint 생성 시 **Private DNS Name** 옵션을 비활성화함.
+   - 해결: VPC DNS 2대 속성 활성화 + Interface Endpoint `PrivateDnsEnabled: true` 설정.

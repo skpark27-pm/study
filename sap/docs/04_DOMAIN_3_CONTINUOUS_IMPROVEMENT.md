@@ -130,3 +130,132 @@ aws cloudformation create-stack-instances \
    - 규정상 보존 기간이 명확한 감사 로그(30일 후 IA, 90일 후 Glacier Instant, 365일 후 Deep Archive) → **S3 Lifecycle Rules**.
 3. **EBS `gp2` → `gp3` 일괄 전환**: `gp2`는 용량에 비례해 IOPS가 묶여 있지만, **`gp3`는 용량과 무관하게 기본 3,000 IOPS / 125 MB/s를 제공하면서 GB당 요금은 20% 저렴**합니다 (무중단 온라인 볼륨 타입 변경 가능!).
 4. **CloudWatch Logs 보존 기간(Retention) & Infrequent Access 클래스**: 기본 `Never Expire`를 30~90일로 제한하고, 실시간 알람이 불필요한 대용량 디버그/VPC 로그는 **CloudWatch Logs Infrequent Access** 클래스(수집 비용 50% 절감) 또는 S3 직행으로 전환합니다.
+
+
+---
+
+## 5. 실전 운영 자동화 · 복원력 검증 · FinOps 심화 엔지니어링 (Deep-Dive)
+
+### 5.1 대규모 패치 · 컴플라이언스 · 자동 복구(Auto-Remediation) 아키텍처
+
+수백 개 계정의 수천 대 EC2/온프레미스 서버를 운영할 때, **AWS Config + Systems Manager (SSM) + EventBridge + Security Hub** 를 결합한 폐쇄 루프(Closed-Loop) 자동 복구 파이프라인을 구축합니다.
+
+```
+[리소스 변경 발생 (예: 누군가 EC2 SG에 0.0.0.0/0:22 오픈)]
+       │
+       ▼
+[AWS Config Rule (restricted-ssh)] ──▶ NON_COMPLIANT 상태 전이
+       │
+       ├──▶ [AWS Security Hub] (중앙 대시보드 집계 + NIST/CIS 점수 반영)
+       │
+       └──▶ [SSM Automation Remediation (AWS-DisablePublicAccessForSecurityGroup)]
+                   │
+                   ▼ (3초 내 자동 실행)
+            [문제의 인바운드 규칙 즉시 삭제 + SNS/Slack 보안팀 알림]
+```
+
+#### 실전 Lab: SSM Patch Manager & State Manager 무중단 롤링 패치 전략
+1. **Patch Baseline**: `ApprovedPatchesAfterDays = 7` (Critical/Security 패치 출시 후 7일간 스테이징 검증 뒤 운영 자동 승인), `RejectedPatches` 로 특정 장애 유발 커널 패키지 제외.
+2. **Tag 기반 Patch Group**: `PatchGroup = Prod-Blue` 와 `Prod-Green` 으로 나누어 ALB 타겟 그룹 절반씩 순차 패치 → 서비스 다운타임 0초.
+3. **Maintenance Window**: 매주 일요일 02:00~04:00 KST, `MaxConcurrency = 20%`, `MaxErrors = 5%` 로 패치 중 오류 임계치 초과 시 전체 플릿 롤아웃 자동 중단.
+4. **AWS Systems Manager Inventory**: 조직 내 모든 EC2에 설치된 OS 버전, 패키지, 실행 프로세스, 네트워크 포트를 중앙 S3 → Athena로 수집해 **Log4j 같은 제로데이 취약점 영향 서버를 1분 내 전수 색출**합니다.
+
+### 5.2 AWS Fault Injection Service (FIS) 기반 카오스 엔지니어링 검증
+
+단순히 "Multi-AZ로 설계했다"는 것만으로는 DR이 보장되지 않습니다. 실제 장애 시 **연결 풀 타임아웃, DNS 캐싱, 오토스케일링 쿨다운, 알람 오작동**이 발생하는지 **AWS FIS** 로 정기 게임데이(GameDay)를 수행합니다.
+
+| FIS 실험 시나리오 | 주입하는 장애 (Action) | 검증 대상 & Stop Condition |
+| :--- | :--- | :--- |
+| **AZ 장애 시뮬레이션** | `aws:network:disrupt-connectivity` (특정 AZ 서브넷 트래픽 블랙홀) | 다른 AZ로 1분 내 자동 페일오버 여부 & `Stop Condition: 5xx > 10%` |
+| **Aurora/RDS 페일오버** | `aws:rds:failover-db-cluster` | 앱의 RDS Proxy / 커넥션 풀 재연결 시간 (< 30초 목표) |
+| **EC2 Spot 중단 테스트** | `aws:ec2:send-spot-instance-interruptions` (2분 전 경고) | ECS/EKS Karpenter의 우아한 드레이닝(Graceful Draining) 및 대체 노드 기동 |
+| **EKS 노드 고갈/CPU 스파이크** | `aws:ssm:send-command` (stress-ng CPU 100%) | HPA + Karpenter 자동 스케일 아웃 속도 검증 |
+
+### 5.3 엔터프라이즈 FinOps 심화: 데이터 전송(Data Transfer) 비용 최적화 완전 정복
+
+대규모 AWS 청구서에서 컴퓨트/스토리지 다음으로 가장 크고 눈치채기 쉬운 비용 누수가 **데이터 전송(Data Transfer) 비용**입니다.
+
+| 트래픽 경로 | 요금 (us-east-1/ap-northeast-2 기준) | 비용 절감 아키텍처 해법 |
+| :--- | :---: | :--- |
+| **인터넷 → AWS (Inbound)** | **무료 (\$0)** | — |
+| **동일 AZ 내 사설 IP 통신** | **무료 (\$0)** | 밀결합 마이크로서비스/HPC/Kafka 브로커-컨슈머는 **AZ Affinity(로컬 AZ 우선 라우팅)** 적용 |
+| **다른 AZ 간 통신 (Cross-AZ)** | **\$0.01/GB (양방향 각 \$0.01 = 총 \$0.02/GB)** | EKS Topology Aware Hints, ALB/NLB Cross-Zone 설정 검토, ElastiCache Read from Local AZ |
+| **NAT Gateway 데이터 처리 + 인터넷 송신** | **\$0.045~0.059/GB + \$0.09~0.126/GB** | **S3/DynamoDB는 무료 Gateway VPC Endpoint** 사용! ECR/SSM 등은 Interface Endpoint 비용과 NAT 비용 손익분기점(약 150~200GB/월) 비교 |
+| **AWS → 인터넷 직접 송신 vs CloudFront 경유** | 직접: \$0.09~0.126/GB vs CF: **\$0.085/GB 이하** (대량 할인 + 무료 Origin Fetch) | **S3/ALB 앞단에 CloudFront**를 두면 캐시 히트 시 오리진 전송료 \$0 + 인터넷 송신 단가도 더 저렴! (단, AWS → CloudFront 간 전송은 무료!) |
+| **Direct Connect 송신 vs 인터넷 송신** | **\$0.02/GB** (인터넷 대비 **75~80% 저렴!**) | 온프렘으로 대량 데이터를 내려받는 하이브리드 기업은 인터넷 VPN 대신 Direct Connect 사용 시 네트워크 비용 대폭 절감 |
+
+### 5.4 CloudWatch · X-Ray · OpenTelemetry (ADOT) 관측성 아키텍처
+
+1. **CloudWatch Logs Contributor Insights**: VPC Flow Logs나 API Gateway 로그에서 가장 많은 에러(4xx/5xx)나 대역폭을 유발하는 Top-N IP/User-Agent/Partition Key를 실시간 식별.
+2. **CloudWatch Application Signals & Synthetics Canary**: 실제 사용자 관점의 E2E 결제/로그인 시나리오를 주기적 실행해 **SLI/SLO 위반을 사용자 불만 접수 전에 조기 경보**.
+3. **CloudWatch Cross-Account Observability**: 모니터링 계정(`Observability Account`) 1곳에서 수백 개 워크로드 계정의 메트릭, 로그, X-Ray 트레이스를 데이터 복제 비용 없이 실시간 통합 조회·대시보드화합니다.
+
+### 5.5 Domain 3 실전 운영/FinOps 트러블슈팅 Q&A 5선
+
+| 실전 시험 시나리오 | 숨겨진 함정 | 정답 해결책 |
+| :--- | :--- | :--- |
+| **1. 조직 내 50개 계정 중 R&D 계정이 구매한 Savings Plans 할인이 Prod 계정으로 적용되어 정산이 꼬임** | Management Account 기본 설정은 전사 Discount Sharing 활성 | **Management Account Billing Console → Billing Preferences → Discount Sharing**에서 R&D 계정 그룹만 격리 |
+| **2. RDS MySQL/ElastiCache 비용을 줄이려고 Compute Savings Plans를 3년 약정했으나 할인이 0원** | Savings Plans는 EC2/Fargate/Lambda 전용! | **RDS / ElastiCache / OpenSearch / Redshift** 약정 할인은 반드시 **Reserved Instances (RI)** 구매 |
+| **3. Compute Optimizer가 EC2 다운사이징 추천 시 메모리 사용량을 전혀 고려하지 않고 CPU만 보고 추천함** | 기본 EC2 하이퍼바이저는 OS 내부 메모리 사용량을 볼 수 없음 | 모든 EC2에 **CloudWatch Agent (메모리 메트릭 수집 활성화)** 설치 후 14~30일 수집 |
+| **4. S3 버킷에 10KB짜리 소형 로그 파일 수억 개를 Intelligent-Tiering에 넣었더니 모니터링 비용이 저장 비용보다 더 나옴** | 128KB 미만 객체는 Intelligent-Tiering 자동 전환 제외 + 모니터링 과금 | 소형 객체는 **S3 Lifecycle Rule**로 Standard → IA/Glacier 직접 전환 (또는 Firehose로 128MB 단위 병합 저장!) |
+| **5. 신규 AWS 계정이 특정 OU에 생성될 때마다 보안팀이 수동으로 IAM Role과 Config 규칙을 배포해야 함** | `SELF_MANAGED` StackSet 사용 중 | **`SERVICE_MANAGED` StackSets + `AutoDeployment: Enabled`** 로 전환해 OU 편입 즉시 자동 배포 |
+
+
+---
+
+## 6. 엔터프라이즈 운영 · 성능 · FinOps 심화 아키텍처 & 실전 CLI 랩
+
+### 6.1 AWS Systems Manager (SSM) 대규모 플릿 보안 및 자동화 심화
+
+전통적인 Bastion Host(Jump Box) + SSH 키 관리 방식은 키 유출 위험, Bastion 자체 패치 부담, 누가 어떤 명령을 실행했는지 추적 불가라는 치명적 약점이 있습니다. **SSM Session Manager** 는 이를 완벽히 대체합니다.
+
+```bash
+# 1. Bastion/공인 IP/22번 포트 없이 Private EC2에 SSM 세션 접속 + 포트 포워딩(RDS 터널링!)
+aws ssm start-session \
+  --target i-0abc123def4567890 \
+  --document-name AWS-StartPortForwardingSessionToRemoteHost \
+  --parameters '{"host":["prod-aurora.cluster-xxxx.ap-northeast-2.rds.amazonaws.com"],"portNumber":["5432"],"localPortNumber":["15432"]}'
+```
+
+* **완전 폐쇄망(Air-Gapped VPC)에서 SSM 동작 조건 3대 Endpoint**:
+  1. `com.amazonaws.<region>.ssm`
+  2. `com.amazonaws.<region>.ssmmessages` (Session Manager 대화형 셸 필수)
+  3. `com.amazonaws.<region>.ec2messages` (Run Command / Patch Manager 필수)
+  *(+ S3 Gateway Endpoint로 패치/세션 로그 S3 저장)*
+
+### 6.2 데이터베이스 · 스토리지 · 캐시 심층 성능 튜닝 매트릭스
+
+| 워크로드 특성 | 병목 지표 (CloudWatch) | 정밀 진단 및 튜닝 해법 |
+| :--- | :--- | :--- |
+| **EBS `gp2` 볼륨 BurstBalance 0% 도달** | `VolumeQueueLength` 급증, IOPS 100으로 급락 | **`gp3`로 무중단 온라인 전환** (기본 3,000 IOPS 상시 보장, 버스트 크레딧 소진 개념 자체가 없음 + 20% 저렴) |
+| **EC2 `t3/t4g` Burstable 인스턴스 CPU 크레딧 고갈** | `CPUCreditBalance` 0 도달 (Standard 모드 시 성능 제한, Unlimited 모드 시 추가 과금!) | 상시 CPU 사용률 40% 이상이면 **`m7g` / `c7g` 고정 성능 인스턴스**로 전환 |
+| **Aurora MySQL Read Replica 복제 지연 (`AuroraReplicaLag`)** | Replica Lag > 수백 ms | Replica가 쓰기 노드와 동일/유사 인스턴스 크기인지 확인, **Aurora Serverless v2 최소 ACU 상향** 또는 **Aurora Limitless / 샤딩** 검토 |
+| **ElastiCache (Redis/Valkey) `SwapUsage` 및 `Evictions` 급증** | 메모리 부족으로 캐시 키 강제 축출 | `maxmemory-policy` (`allkeys-lru` vs `volatile-lru`) 점검, **Cluster Mode Enabled (샤딩)** 로 쓰기/메모리 수평 확장 |
+| **Amazon EFS 처리량 한계로 컨테이너 I/O 지연** | `PercentIOLimit` 100% 또는 Burst 크레딧 소진 | **Elastic Throughput 모드**로 전환 (사전 프로비저닝 없이 워크로드에 맞춰 자동 확장) |
+
+### 6.3 엔터프라이즈 FinOps 심화: CUR 2.0 + Athena 단위 원가(Unit Economics) SQL Lab
+
+클라우드 비용을 단순히 "월 1억 원 나왔다"가 아니라 **"고객(Tenant) 1명당, API 100만 건당 원가가 얼마인가"** 로 추적해야 진정한 아키텍처 비용 최적화가 가능합니다.
+
+```sql
+-- [Athena + CUR 2.0] 태그(CostCenter, TenantId) 및 서비스별 월간 실제 순수 비용(Net Amortized Cost) 집계
+SELECT
+  line_item_usage_account_id AS account_id,
+  product_servicecode AS service,
+  COALESCE(resource_tags['user_tenant_id'], 'untagged') AS tenant_id,
+  ROUND(SUM(line_item_net_unblended_cost), 2) AS net_cost_usd
+FROM cur_2_0_exports
+WHERE billing_period = '2026-12'
+  AND line_item_line_item_type IN ('Usage', 'SavingsPlanCoveredUsage', 'DiscountedUsage')
+GROUP BY 1, 2, 3
+ORDER BY net_cost_usd DESC
+LIMIT 50;
+```
+
+### 6.4 AWS Organizations Tag Policies + SCP 결합 태그 강제 패턴
+1. **Tag Policy**: `Environment` 태그의 허용 값을 `["prod", "staging", "dev"]` 로 대소문자까지 엄격히 표준화 (오타 `Prod`, `PROD` 방지).
+2. **SCP Tag Enforcement**: `ec2:RunInstances` 호출 시 `aws:RequestTag/CostCenter` 와 `aws:RequestTag/Owner` 가 없으면 **인스턴스 생성 자체를 API 단에서 거부** → 미태깅(Untagged) 비용 0% 달성!
+
+### 6.5 AWS Trusted Advisor · Resilience Hub · Well-Architected Tool 통합 거버넌스
+- **AWS Trusted Advisor (Enterprise Support)**: 115개 이상 모범 사례 자동 점검 (오래된 IAM 액세스 키, 루트 MFA 미설정, 유휴 Load Balancer, 미사용 EBS, S3 퍼블릭 버킷) + EventBridge 연동으로 주간 자동 정리.
+- **AWS Resilience Hub**: 프로덕션 애플리케이션(CloudFormation/Terraform/EKS/ECS)을 등록해 설정한 목표 RTO/RPO(예: RTO 5분, RPO 1분) 대비 **Resiliency Score** 를 산출하고, 미흡한 부분(예: DynamoDB PITR 미활성화, Multi-AZ 누락)을 구체적 코드/FIS 실험으로 제안합니다.
