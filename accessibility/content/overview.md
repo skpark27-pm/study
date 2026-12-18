@@ -1,20 +1,63 @@
 # 웹 접근성 (W3C WCAG 2.2 · IAAP CPACC/WAS · KWCAG 2.2) 종합 학습 가이드
 
-> **W3C WCAG 2.2 (86개 성공 기준, 4.1.1 Parsing 삭제)**, **2025년 6월 시행 EU EAA**, **한국형 KWCAG 2.2 (33개 항목)** 및 **IAAP CPACC/WAS** 핵심을 통합한 심층 교재 및 **2,000문항 고난도 CBT**입니다.
+> **W3C WCAG 2.2 (2023.10 공식 권고안)**, **WAI-ARIA 1.2**, **IAAP CPACC / WAS 자격 커리큘럼**, 그리고 **2025–2026 글로벌 강제 법규(EU EAA 2025 · 한국 KWCAG 2.2)**를 완벽히 통합한 웹 접근성 엔지니어링 교과서입니다.
 
-![WCAG 2.2 POUR & New Criteria](images/01_a11y_wcag22_pour.svg)
+![WCAG 2.2 & POUR Architecture](images/01_a11y_wcag22_pour.svg)
 
-## 1. WCAG 2.2 핵심 개정 & 2025–2026 글로벌 규제
+---
 
-| 항목 | 핵심 내용 |
-| :--- | :--- |
-| **WCAG 2.2 실무 표준** | **Level A(31) + Level AA(24) = 55개 기준** (전체 86개 · 구 `4.1.1 Parsing` 공식 삭제) |
-| **WCAG 2.2 핵심 신설 (AA)** | `2.4.11 Focus Not Obscured`, `2.5.7 Dragging Movements`, `2.5.8 Target Size (24×24px)`, `3.3.7 Redundant Entry`, `3.3.8 Accessible Auth` |
-| **법적 강제화 (2025–2026)** | **EU EAA (2025.06.28 전면 시행 — 민간 이커머스·금융 의무화)** · **국내 KWCAG 2.2 (33개 검사항목)** |
+## 1. 2025–2026 글로벌 웹 접근성 표준 및 규제 블루프린트
 
-## 2. 4대 핵심 영역 학습 로드맵
+웹 접근성(a11y)은 더 이상 선택적 윤리나 공공기관만의 과제가 아니라, **법적 준수 의무(Compliance)**이자 엔지니어링 품질의 핵심 기준입니다.
 
-1. **D1: POUR · 명도대비 · WCAG 2.2 신규 (25%)** — 24×24px 타깃, Focus Not Obscured, 4.5:1/3:1 대비, Dragging & Accessible Auth
-2. **D2: WAI-ARIA 제1원칙 · 시맨틱 HTML (25%)** — No ARIA > Bad ARIA, `aria-labelledby` vs `aria-label` vs `aria-describedby`, `aria-live`
-3. **D3: 키보드 포커스 · 복합 위젯 · 감사 (25%)** — Focus Trapping vs Roving `tabindex`, 자동(axe) vs 수동 감사, Skip Link & Landmarks
-4. **D4: 장애 모델 · IAAP CPACC · 글로벌 법규 (25%)** — Medical/Social/Biopsychosocial 모델, EAA 2025 & KWCAG 2.2, Universal vs Inclusive
+| 표준 / 법규 | 핵심 구조 및 수치 | 2025–2026 실무 영향 |
+| :--- | :--- | :--- |
+| **W3C WCAG 2.2** | **4대 원칙(POUR) · 13개 지침 · 86개 성공 기준** (구 `4.1.1 Parsing` 공식 삭제) | 실무 표준 **Level A(31) + Level AA(24) = 55개 기준** 준수 필수 |
+| **WCAG 2.2 신규 AA 5종** | `2.4.11`, `2.5.7`, `2.5.8`, `3.3.7`, `3.3.8` | 24×24px 타깃, 스티키 포커스 가림 금지, Passkey/붙여넣기 허용 |
+| **EU EAA (2025.06.28 시행)** | European Accessibility Act | EU 내 **민간 이커머스·금융·전자책·교통·SaaS**까지 접근성 법적 의무화 |
+| **국내 KWCAG 2.2** | 기존 24개 → **33개 검사항목**으로 확대 | 한국형 웹 콘텐츠 접근성 지침, WA 품질인증 및 장애인차별금지법 기준 |
+| **IAAP 자격 체계** | **CPACC**(기초·장애모델·법규) / **WAS**(기술·ARIA·감사) | 글로벌 접근성 전문가 표준 자격 (2개 취득 시 CPWA) |
+
+### 4대 핵심 영역 및 역량 비중
+
+| 도메인 | 영역명 | 비중 | 핵심 평가 초점 |
+| :--- | :--- | :---: | :--- |
+| **Domain 1** | POUR, 명도 대비 및 WCAG 2.2 신규 기준 | **25%** | 4.5:1 / 3:1 대비, 24×24px 타깃, Focus Not Obscured, Accessible Auth |
+| **Domain 2** | WAI-ARIA 제1원칙 및 시맨틱 HTML | **25%** | First Rule of ARIA, AccName 우선순위, `aria-live` polite/assertive |
+| **Domain 3** | 키보드 포커스 관리, 복합 위젯 및 감사 | **25%** | Focus Trapping vs Roving `tabindex`, `inert`, 자동 vs 수동 감사 |
+| **Domain 4** | 장애 모델(CPACC) 및 글로벌 법규 | **25%** | Medical/Social/Biopsychosocial 모델, EAA 2025 & KWCAG 2.2 |
+
+---
+
+## 2. POUR 4대 원칙 프레임워크
+
+| 원칙 | 의미 | 핵심 질문 | 대표 성공 기준 |
+| :--- | :--- | :--- | :--- |
+| **P**erceivable (인식의 용이성) | 정보와 UI 구성요소는 사용자가 인지할 수 있는 방식으로 제시되어야 함 | 눈이 안 보이거나 색약이어도 정보를 인식할 수 있는가? | `1.1.1` 대체 텍스트, `1.4.3` 명도 대비(4.5:1), `1.4.11` 비텍스트 대비(3:1) |
+| **O**perable (운용의 용이성) | UI 구성요소와 내비게이션은 조작 가능해야 함 | 마우스 없이 **키보드만**으로 모든 기능을 쓸 수 있는가? | `2.1.1` 키보드, `2.4.11` 포커스 가림 금지, `2.5.8` 타깃 크기(24px) |
+| **U**nderstandable (이해의 용이성) | 정보와 UI 조작 방식은 이해 가능해야 함 | 에러가 났을 때 무엇이 잘못됐고 어떻게 고치는지 알 수 있는가? | `3.1.1` 언어 지정, `3.3.2` 레이블, `3.3.7` 중복 입력 방지, `3.3.8` 인증 |
+| **R**obust (견고성) | 보조기술(스크린리더 등)을 포함한 다양한 사용자 에이전트가 해석할 수 있어야 함 | 커스텀 위젯의 역할(Role)·상태(State)·속성(Property)이 전달되는가? | `4.1.2` 이름·역할·값, `4.1.3` 상태 메시지(`aria-live`) |
+
+> **🎯 실전/시험 함정**: WCAG 2.2에서 **`4.1.1 Parsing(구문 분석)`은 공식 삭제(Obsolete and Removed)**되었습니다. 과거에는 닫는 태그 누락이나 중복 ID를 4.1.1 위반으로 잡았으나, 현대 HTML5 파서가 이를 자동 복구하므로 2.2에서는 삭제되었으며, 중복 ID로 인해 레이블 연결이 깨지는 경우만 `1.3.1` 또는 `4.1.2`로 평가합니다.
+
+---
+
+## 3. 3단계 마스터 학습 로드맵
+
+### Stage 1: WCAG 2.2 수적 기준과 POUR 매핑 (1~2주차)
+- **목표**: 명도 대비 수치(4.5:1 vs 3:1), 타깃 크기(24×24px), WCAG 2.2 신규 5개 AA 기준을 조건·예외까지 정확히 암기.
+- **핵심 활동**:
+  - `Domain 1`의 일반/큰 텍스트/비텍스트 UI 대비 예외(Disabled, 로고) 정리.
+  - `2.4.11 Focus Not Obscured` (AA: 완전히 가리지 않음) vs `2.4.12` (AAA: 조금도 가리지 않음) 구분.
+
+### Stage 2: 시맨틱 HTML, WAI-ARIA, 키보드 패턴 코딩 (3~4주차)
+- **목표**: 네이티브 HTML과 ARIA의 경계를 구분하고, 모달·탭·아코디언의 키보드 포커스 코드를 직접 구현/디버깅.
+- **핵심 활동**:
+  - `Domain 2`의 Accessible Name 계산 우선순위(`aria-labelledby` > `aria-label` > `<label>`)와 `aria-live` 실습.
+  - `Domain 3`의 `dialog` + `inert` 포커스 트랩, Tablist의 **Roving `tabindex`** 구현 및 VoiceOver/NVDA 수동 테스트.
+
+### Stage 3: CPACC 장애 모델, 글로벌 법규 & 감사 실전 (5~6주차)
+- **목표**: 기술적 감사(axe-core + 수동 검증) 결과를 비즈니스·법적 리스크 언어로 보고하는 역량 완성.
+- **핵심 활동**:
+  - `Domain 4`의 장애 모델 3종, Universal Design 7원칙, EAA 2025 & KWCAG 2.2 비교.
+  - `Glossary` 35개+ 핵심 용어의 코드 예시 및 시험 함정 집중 점검.

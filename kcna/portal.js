@@ -704,7 +704,7 @@ window.printFullTextbook = function() {
       <h1 style="font-size:2.4rem;margin:1rem 0;border:none;padding:0;">${bookTitle}</h1>
       <p style="font-size:1.15rem;color:#334155;margin-bottom:2rem;">${bookSub}</p>
       <hr style="margin:1.5rem 0;border:none;border-top:2px solid #cbd5e1;">
-      <p style="font-size:0.95rem;color:#475569;">포함 챕터 수: ${keys.length}개 공식 마스터 문서 | 출처: https://study.askpapa.net/kcna/</p>
+      <p style="font-size:0.95rem;color:#475569;">포함 챕터 수: ${keys.length}개 공식 마스터 문서 | 출처: https://Study Hub/</p>
     </section>
   `;
 

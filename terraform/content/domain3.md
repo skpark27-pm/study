@@ -1,10 +1,101 @@
 # Domain 3: 모듈 아키텍처, Remote State 및 선언적 리팩토링 (25%)
 
-## 선언적 리팩토링 3대 블록 (CI/CD 정석)
+Domain 3은 대규모 인프라를 재사용 가능한 **모듈(Module)** 로 구조화하고, 팀 협업을 위한 **원격 상태(Remote State) 잠금**, 그리고 **무중단 선언적 리팩토링(`moved`, `import`, `removed`)** 을 다룹니다.
 
-| 목적 | 구식 명령형 CLI (비권장) | 최신 선언적 HCL 블록 (권장) | 핵심 장점 |
+---
+
+## 1. 모듈(Module) 설계 원칙과 버전 관리
+
+### 1.1 Root Module vs Child Module
+- **Root Module**: `terraform init`/`apply`를 직접 실행하는 현재 작업 디렉터리의 `.tf` 파일 집합입니다.
+- **Child Module**: `module "vpc" { ... }` 블록으로 호출되는 재사용 가능한 디렉터리입니다. 모듈 내부의 리소스에 접근하려면 반드시 Child Module이 `output` 블록을 선언해야 하며, 부모는 `module.<모듈명>.<출력명>`으로 참조합니다.
+
+### 1.2 모듈 소스(Source)와 버전 고정 전략
+| 모듈 출처 | `source` 표기 예시 | 버전 고정(`version` 인자) 지원 여부 |
+| :--- | :--- | :---: |
+| **Terraform Registry (Public/Private)** | `"terraform-aws-modules/vpc/aws"` | **지원 (`version = "~> 5.0"`)** |
+| **로컬 경로 (Local Path)** | `"./modules/network"` | **미지원** (디렉터리 그대로 참조) |
+| **Git 저장소 (GitHub 등)** | `"git::https://github.com/org/repo.git//vpc?ref=v1.2.0"` | `version` 인자 미지원 → **`?ref=<태그/커밋>` 사용** |
+| **S3 / HTTP Archive** | `"s3::https://s3.amazonaws.com/bucket/mod.zip"` | URL/버전 경로로 구분 |
+
+> **🎯 실전/시험 함정: 로컬 모듈과 Git 모듈에 `version` 인자를 쓸 수 있는가?**
+> **불가능합니다.** `version` 메타 인자는 오직 **Terraform Registry(Public 또는 HCP Terraform Private Registry)** 에서 모듈을 가져올 때만 유효합니다. Git 저장소는 URL 끝에 `?ref=v1.2.0`을 붙여야 하고, 로컬 모듈은 버전 제약을 지원하지 않습니다.
+
+---
+
+## 2. Remote State, S3 네이티브 잠금(`use_lockfile`), 그리고 State 공유
+
+### 2.1 S3 Backend의 진화: DynamoDB에서 S3 Native Locking으로
+여러 엔지니어나 CI 파이프라인이 동시에 `terraform apply`를 실행하면 State 파일이 손상(Race Condition)될 수 있습니다. 이를 방지하는 것이 **State Locking**입니다.
+
+```hcl
+terraform {
+  backend "s3" {
+    bucket       = "my-corp-terraform-state"
+    key          = "prod/network/terraform.tfstate"
+    region       = "ap-northeast-2"
+    encrypt      = true
+    use_lockfile = true # Terraform v1.10+ 네이티브 S3 잠금 (DynamoDB 불필요!)
+  }
+}
+```
+- **Terraform v1.10 미만(구식)**: `dynamodb_table = "tf-locks"` 필수 (별도 DynamoDB 테이블 비용/관리 부담).
+- **Terraform v1.10 이상(최신 004 시험 기준)**: S3의 Conditional Write(`If-None-Match`) 기능을 활용하는 **`use_lockfile = true`** 가 표준입니다. 잠금 해제가 비정상 종료로 풀리지 않았을 때만 최후의 수단으로 `terraform force-unlock <LOCK_ID>`를 사용합니다.
+
+### 2.2 워크스페이스 간 State 데이터 공유: `terraform_remote_state`
+네트워크 팀이 만든 VPC ID를 애플리케이션 팀의 별도 State에서 읽어오려면 `terraform_remote_state` 데이터 소스를 사용합니다(또는 AWS SSM Parameter Store / HCP Outputs 공유 권장).
+```hcl
+data "terraform_remote_state" "network" {
+  backend = "s3"
+  config = {
+    bucket = "my-corp-terraform-state"
+    key    = "prod/network/terraform.tfstate"
+    region = "ap-northeast-2"
+  }
+}
+
+resource "aws_instance" "app" {
+  subnet_id = data.terraform_remote_state.network.outputs.private_subnet_ids[0]
+}
+```
+
+> **🎯 실전/시험 함정: `backend` 블록 내부에서 변수(`var.*`)를 사용할 수 있는가?**
+> **사용할 수 없습니다!** `terraform init` 단계에서 백엔드가 초기화되는 시점에는 아직 입력 변수(`var.*`)나 `locals`가 평가되기 전이므로, `backend` 블록 안에는 오직 **정적 문자열(Literal)** 만 허용됩니다. 환경별 동적 설정이 필요하면 `-backend-config="key=prod/app.tfstate"` CLI 옵션을 사용합니다.
+
+---
+
+## 3. 선언적 리팩토링 3대 블록 (`moved`, `import`, `removed`) & 드리프트 탐지
+
+기존 `003` 시절에는 리소스 이름을 바꾸거나 기존 인프라를 가져올 때 명령형 CLI(`state mv`, `import`, `state rm`)를 썼지만, **로컬에서 즉시 State를 덮어쓰기 때문에 팀원 리뷰와 `plan` 검증이 불가능**했습니다. **Terraform v1.1 ~ v1.7+ 및 `004` 시험에서는 HCL 선언적 블록이 정석**입니다.
+
+| 리팩토링 목적 | 구식 명령형 CLI (비권장) | 최신 선언적 HCL 블록 (권장) | 핵심 동작 및 장점 |
 | :--- | :--- | :--- | :--- |
-| **주소/모듈 이동** | `terraform state mv` | `moved { from = ... to = ... }` | `plan` 검토 가능, 무중단 리팩토링 |
-| **기존 리소스 편입** | `terraform import` | `import { to = ... id = ... }` | `-generate-config-out` 코드 자동 생성 |
-| **State에서만 분리** | `terraform state rm` | `removed { lifecycle { destroy = false } }` | 실제 리소스 유지 + Git 감사 이력 |
-| **드리프트 탐지** | `terraform refresh` | `terraform plan -refresh-only` | State 무단 덮어쓰기 방지 |
+| **리소스 주소/모듈 이동** | `terraform state mv` | **`moved { from = ... to = ... }`** | 기존 리소스 파괴 없이 State 내 주소만 안전하게 이전 (`plan`에서 `moved` 확인) |
+| **기존 클라우드 리소스 편입** | `terraform import` | **`import { to = ... id = ... }`** | `terraform plan -generate-config-out=generated.tf`로 HCL 코드까지 자동 생성 |
+| **State에서만 분리(실물 유지)** | `terraform state rm` | **`removed { from = ... lifecycle { destroy = false } }`** | 실제 클라우드 인프라는 삭제하지 않고 Terraform 관리 목록에서만 제외 |
+| **인프라 드리프트(Drift) 탐지** | `terraform refresh` | **`terraform plan -refresh-only`** | 실제 변경 사항을 먼저 검토한 뒤 `apply -refresh-only`로 State만 안전하게 동기화 |
+
+```hcl
+# 1. 리소스 이름 변경 또는 모듈 내부로 이동 시 무중단 이전
+moved {
+  from = aws_s3_bucket.logs
+  to   = module.logging.aws_s3_bucket.this
+}
+
+# 2. 수동으로 만든 기존 S3 버킷을 코드로 편입
+import {
+  to = aws_s3_bucket.legacy
+  id = "my-legacy-manual-bucket"
+}
+
+# 3. 실제 리소스는 살려두고 Terraform State 관리에서만 제거
+removed {
+  from = aws_iam_user.temp_admin
+  lifecycle {
+    destroy = false # true로 설정 시 실제 리소스도 함께 삭제됨에 주의!
+  }
+}
+```
+
+> **🎯 실전/시험 함정: `terraform refresh`를 단독으로 쓰면 안 되는 이유**
+> `terraform refresh` 명령은 사용자 확인(Prompt) 없이 즉시 실제 클라우드 상태를 읽어 State 파일을 덮어씁니다. 만약 누군가 실수로 콘솔에서 리소스를 삭제했다면 `refresh`가 이를 정상 상태로 간주해 State에서 지워버릴 수 있습니다. 따라서 반드시 **`terraform plan -refresh-only`** 로 변경 내역을 먼저 검증한 후 `terraform apply -refresh-only`를 실행해야 합니다.

@@ -2,12 +2,99 @@
 
 ![Terraform Core Workflow](images/01_tf_core_workflow.svg)
 
-## 핵심 비교: 명령어 및 버전 제약 정밀 구분
+## 1. 선언적(Declarative) IaC와 Terraform 아키텍처
 
-| 구분 | 역할 및 동작 | 실전 시험 핵심 함정 |
+**Infrastructure as Code (IaC)** 는 서버, 네트워크, 데이터베이스, IAM 정책 등 모든 인프라를 수동 콘솔 클릭이 아닌 **버전 관리가 가능한 코드(Git)** 로 정의·프로비저닝·관리하는 패러다임입니다.
+
+- **선언적(Declarative) vs 명령형(Imperative)**
+  - **명령형(예: Bash/AWS CLI 스크립트)**: "EC2를 1대 생성하고, 보안 그룹을 만들고, 태그를 붙여라"처럼 **절차(How)** 를 나열합니다. 재실행 시 중복 생성이나 오류가 발생하기 쉬워 멱등성(Idempotency) 보장이 어렵습니다.
+  - **선언적(Terraform HCL)**: "VPC 안에 웹 서버 2대가 존재하는 최종 상태"라는 **목표 상태(Desired State)** 만 기술합니다. Terraform Core가 현재 상태(State + 실제 클라우드 API)와 목표 상태를 비교(Diff)해 생성·수정·삭제 순서를 **DAG(Directed Acyclic Graph)** 로 자동 계산합니다.
+- **Terraform의 3대 핵심 구성 요소**
+  1. **Terraform Core**: Go로 작성된 단일 바이너리. HCL 파싱, 의존성 그래프(DAG) 구축, State 관리, Plan/Apply 실행 계획을 담당하며 클라우드 API를 직접 호출하지 않습니다.
+  2. **Providers (프로바이더)**: AWS, Azure, GCP, Kubernetes 등 외부 API와 통신하는 **플러그인 바이너리(gRPC 통신)**. 리소스(Resource)와 데이터 소스(Data Source)의 CRUD를 실제로 수행합니다.
+  3. **State (`terraform.tfstate`)**: HCL 코드의 리소스 주소와 실제 클라우드 리소스 ID(ARN 등)를 매핑하는 JSON 데이터베이스입니다.
+
+---
+
+## 2. 핵심 워크플로우 명령어 정밀 비교
+
+Terraform의 표준 워크플로우는 **`Write → Init → Validate → Plan → Apply → Destroy`** 순으로 진행됩니다. 각 명령어가 **원격 State**, **로컬 플러그인**, **실제 클라우드 API** 중 무엇에 접근하는지 구분하는 것이 시험의 핵심입니다.
+
+| 명령어 | 프로바이더 다운로드 | State 읽기/갱신 | 클라우드 API 호출 | 핵심 역할 및 실전 옵션 |
+| :--- | :---: | :---: | :---: | :--- |
+| **`terraform init`** | **O** | 백엔드 초기화 | 백엔드 인증만 | 작업 디렉터리 초기화, 프로바이더·모듈 설치, `.terraform.lock.hcl` 생성/검증 |
+| **`terraform validate`** | X | **X** | **X** | **완전 오프라인** HCL 문법, 타입, 인자 유효성 검증 (CI 1차 게이트) |
+| **`terraform fmt`** | X | X | X | HCL 코드 표준 스타일 자동 정렬 (`-check`, `-recursive`로 CI 검사) |
+| **`terraform plan`** | X | 읽기 (Refresh) | **읽기(Read)만** | 실제 인프라와 State를 비교해 실행 계획(Diff) 산출 (`-out=tfplan` 저장 권장) |
+| **`terraform apply`** | X | **읽기 & 쓰기** | **CRUD 실행** | Plan 승인 후 실제 인프라 변경 및 State 업데이트 (`-auto-approve`는 CI 전용) |
+| **`terraform destroy`** | X | **읽기 & 쓰기** | **삭제(Delete)** | 관리 중인 모든 리소스 제거 (`terraform apply -destroy`와 동일) |
+
+> **🎯 실전/시험 함정: `terraform validate`는 클라우드 API나 State를 보지 않는다!**
+> 시험에서 "유효하지 않은 AWS AMI ID나 이미 존재하는 S3 버킷 이름 충돌을 `terraform validate`가 잡아낼 수 있는가?"라는 문제가 자주 출제됩니다. **정답은 '아니오(No)'** 입니다. `validate`는 순수하게 로컬 HCL 문법과 프로바이더 스키마(필수 인자 누락, 타입 불일치)만 검사하며, 실제 클라우드 API의 리소스 존재 여부나 권한 오류는 `plan` 또는 `apply` 단계에서만 발견됩니다.
+
+---
+
+## 3. 프로바이더 버전 제약, Lock 파일 및 멀티 프로바이더
+
+### 3.1 `required_providers` 및 버전 제약 연산자 (`~>`)
+프로덕션 환경에서 의도치 않은 메이저 업그레이드로 인프라가 파괴되는 것을 막기 위해 `terraform` 블록 안에 프로바이더 출처(`source`)와 버전(`version`)을 명시합니다.
+
+```hcl
+terraform {
+  required_version = ">= 1.10.0, < 2.0.0"
+
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 5.40.0" # 5.40.0 이상, 5.41.0 미만 (패치 버전만 허용)
+    }
+  }
+}
+
+# 기본 프로바이더 (us-east-1)
+provider "aws" {
+  region = "us-east-1"
+}
+
+# 멀티 리전/멀티 계정을 위한 alias 프로바이더
+provider "aws" {
+  alias  = "seoul"
+  region = "ap-northeast-2"
+}
+
+resource "aws_s3_bucket" "dr_bucket" {
+  provider = aws.seoul # <PROVIDER>.<ALIAS> 형식으로 참조
+  bucket   = "my-corp-dr-bucket-apne2"
+}
+```
+
+| 버전 제약 표현 | 허용되는 버전 범위 | 비고 (Pessimistic Constraint) |
 | :--- | :--- | :--- |
-| **`terraform validate`** | 오프라인 HCL 문법·타입 검증 | 원격 State나 클라우드 API를 호출하지 않음 |
-| **`terraform plan`** | 원격 State + 실제 API 비교 후 Diff 계산 | 실제 인프라 변경 없음 (`-out=tfplan` 저장 권장) |
-| **`.terraform.lock.hcl`** | 선택된 정확한 프로바이더 버전·해시 고정 | **반드시 Git 커밋**, 갱신은 `terraform init -upgrade` |
-| **`~> 5.4.0` vs `~> 5.4`** | `5.4.0`은 `<5.5.0`까지, `5.4`는 `<6.0`까지 | 마지막 자리수만 증가 허용(Pessimistic Constraint) |
-| **`-replace=<addr>`** | Plan 검토 후 특정 리소스 안전 교체 | 구식 `terraform taint` 대체 (State 사전 오염 없음) |
+| `= 5.4.0` (또는 `"5.4.0"`) | 정확히 `5.4.0`만 허용 | 가장 엄격함 |
+| `>= 5.4.0, < 5.5.0` | `5.4.0` 이상 `5.5.0` 미만 | 명시적 범위 지정 |
+| **`~> 5.4.0`** | **`>= 5.4.0, < 5.5.0`** | **마지막 자리(Patch)만 증가 허용** |
+| **`~> 5.4`** | **`>= 5.4.0, < 6.0.0`** | **마지막 자리(Minor)만 증가 허용** |
+
+### 3.2 `.terraform.lock.hcl` (Dependency Lock File)
+`terraform init`을 실행하면 선택된 프로바이더의 **정확한 버전과 플랫폼별 암호화 해시(`h1:`, `zh:`)** 가 `.terraform.lock.hcl`에 기록됩니다.
+- **반드시 Git에 커밋**해야 팀원 전체와 CI/CD 환경이 동일한 프로바이더 바이너리를 사용합니다.
+- 반면 `.terraform/` 디렉터리(다운로드된 대용량 바이너리 캐시)는 `.gitignore`에 추가합니다.
+- 버전 제약을 만족하는 최신 프로바이더로 Lock 파일을 갱신하려면 **`terraform init -upgrade`** 를 실행합니다.
+- 리눅스 CI 환경 등에서 다중 OS 해시를 미리 기록하려면 `terraform providers lock -platform=linux_amd64 -platform=darwin_arm64` 명령을 사용합니다.
+
+> **🎯 실전/시험 함정: `.terraform.lock.hcl`은 모듈 버전도 잠그는가?**
+> **아닙니다!** `.terraform.lock.hcl`은 오직 **프로바이더(Provider) 의존성만** 기록하며, Terraform 모듈(Module) 버전은 잠그지 않습니다. 모듈 버전을 고정하려면 `module` 블록 내 `version = "5.1.0"` 인자나 Git 태그(`?ref=v1.2.0`)를 직접 지정해야 합니다.
+
+---
+
+## 4. 안전한 리소스 교체(`-replace`) 및 프로비저너 주의사항
+
+- **`terraform apply -replace="<resource_address>"`**
+  - 손상된 EC2 인스턴스 등을 강제로 재생성할 때 사용합니다.
+  - 구식 `terraform taint`는 실행 즉시 State에 `tainted` 마킹을 남겨 다른 팀원이 `apply`할 때 의도치 않은 삭제를 유발할 수 있어 **Deprecated** 되었습니다.
+  - `-replace`는 `plan` 단계에서 교체 영향을 먼저 확인하고 `apply` 시점에만 적용되므로 훨씬 안전합니다.
+- **Provisioner (`local-exec`, `remote-exec`)는 최후의 수단(Last Resort)**
+  - HashiCorp는 Provisioner 사용을 공식적으로 비권장합니다. Provisioner 내부 동작은 Terraform의 선언적 모델과 Diff 계산 대상이 아니므로, 실패 시 리소스가 `tainted` 상태가 되어 다음 `apply` 때 삭제 후 재생성됩니다. 대신 `cloud-init`(`user_data`), Packer 이미지 빌드, 또는 네이티브 프로바이더 리소스를 우선 사용해야 합니다.
+
+> **🎯 실전/시험 함정: `terraform plan -out=tfplan` 저장 시 보안 주의**
+> `terraform plan -out=tfplan`으로 생성된 바이너리 Plan 파일에는 변수 값, State 정보, 리소스 설정이 평문 형태로 포함될 수 있으므로(단, `ephemeral` 값 제외) **절대 Git 저장소에 커밋하거나 공개 스토리지에 방치해서는 안 됩니다.**

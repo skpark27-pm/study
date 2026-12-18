@@ -162,15 +162,25 @@ window.printFullTextbook = function() {
     window.print();
     return;
   }
-  const order = ['overview', 'domain1', 'domain2', 'domain3', 'domain4', 'glossary'];
+  const docKeys = Object.keys(window.PORTAL_DOCS);
+  const domains = docKeys.filter(k => k !== 'overview' && k !== 'glossary').sort();
+  const order = [
+    ...(window.PORTAL_DOCS.overview ? ['overview'] : []),
+    ...domains,
+    ...(window.PORTAL_DOCS.glossary ? ['glossary'] : []),
+  ];
+  const titleEl = document.getElementById('portal-title');
+  const subEl = document.getElementById('portal-subtitle');
+  const bookTitle = titleEl ? titleEl.textContent.trim() : document.title;
+  const bookSub = subEl ? subEl.textContent.trim() : '';
   const cover = `
     <div class="print-cover-page">
       <div class="print-cover-badge">STUDY.ASKPAPA.NET · COMPLETE TEXTBOOK EDITION</div>
-      <h1>AWS Solutions Architect – Professional 완전 정복 교재 (SAP-C03 / C02)</h1>
-      <p class="print-cover-sub">멀티 계정 랜딩존 · Cloud WAN · DX BGP · Multi-Region Active-Active · 대규모 7 Rs 마이그레이션</p>
+      <h1>${bookTitle}</h1>
+      <p class="print-cover-sub">${bookSub}</p>
       <div class="print-cover-meta">
-        <span>4대 핵심 설계 도메인 + 50+ 대백과 용어사전 + 6종 인라인 SVG 도해</span>
-        <span>발행처: study.askpapa.net/sap</span>
+        <span>전체 도메인 심층 교재 + 대백과 용어사전 + 인라인 아키텍처 도해</span>
+        <span>발행처: study.askpapa.net${window.location.pathname}</span>
       </div>
     </div>`;
 

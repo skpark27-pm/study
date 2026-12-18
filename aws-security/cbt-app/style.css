@@ -759,3 +759,329 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================================================
+   CBT UI Unified Layout & Component Styles (17 Portals)
+   ========================================================================== */
+.logo-area {
+  flex-wrap: wrap;
+  min-width: 0;
+  flex: 1;
+}
+.sub-title {
+  display: block;
+  flex-basis: 100%;
+  font-size: 0.78rem;
+  color: #cbd5e1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 720px;
+}
+.header-controls {
+  flex-shrink: 0;
+}
+
+.question-pane {
+  background-color: var(--surface);
+  border-radius: 12px;
+  padding: 1.75rem 2rem;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.question-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.badges {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.badge-domain {
+  background-color: #f1f5f9;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+}
+
+.badge-subtopic {
+  background-color: #e0f2fe;
+  color: #0369a1;
+}
+
+.question-body {
+  margin-bottom: 1.5rem;
+}
+
+.question-body .question-text-en {
+  font-size: 1.06rem;
+  line-height: 1.7;
+  font-weight: 600;
+  color: #0f172a;
+  margin-bottom: 1.25rem;
+  white-space: pre-wrap;
+}
+
+.options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.option-btn {
+  width: 100%;
+  text-align: left;
+  padding: 1rem 1.25rem;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  background-color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 0.96rem;
+  line-height: 1.55;
+  color: #1e293b;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: pre-wrap;
+}
+
+.option-btn:hover {
+  background-color: #f8fafc;
+  border-color: #94a3b8;
+}
+
+.option-btn.selected {
+  border-color: var(--k8s-blue);
+  background-color: var(--k8s-blue-light);
+  font-weight: 600;
+}
+
+.option-btn.correct {
+  border-color: var(--success);
+  background-color: #ecfdf5;
+  color: #065f46;
+  font-weight: 600;
+}
+
+.option-btn.wrong {
+  border-color: var(--danger);
+  background-color: #fef2f2;
+  color: #991b1b;
+}
+
+.feedback-box.correct {
+  background-color: #ecfdf5;
+  border-color: #10b981;
+}
+
+.feedback-box.wrong {
+  background-color: #fef2f2;
+  border-color: #ef4444;
+}
+
+.feedback-box .feedback-header {
+  font-weight: 700;
+  font-size: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.feedback-concept {
+  display: inline-block;
+  font-weight: 700;
+  font-size: 0.86rem;
+  color: var(--k8s-blue-hover);
+  background-color: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  padding: 0.35rem 0.7rem;
+  border-radius: 6px;
+  margin-bottom: 0.65rem;
+}
+
+.feedback-text {
+  font-size: 0.93rem;
+  line-height: 1.65;
+  color: #1e293b;
+  white-space: pre-wrap;
+}
+
+.question-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding-top: 1.25rem;
+  margin-top: 1.25rem;
+  border-top: 1px solid var(--border);
+}
+
+.sidebar-pane {
+  align-self: start;
+}
+
+.sidebar-card {
+  background-color: var(--surface);
+  border-radius: 12px;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.sidebar-card h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 0.9rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.nav-item {
+  aspect-ratio: 1;
+  border: 1px solid var(--border);
+  background-color: #f8fafc;
+  color: #334155;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition: all 0.15s;
+}
+
+.nav-item:hover {
+  background-color: #e2e8f0;
+}
+
+.nav-item.answered {
+  background-color: #e2e8f0;
+  color: #0f172a;
+  border-color: #cbd5e1;
+}
+
+.nav-item.current {
+  border-color: var(--k8s-blue);
+  background-color: var(--k8s-blue);
+  color: #ffffff;
+}
+
+.nav-item.flagged::after {
+  content: '🚩';
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  font-size: 0.65rem;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.78rem;
+  color: var(--text-sub);
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.dot.answered { background-color: #cbd5e1; }
+.dot.flagged { background-color: #ef4444; }
+.dot.current { background-color: var(--k8s-blue); }
+
+.result-banner {
+  text-align: center;
+  padding: 1rem 1.5rem;
+  border-radius: 10px;
+  font-size: 1.2rem;
+  font-weight: 800;
+  margin-bottom: 1.5rem;
+}
+
+.result-banner.pass {
+  background-color: #d1fae5;
+  color: #065f46;
+}
+
+.result-banner.fail {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+.score-summary {
+  text-align: center;
+  margin-bottom: 1.75rem;
+}
+
+.score-big span {
+  display: block;
+  font-size: 2.75rem;
+  font-weight: 800;
+  color: var(--k8s-blue);
+  line-height: 1.1;
+}
+
+.score-big small {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--text-sub);
+  margin-top: 0.45rem;
+}
+
+.domain-breakdown {
+  background-color: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.75rem;
+}
+
+.domain-breakdown h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 0.85rem;
+  color: #0f172a;
+}
+
+.bd-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.6rem 0;
+  border-bottom: 1px dashed var(--border);
+  font-size: 0.9rem;
+  color: #1e293b;
+}
+
+.bd-row:last-child {
+  border-bottom: none;
+}
+
+@media (max-width: 720px) {
+  .app-header {
+    padding: 0.75rem 1rem;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+  .question-pane {
+    padding: 1.25rem;
+  }
+  .question-footer {
+    flex-wrap: wrap;
+  }
+}

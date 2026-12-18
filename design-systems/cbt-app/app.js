@@ -264,16 +264,18 @@ class SaaCBTSimulator {
     const pct = this.questions.length ? Math.round((correct / this.questions.length) * 100) : 0;
     const passed = pct >= this.passingPct;
     const scaled = Math.round(100 + pct * 9);
+    const passScaled = Math.round(100 + this.passingPct * 9);
+    const examTitle = (document.querySelector('.exam-title')?.textContent || 'CBT').replace(/\s*CBT$/i, '');
 
     const banner = document.getElementById('result-status-banner');
     banner.className = `result-banner ${passed ? 'pass' : 'fail'}`;
     banner.textContent = passed
       ? `🎉 합격 기준 통과! (환산 ${scaled} / 1,000점)`
-      : `📘 보완 학습 권장 (환산 ${scaled} / 1,000점 · 합격 기준 750점)`;
+      : `📘 보완 학습 권장 (환산 ${scaled} / 1,000점 · 합격 기준 ${passScaled}점)`;
 
     document.getElementById('result-score-pct').textContent = `${pct}%`;
     document.getElementById('result-score-detail').textContent =
-      `${correct} / ${this.questions.length} 정답 (AWS SAP 합격 기준 ${this.passingPct}% · 750/1,000점)`;
+      `${correct} / ${this.questions.length} 정답 (${examTitle} 합격 기준 ${this.passingPct}% · ${passScaled}/1,000점)`;
 
     const bd = document.getElementById('domain-breakdown');
     bd.innerHTML = '<h3>영역별 성취도 분석</h3>' + Object.entries(byDomain).map(([d, st]) => {
