@@ -123,3 +123,25 @@ CREATE FUNCTION prod_catalog.security.region_filter(region STRING)
 RETURN IF(IS_ACCOUNT_GROUP_MEMBER('global_admins'), true, region = 'APAC');
 ALTER TABLE prod_catalog.gold.sales_summary SET ROW FILTER prod_catalog.security.region_filter ON (region);
 ```
+
+
+---
+
+## 6. 실전 Databricks Delta Lake `MERGE INTO` (Upsert) & Streaming Deduplication Lab
+
+```sql
+-- CDC(Change Data Capture) 스트림에서 들어온 변경분을 Delta Silver 테이블에 원자적 Upsert (MERGE INTO)
+MERGE INTO prod_catalog.silver.customers AS target
+USING (
+  -- 동일 batch 내 중복 키가 있으면 최신 타임스탬프 1건만 추출! (미제거 시 MERGE 에러 발생)
+  SELECT * FROM (
+    SELECT *, ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY updated_at DESC) AS rn
+    FROM prod_catalog.bronze.customers_cdc
+  ) WHERE rn = 1
+) AS source
+ON target.customer_id = source.customer_id
+WHEN MATCHED AND source.op = 'DELETE' THEN DELETE
+WHEN MATCHED THEN UPDATE SET *
+WHEN NOT MATCHED AND source.op != 'DELETE' THEN INSERT *;
+```
+> **🎯 시험 함정**: `MERGE INTO` 실행 시 **소스(`source`) 테이블에 동일한 조인 키(`customer_id`) 행이 2개 이상 중복 존재하면 Delta Lake는 `UnsupportedOperationException: Cannot perform Merge as multiple source rows matched` 오류로 실패**합니다! 반드시 `ROW_NUMBER()` 또는 `dropDuplicates()` 로 중복을 제거한 뒤 병합해야 합니다.

@@ -80,3 +80,20 @@ results = search_client.search(
 2. **인증 계층**: `disableLocalAuth = true` (API 키 완전 비활성화) + **Entra ID Managed Identity** (`Cognitive Services OpenAI User`).
 3. **입출력 가드레일**: **Azure AI Content Safety** (4대 유해 카테고리) + **Prompt Shields** (UPIA 직접 탈옥 + **XPIA** RAG 문서 간접 인젝션 차단) + **Groundedness Detection**.
 4. **감사 & 데이터 거버넌스**: **Microsoft Purview DSPM for AI** + **Application Insights OpenTelemetry Tracing** + **Customer-Managed Keys (CMK)**.
+
+
+---
+
+## 6. 실전 Microsoft Azure AI Evaluation · Observability · 비용/토큰 최적화 심화
+
+### 6.1 Foundry Evaluation 지표 5종 & 자동화 파이프라인
+| 평가 지표 | 측정 대상 | 권장 임계치 & 개선 방법 |
+| :--- | :--- | :--- |
+| **Groundedness (근거성)** | 답변이 RAG 검색 컨텍스트에 실제 존재하는 내용인지 여부 (환각 측정) | 4.0+/5.0 (미달 시 **Semantic Ranker** 활성화 및 청킹 크기 조정) |
+| **Relevance (관련성)** | 답변이 사용자 질문 의도에 직접 답했는지 여부 | 4.0+/5.0 (시스템 프롬프트 지시 구체화) |
+| **Retrieval Score** | 검색된 Top-K 문서가 질문 답변에 필요한 정보를 포함했는지 여부 | 미달 시 **Hybrid Search (BM25 + Vector)** 적용 |
+| **Coherence / Fluency** | 문장의 논리적 일관성과 자연스러움 | — |
+| **Attack Success Rate (ASR)** | AI Red Teaming 시뮬레이션에서 탈옥/XPIA 공격이 성공한 비율 | **0% 목표** (**Prompt Shields** 강도 상향) |
+
+### 6.2 Prompt Caching & Reasoning Token 비용 관리
+- Azure OpenAI는 **1,024토큰 이상의 공통 프리픽스(시스템 프롬프트 + Few-shot 예시)** 에 대해 자동 **Prompt Caching (50% 입력 토큰 할인)** 을 제공합니다. 따라서 정적 지시문은 항상 메시지 배열의 **가장 앞(System Prompt)** 에 배치하고, 동적 사용자 질문/날짜는 맨 뒤에 두어야 캐시 히트율이 극대화됩니다!

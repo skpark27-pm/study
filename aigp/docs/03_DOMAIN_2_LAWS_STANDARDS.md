@@ -83,3 +83,15 @@
 3. **Gate 3 (Pre-Deployment Testing)**: 편향성/공정성 메트릭(Demographic Parity, Equalized Odds), **AI Red Teaming**, 환각률 검증.
 4. **Gate 4 (Human Oversight & Release)**: **Human-in-the-Loop(HITL)** 승인 플로우, Model Card / Transparency Notice 발행, Kill-Switch 준비.
 5. **Gate 5 (Post-Market Monitoring)**: 데이터/개념 드리프트 감시, 중대 사고 15일 내 규제기관 보고(EU AI Act Art. 73), 정기 재감사.
+
+
+---
+
+## 6. 실전 AIGP 글로벌 AI 규제 비교 매트릭스 (EU AI Act vs US NIST/State Laws vs ISO 42001)
+
+| 비교 차원 | EU AI Act (법적 강제) | 미국 (NIST AI RMF · 주법: CO/CA/NYC) | ISO/IEC 42001 (국제 인증 표준) |
+| :--- | :--- | :--- | :--- |
+| **성격 / 구속력** | 역외 적용되는 **경성 법률(Hard Law)** (위반 시 최대 매출 7% 과징금) | NIST는 **자율 프레임워크(Soft Law)**, 콜로라도 AI Act·NYC Local Law 144(채용 편향 감사)는 **주/시 강제 법규** | 제3자 심사 인증이 가능한 **경영시스템 표준(AIMS)** |
+| **핵심 접근법** | **위험 기반 4단계 분류** (금지 / 고위험 / 제한적 / 최소 위험) | **Govern – Map – Measure – Manage** 4대 순환 기능 | **PDCA 사이클** + 38개 Annex A 통제 항목 |
+| **고위험 핵심 의무** | Conformity Assessment + CE 마킹 + FRIA + EU DB 등록 | 알고리즘 영향 평가(AIA) + 차별 방지 주의 의무 + 소비자 고지 | AI Policy + SoA(적용성 선언서) + 내부 감사 |
+| **시험 핵심 함정** | EU 밖 미국/한국 기업이라도 **AI 출력물이 EU 내에서 사용되면 EU AI Act 적용 대상!** | NYC Local Law 144는 채용/승진 AEDT 도구에 대해 **연간 독립 편향 감사(Bias Audit) 및 결과 공개** 의무화 | ISO 42001은 GDPR/EU AI Act를 자동 면제해 주지 않으나 컴플라이언스 증적의 강력한 뼈대 제공 |

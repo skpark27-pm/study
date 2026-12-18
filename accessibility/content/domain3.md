@@ -54,3 +54,15 @@
 | **수동 감사 (Manual)** | 키보드 단독 탐색 + 스크린리더(NVDA, VoiceOver, JAWS) | 모든 인터랙션 플로우, 동적 상태 알림(`aria-live`), 초점 가림(`2.4.11`), 인지적 이해도 | 대규모 전체 페이지 일괄 스캔 속도 |
 
 > **🎯 실전/시험 함정**: "Lighthouse 접근성 점수 **100점**을 받았으니 우리 사이트는 WCAG 2.2 AA를 100% 준수한다"는 주장은 **대표적인 거짓**입니다. axe-core 기반 자동화 도구는 전체 접근성 결함의 **약 30~50%만 기계적으로 검출**할 뿐이며, 나머지 핵심(키보드 운용성, 대체 텍스트 의미, 스크린리더 실사용성)은 반드시 **수동 테스트**로 검증해야 합니다.
+
+
+---
+
+## 6. 실전 WAI-ARIA 4대 복합 위젯 키보드 명세 (APG 기준)
+
+| 위젯 패턴 | 필수 ARIA 역할 & 속성 | 필수 키보드 인터랙션 |
+| :--- | :--- | :--- |
+| **Tabs (`tablist` / `tab` / `tabpanel`)** | `aria-selected="true/false"`, `aria-controls`, `aria-labelledby` | `Left/Right`(수평 탭 전환), `Home/End`(첫/끝 탭), `Tab` 키는 패널 본문으로 즉시 이동 |
+| **Accordion** | 버튼(`aria-expanded`, `aria-controls`)을 **`<h2~h4>` 헤딩 내부에** 배치 | `Enter`/`Space` 토글 (헤딩 자체가 버튼이 아니라 헤딩 안에 `<button>` 배치!) |
+| **Combobox / Autocomplete** | `<input role="combobox" aria-expanded aria-controls aria-activedescendant>` | `Down/Up` 옵션 탐색(포커스는 input 유지!), `Enter` 선택, `Esc` 닫기 |
+| **Tooltip** | `role="tooltip"` + 트리거 요소에 `aria-describedby` | 마우스 호버뿐 아니라 **키보드 `Focus` 시에도 표시**, **`Esc` 키로 즉시 닫힘 (WCAG 1.4.13!)** |

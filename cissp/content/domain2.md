@@ -78,3 +78,22 @@
 - **SDN (Software-Defined Networking)**: 네트워크의 **Control Plane(제어 평면)** 과 **Data Plane(데이터 평면)** 을 분리하여 중앙 컨트롤러가 프로그래밍 방식으로 트래픽을 제어·격리합니다. (단, 중앙 컨트롤러가 **단일 장애점(SPOF)** 및 최우선 공격 표적이 되므로 다중화·강력한 인증 필수).
 - **SASE (Secure Access Service Edge)**: SD-WAN(네트워킹)과 클라우드 보안 스택(SWG, CASB, FWaaS, ZTNA)을 엣지 클라우드에서 통합 제공하는 아키텍처입니다.
 - **무선 보안 (WPA3)**: WPA2의 KRACK(키 재설치 공격) 및 오프라인 사전 공격 취약점을 해결하기 위해 **SAE(Simultaneous Authentication of Equals, Dragonfly 핸드셰이크)** 를 도입하여 **완전 순방향 비밀성(PFS)** 을 제공합니다. 엔터프라이즈 환경에서는 여전히 **802.1X / EAP-TLS** 기반 인증서 인증이 표준입니다.
+
+
+---
+
+## 6. 실전 CISSP 보안 아키텍처 & 엔지니어링 심화: 암호화·네트워크·IAM 트랩 총정리
+
+### 6.1 Kerberos vs SAML 2.0 vs OAuth 2.0 vs OIDC 실전 비교
+| 프로토콜 | 토큰 포맷 / 포트 | 핵심 역할 | 시험 오답 함정 |
+| :--- | :--- | :--- | :--- |
+| **Kerberos** | 대칭키 티켓 (TCP/UDP **88**) | 사내 Active Directory SSO (AS → TGT → TGS → Service Ticket) | KDC(Key Distribution Center) 단일 장애점 & **5분 이내 NTP 시간 동기화 필수** |
+| **SAML 2.0** | **XML** Assertion (HTTPS) | 엔터프라이즈 B2B 웹 페더레이션 (IdP ↔ SP) | 모바일/SPA 앱보다 웹 브라우저 SSO에 최적화 |
+| **OAuth 2.0** | Bearer Token (JSON/Opaque) | **인가(Authorization)** 프레임워크 (API 접근 권한 위임) | OAuth 2.0 단독으로는 사용자 신원(Authentication)을 검증하지 못함 |
+| **OIDC** | **JWT** ID Token (OAuth 2.0 확장) | **인증(Authentication)** + 인가 (모바일/SPA/클라우드 표준) | `id_token` 서명(JWS) 검증 필수! |
+
+### 6.2 보안 모델(Bell-LaPadula vs Biba vs Clark-Wilson vs Brewer-Nash)
+- **Bell-LaPadula (기밀성 — 군사 보안)**: *Simple Security Property* (**No Read Up**) + *\*-Property* (**No Write Down**) → 상위 기밀 유출 차단.
+- **Biba (무결성 — 데이터 변조 방지)**: *Simple Integrity Axiom* (**No Read Down**) + *\*-Integrity Axiom* (**No Write Up**) → 신뢰도 낮은 입력 오염 차단.
+- **Clark-Wilson (상업 무결성)**: 잘 정의된 트랜잭션(Well-Formed Transactions) + **직무 분리(Separation of Duties)**.
+- **Brewer-Nash (Chinese Wall)**: 이해상충(Conflict of Interest) 방지 — A은행 데이터를 열람한 컨설턴트는 경쟁사 B은행 데이터 접근 즉시 차단.

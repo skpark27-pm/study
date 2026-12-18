@@ -51,3 +51,21 @@
 - **ISO/IEC 42001:2023 (AIMS)**: AWS는 주요 AI 서비스에 대해 공인 제3자 ISO 42001 인증을 획득했으며, 고객은 AWS 공식 매핑 가이드를 통해 자사 AIMS 통제 항목을 IAM·CloudTrail·Config·Audit Manager·Bedrock Guardrails에 연결합니다.
 - **NIST AI RMF 1.0 (Govern · Map · Measure · Manage)**: AWS Well-Architected Responsible AI Lens가 NIST 4대 기능과 직접 매핑되어 전사 AI 리스크 관리 체계를 지원합니다.
 - **EU AI Act / GDPR / 한국 AI 기본법**: 고위험/고영향 AI는 **Model Cards(투명성)** + **SageMaker Clarify(편향 감사)** + **Amazon A2I(인간 감독)** + **Guardrails(안전·환각 방지)** 4종 세트로 실무 대응합니다.
+
+
+---
+
+## 5. 실전 Amazon Bedrock 엔터프라이즈 거버넌스 · 비용 최적화 · 평가 전략 (AIF-C01)
+
+### 5.1 프롬프트 보안 · 데이터 프라이버시 · 감사 로깅 4대 원칙
+1. **Model Invocation Logging**: Amazon Bedrock의 프롬프트/응답 로그는 **기본 비활성화**이며, 규제 감사 필요 시 고객 소유 **S3(SSE-KMS 암호화)** 또는 **CloudWatch Logs** 로 직접 활성화해 기록합니다.
+2. **프롬프트 비용 절감 3대 기법**:
+   - **Prompt Caching**: 반복되는 긴 시스템 프롬프트/사내 규정 문서를 캐싱해 입력 토큰 비용 최대 90%·지연시간 대폭 절감.
+   - **Model Routing / Distillation**: 단순 분류·요약은 초저가 경량 모델(`Nova Micro` / `Claude Haiku`)로, 복잡한 추론만 대형 모델(`Claude Sonnet`)로 라우팅.
+   - **Batch Inference**: 실시간성이 불필요한 야간 대량 작업은 **50% 할인된 Batch API** 활용.
+
+### 5.2 생성형 AI 할루시네이션(Hallucination) 완화 4단계
+1. `temperature = 0.0` 설정 및 `"모르는 내용은 추측하지 말고 모른다고 답하라"` 시스템 프롬프트 명시.
+2. **RAG (Bedrock Knowledge Bases)** 로 최신 사내 문서 그라운딩 + 출처(Citation) 반환.
+3. **Bedrock Guardrails Contextual Grounding Check** 로 컨텍스트에 없는 주장 자동 필터링.
+4. 고위험 도메인(의료·법률·금융)은 **Amazon A2I (Human-in-the-Loop)** 승인 게이트 연결.

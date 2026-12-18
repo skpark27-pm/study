@@ -94,3 +94,19 @@ grep -iE "(union(\s)+select|\.\./\.\./|<script>|%27%20or%201=1)" /var/log/nginx/
 4. **Eradication (제거)**: 악성코드·백도어·침투 경로(취약점) 완전 제거.
 5. **Recovery (복구)**: 클린 백업 복원, 패치 적용, 모니터링 강화 후 단계적 서비스 재개.
 6. **Lessons Learned (교훈 도출)**: 사고 종료 후 2주 내 포스트모템(Blameless Postmortem) 작성 및 통제 강화.
+
+
+---
+
+## 6. 실전 Security+ (SY0-701) 보안 운영(SOC) · SIEM · SOAR · 방화벽 규칙 해독
+
+### 6.1 SIEM vs SOAR vs EDR vs XDR 역할 구분
+- **SIEM (Security Information and Event Management)**: 방화벽·AD·웹서버·클라우드 로그를 중앙 수집(Syslog/API) → 정규화 → 상관 분석(Correlation Rule)으로 경보(Alert) 생성.
+- **SOAR (Security Orchestration, Automation, and Response)**: SIEM 경보를 받아 **플레이북(Playbook)** 으로 자동 대응(예: 악성 IP 방화벽 자동 차단 + 의심 계정 잠금 + 티켓 생성).
+- **EDR / XDR**: 엔드포인트 프로세스/레지스트리 행위 탐지 및 격리(**EDR**)를 네트워크·클라우드·이메일 텔레메트리까지 확장 통합(**XDR**).
+
+### 6.2 실전 침투 테스트(Penetration Testing) 3대 관점 & 취약점 스캔 비교
+- **Black Box (Unknown Environment)**: 사전 정보 0, 외부 공격자 관점 현실적 테스트.
+- **White Box (Known Environment)**: 소스코드·아키텍처·IP·계정 정보 모두 제공, 가장 깊이 있는 취약점 식별.
+- **Gray Box (Partially Known Environment)**: 일반 사용자 계정/일부 문서만 제공 (비용 대비 효율 최고!).
+- **Credentialed Scan vs Non-Credentialed Scan**: 인증 스캔(SSH/WinRM 계정 사용)은 설치된 패키지 버전·레지스트리·미패치 CVE까지 정확히 탐지하므로 오탐(False Positive)이 훨씬 적습니다.

@@ -51,3 +51,13 @@
 | **Time-to-Market / Dev Velocity** | 신규 페이지 개발 소요 시간 단축, UI 관련 QA 버그 감소율 | 시스템 도입 전후 스프린트 리드타임 비교 |
 
 > **🎯 실전/시험 함정**: "디자인 시스템 채택률(Adoption Rate) 100%를 강제해야 한다"는 목표는 **오류**입니다. 모든 비즈니스 실험, 데이터 시각화 차트, 일회성 프로모션 배너까지 시스템에 억지로 우겨넣으면 **System Bloat(시스템 비대화)**가 발생합니다. **"3개 이상의 제품/화면에서 반복 사용되는가?(Rule of Three)"**를 기준으로 시스템 편입 여부를 결정해야 합니다.
+
+
+---
+
+## 6. 실전 Design Systems 마이그레이션 · 채택률(Adoption) 측정 & Figma Code Connect
+
+### 6.1 디자인 시스템 성공 지표(KPI)
+- **Component Adoption Rate**: 전체 프로덕션 UI 화면 중 디자인 시스템 컴포넌트를 사용한 비율 (`Figma Analytics` + 코드베이스 AST 스캔으로 측정).
+- **Detached Instance Rate**: 디자이너가 Figma 컴포넌트를 깨고(Detach) 수동 수정한 비율 — 이 수치가 높은 컴포넌트는 **API 유연성 부족이나 실무 요구사항 미반영 신호**이므로 즉시 개선 대상!
+- **Figma Code Connect**: Figma의 컴포넌트/Variant와 실제 GitHub React/SwiftUI/Compose 코드 스니펫을 1:1로 연결해 개발자가 Dev Mode에서 실제 프로덕션 props 코드를 즉시 복사할 수 있게 합니다.

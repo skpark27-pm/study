@@ -65,3 +65,14 @@
   - AI 자동화 도구를 일정 추정·리스크 분석에 활용하더라도 **최종 윤리적·비즈니스적 책임은 PM과 인간 의사결정자**에게 있습니다.
 * **ESG & 지속가능한 프로젝트 관리 (Green PM)**:
   - 제품/서비스 인도 과정에서 탄소 배출 최소화, 클라우드 자원 최적화(FinOps + GreenOps), 공급망 윤리 및 사회적 영향(Social Impact)을 프로젝트 성공 기준(Benefits Realization)에 포함합니다.
+
+
+---
+
+## 6. 실전 PMP 종료(Closing) · 조달 클레임 · ESG/AI 거버넌스 체크리스트
+
+### 프로젝트/단계 공식 종료(Close Project or Phase) 필수 순서 (시험 빈출!)
+1. **인도물 공식 인수 확인**: `Validate Scope` 를 통해 고객/스폰서의 공식 서명(Formal Acceptance) 확보.
+2. **계약 및 조달 종료**: 모든 미결 클레임(Claims/Disputes) 해결, 납품 검수, **Close Procurements** 완료 (계약상 서면 완료 통지).
+3. **최종 보고서 & 교훈 정리**: 최종 성과 보고서 작성 + **Lessons Learned Register** 를 조직 프로세스 자산(**OPA**)에 영구 아카이빙.
+4. **자원 해제(Release Resources)**: 프로젝트 팀원과 장비를 공식 해산하고 다음 프로젝트로 재배치(**가장 마지막 단계 중 하나 — 인수/아카이빙 전에 팀원을 먼저 해산하면 안 됨!**).
