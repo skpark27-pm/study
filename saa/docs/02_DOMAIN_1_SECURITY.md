@@ -167,3 +167,38 @@ AWS가 API 요청의 허용(Allow) 여부를 판정하는 순서는 수학적 �
   2. **네트워크 격리**: 앱 VPC에서 **AWS PrivateLink (Interface Endpoint)**로 Bedrock API를 호출하여 프롬프트 데이터가 공용 인터넷을 전혀 경유하지 않도록 차단.
   3. **입출력 가드레일**: **Amazon Bedrock Guardrails**로 PII(주민번호·이메일·전화번호) 자동 마스킹 + Prompt Attack 차단 필터 활성화. (Bedrock은 설계상 고객 데이터를 파운데이션 모델 학습에 사용하지 않음을 계약·기술적으로 보장.)
   4. **감사 추적**: **Bedrock Model Invocation Logging**을 암호화된 S3 + CloudWatch Logs로 활성화하고, **Amazon Macie**로 S3 업로드 문서 내 미허가 PII를 주기 스캔.
+
+
+---
+
+## 5. 실전 SAA-C03 보안 아키텍처 심화 Lab: KMS 봉투 암호화 & VPC 엔드포인트 정책
+
+### 5.1 KMS Envelope Encryption (봉투 암호화) 동작 원리 (4KB 한계 극복)
+- AWS KMS의 `Encrypt` API는 최대 **4KB** 데이터만 직접 암호화할 수 있습니다.
+- 대용량 파일(예: 10GB S3 객체, RDS 스토리지)을 암호화할 때는 **GenerateDataKey** API로 **Plaintext Data Key(DEK)** 와 **Encrypted Data Key(KMS CMK로 암호화된 DEK)** 를 동시에 발급받아, 로컬에서 AES-256으로 10GB 데이터를 암호화한 뒤 **Plaintext DEK는 메모리에서 즉시 폐기**하고 암호문 옆에 `Encrypted DEK`만 함께 저장합니다.
+
+### 5.2 S3 버킷을 특정 VPC Endpoint에서만 접근하도록 제한하는 버킷 정책
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "DenyAccessOutsideSpecificVPCE",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": "s3:*",
+      "Resource": [
+        "arn:aws:s3:::corp-sensitive-datalake",
+        "arn:aws:s3:::corp-sensitive-datalake/*"
+      ],
+      "Condition": {
+        "StringNotEquals": {
+          "aws:SourceVpce": "vpce-0a1b2c3d4e5f67890"
+        }
+      }
+    }
+  ]
+}
+```
+> **🎯 실전/시험 함정**: 위 정책에 `aws:SourceIp`를 쓰면 사설 IP(`10.0.1.5`)가 중복될 수 있고 AWS 내부 트래픽에서 예상치 못하게 차단될 수 있습니다. VPC Endpoint 경유 제한에는 반드시 **`aws:SourceVpce`** 또는 **`aws:SourceVpc`** 를 사용해야 합니다! (단, 관리자 콘솔 접근까지 막히지 않도록 필요 시 `aws:PrincipalArn` 예외를 추가하세요.)

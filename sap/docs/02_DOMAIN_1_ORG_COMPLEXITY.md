@@ -191,3 +191,87 @@
 | **Inspection VPC 도입 후 간헐적 연결 끊김** | TGW Attachment `ApplianceModeSupport` & GWLB Health Check | 비대칭 라우팅 드롭 → **TGW Appliance Mode 활성화** 및 GWLBE 라우팅 테이블 `0.0.0.0/0` 재검증 |
 | **SCP 적용 후 IAM/CloudFront 작업 전체 실패** | 리전 제한 SCP `NotAction` 목록 | 글로벌 서비스(`iam`, `sts`, `cloudfront`, `route53`, `organizations`)가 `us-east-1`에서 동작하므로 `NotAction` 예외 추가 |
 | **BGP Prepending에도 DX 백업 회선으로 트래픽 유입** | Prefix 길이 & BGP Local Preference (`7224:7300`) | 백업 회선 프리픽스가 더 구체적(`/25` vs `/24`)이거나 Community 미설정 확인 |
+
+
+---
+
+## 4. 실전 엔터프라이즈 네트워킹 & IAM 심화 시나리오 (Deep-Dive Scenarios)
+
+### 4.1 AWS Cloud WAN Core Network Policy 실전 JSON 구조
+
+엔터프라이즈에서 전 세계 3개 리전(`ap-northeast-2`, `us-east-1`, `eu-west-1`)에 걸쳐 `prod`, `shared`, `dev` 세그먼트를 분리하고, `prod` ↔ `dev` 직접 통신은 차단하되 모두 `shared` 세그먼트의 보안 검사(Inspection VPC)를 경유하도록 선언하는 **Core Network Policy** 예시입니다.
+
+```json
+{
+  "version": "2021.12",
+  "core-network-configuration": {
+    "vpn-ecmp-support": true,
+    "asn-ranges": ["64512-65534"],
+    "edge-locations": [
+      { "location": "ap-northeast-2" },
+      { "location": "us-east-1" },
+      { "location": "eu-west-1" }
+    ]
+  },
+  "segments": [
+    { "name": "prod", "require-attachment-acceptance": true, "isolate-attachments": true },
+    { "name": "dev", "require-attachment-acceptance": false },
+    { "name": "shared", "isolate-attachments": false }
+  ],
+  "attachment-policies": [
+    {
+      "rule-number": 100,
+      "condition-logic": "or",
+      "conditions": [{ "type": "tag-value", "operator": "equals", "key": "env", "value": "prod" }],
+      "action": { "association-method": "constant", "segment": "prod" }
+    },
+    {
+      "rule-number": 200,
+      "conditions": [{ "type": "tag-value", "operator": "equals", "key": "env", "value": "dev" }],
+      "action": { "association-method": "constant", "segment": "dev" }
+    }
+  ],
+  "segment-actions": [
+    {
+      "action": "share",
+      "mode": "attachment-route",
+      "segment": "shared",
+      "share-with": ["prod", "dev"]
+    }
+  ]
+}
+```
+
+### 4.2 IAM Policy Evaluation Logic 7단계 완전 해부 (Cross-Account vs Same-Account)
+
+시험에서 "A 계정의 Role이 B 계정의 KMS로 암호화된 S3 객체를 읽으려는데 `AccessDenied`가 뜬다"는 시나리오가 매우 자주 출제됩니다. **동일 계정(Same-Account)** 과 **교차 계정(Cross-Account)** 의 평가 규칙 차이를 정확히 구분해야 합니다.
+
+| 평가 규칙 | 동일 계정 (Same-Account) | 교차 계정 (Cross-Account) |
+| :--- | :--- | :--- |
+| **기본 허용 조건** | Identity Policy **또는** Resource Policy 중 하나만 `Allow`해도 허용 | Identity Policy **AND** Resource Policy **양쪽 모두** `Allow` 필수! |
+| **KMS Key Policy** | Key Policy에 `Enable IAM User Permissions`가 있으면 IAM Policy만으로 위임 가능 | **KMS Key Policy에서 외부 계정을 명시 허용 + 외부 계정의 IAM Policy에서 `kms:Decrypt` 허용 양쪽 필수!** |
+| **명시적 `Deny` 우선** | SCP / RCP / Permission Boundary / Session / Identity / Resource 중 **어디든 1곳이라도 `Deny`면 무조건 거부** | 동일 (양쪽 계정의 SCP/RCP 모두 통과해야 함) |
+
+### 4.3 Confused Deputy (혼동된 대리자) 문제와 해결책 (`aws:SourceArn`, `aws:SourceAccount`)
+
+* **시나리오**: CloudTrail, Config, S3 Replication, EventBridge 같은 AWS 서비스 주체(`s3.amazonaws.com` 등)가 내 계정 리소스에 접근할 수 있도록 Resource Policy를 열 때, 악의적인 제3자가 자신의 계정에서 해당 AWS 서비스를 트리거해 내 버킷에 접근하도록 악용할 수 있습니다.
+* **방어 코드 (필수 Condition 키)**:
+  ```json
+  "Condition": {
+    "StringEquals": {
+      "aws:SourceAccount": "123456789012"
+    },
+    "ArnLike": {
+      "aws:SourceArn": "arn:aws:cloudtrail:ap-northeast-2:123456789012:trail/*"
+    }
+  }
+  ```
+
+### 4.4 대규모 하이브리드 DNS & IPv6 전환 아키텍처
+
+1. **Split-Horizon DNS (내부/외부 동일 도메인 분기)**:
+   - Public Hosted Zone(`api.company.com`) → 외부 사용자는 CloudFront/ALB 공인 IP로 안내.
+   - Private Hosted Zone(`api.company.com`) → 사내 VPC 및 온프레미스(Route 53 Inbound Endpoint 경유) 사용자는 내부 사설 ALB/PrivateLink IP로 안내.
+2. **IPv6 Dual-Stack VPC & Egress-Only IGW**:
+   - IPv4 주소 고갈(`/16` 부족)을 해결하기 위해 서브넷에 `/64` IPv6 CIDR을 할당하고, 프라이빗 서브넷의 아웃바운드 IPv6 통신은 NAT Gateway(유료) 대신 **Egress-Only Internet Gateway (완전 무료, 인바운드 차단)** 를 사용합니다.
+   - 기존 IPv4 전용 온프레미스/레거시 서버와 통신할 때는 **DNS64 + NAT64 (NAT Gateway 지원)** 로 IPv6 전용 파드/인스턴스가 IPv4 엔드포인트에 투명하게 접속합니다.

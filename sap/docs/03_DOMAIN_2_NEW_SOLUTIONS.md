@@ -89,3 +89,57 @@
 ### 4.3 엔터프라이즈 배포 전략: Blue/Green · Canary · Immutable
 - **CodeDeploy / ALB Weighted Target Groups**: Blue(v1) 90% → Green(v2) 10% 카나리 트래픽 분할 후 CloudWatch Alarm(`5xx > 1%`) 발생 시 1분 내 자동 롤백.
 - **CloudFront OAC (Origin Access Control) + Signed URL / Signed Cookies**: S3 버킷을 완전 비공개로 두고 OAC로만 접근 허용(구 OAI는 SSE-KMS 및 최신 리전 미지원으로 폐기 대상!). 다수 파일(HLS 동영상 스트리밍 세그먼트 등) 권한 제어 시 **Signed Cookies**를 사용합니다.
+
+
+---
+
+## 5. 실전 Multi-Region Active-Active & 초고속 DR 심화 설계 (Deep-Dive)
+
+### 5.1 Multi-Region Active-Active 인증·세션·충돌 해결 아키텍처
+
+단순히 컴퓨트와 DB를 두 리전에 띄우는 것만으로는 진정한 Active-Active가 완성되지 않습니다. **사용자 세션, 상태 비저장 JWT, 쓰기 충돌(Write Conflict), 멱등성(Idempotency)** 까지 해결해야 합니다.
+
+| 계층 | Active-Active 설계 난제 | 엔터프라이즈 표준 해법 |
+| :--- | :--- | :--- |
+| **DNS / 라우팅** | 리전 장애 시 DNS 캐싱으로 인한 수 분간 에러 | **AWS Global Accelerator** (Anycast 2개 IP, 30초 내 헬스체크 우회) + **Route 53 ARC** (Safety Rules) |
+| **웹 세션 / 캐시** | 서울 리전 로그인 후 장애로 도쿄 리전 전환 시 로그아웃됨 | **Stateless JWT (KMS Multi-Region Key 서명)** 또는 **DynamoDB Global Tables 세션 스토어** (ElastiCache는 리전 간 네이티브 Active-Active 미지원!) |
+| **트랜잭션 DB** | 두 리전에서 동시에 같은 행(Row) UPDATE 시 데이터 유실 | **Aurora DSQL** (다중 리전 강한 ACID 일관성) 또는 **DynamoDB Global Tables** (Last-Writer-Wins + 조건부 쓰기 설계) |
+| **객체 스토리지** | 리전 A에 업로드 직후 리전 B 사용자가 즉시 조회 | **S3 MRAP + 양방향 CRR + RTC (15분 SLA)** + 업로드 직후엔 원본 리전 우선 읽기 Fallback |
+| **결제/주문 멱등성** | 네트워크 재시도나 페일오버 중 중복 결제 요청 발생 | API Gateway/Lambda에서 `Idempotency-Key` 헤더를 **DynamoDB Global Tables 조건부 쓰기(`attribute_not_exists`)** 로 원자적 검증 |
+
+### 5.2 Amazon S3 MRAP Failover Control & Route 53 ARC 실전 CLI
+
+```bash
+# 1. S3 MRAP 라우팅 상태 확인 (Active-Active vs Active-Passive 전환)
+aws s3control get-multi-region-access-point-routes \
+  --account-id 123456789012 \
+  --mrap global-app-data-mrap
+
+# 2. 리전 장애 시 2분 이내에 us-east-1(0%) -> ap-northeast-2(100%)로 트래픽 즉시 전환!
+aws s3control submit-multi-region-access-point-routes \
+  --account-id 123456789012 \
+  --mrap global-app-data-mrap \
+  --route-updates '[{"Bucket":"prod-us-east-1","TrafficDialPercentage":0},{"Bucket":"prod-ap-northeast-2","TrafficDialPercentage":100}]'
+```
+
+### 5.3 대규모 이벤트 드리븐 Saga 패턴 (Step Functions + 보상 트랜잭션)
+
+분산 마이크로서비스에서 2PC(Two-Phase Commit)는 확장성 병목을 일으키므로 **Saga 패턴(순방향 실행 + 실패 시 역방향 보상 트랜잭션)** 을 사용합니다.
+
+```
+[1. 주문 생성 (Pending)] ──▶ [2. 재고 차감] ──▶ [3. 결제 승인] ──▶ [4. 주문 확정 (Confirmed)]
+                                  │ 실패              │ 실패
+                                  ▼                   ▼
+                         [주문 취소 보상] ◀── [재고 복구 보상]
+```
+- **구현 핵심**: 반드시 **Step Functions Standard Workflow** (`Catch` 블록으로 보상 상태 연결) + 각 Lambda/ECS 태스크의 **멱등성 보장** + **DLQ(SQS)** 를 결합합니다.
+
+### 5.4 컨테이너 & 서버리스 대규모 동시성 제어 (Lambda · ECS · EKS)
+
+1. **AWS Lambda Concurrency & SnapStart**:
+   - **Reserved Concurrency**: 특정 중요 함수에 동시성 슬롯을 영구 예약(계정 기본 1,000 한도에서 차감)하고, 동시에 **최대 동시성 상한선(Throttle Cap)** 으로 다운스트림 RDS 보호.
+   - **Provisioned Concurrency**: Cold Start 0ms가 필요한 결제/인증 API에 사전 초기화 컨테이너 상시 대기(비용 발생).
+   - **Lambda SnapStart**: Java/Python/.NET 함수의 초기화 스냅샷(MicroVM Firecracker)을 캐싱해 추가 비용 없이 Cold Start를 10배 이상 단축.
+2. **Amazon EKS 대규모 확장 아키텍처**:
+   - **Karpenter**: 기존 Cluster Autoscaler보다 수십 초 빠르게 워크로드 Pod 스펙에 딱 맞는 EC2(Spot/On-Demand/Graviton 혼합)를 직접 프로비저닝·통합(Consolidation)해 컴퓨트 비용을 최대 40% 절감.
+   - **VPC CNI Prefix Delegation**: ENI당 보조 IP 개수 한계를 극복해 단일 노드(`c6i.xlarge` 등)에 110개 이상의 Pod를 배치할 수 있게 `/28` IPv4 프리픽스를 할당.

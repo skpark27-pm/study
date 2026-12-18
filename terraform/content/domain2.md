@@ -170,3 +170,43 @@ check "api_health_endpoint" {
   }
 }
 ```
+
+
+---
+
+## 6. 실전 Terraform 고급 표현식(`for`, `dynamic`, `cidrsubnet`) & 트러블슈팅 마스터
+
+```hcl
+# 1. cidrsubnet()으로 VPC /16 대역에서 AZ별 /24 퍼블릭/프라이빗 서브넷 자동 계산
+variable "azs" {
+  default = ["ap-northeast-2a", "ap-northeast-2b", "ap-northeast-2c"]
+}
+
+locals {
+  public_cidrs  = { for idx, az in var.azs : az => cidrsubnet("10.0.0.0/16", 8, idx) }      # 10.0.0.0/24, 1.0/24, 2.0/24
+  private_cidrs = { for idx, az in var.azs : az => cidrsubnet("10.0.0.0/16", 8, idx + 10) } # 10.0.10.0/24, 11.0/24, 12.0/24
+}
+
+# 2. dynamic 블록으로 보안 그룹 인바운드 규칙 반복 생성
+resource "aws_security_group" "app" {
+  name   = "app-sg"
+  vpc_id = aws_vpc.main.id
+
+  dynamic "ingress" {
+    for_each = var.allowed_ports
+    content {
+      from_port   = ingress.value.port
+      to_port     = ingress.value.port
+      protocol    = "tcp"
+      cidr_blocks = ingress.value.cidrs
+    }
+  }
+}
+```
+
+### Terraform 실전 트러블슈팅 5대 시나리오
+1. **`Error acquiring the state lock`**: 이전 CI 잡이 강제 종료됨 → 실행 중인 `apply`가 없음을 확인 후 `terraform force-unlock <LOCK_ID>`.
+2. **`Cycle: aws_security_group.a -> aws_security_group.b`**: 두 SG가 인라인 `ingress/egress`로 서로를 참조 → 반드시 별도의 **`aws_vpc_security_group_ingress_rule` / `aws_security_group_rule`** 리소스로 분리!
+3. **`for_each` map key cannot be determined until apply**: `for_each` 키로 아직 생성되지 않은 리소스의 `id`를 사용함 → 변수/정적 키(`var.subnets` 키)를 사용하거나 2단계 `-target` 적용.
+4. **리소스 이름 충돌로 `create_before_destroy` 실패**: `name = "my-sg"` 고정 이름 사용 시 새 리소스가 먼저 만들어질 때 이름 충돌 → **`name_prefix = "my-sg-"`** 사용!
+5. **모듈 소스 변경 후 `plan` 에러**: 모듈 `source`나 `version`을 바꾼 뒤에는 반드시 **`terraform init`**(또는 `init -upgrade`)을 재실행해야 `.terraform/modules` 캐시가 갱신됩니다.

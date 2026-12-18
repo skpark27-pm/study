@@ -69,3 +69,32 @@
 2. **Identity-Aware Proxy (IAP)**: VPN 서버 운영 없이 Google 계정(SSO) + 디바이스 신뢰 상태(BeyondCorp)를 검증해 사내 HTTPS 웹 앱과 프라이빗 VM SSH(`gcloud compute ssh --tunnel-through-iap`) 접속을 허용합니다.
 3. **Cloud Armor**: Global External Application Load Balancer 앞단에 배치하는 L7 WAF + DDoS 방어 (OWASP Top 10, Adaptive Protection ML 이상 탐지, Geo-blocking, Rate Limiting).
 4. **Workload Identity Federation (WIF)**: AWS IAM Role, Azure Entra ID, GitHub Actions OIDC 토큰을 단기 GCP 액세스 토큰으로 교환해 **장기 Service Account JSON 키 파일을 0개로 유지**합니다.
+
+
+---
+
+## 5. 실전 GCP PCA 심화 Lab: `gcloud` 아키텍처 CLI & VPC-SC / Shared VPC 검증
+
+```bash
+# 1. Shared VPC Host Project 활성화 및 Service Project 연결
+gcloud compute shared-vpc enable host-project-prod
+gcloud compute shared-vpc associated-projects add service-project-gke \
+  --host-project=host-project-prod
+
+# 2. IAP 터널을 통한 공인 IP 없는 프라이빗 VM 안전 SSH 접속 (Bastion 불필요!)
+gcloud compute ssh private-backend-vm \
+  --zone=asia-northeast3-a \
+  --tunnel-through-iap
+
+# 3. Cloud Spanner Hotspotting 방지 DDL 설계 (UUID / Bit-Reversed Sequence)
+# CREATE SEQUENCE order_seq OPTIONS (sequence_kind = 'bit_reversed_positive');
+# CREATE TABLE Orders (OrderId INT64 DEFAULT (GET_NEXT_SEQUENCE_VALUE(SEQUENCE order_seq)), ...) PRIMARY KEY (OrderId);
+```
+
+### GCP Load Balancing 7종 정밀 선택 표
+| 로드밸런서 유형 | 범위 | 프로토콜 / 포트 | 핵심 선택 키워드 |
+| :--- | :---: | :--- | :--- |
+| **Global External Application LB** | 글로벌 (단일 Anycast IP) | HTTP / HTTPS / HTTP3 | 전 세계 웹/API, **Cloud Armor + Cloud CDN + URL 경로 라우팅** |
+| **Global External Proxy Network LB** | 글로벌 (단일 Anycast IP) | TCP / SSL (비-HTTP) | 전 세계 SSH/SMTP/게임 TCP 트래픽 SSL 종료 및 멀티 리전 페일오버 |
+| **Regional External Passthrough Network LB** | 단일 리전 | TCP / UDP (DSR) | **클라이언트 원본 IP 보존**, 초저지연, 비프록시 UDP/게임/IoT |
+| **Internal Application / Network LB** | 단일 리전 (VPC 내부) | HTTP(S) / TCP / UDP | 사내 마이크로서비스, **Private Service Connect(PSC) 게시** |

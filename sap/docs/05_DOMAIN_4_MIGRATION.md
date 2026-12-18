@@ -85,3 +85,35 @@
 - **AWS Mainframe Modernization**: IBM z/OS COBOL/PL1 워크로드를 **Blu Age(자동 Java 리팩토링)** 또는 **Micro Focus(Replatform)** 로 AWS 관리형 런타임에 이관.
 - **AWS App2Container (A2C)**: 온프레미스 VM에서 실행 중인 Java/ASP.NET 앱을 분석해 **Dockerfile, ECS Task Definition, Kubernetes Manifest, CI/CD 파이프라인**을 자동 생성.
 - **AWS Microservice Extractor for .NET**: 거대한 .NET 모놀리스의 코드 호출 그래프를 시각화해 독립 마이크로서비스로 안전하게 분리합니다.
+
+
+---
+
+## 4. 대규모 마이그레이션 웨이브(Wave) 설계 & Cutover 체크리스트 (Deep-Dive)
+
+### 4.1 6R/7R 마이그레이션 팩토리(Migration Factory) 4단계 실행 모델
+
+수백~수천 대의 서버를 한 번에 옮기면 장애 대응이 불가능하므로 **의존성 그래프(ADS) 기반 Wave(물결) 단위**로 쪼개어 이전합니다.
+
+1. **Wave 0 (Landing Zone & Pilot)**: Control Tower, Shared VPC/Cloud WAN, DX/VPN, DNS 포워더 구축 후 비중요 Dev/Test 앱 5~10대 파일럿 이관.
+2. **Wave 1 (Stateless & Low-Risk)**: 독립적인 웹 서버, 내부 툴, 배치 서버를 **AWS MGN**으로 Rehost.
+3. **Wave 2 (Core Stateful & DB-Coupled)**: **AWS SCT + DMS (Full Load + CDC)** 로 DB 사전 동기화 후, 연결된 앱 그룹(Move Group)을 주말 유지보수 창에 일괄 Cutover.
+4. **Wave 3 (Post-Migration Optimization & Modernization)**: Rehost로 옮긴 EC2의 Right-Sizing(Compute Optimizer), RDS 전환(Replatform), 핵심 도메인 **Strangler Fig** 마이크로서비스 분해(Refactor).
+
+### 4.2 이기종 DB & 대용량 데이터 이관 함정 총정리
+
+| 이관 과제 | 자주 발생하는 실패 원인 | 엔터프라이즈 해결책 |
+| :--- | :--- | :--- |
+| **Oracle → Aurora PostgreSQL 대량 적재 중 속도 저하** | 대상 DB의 Secondary Index, Foreign Key, Trigger가 Full Load 중 매 행마다 갱신됨 | Full Load 전 대상 DB의 **FK/비고유 인덱스/트리거 비활성화** → Load 완료 후 재활성화 + **DMS Parallel Load (Table/Partition 분할)** |
+| **LOB (BLOB/CLOB) 컬럼 데이터 잘림** | DMS 기본 `Limited LOB Mode` 최대 크기(기본 32KB) 초과 | `Full LOB Mode` 또는 LOB 최대 크기를 명시한 `Inline LOB Mode`(성능 우수) 설정 |
+| **500TB 온프렘 NAS를 1Gbps 회선으로 2주 내 이관** | 1Gbps 이론 최대치로도 500TB는 **약 46~60일 이상 소요**되어 기한 내 불가 | **AWS Snowball Edge 여러 대 병렬 주문**으로 초기 500TB 오프라인 시딩 + 마지막 2주 변경분만 **AWS DataSync** 증분 동기화! |
+| **로컬 하드코딩된 IP/도메인으로 Cutover 후 앱 연결 실패** | 소스 서버 코드/설정 파일에 온프렘 DB IP(`192.168.10.50`)가 하드코딩됨 | Cutover 전 DNS 도메인(`db.internal.corp`) 기반으로 전환하거나 **MGN Post-Launch SSM Script**로 설정 파일 자동 치환 |
+| **Strangler Fig 전환 중 모놀리스와 신규 서비스 간 데이터 불일치** | 앱 코드에서 양쪽 DB에 동시에 쓰는 Dual-Write 구현 시 부분 실패 발생 | Dual-Write 절대 금지 → **Transactional Outbox 패턴** 또는 **DMS/Debezium CDC → EventBridge** 기반 비동기 복제 |
+
+### 4.3 Cutover Runbook 핵심 6단계
+1. **T-7일 (Dry-Run)**: MGN `Launch Test Instance` 및 DMS Validation으로 격리된 테스트 서브넷에서 E2E 기능/성능 검증.
+2. **T-1시간 (Freeze)**: 온프렘 소스 DB 쓰기 트래픽 중지(Read-Only 전환) 또는 DNS TTL을 **60초**로 사전 하향.
+3. **T-0 (Drain & Final Sync)**: DMS CDC 지연(`CDCLatencySource/Target`)이 **0초**에 도달하고, MGN 마지막 스냅샷 복제가 완료됨을 확인.
+4. **T+10분 (Cutover Launch)**: MGN `Launch Cutover Instances` 실행 및 대상 EC2/RDS 헬스체크 통과 확인.
+5. **T+20분 (Traffic Switch)**: Route 53 / ALB / Global Accelerator 트래픽을 AWS 신규 엔드포인트로 전환 (초기 Canary 10% → 100%).
+6. **T+2시간 (Validation & Decommission)**: CloudWatch/X-Ray 에러율 0% 확인 후 온프렘 소스 서버 전원 차단(즉시 폐기하지 않고 7~14일 Rollback Buffer 유지 후 Retire).

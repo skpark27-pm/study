@@ -112,3 +112,21 @@ aws sqs get-queue-attributes \
   1. **즉시 응답 + 비동기 버퍼링**: 클라이언트가 **S3 Presigned URL**로 PDF를 직접 업로드 → S3 Event Notification이 **Amazon SQS**에 작업 적재 (사용자 화면에는 즉시 `"분석 접수 완료"` 반환).
   2. **멀티스텝 오케스트레이션**: **AWS Step Functions**가 `PDF 텍스트 추출(Textract) → 청크 분할 → Bedrock 병렬 요약(Map State, 동시성 제한으로 스로틀링 방지) → 결과 DB 저장`을 실행하며, `ThrottlingException` 발생 시 지수 백오프(Exponential Backoff) 자동 재시도.
   3. **장애 격리 & 완료 알림**: 3회 재시도 실패 문서는 **DLQ**로 격리하고, 완료된 작업은 **Amazon SNS** Fan-Out으로 사용자 웹소켓 알림 + 사내 분석 파이프라인에 동시 전달.
+
+
+---
+
+## 5. 실전 SAA-C03 복원력(Resilience) 심화: Auto Scaling 정책 & RDS 페일오버 매트릭스
+
+### 5.1 EC2 Auto Scaling 4대 동적 정책 비교
+| 정책 유형 | 동작 원리 | 적합한 워크로드 |
+| :--- | :--- | :--- |
+| **Target Tracking (목표 추적)** | CPU 평균 60% 또는 ALB RequestCountPerTarget 1,000 유지 자동 조절 | **대부분의 일반 웹/API 앱 (기본 권장!)** |
+| **Step Scaling (단계별)** | 알람 임계치 초과 폭에 따라 `+2대`, `+5대` 차등 증설 | 급격한 트래픽 점프 시 정교한 다단계 증설 |
+| **Simple Scaling (단순)** | 단일 알람에 고정 수량 증설 + Cooldown 대기 | 레거시 단순 환경 (Step Scaling으로 대체 권장) |
+| **Predictive Scaling (예측)** | 지난 14일간의 ML 패턴으로 **트래픽 급증 30분 전에 미리** 인스턴스 기동 | 매일 오전 9시 출근, 주말 저녁 등 **주기적 패턴** + 부팅 시간이 긴 앱 |
+
+### 5.2 RDS Multi-AZ Instance vs Multi-AZ DB Cluster vs Read Replica
+- **Multi-AZ DB Instance (1 Primary + 1 Standby)**: 동기식 물리 복제, Standby는 **읽기 불가(오직 DR 전용)**, 자동 페일오버 60~120초.
+- **Multi-AZ DB Cluster (1 Writer + 2 Readable Standbys)**: **읽기 부하 분산 + 35초 미만 초고속 페일오버 + 2배 쓰기 처리량** 동시 제공.
+- **Read Replica (최대 15개)**: 비동기 복제, **Cross-Region 가능**, 읽기 확장 및 수동 승격 DR 용도.
