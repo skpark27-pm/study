@@ -1,33 +1,60 @@
-# 🛡️ Domain 3: 보안 · SRE 관측성 & 클라우드 FinOps
+# 🛡️ Domain 3: 보안 컴플라이언스 · SRE 관측성 · FinOps 및 CI/CD (25%)
 
-> **Google SRE 철학(SLI/SLO · Error Budget)과 VPC-SC 제로트러스트, 그리고 CUD/Spot VMs 비용 공학**  
-> 공식 참조: [Cloud Logging](https://cloud.google.com/logging/docs) · [Cloud Monitoring](https://cloud.google.com/monitoring/docs) · [CUDs](https://cloud.google.com/compute/docs/instances/signing-up-committed-use-discounts) · [Spot VMs](https://cloud.google.com/compute/docs/instances/spot)
-
----
-
-## 1. Google Cloud Observability & FinOps 통합 구조
+> **핵심 목표**: Google Cloud의 SRE 문화(**SLI/SLO/Error Budget**), Observability 3축, **CMEK/EKM/Confidential Computing**, **Binary Authorization** 공급망 보안, 무중단 배포(**Cloud Deploy**), 그리고 **FinOps** 비용 최적화 전략을 실전 수준으로 마스터합니다.
 
 <figure class="textbook-figure">
   <img src="./assets/images/06_gcp_observability_finops.svg" alt="Google Cloud Observability (SRE/SLO) 및 FinOps 비용 최적화" />
-  <figcaption><strong>[그림 6]</strong> Cloud Logging(BigQuery Log Analytics) · Monitoring(SLO/Error Budget) · Trace · Profiler 관측성 스택과 CUDs(70%↓) · Spot VMs(91%↓) FinOps 전략</figcaption>
+  <figcaption><strong>[그림 4]</strong> Google Cloud Observability(Monitoring/Logging/Trace), SRE Error Budget, Binary Authorization 및 FinOps 비용 거버넌스 파이프라인</figcaption>
 </figure>
 
 ---
 
-## 2. 보안 & 컴플라이언스 핵심 패턴 (HIPAA · PCI-DSS · 공급망 보안)
+## 1. SRE 원칙: SLI · SLO · SLA · Error Budget
 
-1. **VPC Service Controls (VPC-SC) — 데이터 반출 최종 방어선**: IAM 권한이 과다하거나 키가 유출되더라도, 보안 경계(Perimeter) 내부의 BigQuery·GCS 데이터를 외부 인터넷이나 비인가 프로젝트로 복사(`bq extract`, `gsutil cp`)하는 행위를 API 게이트웨이 레벨에서 차단합니다.
-2. **Workload Identity Federation (장기 키 제거)**: GitHub Actions, AWS, 온프레미스에서 GCP에 접근할 때 유출 위험이 큰 Service Account JSON 키 파일을 다운로드하지 않고 OIDC 단기 토큰 교환으로 안전하게 인증합니다.
-3. **소프트웨어 공급망 보안 (Binary Authorization + Artifact Analysis)**: CI 파이프라인에서 취약점 스캔과 암호화 서명(Attestation)을 통과한 컨테이너 이미지만 GKE 프로덕션 클러스터에 배포되도록 강제합니다.
-4. **CMEK (Customer-Managed Encryption Keys) & Sensitive Data Protection**: HIPAA/금융 규제 시 Cloud KMS CMEK로 저장 암호화 키를 직접 통제하고, Sensitive Data Protection(구 Cloud DLP)으로 BigQuery·GCS 적재 전 PII를 자동 비식별화(Masking/Tokenization)합니다.
+| 개념 | 정의 | 실무 및 시험 적용 |
+| :--- | :--- | :--- |
+| **SLI (Service Level Indicator)** | 서비스 품질을 측정하는 **정량적 지표** | 예: `HTTP 200 응답 비율`, `P99 지연시간 < 250ms` |
+| **SLO (Service Level Objective)** | 내부 엔지니어링 팀이 지향하는 **목표 달성치** | 예: `30일간 99.95% 가용성` (**항상 외부 SLA보다 엄격!**) |
+| **SLA (Service Level Agreement)** | 고객과 맺은 **법적/금전적 배상 기준 계약** | 예: `99.9% 미만 시 크레딧 환불` |
+| **Error Budget (오류 예산)** | `100% - SLO`로 허용된 실패 여유분 | 99.95% SLO면 0.05%(월 ~21.6분) 실패 허용. **예산 소진 시 신규 기능 배포 동결(Freeze)하고 안정화 작업만 수행!** |
 
 ---
 
-## 3. SRE 운영 우수성 & FinOps 3대 레버
+## 2. Cloud Observability · Audit Logs · 암호화(CMEK/EKM)
 
-- **SRE 핵심 공식**: **SLI**(실측 지표: 200 응답 비율, P99 지연) → **SLO**(목표: 99.9%) → **Error Budget**(허용 오류 예산: 월 0.1% ≈ 43분). 오류 예산이 소진되면 신규 기능 배포를 멈추고 안정성 작업에 집중합니다.
-- **Cloud Emulators**: Spanner, Bigtable, Pub/Sub, Firestore를 로컬 개발자 노트북에서 무료 에뮬레이터로 테스트해 개발 환경 비용과 피드백 루프를 단축합니다.
-- **FinOps 3대 핵심 레버**:
-  1. **Committed Use Discounts (CUDs, 최대 70%↓)**: 상시 베이스라인 워크로드에 1/3년 Resource-based 또는 Flexible Spend-based CUD 적용.
-  2. **Spot VMs (최대 91%↓)**: 중단 허용 배치·렌더링·체크포인트 ML 학습에 적용 *(주의: CUD와 중복 불가)*.
-  3. **Billing Export to BigQuery + Labels**: 모든 리소스에 `team`/`product`/`env` 라벨을 강제하고, 상세 청구서를 BigQuery로 자동 내보내 Looker Studio로 단위 경제성(Unit Economics)을 추적합니다.
+### 2.1 Cloud Logging & Audit Logs
+* **Admin Activity Logs**: 리소스 생성/삭제, IAM 정책 변경 기록 — **항상 활성화, 무료, 400일 보관**.
+* **Data Access Logs**: BigQuery 쿼리, GCS 객체 읽기(`storage.objects.get`) 기록 — **기본 비활성화(BigQuery만 예외로 일부 활성)**, 활성화 시 대용량 로그 비용 발생 주의!
+* **Log Router (Sinks)**: 규제상 7년 장기 보관이 필요하면 **Cloud Storage(Archive Class + Bucket Lock)** 로, 보안/BI SQL 분석은 **BigQuery**로, 외부 SIEM(Splunk/Datadog) 연동은 **Pub/Sub**으로 라우팅합니다.
+
+### 2.2 데이터 암호화 4단계 & Confidential Computing
+1. **Google-managed keys (GMEK)**: 기본 자동 암호화 (AES-256).
+2. **CMEK (Customer-Managed Encryption Keys)**: Cloud KMS에서 키 생성·순환 주기·폐기 권한을 고객이 직접 제어.
+3. **CSEK (Customer-Supplied Encryption Keys)**: 고객이 온프렘에 키를 보유하고 API 호출 시마다 전달 (GCE/GCS 한정).
+4. **Cloud EKM (External Key Manager)**: 키 물질 자체가 외부 서드파티 KMS(Thales, Fortanix)에 있어 Google 인프라 내부에 키가 절대 저장되지 않음.
+5. **Confidential Computing (Confidential VM / GKE)**: 저장(At-rest)·전송(In-transit)을 넘어 **메모리 실행 중(In-use)** 데이터까지 AMD SEV / Intel TDX 하드웨어 암호화로 보호.
+
+---
+
+## 3. CI/CD 공급망 보안 & 무중단 배포 아키텍처
+
+```
+[Git Push] ──▶ [Cloud Build] ──▶ [Artifact Registry] ──▶ [Vulnerability Scan]
+                                                                 │ (통과 시 서명)
+                                                                 ▼
+[GKE / Cloud Run] ◀── [Cloud Deploy (Canary 10%→100%)] ◀── [Binary Authorization Attestor]
+```
+
+* **Binary Authorization**: GKE/Cloud Run 배포 직전 Admission Controller에서 **신뢰할 수 있는 서명(Attestation)** 이 없는 이미지나 치명적 CVE가 있는 이미지의 실행을 차단합니다.
+* **Cloud Deploy**: 개발 → 스테이징 → 프로덕션 승격(Promotion), 수동 승인 게이트, 그리고 **Canary / Blue-Green 롤아웃**을 선언적으로 관리합니다.
+
+---
+
+## 4. FinOps 비용 최적화 & 마이그레이션 도구
+
+| 최적화 영역 | 핵심 도구 / 전략 | 절감 효과 및 시험 함정 |
+| :--- | :--- | :--- |
+| **컴퓨트 약정** | **Committed Use Discounts (CUD)**: Resource-based(vCPU/RAM) vs Spend-based(Cloud Run/AlloyDB) | 1년/3년 약정으로 **최대 57~70% 절감**. 비정규 배치는 **Spot VM (최대 91% 절감)** |
+| **빅데이터 쿼리** | **BigQuery Partitioning + Clustering** + **Slots(Editions)** | `SELECT *` 금지! 날짜 파티션 필터링 + 필요한 컬럼만 조회해 스캔 바이트 90%+ 절감 |
+| **스토리지/네트워크** | **GCS Autoclass**, 동일 리전 내 VM-GCS 통신 (무료), NAT 대신 Private Google Access | **Cross-Region Egress**와 Cloud NAT 대용량 트래픽 비용 주의! |
+| **사전/자동 통제** | **Billing Export to BigQuery** + Budget Alerts(Pub/Sub → Cloud Run 자동 차단) + **Recommender** | 유휴 VM·과다 할당 디스크·미사용 IP는 Active Assist Recommender로 자동 식별 |

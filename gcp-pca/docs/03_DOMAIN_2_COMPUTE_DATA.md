@@ -1,34 +1,64 @@
-# ⚡ Domain 2: 컴퓨트 · 데이터베이스 & 스토리지 설계
+# 💻 Domain 2: 컴퓨트 · 스토리지 · 데이터베이스 아키텍처 (25%)
 
-> **PCA 시험과 실무 설계 리뷰에서 가장 빠르게 정답이 갈리는 구간: 워크로드 패턴에 따른 1:1 GCP 서비스 선택 공식**  
-> 공식 참조: [GKE Autopilot](https://cloud.google.com/kubernetes-engine/docs/concepts/autopilot-overview) · [Cloud Run](https://cloud.google.com/run/docs) · [Cloud Spanner](https://cloud.google.com/spanner/docs) · [AlloyDB](https://cloud.google.com/alloydb/docs) · [Cloud Bigtable](https://cloud.google.com/bigtable/docs)
-
----
-
-## 1. 컴퓨트 & 데이터베이스 선택 매트릭스
+> **핵심 목표**: Google Cloud의 컴퓨트 스펙트럼(**GCE · GKE Autopilot/Standard · Cloud Run**)과 세계 최고 수준의 분산 데이터베이스 포트폴리오(**Cloud SQL · AlloyDB · Cloud Spanner · Bigtable · Firestore · BigQuery**)를 워크로드 특성에 맞게 100% 정확히 매칭합니다.
 
 <figure class="textbook-figure">
   <img src="./assets/images/03_gcp_compute_db_decision.svg" alt="GCP 컴퓨트 및 데이터베이스 선택 매트릭스" />
-  <figcaption><strong>[그림 3]</strong> GCE · GKE Autopilot/Standard · Cloud Run · Cloud Run functions 컴퓨트 선택 기준과 RDBMS(Cloud SQL/AlloyDB/Spanner) · NoSQL(Firestore/Bigtable) · BigQuery/GCS 매트릭스</figcaption>
+  <figcaption><strong>[그림 3]</strong> GCP 컴퓨트(GCE / GKE Autopilot·Standard / Cloud Run) 및 데이터베이스(Cloud SQL / AlloyDB / Spanner / Bigtable / Firestore) 선택 의사결정 트리</figcaption>
 </figure>
 
-### 1.1 컴퓨트 선택 황금 공식
-1. **상태 비저장 컨테이너 HTTP API / 마이크로서비스 + 운영 부담 최소화 + 트래픽 0일 때 비용 \$0** → **Cloud Run**
-2. **GCS 업로드·Pub/Sub 메시지 같은 단순 이벤트 트리거 경량 코드** → **Cloud Run functions**
-3. **Kubernetes 표준(Helm/Argo CD/서비스 메시) + 노드 관리 부담 제거** → **GKE Autopilot** (특수 커널/노드풀/GPU·TPU 미세 제어 필요 시 **GKE Standard**)
-4. **레거시 모놀리스 Lift & Shift, 특수 OS, 라이선스 종속** → **Compute Engine (GCE) + Managed Instance Group (MIG)**
+---
 
-### 1.2 데이터베이스 선택 황금 공식 (PCA 최빈출!)
+## 1. 컴퓨트 플랫폼 선택 의사결정 매트릭스
 
-| 핵심 요구사항 | 정답 GCP DB | 이유 |
-| :--- | :---: | :--- |
-| **전 세계 수평 확장 + 강한 ACID 일관성 + 99.999% SLA** | **Cloud Spanner** | 금융 원장·글로벌 재고·게임 랭킹의 유일무이 글로벌 ACID SQL |
-| **기존 PostgreSQL 호환 + 초고성능 HTAP(트랜잭션+분석) + 99.99% SLA** | **AlloyDB for PostgreSQL** | Cloud SQL 대비 4배 고속 트랜잭션, 100배 고속 분석, AI 벡터(`pgvector`) 내장 |
-| **단일 리전 중소형 MySQL / PostgreSQL / SQL Server** | **Cloud SQL** | 가장 간편한 관리형 RDBMS (최대 64TB) |
-| **초당 수백만 건 IoT/차량 텔레메트리·금융 시계열 (<10ms 쓰기, HBase 호환)** | **Cloud Bigtable** | 페타바이트급 와이드컬럼 NoSQL (키 설계 핫스팟 회피 중요) |
-| **모바일·웹 앱 실시간 동기화 · 오프라인 지원 · 문서형 NoSQL** | **Firestore** | 서버리스 문서 DB, 클라이언트 SDK 실시간 리스너 |
-| **페타바이트급 SQL 분석(BI/OLAP) + SQL 기반 ML 학습** | **BigQuery (+ BigQuery ML)** | 스토리지·컴퓨트 완전 분리 서버리스 데이터 웨어하우스 |
+| 서비스 | 추상화 수준 | Scale-to-Zero | GPU / 특수 커널 | 대표 최적 워크로드 |
+| :--- | :---: | :---: | :---: | :--- |
+| **Compute Engine (GCE)** | IaaS (VM) | X (MIG 오토스케일) | **O (완전 제어)** | 레거시 리프트앤시프트, 커스텀 OS/커널, SAP/Windows, **Spot VM (최대 91% 할인)** 배치 |
+| **GKE Autopilot** | 관리형 K8s (Pod 단위 과금) | Pod 축소 가능 | 제한적 (표준 GPU) | **운영 부담 최소화가 목표인 프로덕션 K8s 마이크로서비스** (구글이 노드·보안 관리) |
+| **GKE Standard** | 관리형 K8s (노드 제어) | Cluster Autoscaler | **O (특수 GPU/TPU/DaemonSet)** | 대규모 커스텀 네트워킹, 특권 데몬셋, ML 분산 학습 클러스터 |
+| **Cloud Run** | 서버리스 컨테이너 | **O (0으로 축소)** | **O (서버리스 GPU)** | Stateless HTTP/gRPC API, 웹훅, Eventarc 이벤트 처리, 트래픽 급변 앱 |
+| **Cloud Run functions** | FaaS (단일 함수) | **O** | X | 경량 이벤트 글루 코드 (GCS 업로드 트리거, Pub/Sub 경량 변환) |
 
-### 1.3 Cloud Storage (GCS) 4대 클래스 핵심 함정
-- `Standard`(즉시), `Nearline`(최소 30일), `Coldline`(최소 90일), `Archive`(최소 365일).
-- **AWS S3 Glacier와의 결정적 차이**: GCP Archive 클래스도 복원 대기(시간) 없이 **Standard와 동일한 밀리초(ms) 속도로 즉시 조회**됩니다! (단, 최소 보관 기간 미만 조기 삭제 수수료와 조회 GB당 수수료가 높음). 접근 패턴이 불명확하면 **GCS Autoclass**로 자동 티어링합니다.
+### 1.1 GCE 비용 & 가용성 핵심 기능
+- **Live Migration**: 호스트 물리 서버의 커널 패치나 유지보수 시 **VM을 끄지 않고 메모리 상태를 다른 호스트로 실시간 이관** (단, GPU/Local SSD/Spot VM은 Live Migration 불가 → `TERMINATE` 설정).
+- **Preemptible / Spot VM**: 유휴 용량을 최대 **60~91% 할인**으로 사용 (선점 시 30초 전 SIGTERM 통지). **MIG(Managed Instance Group)** 나 **Batch / Dataproc Secondary Worker** 와 결합해 내결함성 대량 연산에 활용.
+
+---
+
+## 2. 데이터베이스 선택 의사결정 트리 (시험 최다 빈출!)
+
+```
+[데이터가 구조화된 관계형(SQL / ACID)인가?]
+  ├── YES ──▶ [글로벌 다중 리전 동시 쓰기(Horizontal Scale) + 99.999% SLA 필요?]
+  │             ├── YES ──▶ Cloud Spanner (TrueTime 기반 분산 RDBMS)
+  │             └── NO (단일 리전) ──▶ [고성능 PostgreSQL + 실시간 분석(HTAP) + 99.99% SLA?]
+  │                                     ├── YES ──▶ AlloyDB for PostgreSQL
+  │                                     └── NO  ──▶ Cloud SQL (MySQL / PG / SQL Server)
+  └── NO (NoSQL / 분석)
+        ├── [초저지연(<10ms) 대용량 시계열·IoT·피처 스토어·HBase 호환?] ──▶ Cloud Bigtable
+        ├── [모바일/웹 실시간 동기화 · 오프라인 지원 문서 DB?] ──────────────▶ Firestore (Native Mode)
+        ├── [밀리초 미만 인메모리 세션·캐시·리더보드?] ───────────────────▶ Memorystore (Redis/Valkey)
+        └── [페타바이트급 OLAP SQL 데이터 웨어하우스?] ──────────────────▶ BigQuery
+```
+
+### 2.1 데이터베이스별 핵심 설계 포인트 & 시험 함정
+
+| 데이터베이스 | 핵심 강점 및 한계 | 실전/시험 함정 (반드시 숙지!) |
+| :--- | :--- | :--- |
+| **Cloud Spanner** | TrueTime 원자시계 기반 **글로벌 강한 일관성** + 무제한 수평 확장 + 99.999% SLA | **단조 증가(Monotonically Increasing) PK(예: Auto-increment ID, Timestamp 선두)를 쓰면 단일 노드에 쓰기가 몰려 Hotspotting 발생!** → UUIDv4, Bit-reversed sequence 또는 해시 프리픽스 사용 필수! |
+| **Cloud Bigtable** | 단일 노드당 초당 10,000 QPS, 페타바이트 확장, HBase API 호환 | **SQL JOIN이나 다중 행 ACID 트랜잭션 미지원!** Row Key 설계 시 Reverse Timestamp(`Long.MAX - ts`)나 `device_id#timestamp`를 써야 Hotspotting 방지. |
+| **AlloyDB** | 스토리지-컴퓨팅 분리, 표준 PG 대비 4배 OLTP / 100배 OLAP(Columnar Engine) | PostgreSQL 100% 호환 + 99.99% SLA(유지보수 다운타임 <60초)가 필요할 때 Cloud SQL 대신 선택. |
+| **Cloud SQL** | MySQL/PG/SQL Server 관리형 (최대 64TB) | **Cross-Region Read Replica**를 만들 수 있고 DR 시 수동 승격(Promote) 가능하나, 자동 Multi-Region Active-Active 쓰기는 불가. |
+
+---
+
+## 3. 스토리지 계층: Cloud Storage · Persistent Disk · Hyperdisk · Filestore
+
+### 3.1 Cloud Storage (GCS) 클래스 & 수명주기
+- **Standard** (빈번 접근) → **Nearline** (월 1회 이하, 30일 최소 보관) → **Coldline** (분기 1회 이하, 90일 최소 보관) → **Archive** (연 1회 이하, 365일 최소 보관).
+- **핵심 특징**: 모든 클래스가 동일한 **밀리초(ms) 단위 즉시 첫 바이트 접근**을 지원합니다(AWS S3 Glacier처럼 수 시간 복원 대기 없음!). 접근 패턴이 예측 불가능하면 **Autoclass**를 켜서 자동 티어링합니다.
+- **Object Versioning + Bucket Lock (Retention Policy)**: 랜섬웨어 및 규정 준수(WORM)를 위해 보존 기간 내 삭제/수정을 영구 잠금(`Lock`)합니다.
+
+### 3.2 블록 & 파일 스토리지
+- **Hyperdisk (Extreme / Balanced / Throughput)**: 차세대 블록 스토리지로, 디스크 용량과 독립적으로 **IOPS와 처리량(Throughput)을 동적 조절**할 수 있습니다.
+- **Cloud Filestore**: GKE Pod들이 동시에 `ReadWriteMany(RWX)`로 마운트해야 하는 공유 POSIX NFS 파일 시스템이 필요할 때 사용합니다.

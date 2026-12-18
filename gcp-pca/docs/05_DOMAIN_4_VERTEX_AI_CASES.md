@@ -1,29 +1,78 @@
-# 🧠 Domain 4: Vertex AI · 데이터 파이프라인 & 2026 공식 사례 연구 4종
+# 🧠 Domain 4: 실시간 데이터 레이크하우스 · Vertex AI & 공식 사례 연구 (25%)
 
-> **Google Cloud의 진짜 무기는 데이터와 AI의 매끄러운 결합 — 그리고 PCA 시험의 20–30%를 차지하는 4대 최신 공식 사례 연구 완전 해부**  
-> 공식 참조: [Vertex AI](https://cloud.google.com/vertex-ai/docs) · [BigQuery ML](https://cloud.google.com/bigquery/docs/bqml-introduction) · [GKE AI/ML](https://cloud.google.com/kubernetes-engine/docs/concepts/ai-ml-overview) · [PCA Exam Guide](https://cloud.google.com/learn/certification/guides/cloud-architect)
-
----
-
-## 1. Google Cloud 데이터 & Vertex AI 통합 아키텍처
+> **핵심 목표**: Google Cloud의 빅데이터·AI 파이프라인(**Pub/Sub → Dataflow → BigQuery / Dataproc → Vertex AI**)을 설계하고, GCP PCA 시험의 핵심인 **공식 사례 연구(Case Studies) 4종**의 아키텍처 해법을 완벽히 체화합니다.
 
 <figure class="textbook-figure">
   <img src="./assets/images/04_gcp_vertex_ai_data_lakehouse.svg" alt="Google Cloud 실시간 데이터 파이프라인 및 Vertex AI 아키텍처" />
-  <figcaption><strong>[그림 4]</strong> Pub/Sub → Cloud Dataflow(Apache Beam) → BigQuery/BigQuery ML → Vertex AI(Model Garden · Agent Builder · Model Armor · GKE TPU) 엔드투엔드 파이프라인</figcaption>
+  <figcaption><strong>[그림 5]</strong> Pub/Sub · Dataflow(Apache Beam) · BigQuery/BigLake · Vertex AI(Feature Store · Vector Search · Model Armor) 통합 파이프라인</figcaption>
 </figure>
-
-### 1.1 Vertex AI & BigQuery ML 실무 선택 공식
-- **BigQuery ML**: 이미 페타바이트급 데이터가 BigQuery에 있고 SQL 분석가 팀이 데이터를 밖으로 옮기지 않고 빠르게 예측/분류/LLM 추론을 실행해야 할 때 1순위.
-- **Vertex AI Model Garden & Agent Builder**: Gemini, Gemma, Claude, Llama 등 멀티 모델 비교·파인튜닝, RAG/검색 에이전트 구축, **Model Armor**(프롬프트 인젝션·유해 방어), **Google Search Grounding**이 필요할 때 1순위.
-- **GKE + GPUs / Cloud TPUs (AI Hypercomputer)**: 대규모 커스텀 파운데이션 모델 분산 학습 및 초고처리량 서빙(Kueue/KubeRay 스케줄링 + Cloud Storage FUSE).
 
 ---
 
-## 2. 2025–2026 PCA 공식 사례 연구 4종 아키텍처 청사진
+## 1. 실시간 스트리밍 & 빅데이터 레이크하우스 아키텍처
 
-| 공식 사례 연구 | 핵심 비즈니스 과제 | 정답 GCP 아키텍처 청사진 |
+```
+[IoT / App Events] ──▶ [Cloud Pub/Sub (글로벌 버퍼링)]
+                             │
+                             ├──▶ [Dataflow (Apache Beam: Windowing / Watermark / Late Data)]
+                             │         ├──▶ [BigQuery (Partitioned + Clustered OLAP DW)]
+                             │         └──▶ [Cloud Bigtable (초저지연 실시간 서빙)]
+                             │
+                             └──▶ [Cloud Storage (Parquet / Apache Iceberg Data Lake)]
+                                       └──▶ [BigLake + Dataplex (통합 거버넌스 & 계보)]
+```
+
+### 1.1 데이터 분석 4대 서비스 선택 기준
+
+| 서비스 | 기반 엔진 | 최적 유스케이스 & 시험 키워드 |
 | :--- | :--- | :--- |
-| **1. Altostrat Media** *(신규)* | 글로벌 미디어 스트리밍 현대화, 대용량 영상 처리, GenAI 콘텐츠 분석·개인화 추천 | **GKE Autopilot/Standard** 마이크로서비스 + **Global External ALB + Cloud CDN + Cloud Armor** + **Cloud Storage** 영상 파이프라인 + **Vertex AI (Gemini/Agent Builder)** 메타데이터 분석·추천 |
-| **2. Cymbal Retail** *(신규)* | 온프레미스 레거시 + 클라우드 옴니채널 리테일 현대화, 전국 POS 실시간 재고 동기화·분석 | **Partner/Dedicated Interconnect** + **Cloud Spanner** (글로벌/전국 강한 일관성 재고) + **Pub/Sub → Dataflow → BigQuery** 실시간 매출/재고 분석 + **Cloud Run** 옴니채널 API |
-| **3. EHR Healthcare** *(유지)* | 전자의무기록(EMR) 엄격한 **HIPAA** 규제 준수, 멀티리전 DR, 레거시 컨테이너·DB 현대화 | **VPC Service Controls + CMEK + Sensitive Data Protection + HIPAA BAA** + **Cloud SQL/AlloyDB/Spanner** Multi-Region DR + **GKE** + **Cloud Logging** 감사 추적 |
-| **4. KnightMotives Automotive** *(신규)* | 수백만 대 커넥티드카 실시간 텔레메트리 수집, 하이브리드 연결, 고장 예측 정비 AI | **Pub/Sub** (글로벌 차량 이벤트 수집) → **Cloud Dataflow** (실시간 스트리밍 변환) → **Cloud Bigtable** (<10ms 시계열 저장) + **BigQuery / Vertex AI** (예측 정비 ML 모델 학습·추론) |
+| **Cloud Pub/Sub** | 글로벌 메시징 큐 | 비동기 디커플링, **At-least-once**(기본) / **Exactly-once**(옵션), Dead-Letter Topic, 순서 보장(Ordering Key) |
+| **Cloud Dataflow** | **Apache Beam** (서버리스) | **스트리밍 + 배치 통합 코드**, Tumbling/Sliding/Session Window, Watermark 기반 지연 데이터(Late Data) 처리 |
+| **Cloud Dataproc** | 관리형 **Spark / Hadoop / Hive** | 온프레미스 Hadoop/Spark **최소 코드 수정으로 Lift & Shift** (`Ephemeral Cluster + GCS` 패턴으로 80% 비용 절감!) |
+| **BigQuery** | Dremel + Capacitor (서버리스) | 페타바이트급 표준 SQL 분석, **BQML**(SQL로 ML/Gemini 호출), **BigLake**(GCS/S3 위 Iceberg 통합 쿼리) |
+
+> **🎯 실전/시험 함정**: "온프레미스에 이미 수천 줄의 Apache Spark/Hive 코드가 있고 최소 변경으로 클라우드 이전하라" → **`Cloud Dataproc`** (HDFS 대신 **GCS**에 데이터 저장하고 Job 종료 시 클러스터 삭제!). 반면 "신규 서버리스 스트리밍/배치 통합 파이프라인을 운영 부담 없이 구축하라" → **`Dataflow`** 가 정답입니다.
+
+---
+
+## 2. Vertex AI & 엔터프라이즈 생성형 AI 아키텍처
+
+1. **Vertex AI Workbench & Pipelines (Kubeflow)**: 노트북 실험부터 데이터 전처리 → 분산 학습 → 모델 평가 → 배포까지 재현 가능한 MLOps DAG 자동화.
+2. **Vertex AI Feature Store**: 학습(Offline)과 실시간 추론(Online) 시 동일한 피처를 제공해 **Training-Serving Skew(학습-서빙 편향)** 방지.
+3. **Vertex AI Vector Search + RAG Engine**: ScaNN 알고리즘 기반 수십억 개 벡터 밀리초 검색 + 기업 문서(GCS/Drive/SharePoint) 그라운딩.
+4. **Model Armor + Sensitive Data Protection (Cloud DLP)**: LLM 프롬프트 인젝션·탈옥 차단(**Model Armor**) + 학습/추론 데이터 내 PII(주민번호·카드번호) 자동 마스킹/토큰화(**Cloud DLP**).
+5. **BigQuery ML (BQML)**: 데이터 이동 없이 SQL(`CREATE MODEL ...`, `ML.GENERATE_TEXT`)만으로 예측·분류·임베딩·LLM 추론 실행.
+
+---
+
+## 3. GCP PCA 4대 공식 사례 연구 (Case Studies) 핵심 아키텍처 청사진
+
+시험에서는 아래 가상 기업 시나리오를 바탕으로 각 기업의 **비즈니스/기술 제약 조건**에 맞는 최적 아키텍처를 묻습니다.
+
+### 3.1 Mountkirk Games (글로벌 멀티플레이어 모바일 게임)
+- **핵심 과제**: 전 세계 동시 접속자 급증 대응, 게임 상태/리더보드 초저지연, 실시간 매치메이킹 및 치트 탐지 분석.
+- **정답 아키텍처**:
+  - **컴퓨트**: **GKE Autopilot/Standard** (Multi-region) + Cloud Load Balancing
+  - **데이터베이스**: 글로벌 트랜잭션/인벤토리 → **Cloud Spanner** / 실시간 랭킹 → **Memorystore (Redis)** / 시계열 텔레메트리 → **Bigtable**
+  - **분석 파이프라인**: 게임 로그 → **Pub/Sub → Dataflow → BigQuery** (치트 패턴 BQML 분석)
+
+### 3.2 TerramEarth (전 세계 2,000만 대 중장비 IoT 텔레메트리)
+- **핵심 과제**: 농기계/건설장비 센서 데이터(연결 불안정 지역 포함) 수집, 고장 사전 예측(Predictive Maintenance), 딜러별 데이터 격리.
+- **정답 아키텍처**:
+  - **수집/변환**: **Cloud Pub/Sub → Dataflow** (실시간 스트리밍 + 지연 데이터 처리)
+  - **저장/분석**: 비정형/대용량 로그 → **Cloud Storage** / 분석 DW → **BigQuery** + **Vertex AI / BQML** (고장 예측 모델)
+  - **보안/접근**: 파트너/딜러사 포털 → **API Gateway / Apigee + Identity Platform**
+
+### 3.3 Helicopter Racing League (HRL — 글로벌 실시간 레이싱 스트리밍 & AI 예측)
+- **핵심 과제**: 전 세계 경기장에서 초고화질 영상 실시간 수집, AI 기반 실시간 추월/순위 예측 오버레이, 글로벌 팬 저지연 스트리밍.
+- **정답 아키텍처**:
+  - **글로벌 전송/캐싱**: **Cloud CDN + Global External ALB**
+  - **추론/API**: **Cloud Run (GPU)** 또는 **Vertex AI Prediction** (트래픽 급증 시 자동 확장)
+  - **미디어 저장**: **Cloud Storage (Multi-Regional)** + **Transcoder API**
+
+### 3.4 EHR / FinTech / Regulated Enterprise (규제 산업 하이브리드 클라우드)
+- **핵심 과제**: 엄격한 데이터 주권(HIPAA/PCI-DSS), 온프레미스 메인프레임/DB 연동, 데이터 반출 원천 차단.
+- **정답 아키텍처**:
+  - **네트워크/보안**: **Dedicated/Partner Interconnect + Shared VPC + VPC Service Controls (VPC-SC)**
+  - **암호화/감사**: **Cloud KMS (CMEK) / Cloud EKM + Confidential VM + Cloud Audit Logs (400일~7년 WORM 보관)**
+  - **접근 통제**: **Organization Policy (`gcp.resourceLocations`, `disableServiceAccountKeyCreation`) + IAP + Workload Identity Federation**

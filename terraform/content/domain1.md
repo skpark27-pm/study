@@ -98,3 +98,48 @@ resource "aws_s3_bucket" "dr_bucket" {
 
 > **🎯 실전/시험 함정: `terraform plan -out=tfplan` 저장 시 보안 주의**
 > `terraform plan -out=tfplan`으로 생성된 바이너리 Plan 파일에는 변수 값, State 정보, 리소스 설정이 평문 형태로 포함될 수 있으므로(단, `ephemeral` 값 제외) **절대 Git 저장소에 커밋하거나 공개 스토리지에 방치해서는 안 됩니다.**
+
+
+---
+
+## 5. 실전 HCL Lab: 프로바이더 버전 고정 · 다중 프로바이더 별칭(`alias`) · `-replace` 복구
+
+```hcl
+terraform {
+  required_version = ">= 1.12.0, < 2.0.0"
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 5.80.0" # 5.80.x 패치 업데이트만 허용 (< 5.81.0)
+    }
+  }
+}
+
+# 기본 리전 프로바이더 (서울)
+provider "aws" {
+  region = "ap-northeast-2"
+  default_tags {
+    tags = {
+      ManagedBy = "Terraform"
+      Env       = "prod"
+    }
+  }
+}
+
+# 다중 리전(CloudFront ACM 인증서는 반드시 us-east-1)용 별칭 프로바이더
+provider "aws" {
+  alias  = "us_east"
+  region = "us-east-1"
+}
+
+resource "aws_acm_certificate" "cf_cert" {
+  provider          = aws.us_east
+  domain_name       = "app.example.com"
+  validation_method = "DNS"
+}
+```
+
+### 핵심 트러블슈팅 CLI 치트시트
+- `terraform init -upgrade`: `.terraform.lock.hcl` 제약을 준수하면서 최신 패치 프로바이더로 Lock 파일 갱신.
+- `terraform providers lock -platform=linux_amd64 -platform=darwin_arm64`: macOS(Apple Silicon)에서 작성한 Lock 파일에 Linux CI/CD 러너용 해시까지 사전 포함시켜 CI `init -lockfile=readonly` 실패 방지!
+- `terraform apply -replace="aws_instance.web[0]"`: 구식 `terraform taint` 대신 Plan 단계에서 교체 대상을 안전하게 미리 검토 후 재생성.

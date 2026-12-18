@@ -68,3 +68,30 @@ HCP Terraform은 **`terraform plan` 완료 후, `terraform apply` 직전 단계*
 
 > **🎯 실전/시험 함정: PR(Pull Request)에서 실행되는 Speculative Plan으로 인프라를 변경할 수 있는가?**
 > **절대 불가능합니다.** VCS 연동 시 PR 브랜치에서 실행되는 Plan은 오직 코드 리뷰를 위한 **Speculative Plan(읽기 전용 시뮬레이션)** 이며, State를 잠그거나 변경하지 않고 `Apply` 버튼도 활성화되지 않습니다. 실제 Apply는 지정된 기본 브랜치(`main`)에 머지되었을 때만 트리거됩니다.
+
+
+---
+
+## 5. 실전 Policy-as-Code Lab: Sentinel & OPA + HCP Dynamic Credentials
+
+```python
+# [Sentinel Policy] 모든 EC2 인스턴스는 허용된 타입만 사용 & 필수 태그 강제
+import "tfplan/v2" as tfplan
+
+allowed_types = ["t3.micro", "t3.small", "m7g.large", "m7g.xlarge"]
+
+ec2_instances = filter tfplan.resource_changes as _, rc {
+    rc.type is "aws_instance" and
+    (rc.change.actions contains "create" or rc.change.actions contains "update")
+}
+
+main = rule {
+    all ec2_instances as _, inst {
+        inst.change.after.instance_type in allowed_types and
+        keys(inst.change.after.tags) contains "Owner"
+    }
+}
+```
+
+### HCP Terraform Dynamic Provider Credentials (OIDC)
+- Workspace 환경변수에 `TFC_AWS_PROVIDER_AUTH = "true"` 및 `TFC_AWS_RUN_ROLE_ARN = "arn:aws:iam::123456789012:role/tfc-prod"` 를 설정하면 정적 `AWS_ACCESS_KEY_ID` 없이 매 Run(Plan/Apply)마다 단기 OIDC STS 토큰을 자동 발급받습니다.

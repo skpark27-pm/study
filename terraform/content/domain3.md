@@ -99,3 +99,41 @@ removed {
 
 > **🎯 실전/시험 함정: `terraform refresh`를 단독으로 쓰면 안 되는 이유**
 > `terraform refresh` 명령은 사용자 확인(Prompt) 없이 즉시 실제 클라우드 상태를 읽어 State 파일을 덮어씁니다. 만약 누군가 실수로 콘솔에서 리소스를 삭제했다면 `refresh`가 이를 정상 상태로 간주해 State에서 지워버릴 수 있습니다. 따라서 반드시 **`terraform plan -refresh-only`** 로 변경 내역을 먼저 검증한 후 `terraform apply -refresh-only`를 실행해야 합니다.
+
+
+---
+
+## 5. 실전 HCL Lab: S3 네이티브 잠금 (`use_lockfile`) & 선언적 리팩토링 3종
+
+```hcl
+# Terraform 1.10+: 별도 DynamoDB 테이블 없이 S3 Conditional Write만으로 State 잠금!
+terraform {
+  backend "s3" {
+    bucket       = "my-org-tfstate-prod"
+    key          = "network/vpc/terraform.tfstate"
+    region       = "ap-northeast-2"
+    encrypt      = true
+    use_lockfile = true # .tflock 파일 기반 S3 네이티브 잠금 활성화
+  }
+}
+
+# 1) 기존 클라우드 리소스를 코드/State로 안전 편입 (terraform plan -generate-config-out=generated.tf)
+import {
+  to = aws_s3_bucket.legacy_logs
+  id = "company-legacy-audit-logs"
+}
+
+# 2) count -> for_each 또는 모듈 경로 이동 시 무중단 State 주소 이관
+moved {
+  from = aws_subnet.public[0]
+  to   = module.vpc.aws_subnet.public["ap-northeast-2a"]
+}
+
+# 3) 실제 클라우드 리소스는 유지한 채 Terraform State 관리에서만 안전 분리
+removed {
+  from = aws_iam_role.legacy_admin
+  lifecycle {
+    destroy = false
+  }
+}
+```

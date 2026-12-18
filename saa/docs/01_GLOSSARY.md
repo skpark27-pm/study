@@ -165,3 +165,101 @@
 - **AWS Budgets**: 임계치 도달/예측 시 알림 + **자동 조치(Budget Actions)**.
 - **Compute Optimizer**: ML 기반 EC2/EBS/Lambda/Fargate/RDS 적정 크기(Right-Sizing) 추천.
 - **Cost & Usage Reports (CUR)**: 시간·리소스·태그별 초정밀 청구 데이터를 S3로 전달 → Athena/QuickSight로 AI 단위 경제성 분석.
+
+
+---
+
+## 제7장. 네트워킹 심화 · 하이브리드 연결 · 컨테이너 오케스트레이션
+
+### 7.1 AWS Direct Connect (DX) vs Site-to-Site VPN & VPN CloudHub
+- **핵심 정의**: 온프레미스 데이터센터와 AWS VPC를 연결하는 전용 물리 회선(**Direct Connect**, 1~100Gbps, 일관된 저지연, 기본 미암호화)과 공용 인터넷 기반 IPsec 암호화 터널(**Site-to-Site VPN**, 1.25Gbps/터널, 즉시 구축)입니다.
+- **동작 원리**: DX는 개통에 수 주~수 개월이 걸리므로 긴급 구축에는 **Site-to-Site VPN**을, 대용량 안정 회선+암호화가 필요하면 **DX + VPN(또는 MACsec)** 을 병행합니다. 여러 지사 VPN을 TGW 없이 저렴하게 연결할 때는 **AWS VPN CloudHub**를 사용합니다.
+- **실전/시험 함정**: Direct Connect만 연결하면 트래픽이 **암호화되지 않는다**는 점을 잊지 마세요(전송 중 암호화 필수 시 VPN over DX 또는 MACsec 필요).
+
+### 7.2 VPC Flow Logs & Traffic Mirroring
+- **핵심 정의**: VPC/서브넷/ENI 수준에서 허용(`ACCEPT`) 및 거부(`REJECT`)된 IP 트래픽 메타데이터(5-tuple)를 수집하는 **VPC Flow Logs**와, 패킷의 실제 페이로드(Payload)까지 복제해 보안 어플라이언스로 보내 심층 패킷 검사(DPI)를 수행하는 **Traffic Mirroring**입니다.
+- **실전/시험 함정**: VPC Flow Logs에는 **패킷 페이로드나 DNS 쿼리 도메인명, HTTP URL이 포함되지 않습니다** (오직 IP/포트/프로토콜/바이트 수만 기록).
+
+### 7.3 NAT Gateway vs NAT Instance vs Egress-Only Internet Gateway
+- **핵심 정의**: 프라이빗 서브넷의 IPv4 인스턴스가 외부 인터넷으로 아웃바운드 통신(OS 패치, 외부 API 호출)만 할 때 쓰는 관리형 **NAT Gateway**(AZ 단위 고가용성, 최대 100Gbps, 인바운드 차단)와, **IPv6 아웃바운드 전용 무료 게이트웨이**인 **Egress-Only Internet Gateway (EIGW)** 입니다.
+- **실전/시험 함정**: 다중 AZ 고가용성을 위해 각 AZ의 **퍼블릭 서브넷**마다 NAT Gateway를 1개씩 배치하고, 같은 AZ의 프라이빗 서브넷 라우팅 테이블이 해당 AZ의 NAT Gateway를 가리키도록 해야 단일 AZ 장애 시 인터넷 단절과 Cross-AZ 요금을 동시에 막을 수 있습니다.
+
+### 7.4 Amazon ECS (Fargate vs EC2) & Amazon EKS
+- **핵심 정의**: AWS 네이티브 컨테이너 오케스트레이터 **ECS**와 관리형 Kubernetes **EKS**입니다. **AWS Fargate**는 EC2 호스트 서버 관리·패치 없이 컨테이너 태스크/파드 단위로 vCPU/RAM을 과금하는 서버리스 컴퓨팅 엔진입니다.
+- **실전/시험 함정**: "운영 오버헤드 최소화로 Docker 컨테이너 실행" → **ECS on Fargate** (또는 단순 웹 앱이면 **AWS App Runner**). 멀티 클라우드/온프레미스 호환성이나 기존 Helm/K8s 생태계 유지가 필수면 **EKS**를 선택합니다.
+
+### 7.5 AWS App Runner & AWS Elastic Beanstalk
+- **핵심 정의**: 소스 코드나 컨테이너 이미지만 연결하면 로드밸런서·TLS·오토스케일링까지 완전 자동화하는 웹/API PaaS **App Runner**와, EC2/ALB/Auto Scaling을 직접 제어·커스터마이징할 수 있는 **Elastic Beanstalk**입니다.
+
+### 7.6 EC2 Placement Groups (Cluster · Spread · Partition)
+- **핵심 정의**: EC2 인스턴스의 물리적 배치 전략 3가지입니다.
+  - **Cluster**: 동일 랙/AZ 내 초저지연·고대역폭(100Gbps) 밀집 배치 → **HPC, 머신러닝 분산 학습** (단일 랙 장애 위험).
+  - **Spread**: 서로 다른 물리 하드웨어 랙에 분산(AZ당 최대 7대) → **소수의 핵심 고가용성 인스턴스**.
+  - **Partition**: 논리적 파티션 단위로 하드웨어/전원/네트워크 격리(수백~수천 대 확장) → **HDFS, HBase, Cassandra, Kafka**.
+
+---
+
+## 제8장. 스토리지 · 데이터베이스 · 데이터 레이크 심화
+
+### 8.1 S3 Security (SSE-S3 · SSE-KMS · SSE-C · Bucket Keys · Object Lock)
+- **핵심 정의**: S3 서버 측 암호화 3종(**SSE-S3** 기본 AES-256 무료, **SSE-KMS** 감사 추적·키 회전·별도 권한 제어, **SSE-C** 고객이 매 요청마다 암호화 키 헤더 전달)과 **S3 Bucket Keys**(KMS 호출 비용 최대 99% 절감)입니다.
+- **S3 Object Lock (WORM)**: **Compliance Mode**(Root 계정도 보존 기간 내 삭제/덮어쓰기 불가 — SEC/금융 규제 필수) vs **Governance Mode**(특별 IAM 권한 보유 시 삭제 가능). Versioning 활성화 필수!
+
+### 8.2 S3 Presigned URL & S3 Transfer Acceleration & Multipart Upload
+- **핵심 정의**: 비공개 S3 버킷에 임시 업로드/다운로드 권한을 URL 쿼리 서명으로 부여하는 **Presigned URL**, 전 세계 CloudFront 엣지 로케이션과 AWS 백본을 타서 대용량 업로드를 가속하는 **S3 Transfer Acceleration**(`s3-accelerate.amazonaws.com`), 그리고 100MB 이상(최대 5TB, 5GB 초과는 필수!) 파일을 병렬 조각 전송하는 **Multipart Upload**입니다.
+
+### 8.3 EBS Multi-Attach · Snapshots · Fast Snapshot Restore (FSR)
+- **핵심 정의**: 단일 가용 영역(AZ) 내 최대 16개 Nitro EC2 인스턴스에 동일 볼륨을 동시 연결하는 **EBS Multi-Attach**(`io1/io2` 전용 — GFS2/OCFS2 같은 클러스터 인식 파일시스템 필수!), 그리고 S3에 증분 저장되는 **EBS Snapshot**을 즉시 최대 성능으로 초기화하는 **Fast Snapshot Restore (FSR)** 입니다.
+
+### 8.4 AWS Backup & Cross-Region / Cross-Account Vault Lock
+- **핵심 정의**: EBS, RDS, Aurora, DynamoDB, EFS, FSx, S3 백업 정책을 중앙에서 통합 스케줄링·암호화·교차 리전 복사하는 서비스입니다. **Backup Vault Lock**을 켜면 랜섬웨어 공격자가 관리자 권한을 탈취해도 백업을 조기 삭제할 수 없습니다.
+
+### 8.5 Amazon Aurora Serverless v2 & RDS Blue/Green Deployments
+- **핵심 정의**: 워크로드에 맞춰 0.5 ACU 단위로 밀리초 만에 용량을 자동 증감(최소 0 ACU scale-to-zero 지원)하는 **Aurora Serverless v2**와, 스테이징 복제 환경에서 스키마/메이저 버전 업그레이드를 검증한 뒤 **1분 미만으로 프로덕션과 전환**하는 **RDS Blue/Green Deployments**입니다.
+
+### 8.6 Amazon Redshift Serverless & Redshift Spectrum & Concurrency Scaling
+- **핵심 정의**: 페타바이트급 컬럼형 데이터 웨어하우스(MPP) **Redshift**의 서버리스 모드(**Redshift Serverless**, RPU 자동 확장), S3 데이터 레이크의 Parquet/ORC 파일을 적재 없이 직접 조인하는 **Redshift Spectrum**, 그리고 동시 쿼리 폭주 시 임시 클러스터를 자동 추가하는 **Concurrency Scaling**입니다.
+
+### 8.7 Amazon OpenSearch Service vs Amazon Athena
+- **핵심 정의**: 전문 검색(Full-Text Search), 로그 실시간 시각화(OpenSearch Dashboards), 벡터 k-NN 검색에 특화된 **OpenSearch**와, S3에 저장된 CSV/JSON/Parquet/Iceberg 파일을 서버 없이 표준 SQL(Trino/Presto 기반)로 스캔한 바이트만큼만 과금해 조회하는 **Athena**입니다.
+- **실전/시험 함정**: Athena 비용·속도를 최적화하려면 **Parquet/ORC 컬럼형 포맷 변환 + Snappy/ZSTD 압축 + 날짜별 파티셔닝(Partition Projection)** 이 3대 정석입니다.
+
+### 8.8 AWS Lake Formation & AWS Glue Data Catalog
+- **핵심 정의**: S3 데이터 레이크 위에 중앙 메타데이터 카탈로그(**Glue Data Catalog**)를 두고, 테이블·컬럼·행(Row-level)·셀(Cell-level) 단위의 미세한 RBAC/Tag 기반 접근 제어를 제공하는 **Lake Formation**입니다.
+
+---
+
+## 제9장. 통합 · 메시징 · 보안 탐지 · 거버넌스
+
+### 9.1 Amazon SQS (Standard vs FIFO) & Visibility Timeout & Long Polling
+- **핵심 정의**: 완전 관리형 분산 메시지 큐입니다.
+  - **Standard Queue**: 사실상 무제한 초당 처리량, **At-Least-Once**(중복 가능), 최선 순서(Best-Effort).
+  - **FIFO Queue**: **Exactly-Once** 처리, 엄격한 순서 보장(MessageGroupId 단위), 기본 300 TPS (High Throughput 모드 시 수만 TPS).
+- **핵심 파라미터**: **Visibility Timeout**(컨슈머가 메시지를 처리하는 동안 다른 컨슈머에게 숨기는 시간, 기본 30초), **Long Polling**(`WaitTimeSeconds=20`으로 빈 응답 비용 절감), **Dead-Letter Queue (DLQ)** (`maxReceiveCount` 초과 실패 메시지 격리).
+
+### 9.2 Amazon SNS + SQS Fan-Out Pattern
+- **핵심 정의**: 하나의 이벤트(예: 신규 주문 생성)를 **SNS Topic**으로 발행하면, 구독 중인 여러 **SQS Queue**(결제 큐, 재고 큐, 이메일 큐)로 동시에 병렬 복제(**Fan-Out**)해 각 마이크로서비스가 독립적 속도와 재시도 정책으로 처리하도록 디커플링하는 아키텍처 표준입니다.
+
+### 9.3 Amazon Kinesis Data Streams vs Amazon Data Firehose vs Amazon MSK
+- **핵심 정의**:
+  - **Kinesis Data Streams**: 실시간 커스텀 스트림 수집·소비(보존 1~365일, 샤드당 쓰기 1MB/s·읽기 2MB/s, On-Demand 모드 지원).
+  - **Amazon Data Firehose**: 코드 없는 **Near Real-Time(최소 60초 버퍼링)** S3/Redshift/OpenSearch/Splunk 전송 및 Lambda 변환/Parquet 포맷 변환.
+  - **Amazon MSK (Managed Streaming for Apache Kafka)**: 기존 Kafka 클라이언트/에코시스템을 코드 수정 없이 그대로 클라우드 이전.
+
+### 9.4 Amazon API Gateway (REST vs HTTP vs WebSocket)
+- **핵심 정의**:
+  - **HTTP API**: 최대 70% 저렴하고 지연이 짧은 최신 경량 REST 프록시 (JWT/OIDC 인증 지원).
+  - **REST API**: API Key + Usage Plan, 요청/응답 매핑(VTL), Edge-Optimized, **AWS WAF 직접 연동**, 요청 유효성 검사, 캐싱 등 풀 기능 지원.
+  - **WebSocket API**: 채팅·실시간 주식 시세 등 양방향 지속 연결.
+
+### 9.5 Amazon Cognito (User Pools vs Identity Pools)
+- **핵심 정의**: 웹/모바일 사용자 회원가입·로그인·MFA·소셜 로그인(JWT 발급)을 담당하는 **User Pools**와, 인증된(또는 게스트) 사용자에게 **STS 임시 AWS 자격증명**을 발급해 S3/DynamoDB에 직접 접근하게 하는 **Identity Pools (Federated Identities)** 입니다.
+
+### 9.6 AWS WAF · Shield · Firewall Manager
+- **핵심 정의**: CloudFront/ALB/API Gateway/AppSync에 부착해 SQLi·XSS·Bot·Rate Limiting(분당 IP 요청 제한)을 방어하는 L7 방화벽 **WAF**, 자동 L3/L4 DDoS 방어 **Shield Standard**(무료) 및 24/7 DRT 지원·비용 보호 **Shield Advanced**, 그리고 Organizations 전 계정의 WAF/Shield/SG 규칙을 중앙 일괄 배포하는 **AWS Firewall Manager**입니다.
+
+### 9.7 AWS Trusted Advisor vs AWS Compute Optimizer vs AWS Inspector
+- **핵심 정의**:
+  - **Trusted Advisor**: 비용·성능·보안(퍼블릭 S3, 루트 MFA)·내결함성·서비스 할당량을 5대 카테고리로 점검.
+  - **Compute Optimizer**: ML 기반 EC2/EBS/Lambda/ECS **적정 크기(Right-Sizing)** 추천.
+  - **Amazon Inspector**: EC2, ECR 컨테이너 이미지, Lambda 함수의 **OS/패키지 CVE 취약점 및 네트워크 노출**을 에이전트리스/SSM 기반으로 지속 스캔.

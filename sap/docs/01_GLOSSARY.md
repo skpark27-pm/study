@@ -176,3 +176,89 @@
 
 ### 4.9 AWS Well-Architected Tool & Resilience Hub
 - **핵심 정의**: 6대 원칙(운영 우수성, 보안, 안정성, 성능 효율, 비용 최적화, 지속가능성) 기준으로 아키텍처를 주기적 평가하는 **Well-Architected Tool**과, 실제 배포된 스택의 RTO/RPO 달성 여부를 지속 검증·카오스 테스트(FIS 연계)하는 **AWS Resilience Hub**입니다.
+
+
+---
+
+## 제5장. 고성능 컴퓨팅 · 컨테이너 · 서버리스 · 데이터 통합 (Domain 2 & 3)
+
+### 5.1 Amazon VPC Lattice
+- **핵심 정의**: 다중 계정, 다중 VPC(심지어 **CIDR이 겹치는 VPC** 포함), 그리고 **ECS·EKS·Lambda·EC2** 이기종 컴퓨트 간 L7 HTTP/HTTPS/gRPC 서비스-투-서비스 통신을 라우팅 테이블이나 TGW 복잡성 없이 통합 연결하는 애플리케이션 네트워킹 서비스입니다.
+- **동작 원리**: Service Network에 여러 서비스와 VPC를 연결하고 IAM 기반 **Auth Policy** 로 미세한 제로 트러스트 접근 제어를 적용하며, 가중치 기반 블루/그린 라우팅도 기본 지원합니다.
+- **실전/시험 함정**: "서로 다른 AWS 계정의 EKS 클러스터와 Lambda 함수가 IP 대역 중복 VPC 환경에서 mTLS·IAM 인증으로 통신해야 한다" → VPC Peering/TGW가 아니라 **Amazon VPC Lattice**가 정답입니다.
+
+### 5.2 Amazon FSx for Lustre & Elastic Fabric Adapter (EFA)
+- **핵심 정의**: 대규모 ML 학습, 자율주행 시뮬레이션, 유전체 분석 등 HPC 워크로드에 수백 GB/s 처리량과 서브-밀리초 지연을 제공하는 병렬 파일 시스템(**FSx for Lustre**)과 OS 커널 우회(RDMA) 네트워크 인터페이스(**EFA**)입니다.
+- **동작 원리**: FSx for Lustre는 **S3 Data Repository Association (DRA)** 로 S3 버킷과 양방향 동기화(Lazy Loading)하며, 작업 완료 후 S3로 결과를 내보내고 Lustre 클러스터를 삭제해 비용을 아낍니다.
+
+### 5.3 Amazon FSx for NetApp ONTAP vs FSx for Windows File Server
+- **핵심 정의**: 온프레미스 NetApp ONTAP의 **SnapMirror** 복제, 멀티프로토콜(NFS + SMB + iSCSI), 중복제거/압축을 그대로 제공하는 **FSx for ONTAP**과, Active Directory · SMB · NTFS ACL · DFS-R을 네이티브 지원하는 **FSx for Windows**입니다.
+- **실전/시험 함정**: Linux와 Windows 클라이언트가 **동일한 파일 볼륨을 동시에 마운트**해야 하는 마이그레이션에는 **FSx for NetApp ONTAP**이 가장 적합합니다.
+
+### 5.4 Amazon RDS Proxy
+- **핵심 정의**: AWS Lambda 등 서버리스 애플리케이션이 폭주할 때 수만 개의 동시 DB 연결 요청을 소수의 **재사용 가능한 데이터베이스 커넥션 풀**로 다중화(Multiplexing)해 RDS/Aurora CPU 고갈을 막는 완전 관리형 프록시입니다.
+- **동작 원리**: 장애 발생 시 애플리케이션의 DNS 캐시 재조회 없이 즉시 대기 인스턴스로 연결을 전환해 **페일오버 다운타임을 최대 66% 단축**하며, Secrets Manager + IAM Auth 통합을 강제할 수 있습니다.
+
+### 5.5 Amazon ElastiCache (Valkey/Redis) vs DynamoDB Accelerator (DAX)
+- **핵심 정의**: 범용 초저지연 인메모리 캐시·세션 저장소·리더보드(Sorted Set)·분산 락(**ElastiCache**)과, DynamoDB API와 100% 호환되는 전용 Write-Through 캐시(**DAX**)입니다.
+- **실전/시험 함정**: **강한 일관성(Strongly Consistent Reads)** 이 필수이거나 **쓰기 비율이 압도적으로 높은** DynamoDB 워크로드에는 DAX가 캐시 무효화 오버헤드로 부적합하며, DAX는 최종 일관성(Eventually Consistent) 읽기 가속에 특화되어 있습니다.
+
+### 5.6 AWS Zero-ETL Integrations (Aurora / RDS / DynamoDB → Redshift / OpenSearch)
+- **핵심 정의**: 복잡한 Glue ETL 잡이나 Kinesis 파이프라인을 직접 구축·운영하지 않고도 운영 OLTP 데이터베이스의 변경 데이터를 **수 초 내로 Amazon Redshift 또는 OpenSearch Service에 자동 복제**하는 완전 관리형 기능입니다.
+- **실전/시험 함정**: "운영 중인 Aurora MySQL에 분석 쿼리 부하를 주지 않으면서, 최소 운영 오버헤드로 Redshift에서 준실시간 BI를 조회하라" → **Aurora Zero-ETL Integration with Redshift**가 정답입니다.
+
+### 5.7 Amazon CloudFront Origin Access Control (OAC) & Origin Shield
+- **핵심 정의**: S3 버킷과 ALB를 퍼블릭에서 완전히 차단하고 CloudFront만 접근하게 하는 최신 보안 표준(**OAC**)과, 전 세계 여러 리전 엣지 캐시(REC) 앞에 단일 중앙 캐시 계층을 추가해 오리진 부하를 극적으로 줄이는 **Origin Shield**입니다.
+- **실전/시험 함정**: 구식 OAI(Origin Access Identity)는 **SSE-KMS로 암호화된 S3 객체 복호화 및 S3 MRAP 연동, 최신 리전 SigV4**를 지원하지 않으므로 시험에서는 항상 **OAC**를 선택해야 합니다.
+
+### 5.8 CloudFront Functions vs Lambda@Edge
+- **핵심 정의**: CloudFront 엣지에서 실행되는 두 가지 서버리스 엣지 컴퓨팅 옵션입니다.
+- **동작 원리**: **CloudFront Functions**는 전 세계 600+ 엣지 로케이션에서 1ms 미만으로 실행(JS 전용, Viewer Request/Response 한정, 네트워크 호출/파일시스템 불가 — **헤더 조작·URL 리다이렉트·JWT 검증**에 최적, 비용 1/6). **Lambda@Edge**는 Regional Edge Cache에서 실행(Node.js/Python, Origin Request/Response 지원, 외부 DB/API 호출 및 동적 이미지 리사이징 가능).
+
+### 5.9 AWS Fault Injection Service (FIS)
+- **핵심 정의**: 프로덕션과 유사한 환경에 제어된 장애(EC2 중단, AZ 네트워크 블랙홀, RDS 페일오버, EKS Pod 삭제, API 스로틀링)를 주입해 아키텍처의 **실제 복원력과 알람·자동 복구 동작을 검증**하는 카오스 엔지니어링 서비스입니다.
+- **동작 원리**: CloudWatch Alarm 기반 **Stop Condition**을 설정해 실험 중 실제 서비스 임계치가 무너지면 장애 주입을 즉시 자동 중단합니다.
+
+### 5.10 AWS Outposts & AWS Local Zones & AWS Wavelength
+- **핵심 정의**: 온프레미스 데이터센터 내부에 AWS 하드웨어 랙을 설치해 한 자릿수 ms 지연과 로컬 데이터 거주지 규제를 충족하는 **AWS Outposts**, 대도시권(서울/도쿄 외 지역 포함)에 컴퓨팅을 전진 배치하는 **Local Zones**, 그리고 5G 통신사 기지국(MEC) 내부에 임베드해 모바일 초저지연을 구현하는 **Wavelength**입니다.
+
+---
+
+## 제6장. 엔터프라이즈 보안 · 마이그레이션 · 거버넌스 심화 (Domain 1, 3, 4)
+
+### 6.1 AWS Organizations SCP vs RCP vs IAM Access Analyzer
+- **핵심 정의**: IAM/리소스 정책에 의도치 않은 외부/크로스 계정 접근이 열려 있는지 수학적 추론(Zelkova 자동 추론 엔진)으로 검증하는 **IAM Access Analyzer**입니다.
+- **동작 원리**: **External Access Analyzer**로 S3·KMS·IAM Role·SQS의 외부 공개를 탐지하고, **Unused Access Analyzer**로 90일 이상 미사용 역할/권한을 식별해 최소 권한(PoLP)으로 축소합니다. 또한 CI/CD 파이프라인에서 `ValidatePolicy`로 배포 전 문법·보안 오류를 사전 차단합니다.
+
+### 6.2 AWS Certificate Manager Private Certificate Authority (ACM PCA)
+- **핵심 정의**: 조직 내부 서비스(mTLS, 사내 웹, IoT 디바이스, Kubernetes Cert-Manager)를 위한 사설 Root/Subordinate CA 계층을 구축하고, **AWS RAM**으로 전사 계정에 공유해 사설 인증서를 자동 발급·갱신하는 서비스입니다.
+
+### 6.3 Amazon GuardDuty Extended Threat Detection & Malware Protection
+- **핵심 정의**: CloudTrail, VPC Flow Logs, DNS Logs, EKS Audit Logs, S3 Data Events, RDS Login Events를 상관 분석해 다단계 공격 시퀀스(Attack Sequence)를 탐지하고, 감염 의심 EC2/EBS·S3 업로드 객체를 에이전트 없이 스냅샷 스캔(**Malware Protection**)합니다.
+
+### 6.4 AWS Audit Manager & AWS Artifact
+- **핵심 정의**: AWS 리소스 설정과 CloudTrail 로그를 SOC 2, PCI-DSS, ISO 27001, HIPAA 프레임워크에 맞춰 **자동으로 감사 증적(Evidence) 수집·보고서 생성**하는 **Audit Manager**와, AWS 자체의 제3자 보안 인증서(SOC 2 Type II 리포트, BAA 계약)를 다운로드하는 포털 **AWS Artifact**입니다.
+
+### 6.5 AWS Config Conformance Packs
+- **핵심 정의**: 수십 개의 AWS Config 규칙과 SSM Automation 자동 복구(Remediation) 문서를 **단일 YAML 템플릿**으로 패키징해 Organizations 전체 계정에 일괄 배포하는 컴플라이언스 번들입니다.
+
+### 6.6 AWS Migration Evaluator & Application Discovery Service (ADS)
+- **핵심 정의**: 온프레미스 서버의 실제 성능 메트릭과 소프트웨어 라이선스 비용을 수집해 클라우드 이전 TCO를 산출하는 **Migration Evaluator**와, 서버 간 TCP 네트워크 종속성 및 프로세스 관계를 매핑해 마이그레이션 웨이브(Wave)를 그룹핑하는 **ADS**입니다.
+
+### 6.7 AWS App2Container (A2C) & Mainframe Modernization
+- **핵심 정의**: 레거시 VM의 Java/ASP.NET 앱을 컨테이너(ECS/EKS)로 자동 패키징하는 **App2Container**와, IBM z/OS COBOL 메인프레임 워크로드를 자동 리팩토링(Blu Age) 또는 리플랫폼(Micro Focus)하는 **AWS Mainframe Modernization**입니다.
+
+### 6.8 AWS Data Exports (CUR 2.0) & AWS Cost Categories
+- **핵심 정의**: 기존 Cost & Usage Report의 차세대 버전으로, SQL 기반 컬럼 선택과 Parquet 자동 변환을 지원해 S3 + Athena로 정밀 FinOps 분석을 수행하는 **Data Exports (CUR 2.0)** 와, 계정·태그·서비스를 사업부/환경별 논리적 비용 버킷으로 매핑하는 **Cost Categories**입니다.
+
+### 6.9 AWS Budgets Actions & Anomaly Detection
+- **핵심 정의**: 예산 임계치 초과 시 이메일/SNS 경고뿐 아니라 **자동으로 IAM/SCP 정책을 적용해 신규 리소스 생성을 차단하거나 EC2/RDS를 중지**하는 **Budgets Actions**, 그리고 ML로 계절성·추세를 학습해 평소와 다른 급격한 비용 스파이크(예: NAT Gateway 루프, 잘못된 Bedrock/SageMaker 호출)를 탐지하는 **Cost Anomaly Detection**입니다.
+
+### 6.10 Amazon Bedrock Guardrails & VPC PrivateLink for GenAI
+- **핵심 정의**: 엔터프라이즈 생성형 AI 아키텍처에서 유해 콘텐츠·PII(주민번호/카드번호)·프롬프트 인젝션·환각(Contextual Grounding Check)을 모델과 분리해 중앙 통제하는 **Bedrock Guardrails**와, 프롬프트·응답 데이터가 퍼블릭 인터넷을 절대 거치지 않고 사내 VPC 내부에서 완결되도록 하는 **Bedrock Interface VPC Endpoint (PrivateLink)** 입니다.
+
+### 6.11 AWS Backup Cross-Region & Cross-Account Air-Gapped Vault
+- **핵심 정의**: 랜섬웨어 방어를 위해 Organizations 전 계정의 EBS·RDS·DynamoDB·EFS·S3 백업을 중앙 보안 계정의 **Logical Air-Gapped Vault** + **Backup Vault Lock (Compliance Mode WORM)** 으로 복제해, 설령 워크로드 계정의 Root/Admin이 탈취되더라도 백업 삭제를 원천 불가능하게 만드는 불변 DR 아키텍처입니다.
+
+### 6.12 NAT Gateway 비용 최적화: Gateway VPC Endpoint vs Egress-Only IGW
+- **핵심 정의**: 프라이빗 서브넷의 EC2/ECS가 동일 리전 S3·DynamoDB에 접근할 때 NAT Gateway를 경유하면 GB당 데이터 처리 요금이 부과되지만, **S3/DynamoDB Gateway VPC Endpoint (완전 무료!)** 를 라우팅 테이블에 추가하면 NAT Gateway 비용과 대역폭 병목을 동시에 0으로 줄일 수 있습니다. 또한 IPv6 아웃바운드 전용 통신에는 **Egress-Only Internet Gateway (완전 무료)** 를 사용합니다.

@@ -1,31 +1,193 @@
-# 🌐 Domain 1: 조직 복잡성 해결 — 멀티 계정 & 글로벌 하이브리드 네트워크 (26%)
+# 🏢 Domain 1: 조직 복잡성 해결 — 멀티 계정 거버넌스 & 하이브리드 네트워킹 (26%)
 
-> **수백 개 AWS 계정과 글로벌 온프레미스 데이터센터를 단일 거버넌스·단일 백본으로 통제하는 엔터프라이즈 설계**  
-> 공식 참조: [Control Tower](https://docs.aws.amazon.com/controltower/latest/userguide/what-is-control-tower.html) · [AWS Cloud WAN](https://docs.aws.amazon.com/network-manager/latest/cloudwan/what-is-cloudwan.html) · [DX Routing & BGP](https://docs.aws.amazon.com/directconnect/latest/UserGuide/routing-and-bgp.html) · [Route 53 Resolver](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver.html)
-
----
-
-## 1. 멀티 계정 랜딩존 & 글로벌 하이브리드 네트워크
+> **핵심 목표**: 수백 개의 AWS 계정을 AWS Organizations·Control Tower·SCP/RCP·IAM Identity Center로 통제하고, AWS Cloud WAN·TGW Appliance Mode·GWLB·Direct Connect BGP·Route 53 Resolver로 글로벌 엔터프라이즈 하이브리드 네트워크를 무결점으로 설계합니다.
 
 <figure class="textbook-figure">
   <img src="./assets/images/02_multi_account_hybrid_net.svg" alt="엔터프라이즈 멀티 계정 랜딩존, AWS Cloud WAN, DX BGP 및 하이브리드 DNS" />
-  <figcaption><strong>[그림 2]</strong> Control Tower · AWS RAM · Cloud WAN · TGW Appliance Mode · Direct Connect BGP Communities · Route 53 Resolver 통합 아키텍처</figcaption>
+  <figcaption><strong>[그림 2]</strong> 엔터프라이즈 멀티 계정 랜딩존, AWS Cloud WAN / TGW Inspection VPC, Direct Connect BGP 및 Route 53 Resolver 통합 아키텍처</figcaption>
 </figure>
 
-### 1.1 Direct Connect BGP 경로 제어 (SAP 최빈출 킬러 문항!)
-온프레미스와 AWS 사이에 2개 이상의 Direct Connect 회선이 연결되어 있을 때, AWS가 온프레미스로 돌아가는 트래픽 경로를 선택하는 우선순위는 다음과 같습니다:
-1. **Longest Prefix Match (가장 긴 프리픽스 일치)**: `/25`가 `/24`보다 무조건 우선.
-2. **BGP Local Preference Communities (동일 프리픽스 시)**:
-   - `7224:7300` (**High Preference** — Active 주 회선 지정)
-   - `7224:7200` (Medium Preference)
-   - `7224:7100` (**Low Preference** — Passive 백업 회선 지정)
-3. **AS_PATH Prepending**: 커뮤니티가 같을 때 짧은 AS_PATH 우선.
-- **Public VIF 광고 범위 제어**: `7224:9100`(로컬 리전만), `7224:9200`(대륙 전체), `7224:9300`(글로벌 전체).
+---
 
-### 1.2 중앙 보안 검사 VPC (Inspection VPC) & TGW Appliance Mode
-- 수십 개 Spoke VPC의 East-West 및 North-South 트래픽을 중앙 **AWS Network Firewall** 또는 서드파티 GWLB 방화벽으로 검사할 때, **Inspection VPC의 TGW Attachment에 반드시 `Appliance Mode`를 활성화**해야 합니다.
-- 비활성화 시 요청은 AZ-a 방화벽을 타고 응답은 AZ-b 방화벽으로 돌아가 상태 불일치로 패킷이 전부 드롭됩니다!
-- 또한 Route 53 Resolver와 연동된 **Resolved IP 검증**을 켜면 도메인 스푸핑(DNS 우회) 공격까지 차단합니다.
+## 1. 엔터프라이즈 멀티 계정 랜딩존 & 권한 거버넌스
 
-### 1.3 AWS RAM 공유 보안 가드레일
-- Network Account가 서브넷, TGW, Route 53 Resolver Forwarding Rules를 **AWS RAM**으로 전사 워크로드 계정에 공유할 때, 실수로 외부 AWS 계정에 공유되는 것을 막기 위해 Organizations SCP에서 `ram:AllowsExternalPrincipals = true`를 Explicit Deny합니다.
+### 1.1 AWS Organizations · Control Tower · CfCT 계층 설계
+
+대규모 엔터프라이즈는 단일 AWS 계정에 모든 워크로드를 넣지 않고 **Blast Radius(장애/보안 폭발 반경) 격리, 비용 분리, API 쿼터 독립성**을 위해 워크로드·환경별 다중 계정 전략(Multi-Account Landing Zone)을 채택합니다.
+
+| 핵심 OU (Organizational Unit) | 포함 계정 및 역할 | 적용 가드레일(SCP / Config) |
+| :--- | :--- | :--- |
+| **Security OU** | **Log Archive** (불변 S3에 전사 CloudTrail/Config 저장)<br>**Audit / Security Tooling** (GuardDuty·Security Hub·IAM Access Analyzer 위임 관리자) | Log Archive S3 버킷 삭제/수정 Deny, CloudTrail 중지 Deny |
+| **Infrastructure OU** | **Network** (Cloud WAN / TGW / DXGW / Inspection VPC / Route 53 Resolver)<br>**Shared Services** (AD, CI/CD, Artifact Registry) | AWS RAM 외부 공유 차단 (`ram:AllowsExternalPrincipals: false`) |
+| **Workloads OU** (`Prod` / `Non-Prod`) | 서비스 팀별 독립 계정 (`payments-prod`, `payments-dev`) | 허용 리전 제한, 루트 사용자 차단, 미암호화 EBS/S3 생성 차단 |
+| **Suspended / Sandbox OU** | 폐기 대기 계정 / 실험용 격리 계정 | Sandbox는 월 예산 초과 시 서비스 생성 차단, Suspended는 모든 API `Deny *` |
+
+* **Delegated Administrator (위임 관리자) 패턴**: Management Account는 오직 **결제(Billing)와 조직(Organizations) 관리**에만 최소 권한으로 사용하고, GuardDuty·Security Hub·Config·Firewall Manager·StackSets의 실제 보안/운영 관리는 `Audit` 또는 `Shared Services` 계정으로 **위임**합니다.
+* **CfCT (Customizations for Control Tower) / AFT (Account Factory for Terraform)**: Control Tower가 기본 관리하는 예방/탐지/선제 가드레일 외에, 사내 커스텀 SCP와 CloudFormation 스택을 GitOps 파이프라인으로 배포해 드리프트 없이 전사 계정에 자동 반영합니다.
+
+### 1.2 SCP vs RCP vs IAM Permission Boundary vs Resource Policy 정밀 비교
+
+어떤 요청이 최종 허용(`Allow`)되려면 **명시적 `Deny`가 전혀 없으면서, 평가 체인에 포함된 모든 정책 계층이 동시에 `Allow`해야 합니다(교집합 원칙)**.
+
+```
+최종 유효 권한 = SCP ∩ RCP ∩ Permission Boundary ∩ Identity-Based Policy ∩ Session Policy ∩ Resource Policy
+(※ 단, Management Account에는 SCP와 RCP가 적용되지 않으므로 최소 사용 원칙!)
+```
+
+| 정책 유형 | 통제 대상 | 권한 부여 여부 | 주요 엔터프라이즈 활용 사례 |
+| :--- | :--- | :---: | :--- |
+| **SCP (Service Control Policy)** | 조직 내 계정(IAM User/Role)의 **최대 작업 한계** | X (필터만) | 특정 리전 외 리소스 생성 금지, 루트 계정 차단, 보안 도구 비활성화 방지 |
+| **RCP (Resource Control Policy)** *(신규)* | 조직 내 **리소스(S3, STS, KMS, SQS 등)에 대한 접근 상한** | X (필터만) | **외부 조직 계정이 내 조직 S3 버킷에 접근하거나, 조직 내 리소스가 외부로 유출되는 것**을 리소스 측에서 일괄 차단 |
+| **Permission Boundary** | 개별 IAM User/Role이 가질 수 있는 **최대 유효 권한** | X (필터만) | 개발자에게 `iam:CreateRole`을 위임하되, 생성된 Role이 Admin 권한을 못 얻도록 상한선 강제 |
+| **IAM Identity Policy** | 특정 User/Group/Role에 실제 권한 부여 | **O** | `AmazonS3ReadOnlyAccess` 등 실제 작업 허용 |
+| **Resource-Based Policy** | S3 Bucket, KMS Key, SQS 등에 직접 부착 | **O** | 크로스 계정 접근 허용 (`aws:PrincipalOrgID` 조건 결합) |
+
+#### 실전 Lab 1: 리전 제한 SCP + `aws:PrincipalOrgID` 기반 RCP/버킷 정책
+
+```json
+// [SCP] ap-northeast-2, us-east-1 외 리전 차단 (글로벌 서비스는 반드시 NotAction 예외!)
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "DenyAllOutsideApprovedRegions",
+      "Effect": "Deny",
+      "NotAction": [
+        "iam:*", "sts:*", "organizations:*", "route53:*",
+        "cloudfront:*", "wafv2:*", "support:*", "budgets:*"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringNotEquals": {
+          "aws:RequestedRegion": ["ap-northeast-2", "us-east-1"]
+        }
+      }
+    }
+  ]
+}
+```
+
+```json
+// [RCP] 조직 외부 주체가 조직 내 S3/KMS 리소스에 접근하는 것을 원천 차단 (Confused Deputy 방지 포함)
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "EnforceOrgIdentityForS3AndKMS",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": ["s3:*", "kms:*"],
+      "Resource": "*",
+      "Condition": {
+        "StringNotEqualsIfExists": {
+          "aws:PrincipalOrgID": "o-exampleorgid"
+        },
+        "BoolIfExists": {
+          "aws:PrincipalIsAWSService": "false"
+        }
+      }
+    }
+  ]
+}
+```
+
+> **🎯 실전/시험 함정**:
+> 1. 리전 제한 SCP를 작성할 때 `iam:*`, `cloudfront:*`, `route53:*`, `sts:*` 같은 **글로벌 서비스(`us-east-1` 컨트롤 플레인)** 를 `NotAction`으로 빼주지 않으면, 사용자가 IAM 역할을 만들거나 CloudFront 배포를 수정하는 것까지 모두 막혀 장애가 납니다!
+> 2. **`aws:PrincipalIsAWSService: "false"`** 조건을 RCP/S3 버킷 정책에 넣지 않으면 CloudTrail이나 Config 같은 AWS 서비스 주체가 S3에 로그를 쓸 때 `PrincipalOrgID`가 없어 차단될 수 있습니다.
+
+### 1.3 AWS IAM Identity Center & ABAC (Attribute-Based Access Control)
+
+* **중앙 SSO 표준**: 수십 개 계정에 IAM User를 만들거나 계정마다 개별 SAML 2.0 IdP를 연결하는 대신, **IAM Identity Center**에서 Okta / Microsoft Entra ID와 **SAML 2.0 + SCIM 자동 프로비저닝**을 1회 연동합니다.
+* **ABAC 스케일링**: 팀이 200개로 늘어날 때 200개의 Permission Set을 만드는 대신, IdP의 `Department`, `CostCenter`, `Project` 속성을 **`aws:PrincipalTag/Project`** 로 전달해 단 하나의 Permission Set으로 `aws:ResourceTag/Project == aws:PrincipalTag/Project` 인 리소스만 접근하게 제어합니다.
+
+---
+
+## 2. 글로벌 & 하이브리드 엔터프라이즈 네트워킹
+
+### 2.1 AWS Cloud WAN vs Transit Gateway (TGW) 아키텍처 선택
+
+| 비교 기준 | AWS Transit Gateway (TGW) | AWS Cloud WAN |
+| :--- | :--- | :--- |
+| **관리 단위** | **리전별 독립 리소스** (리전 간 수동 Peering 및 라우팅 테이블 각각 관리) | **글로벌 단일 Core Network Policy(JSON)** 로 전 세계 CNE(Core Network Edge) 통합 관리 |
+| **네트워크 세그멘테이션** | TGW Route Table을 수동 생성·연결·전파 | **Segment (`prod`, `dev`, `shared`)** 선언 후 VPC 태그(`domain=prod`)로 자동 부착 |
+| **서비스 삽입(Inspection)** | Spoke → Inspection VPC 라우팅 수동 구성 | Policy 내 `service-insertion` 블록으로 Segment 간 자동 방화벽 경유 선언 |
+| **적합 시나리오** | 단일 리전 또는 소수 리전, 세밀한 수동 라우팅 제어 | **다수 리전 글로벌 기업, 동적 세그먼트 격리, 최소 운영 오버헤드** |
+
+### 2.2 Central Inspection VPC: TGW Appliance Mode + Gateway Load Balancer (GWLB)
+
+엔터프라이즈 보안 팀은 모든 VPC의 아웃바운드 인터넷 트래픽(Egress)과 VPC-to-VPC(East-West) 트래픽을 중앙 **Inspection VPC**의 상태 저장 방화벽(AWS Network Firewall 또는 서드파티 Palo Alto/Fortinet NGFW)으로 통과시켜야 합니다.
+
+```
+[Spoke VPC A (AZ-a)] ──▶ [TGW Attachment (Appliance Mode ON)]
+                                 │
+                                 ▼ (항상 동일 AZ의 FW/GWLBE로 해시 고정!)
+[Inspection VPC (AZ-a)] ─▶ [GWLB Endpoint] ─(GENEVE UDP 6081)─▶ [GWLB] ─▶ [NGFW Fleet]
+                                 │
+                                 ▼ (검사 완료 후)
+                    [NAT Gateway / IGW] ──▶ Internet (또는 Spoke VPC B)
+```
+
+1. **TGW Appliance Mode의 결정적 역할**:
+   - 일반 TGW는 발신지 AZ를 유지하려 시도하지만, 대상 VPC의 응답 트래픽이 다른 AZ에서 출발할 경우 비대칭 경로(Asymmetric Routing)가 발생합니다.
+   - Stateful 방화벽은 `SYN` 패킷을 보지 못한 상태에서 `SYN-ACK`만 받으면 **세션 테이블 불일치로 패킷을 드롭**합니다.
+   - Inspection VPC의 TGW Attachment에 **`ApplianceModeSupport: enable`** 을 켜면 TGW가 5-tuple 해시로 요청과 응답을 **반드시 동일한 AZ의 ENI**로 고정합니다.
+2. **GWLB (Gateway Load Balancer) & GENEVE (UDP 6081)**:
+   - L3/L4 투명 로드밸런서로, 원본 패킷의 Src/Dst IP를 건드리지 않고 **GENEVE 헤더(UDP 6081)** 로 감싸 방화벽 Auto Scaling 그룹에 전달합니다.
+   - 방화벽이 패킷을 Drop/Allow 처리한 뒤 다시 GWLB → **GWLBE(Interface Endpoint)** 로 돌려보냅니다.
+
+> **🎯 실전/시험 함정**: "중앙 Inspection VPC에 서드파티 Stateful 방화벽을 다중 AZ로 구축했는데, 간헐적으로 TCP 연결이 타임아웃(Timeout)되며 드롭된다" → 99% **`TGW Appliance Mode` 미활성화**가 원인입니다!
+
+### 2.3 Direct Connect Gateway & BGP Communities (`7224:*`) 정밀 제어
+
+온프레미스 데이터센터에서 AWS로 이중화된 Direct Connect(Active/Active 또는 Active/Passive)를 연결할 때, **AWS → 온프레미스 방향(Return Traffic)** 의 경로 우선순위는 다음 순서로 결정됩니다.
+
+1. **Longest Prefix Match (가장 긴 프리픽스 일치)**: `/25`가 `/24`보다 무조건 우선 (BGP 속성 무시!).
+2. **AWS BGP Local Preference Communities**:
+   - **`7224:7300`** (High Preference — **Active 기본 경로로 선택**)
+   - **`7224:7200`** (Medium Preference)
+   - **`7224:7100`** (Low Preference — **Passive 백업 경로로 지정**)
+3. **AS_PATH Prepending**: Local Preference가 동일할 때 AS 번호 반복 횟수가 짧은 경로 선택.
+4. **MED (Multi-Exit Discriminator)**: 같은 AS 내에서만 비교.
+
+* **Public VIF Scope Communities** (Public VIF를 통해 AWS 퍼블릭 서비스 IP 광고 범위 제한):
+  - `7224:9100`: 연결된 **로컬 리전** 프리픽스만 수신
+  - `7224:9200`: **동일 대륙(Continent)** 내 모든 리전 프리픽스 수신
+  - `7224:9300`: **전 세계(Global)** 모든 AWS 리전 프리픽스 수신
+
+> **🎯 실전/시험 함정**:
+> - 온프렘 라우터에서 백업 회선에 `AS_PATH`를 5번 Prepend했더라도, 주 회선과 백업 회선에 각각 `7224:7300` / `7224:7100`이 다르게 설정되어 있거나 **주 회선이 `/24`, 백업 회선이 `/25`로 더 쪼개진(Specific) 프리픽스를 광고하면 백업 회선으로 트래픽이 쏠립니다!**
+> - Direct Connect 자체는 기본적으로 **평문 전송**이므로 금융/규제 환경에서 전송 중 암호화가 필요하면 **MACsec(L2, 전용 포트 10G/100G)** 또는 **DX Public VIF 위 AWS Site-to-Site VPN(IPsec)** 을 구성해야 합니다.
+
+### 2.4 AWS PrivateLink vs VPC Peering vs TGW (Overlapping CIDR 해법)
+
+| 연결 방식 | CIDR 중복 허용 | 전이적 라우팅(Transitive) | 노출 범위 | 대표 유스케이스 |
+| :--- | :---: | :---: | :--- | :--- |
+| **VPC Peering** | **불가** | **불가** | 양쪽 VPC 전체/서브넷 | 소수 VPC 간 저지연·무료 대역폭 통신 |
+| **Transit Gateway** | **불가** | **가능** (허브-스포크) | 라우팅 테이블 연결 VPC 전체 | 수십~수백 개 사내 VPC + 온프렘 통합 |
+| **AWS PrivateLink** | **허용!** | N/A (단방향 서비스 노출) | **NLB 특정 포트 1개만** | **M&A 기업 간 IP 충돌**, B2B SaaS 제공, 외부 파트너 연동 |
+
+### 2.5 Route 53 Resolver 하이브리드 DNS 아키텍처
+
+* **Inbound Endpoint (온프렘 → AWS)**: 온프렘 DNS 서버가 `app.internal.aws` 질의를 Conditional Forwarder로 Inbound Endpoint ENI IP에 전달 → AWS Private Hosted Zone 해석.
+* **Outbound Endpoint + Forwarding Rules (AWS → 온프렘)**: AWS VPC 내 EC2/ECS가 `erp.onprem.local`을 질의하면, VPC 기본 DNS(`.2`)가 Outbound Endpoint를 통해 온프렘 DNS 서버로 전달.
+* **전사 확장 패턴**: Outbound Endpoint와 Forwarding Rule은 **Network 계정 1곳에만** 만들고 **AWS RAM**으로 수백 개 워크로드 VPC에 Rule을 공유(Associate)하면 계정마다 Endpoint를 만들 필요가 없어 비용과 운영을 90% 이상 절감합니다.
+
+---
+
+## 3. 하이브리드 감사 · 보안 모니터링 · 장애 대응 플레이북
+
+### 3.1 조직 단위 보안 가시성 4대 축
+
+1. **AWS CloudTrail (Organization Trail)**: Management Account(또는 위임 관리자)에서 단 한 번 설정으로 **조직 내 현재 및 향후 생성되는 모든 계정의 모든 리전 API 로그**를 중앙 `Log Archive` 계정의 Object Lock(WORM) S3 버킷으로 수집.
+2. **AWS Config Aggregator + Conformance Packs**: 수백 개 계정의 리소스 구성 변경 이력과 규정 준수(PCI-DSS, HIPAA, ISMS-P) 상태를 단일 대시보드로 집계.
+3. **Amazon GuardDuty + AWS Security Hub (Delegated Admin)**: AI/ML 기반 위협 탐지(S3 이상 접근, EKS 런타임, RDS 로그인 공격, Lambda 악성 호출)를 Security Hub의 **ASFF(AWS Security Finding Format)** 표준으로 통합하고 EventBridge → Lambda/SSM Automation으로 자동 격리.
+4. **Amazon VPC Lattice**: 여러 계정과 VPC(심지어 **IP가 겹치는 VPC나 EKS/ECS/Lambda 혼합**)에 걸친 L7 애플리케이션 계층 서비스 간 통신을 라우팅 테이블이나 TGW 복잡성 없이 제로 트러스트 Auth Policy로 연결합니다.
+
+### 3.2 Domain 1 실전 트러블슈팅 체크리스트
+
+| 장애 증상 | 1차 점검 대상 | 근본 원인 및 해결책 |
+| :--- | :--- | :--- |
+| **온프렘에서 AWS Private Hosted Zone 해석 실패** | Route 53 Inbound Endpoint SG (UDP/TCP 53) & 온프렘 Forwarder | 온프렘 DNS가 VPC `.2` 주소로 직접 질의 시도함 (`.2`는 VPC 내부 전용) → **Inbound Endpoint ENI IP**로 포워딩 수정 |
+| **Inspection VPC 도입 후 간헐적 연결 끊김** | TGW Attachment `ApplianceModeSupport` & GWLB Health Check | 비대칭 라우팅 드롭 → **TGW Appliance Mode 활성화** 및 GWLBE 라우팅 테이블 `0.0.0.0/0` 재검증 |
+| **SCP 적용 후 IAM/CloudFront 작업 전체 실패** | 리전 제한 SCP `NotAction` 목록 | 글로벌 서비스(`iam`, `sts`, `cloudfront`, `route53`, `organizations`)가 `us-east-1`에서 동작하므로 `NotAction` 예외 추가 |
+| **BGP Prepending에도 DX 백업 회선으로 트래픽 유입** | Prefix 길이 & BGP Local Preference (`7224:7300`) | 백업 회선 프리픽스가 더 구체적(`/25` vs `/24`)이거나 Community 미설정 확인 |

@@ -257,3 +257,66 @@
 - **동작 원리 / 핵심 규칙**: 주기적인 Drift Detection(상태 불일치 탐지)과 `check` 블록 기반의 Continuous Validation을 자동 수행합니다.
 - **실전 문법 / 예시**: HCP Terraform Plus 이상 워크스페이스 설정에서 `Health Assessments` 활성화 및 Webhook/Slack 알림 연동
 - **시험 / 실무 함정**: Health Assessments는 상태를 자동으로 원상 복구(Auto-remediate)하지 않고 드리프트를 탐지해 알림만 보냅니다.
+
+
+---
+
+## 5. 고급 HCL · 테스트 · 엔터프라이즈 운영 심화 (Advanced Topics)
+
+### `terraform test` & Mock Providers (`.tftest.hcl`)
+- **핵심 정의**: 실제 클라우드 비용이나 리소스 생성 없이 HCL 네이티브 테스트 파일(`.tftest.hcl`)로 모듈 동작과 조건 검증을 자동화하는 내장 테스트 프레임워크입니다.
+- **동작 원리**: `command = plan` 또는 `command = apply` 블록과 `assert {}` 구문으로 출력/리소스 속성을 검증하며, `mock_provider "aws" {}` 를 사용하면 클라우드 자격증명 없이 오프라인 단위 테스트가 가능합니다.
+- **실전/시험 함정**: `terraform validate`는 정적 문법만 검사하지만, `terraform test`는 실제 모듈의 논리적 조건(`assert`)과 변수 조합까지 검증합니다.
+
+### `terraform_data` (구 `null_resource` 대체)
+- **핵심 정의**: 외부 프로바이더 설치 없이 Terraform 코어에 내장되어 임의의 값 저장 및 `local-exec`/`remote-exec` 프로비저너 트리거(`triggers_replace`)를 수행하는 리소스입니다.
+- **실전/시험 함정**: `null_resource`는 별도 `hashicorp/null` 프로바이더가 필요하지만, **`terraform_data`** 는 Terraform 1.4+ 코어 내장 리소스입니다.
+
+### `nullable = false` & `optional()` Type Constraints
+- **핵심 정의**: 변수에 `null`이 전달되어도 기본값(`default`)을 강제 유지하는 `nullable = false`와, 객체(Object) 변수 내 선택적 속성 및 기본값을 지정하는 `optional(string, "default")` 문법입니다.
+- **실전/시험 함정**: `nullable = true`(기본값)인 변수에 호출자가 `null`을 명시적으로 넘기면 `default` 값이 무시되고 `null`이 들어갑니다!
+
+### `sensitive` vs `ephemeral` vs `nonsensitive()`
+- **핵심 정의**: 콘솔 출력 마스킹(`sensitive = true`), State/Plan 기록 원천 차단(`ephemeral`), 그리고 `for_each` 키로 사용 불가한 민감값의 마스킹을 의도적으로 해제하는 `nonsensitive()` 함수입니다.
+- **실전/시험 함정**: `for_each` 키는 Plan 단계에서 리소스 주소(`aws_iam_user.this["alice"]`)로 노출되어야 하므로 `sensitive` 값을 그대로 넣으면 에러가 발생합니다.
+
+### `create_before_destroy` vs `prevent_destroy` vs `ignore_changes`
+- **핵심 정의**: 리소스 교체/삭제 시 동작을 제어하는 3대 `lifecycle` 메타 인자입니다.
+- **동작 원리**:
+  - `create_before_destroy = true`: 새 리소스를 먼저 만들고 트래픽 전환 후 기존 리소스 삭제(**무중단 교체**, 단 고유 이름 충돌 주의 — `name_prefix` 사용 권장).
+  - `prevent_destroy = true`: 운영 DB/S3 실수 삭제 시 Plan/Apply 단계에서 에러로 차단.
+  - `ignore_changes = [tags, desired_count]`: Auto Scaling이나 외부 시스템이 변경하는 속성의 드리프트 덮어쓰기 방지.
+
+### `replace_triggered_by` Lifecycle Argument
+- **핵심 정의**: 참조하는 다른 리소스나 특정 속성이 변경될 때 이 리소스도 함께 교체(Replace)하도록 강제하는 `lifecycle` 옵션입니다.
+- **실전 예시**: `ConfigMap`이나 `Launch Template` 버전이 바뀔 때 연결된 리소스를 재배포 트리거할 때 유용합니다.
+
+### `terraform apply -refresh-only` vs `terraform refresh`
+- **핵심 정의**: 실제 인프라 변경 없이 클라우드 실제 상태를 읽어 State와 차이를 **Plan으로 먼저 검토한 뒤** 안전하게 동기화하는 `-refresh-only` 모드입니다.
+- **실전/시험 함정**: 구식 `terraform refresh` 명령어는 사용자 확인(Plan 검토) 없이 즉시 State 파일을 덮어쓰므로 위험해 **deprecated(비권장)** 처리되었습니다.
+
+### `terraform force-unlock <LOCK_ID>`
+- **핵심 정의**: CI/CD 러너 강제 종료 등으로 원격 State 잠금(`.tflock` 또는 DynamoDB Lock)이 해제되지 않아 모든 `plan`/`apply`가 멈췄을 때 수동으로 잠금을 해제하는 비상 복구 명령입니다.
+- **실전/시험 함정**: 다른 팀원의 실제 `apply`가 아직 실행 중일 때 `force-unlock`을 실행하면 State 파일이 손상(Corruption)되므로 반드시 실행 중인 프로세스가 없음을 확인한 후 사용해야 합니다.
+
+### `terraform graph` & Resource Dependency (Implicit vs Explicit)
+- **핵심 정의**: 리소스 간 참조(`aws_vpc.main.id`)로 자동 생성되는 **암시적 의존성(Implicit)** 과 `depends_on = [...]`으로 강제하는 **명시적 의존성(Explicit)** 입니다.
+- **실전/시험 함정**: `depends_on`을 남용하면 Terraform의 병렬 생성 성능이 저하되고, `data` 소스에 `depends_on`을 걸면 Plan 단계에서 값을 알 수 없어 `(known after apply)` 가 증가합니다.
+
+### `terraform console`
+- **핵심 정의**: `for` 표현식, `cidrsubnet()`, `merge()`, `lookup()`, `flatten()` 같은 HCL 내장 함수와 현재 State 값을 대화형 REPL에서 즉시 테스트해 보는 디버깅 명령입니다.
+
+### `TF_LOG` & `TF_LOG_PATH`
+- **핵심 정의**: 프로바이더 API 호출·인증·gRPC 통신 디버깅 시 로그 상세도(`TRACE`, `DEBUG`, `INFO`, `WARN`, `ERROR`)와 파일 저장 경로를 제어하는 환경변수입니다.
+
+### `HCP Terraform` Run Triggers & Workspace Outputs
+- **핵심 정의**: 네트워크 Workspace(`vpc-prod`)가 성공적으로 `apply`를 마치면, 이를 구독하는 앱 Workspace(`eks-prod`)의 Plan/Apply를 자동으로 연쇄 실행하는 **Run Triggers**와, `tfe_outputs` 데이터 소스로 다른 Workspace의 `output`을 안전하게 참조하는 패턴입니다.
+
+### `HCP Terraform` Private Registry & No-Code Modules
+- **핵심 정의**: 조직 내부에서 검증·버전 관리되는 모듈을 배포하는 **Private Registry**와, 비전문가도 HCL 코드 작성 없이 UI 폼 입력만으로 표준 인프라를 배포할 수 있게 해주는 **No-Code Provisioning** 기능입니다.
+
+### `HCP Terraform` Drift Detection & Continuous Validation (Health Assessments)
+- **핵심 정의**: 백그라운드에서 주기적으로 실제 클라우드 상태와 State를 비교해 수동 변경(Drift)을 조기 경보하고, `check` 블록의 지속 검증(Continuous Validation) 실패를 알리는 거버넌스 기능입니다.
+
+### `terraform_remote_state` Data Source vs `tfe_outputs` / SSM Parameter Store
+- **핵심 정의**: 다른 State 파일의 전체 JSON을 읽어오는 `terraform_remote_state`는 호출자에게 **상대 State의 모든 민감 정보 읽기 권한까지 열어줘야 하는 보안 한계**가 있어, 최신 실무에서는 최소 권한 공유가 가능한 **`tfe_outputs`** 나 **AWS SSM Parameter Store / Consul** 경유 패턴이 권장됩니다.

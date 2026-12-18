@@ -129,3 +129,44 @@ check "health_check" {
 
 > **🎯 실전/시험 함정: `check` 블록은 배포를 차단(Fail)하는가?**
 > **아닙니다!** `precondition`과 `postcondition`은 조건이 `false`이면 **에러(Error)를 내고 `plan`/`apply`를 즉시 중단**하지만, `check` 블록 내의 `assert`는 실패하더라도 **비차단 경고(Warning)만 출력**하고 인프라 배포는 정상 완료합니다. 또한 `self` 객체는 `precondition`에서는 쓸 수 없고 **`postcondition`에서만** 생성된 자기 자신의 속성을 참조할 수 있습니다.
+
+
+---
+
+## 5. 실전 HCL Lab: `ephemeral` + `*_wo` 시크릿 무흔적 배포 & `check` 지속 검증
+
+```hcl
+# 1. State와 Plan 파일에 절대 평문 기록되지 않는 임시 자격증명 (Terraform 1.10~1.12)
+ephemeral "aws_secretsmanager_secret_version" "db_pw" {
+  secret_id = "prod/rds/master-password"
+}
+
+resource "aws_db_instance" "main" {
+  identifier          = "prod-postgres"
+  engine              = "postgres"
+  instance_class      = "db.m7g.large"
+  allocated_storage   = 100
+  username            = "pgadmin"
+  password_wo         = ephemeral.aws_secretsmanager_secret_version.db_pw.secret_string
+  password_wo_version = 1 # 비밀번호 회전 시 이 버전 숫자만 2로 올리면 갱신 트리거!
+
+  lifecycle {
+    prevent_destroy = true
+    precondition {
+      condition     = var.env != "prod" || self.allocated_storage >= 100
+      error_message = "운영 DB는 최소 100GB 이상이어야 합니다."
+    }
+  }
+}
+
+# 2. 배포를 중단하지 않고(Non-blocking Warning) 인프라 상태를 지속 검증하는 check 블록
+check "api_health_endpoint" {
+  data "http" "health" {
+    url = "https://${aws_lb.api.dns_name}/healthz"
+  }
+  assert {
+    condition     = data.http.health.status_code == 200
+    error_message = "API 헬스체크가 200 OK를 반환하지 않습니다 (경고)."
+  }
+}
+```

@@ -1,35 +1,71 @@
-# 🌐 Domain 1: 리소스 계층 · 글로벌 VPC & 하이브리드 네트워킹
+# 🌐 Domain 1: 리소스 계층 · 글로벌 네트워킹 · 보안 경계 (25%)
 
-> **GCP 네트워킹의 본질은 "글로벌 소프트웨어 정의 네트워크(Andromeda)"다 — 단일 VPC로 전 세계를 묶고 VPC-SC로 데이터 반출을 봉쇄한다**  
-> 공식 참조: [VPC Overview](https://cloud.google.com/vpc/docs/overview) · [Shared VPC](https://cloud.google.com/vpc/docs/shared-vpc) · [VPC Service Controls](https://cloud.google.com/vpc-service-controls/docs/overview) · [Cloud Load Balancing](https://cloud.google.com/load-balancing/docs/load-balancing-overview)
-
----
-
-## 1. 글로벌 VPC · Shared VPC & 하이브리드 연결
+> **핵심 목표**: Google Cloud의 가장 큰 차별점인 **Global VPC · Shared VPC · VPC Service Controls · Cloud Armor · IAP · Cloud Interconnect/HA VPN · Workload Identity Federation** 을 깊이 이해하고 엔터프라이즈 랜딩존을 설계합니다.
 
 <figure class="textbook-figure">
   <img src="./assets/images/02_gcp_global_vpc_security.svg" alt="GCP 글로벌 VPC, Shared VPC, VPC Service Controls 및 하이브리드 네트워킹" />
-  <figcaption><strong>[그림 2]</strong> 하향식 리소스 계층, 글로벌 VPC/Shared VPC, VPC Service Controls(데이터 유출 차단), Global External ALB 및 Interconnect/HA VPN 구조</figcaption>
+  <figcaption><strong>[그림 2]</strong> GCP 글로벌 VPC, Shared VPC(Host/Service Project), VPC Service Controls 보안 경계 및 Cloud Interconnect 하이브리드 아키텍처</figcaption>
 </figure>
-
-### 1.1 Shared VPC vs VPC Network Peering 선택 기준
-- **Shared VPC (동일 조직 내 중앙 통제 표준)**: 네트워크 보안 팀이 단일 Host Project에서 모든 서브넷·방화벽·Cloud NAT·Interconnect를 관리하고, 각 서비스 팀(Service Project)은 네트워크 설정 권한 없이 VM/GKE만 배포합니다.
-- **VPC Network Peering (서로 다른 조직·독립 관리)**: 두 독립 조직이 각자 네트워크 관리 권한을 유지하면서 사설 IP로 통신할 때 사용합니다 *(주의: AWS와 마찬가지로 비전이적 Non-transitive)*.
-
-### 1.2 하이브리드 연결 3대 옵션 선택 공식
-
-| 연결 옵션 | 대역폭 / SLA | 암호화 기본 여부 | 최적 시나리오 |
-| :--- | :--- | :---: | :--- |
-| **Dedicated Interconnect** | 10 Gbps / 100 Gbps (이중화 시 99.99% SLA) | 비암호화 *(필요 시 HA VPN over Interconnect 또는 MACsec)* | 코로케이션 시설 보유, 대용량 초저지연 전용선 필수 |
-| **Partner Interconnect** | 50 Mbps ~ 50 Gbps | 비암호화 *(VPN 결합 가능)* | 코로케이션 없이 통신사 경유 사설 회선 필요 |
-| **HA VPN** | 터널당 3 Gbps · **99.99% SLA** | **IPsec 자동 암호화** | 빠른 구축, 암호화 필수, 중소 트래픽 또는 Interconnect 백업 |
 
 ---
 
-## 2. Global External Application Load Balancer & Cloud Armor
+## 1. 리소스 계층(Resource Hierarchy) & Organization Policy
 
-- **Global External ALB**: 전 세계 단일 **Anycast IP**를 노출해 사용자를 가장 가까운 Google 엣지로 인입한 뒤, 가장 가까운 정상 리전 백엔드(GKE/Cloud Run/MIG)로 자동 라우팅·페일오버합니다.
-- **Cloud Armor + Cloud CDN 통합**: Global ALB에 **Cloud Armor**를 붙여 L7 WAF(OWASP Top 10, 속도 제한, 지리 차단)와 L3/L4 DDoS를 엣지에서 원천 차단합니다.
-- **Private Google Access vs Cloud NAT**:
-  - 외부 IP 없는 프라이빗 VM이 **Google API(GCS, BigQuery, Vertex AI)**에 접근 → **Private Google Access** (서브넷 설정, 무료).
-  - 외부 IP 없는 프라이빗 VM이 **외부 퍼블릭 인터넷(패치, 외부 SaaS)**에 아웃바운드 접근 → **Cloud NAT**.
+```
+[Organization (example.com)] ── Organization Policy (전사 가드레일: 리전 제한, 외부 IP 금지)
+       │
+       ├── [Folder: Shared-Infra] ──▶ [Host Project (Shared VPC)]
+       │
+       ├── [Folder: Production]   ──▶ [Service Project A (GKE)] / [Service Project B (BigQuery)]
+       │
+       └── [Folder: Non-Prod]     ──▶ [Sandbox / Dev Projects]
+```
+
+* **정책 평가 원칙**:
+  1. **IAM Allow 정책은 누적(Additive) 하향 상속**: 상위 Folder에서 부여한 `roles/viewer`는 하위 모든 Project에 자동 상속되므로 **최소 권한 원칙상 상위 레벨에는 필수 관리자 외 일반 역할을 주지 않습니다.**
+  2. **IAM Deny Policies**: `Allow` 정책보다 항상 우선하며, 특정 Principal이 조직 내 어디서든 위험한 작업(예: 키 생성, 감사 로그 삭제)을 못 하도록 차단합니다.
+  3. **Organization Policy Constraints**: boolean/list 제약조건으로 `constraints/compute.vmExternalIpAccess`(VM 공인 IP 차단), `constraints/gcp.resourceLocations`(리전 거주지 제한: `in:asia-locations`), `constraints/iam.disableServiceAccountKeyCreation`(JSON 키 발급 원천 차단!)을 강제합니다.
+
+> **🎯 실전/시험 함정**: "개별 프로젝트의 `Owner` 역할 보유자가 VM에 공인 IP를 붙이거나 미국 리전에 버킷을 생성하지 못하도록 강제하라" → 프로젝트 Owner라도 우회할 수 없는 **Organization Policy (`compute.vmExternalIpAccess`, `gcp.resourceLocations`)** 가 정답입니다!
+
+---
+
+## 2. Global VPC · Shared VPC · VPC Peering · NCC
+
+### 2.1 Global VPC vs AWS Regional VPC
+- GCP VPC는 **글로벌 리소스**이고, **Subnet만 리전(Regional) 리소스**입니다.
+- 서울(`asia-northeast3`: `10.10.0.0/20`)과 미국(`us-central1`: `10.20.0.0/20`) 서브넷이 같은 VPC 안에 있으면 별도의 Peering이나 TGW 없이도 Google 글로벌 광백본을 통해 사설 IP로 직접 통신합니다.
+- **Firewall Rules**: GCP 방화벽은 **Stateful(상태 저장)** 이며 VPC 레벨에 정의되지만 실제 적용은 인스턴스 레벨(Network Tags 또는 **Service Account 기반** — 보안상 SA 기반 권장!)로 동작합니다.
+
+### 2.2 Shared VPC vs VPC Network Peering vs NCC
+
+| 연결 아키텍처 | 관리 주체 및 경계 | 전이성(Transitive) | 대표 선택 시나리오 |
+| :--- | :--- | :---: | :--- |
+| **Shared VPC** | 중앙 네트워크 팀(**Host Project**)이 VPC·서브넷·방화벽 소유, 앱 팀(**Service Project**)이 서브넷 공유 사용 | 단일 VPC 내부 통신 | **같은 Organization 내 엔터프라이즈 표준** (중앙 보안 통제 + 팀별 과금/쿼터 분리) |
+| **VPC Network Peering** | 서로 독립된 VPC 2개 연결 (**다른 Organization 간에도 가능**) | **비전이적 (Non-Transitive)** | 파트너사/인수 자회사 등 **서로 다른 Org 간** 1:1 연결 |
+| **Network Connectivity Center (NCC)** | 허브-스포크 글로벌 오케스트레이터 | **허브 기반 Spoke 간 전이 통신 지원** | 10개 이상 다수 VPC·Interconnect·HA VPN을 허브로 통합 |
+
+---
+
+## 3. 하이브리드 네트워킹: Interconnect vs HA VPN & Private Connectivity
+
+### 3.1 Cloud Interconnect & HA VPN 선택 매트릭스
+
+| 연결 방식 | 대역폭 | SLA | 암호화 여부 | 핵심 선택 기준 |
+| :--- | :---: | :---: | :---: | :--- |
+| **Dedicated Interconnect** | 10 / 100 Gbps (Link Aggregation) | 99.9% / **99.99% (2 Metro × 2 연결)** | 평문 (MACsec/IPsec 별도) | 코로케이션 시설 입주 + 대용량 초저지연(금융·대규모 데이터) |
+| **Partner Interconnect** | 50 Mbps ~ 50 Gbps | 99.9% / 99.99% | 평문 (MACsec/IPsec 별도) | 코로케이션 없이 통신사(KT/SKT/Megaport 등) 경유 직결 |
+| **HA VPN** | 터널당 최대 3 Gbps (다중 터널 확장) | **99.99% (2 인터페이스 + BGP)** | **기본 IPsec 암호화** | 빠르고 저렴한 구축, 공용 인터넷 경유, 암호화 필수 |
+
+* **Private Google Access (PGA)**: 공인 IP 없는 프라이빗 VM이 `199.36.153.8/30` (`private.googleapis.com`) 또는 `199.36.153.4/30` (`restricted.googleapis.com` — **VPC-SC 준수 API 전용!**)을 통해 Google API에 접속.
+* **Private Service Connect (PSC)**: Google 관리형 서비스(Cloud SQL, AlloyDB)나 타사 SaaS를 내 VPC 내부 사설 IP 엔드포인트로 끌어와 **CIDR 충돌 없이** 안전하게 연결.
+
+---
+
+## 4. 제로 트러스트 보안: VPC-SC · Cloud Armor · IAP · Workload Identity
+
+1. **VPC Service Controls (VPC-SC)**: BigQuery, Cloud Storage, Vertex AI 등 관리형 데이터 서비스 주변에 **Security Perimeter**를 둘러 데이터 유출(Data Exfiltration)을 막습니다.
+   - 예: 공격자가 권한 있는 Service Account 키를 훔쳐 외부 개인 프로젝트의 GCS 버킷으로 `gcloud storage cp`를 실행해도 VPC-SC 경계 위반으로 API 단에서 즉시 차단됩니다.
+2. **Identity-Aware Proxy (IAP)**: VPN 서버 운영 없이 Google 계정(SSO) + 디바이스 신뢰 상태(BeyondCorp)를 검증해 사내 HTTPS 웹 앱과 프라이빗 VM SSH(`gcloud compute ssh --tunnel-through-iap`) 접속을 허용합니다.
+3. **Cloud Armor**: Global External Application Load Balancer 앞단에 배치하는 L7 WAF + DDoS 방어 (OWASP Top 10, Adaptive Protection ML 이상 탐지, Geo-blocking, Rate Limiting).
+4. **Workload Identity Federation (WIF)**: AWS IAM Role, Azure Entra ID, GitHub Actions OIDC 토큰을 단기 GCP 액세스 토큰으로 교환해 **장기 Service Account JSON 키 파일을 0개로 유지**합니다.
