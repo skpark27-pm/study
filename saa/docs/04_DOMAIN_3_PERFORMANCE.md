@@ -150,3 +150,25 @@ TBLPROPERTIES ('parquet.compression'='SNAPPY');
 2. **Global Execution Context 재사용**: DB 커넥션, SDK 클라이언트(`boto3.client`), 설정 파일은 `handler()` 함수 바깥(전역 영역)에 선언해 Warm Start 시 재사용합니다.
 3. **`/tmp` 임시 스토리지**: 기본 512MB에서 최대 **10GB**까지 확장 가능(대용량 ML 모델/PDF 임시 처리).
 4. **Lambda + EFS**: 10GB를 초과하는 거대한 ML 가중치나 공유 파일 접근이 필요할 때 Lambda를 VPC에 연결하고 EFS를 마운트합니다.
+
+
+---
+
+## 6. 실전 SAA-C03 고성능 컴퓨트 · 스토리지 · 데이터베이스 심화
+
+### 6.1 Amazon DynamoDB 핵심 설계 패턴 (PK + SK + GSI + LSI + TTL)
+
+1. **단일 테이블 설계 (Single-Table Design)**: 조인(JOIN)이 없는 NoSQL 특성상 `PK = USER#1001`, `SK = ORDER#2026-12-18` 처럼 복합 기본 키를 설계해 한 번의 `Query`로 사용자 정보와 주문 목록을 1~5ms 내에 조회합니다.
+2. **GSI vs LSI 정밀 비교**:
+   - **LSI (Local Secondary Index)**: 테이블과 **동일한 Partition Key**, 다른 Sort Key 사용. **반드시 테이블 생성 시에만 정의 가능** (나중에 추가/삭제 불가!), 강한 일관성 읽기 지원, 파티션당 10GB 제한.
+   - **GSI (Global Secondary Index)**: 완전히 다른 Partition Key와 Sort Key 사용. **언제든 생성·삭제 가능**, 최종 일관성(Eventually Consistent) 읽기만 지원, 별도 WCU/RCU 설정(쓰기 스로틀링 시 메인 테이블까지 막힐 수 있음 주의!).
+3. **DynamoDB TTL (Time To Live)**: 만료 타임스탬프 속성을 지정하면 **추가 WCU 비용 없이 48시간 이내에 만료된 세션/로그 항목을 자동 삭제**합니다.
+
+### 6.2 Amazon Aurora vs RDS vs Redshift vs EMR 선택 요약
+
+| 요구사항 | 최적 서비스 | 핵심 이유 |
+| :--- | :--- | :--- |
+| **고가용성 OLTP RDBMS + 빠른 읽기 확장 + 최소 관리** | **Amazon Aurora** | 3개 AZ에 6개 데이터 사본 자동 복제, 스토리지 자동 확장(최대 128TB), 최대 15개 저지연 Read Replica |
+| **기존 상용 Oracle/SQL Server 호환 + OS/DB 패치 자동화** | **Amazon RDS** | Aurora는 MySQL/PostgreSQL 호환만 지원하므로 Oracle/MSSQL/MariaDB는 RDS 선택 |
+| **페타바이트급 사내 BI 리포팅 & 복잡한 다중 테이블 SQL 조인** | **Amazon Redshift** | MPP 컬럼형 데이터 웨어하우스, S3 데이터 레이크와 Spectrum 조인 |
+| **S3에 저장된 테라바이트급 로그/Parquet 일회성 Ad-hoc SQL 분석** | **Amazon Athena** | 서버 프로비저닝 0, 쿼리당 스캔 바이트(\$5/TB)만 과금 |

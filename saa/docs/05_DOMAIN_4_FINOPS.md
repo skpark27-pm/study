@@ -120,3 +120,25 @@
 | **4. 100명의 데이터 분석가가 S3의 50TB CSV를 매일 Athena로 쿼리해 비용 폭증** | Redshift 대형 클러스터 상시 가동 | **AWS Glue로 Apache Parquet + Snappy 압축 + 날짜 파티셔닝 변환** → Athena 스캔 비용 **90%+ 절감!** |
 | **5. 프라이빗 서브넷의 EC2가 S3와 대용량 백업을 주고받으며 NAT Gateway 요금 폭증** | NAT Gateway 크기 증설 / IGW 연결 | **S3 Gateway VPC Endpoint** 추가 (완전 무료, 라우팅 테이블만 수정!) |
 | **6. 예측 불가능한 트래픽의 PostgreSQL 개발/스테이징 DB** | `db.r6g.2xlarge` Multi-AZ 상시 가동 | **Amazon Aurora Serverless v2** (0 ACU 자동 일시정지/최소 0.5 ACU 스케일링) |
+
+
+---
+
+## 6. 실전 SAA-C03 비용 최적화(FinOps) 심화 체크리스트 & 아키텍처 트레이드오프
+
+### 6.1 컴퓨트 · 스토리지 · 네트워크 3대 비용 절감 레버 총정리
+
+| 영역 | 비용 절감 기법 | 절감률 & 주의사항 |
+| :--- | :--- | :--- |
+| **컴퓨트** | **Compute Savings Plans** (EC2/Fargate/Lambda 통합) | 최대 **66%** 절감 (1년/3년 약정) |
+| **컴퓨트** | **EC2 Spot + Auto Scaling (Mixed Instances Policy)** | 최대 **90%** 절감 (무상태 웹 + 배치 작업 혼합) |
+| **컴퓨트** | **AWS Graviton (ARM64: `m7g`, `c7g`, `r7g`)** | 동일 x86 대비 **최대 40% 가격 대비 성능 우위** |
+| **스토리지** | **S3 Intelligent-Tiering** vs **Lifecycle Rules** | 접근 패턴 불명확 시 Intelligent-Tiering(조회료 0), 명확 시 Lifecycle(Glacier IR/Deep Archive) |
+| **스토리지** | **EBS `gp2` → `gp3`** & **미연결 고아 EBS 스냅샷 정리** | `gp3` 전환 즉시 **20% 절감** + 기본 3,000 IOPS 확보 |
+| **네트워크** | **S3/DynamoDB Gateway VPC Endpoint** + **CloudFront 캐싱** | NAT Gateway 데이터 처리 비용(\$0.045/GB) 제거 + CloudFront 캐시 히트 시 오리진 전송 무료 |
+
+### 6.2 비용 최적화 아키텍처 판단 4대 원칙
+1. **고정 비용 vs 사용량 비례**: 하루 2시간만 도는 배치 서버는 24시간 EC2보다 **AWS Lambda / Fargate / Batch** 가 90% 저렴합니다.
+2. **데이터 전송(Egress) 방향 최소화**: 동일 AZ 내 통신은 무료이므로, 대용량 데이터를 주고받는 분석 노드는 가능하면 같은 AZ에 배치하고, S3 앞단에는 CloudFront를 세워 인터넷 송신 단가를 낮춥니다.
+3. **압축 + 컬럼형 포맷**: Athena/Redshift Spectrum으로 S3를 조회할 때 JSON/CSV 대신 **Apache Parquet + ZSTD/Snappy 압축** 으로 변환하면 스캔 데이터량과 실행 시간이 동시에 **80~95%** 줄어듭니다.
+4. **AWS Budgets + Anomaly Detection**: 예상치 못한 무한 루프 Lambda나 NAT Gateway 루프로 청구서가 폭증하기 전에 예산 임계치 알람과 자동 차단(Budgets Actions)을 걸어둡니다.

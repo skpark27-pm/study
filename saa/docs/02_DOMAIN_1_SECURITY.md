@@ -202,3 +202,57 @@ AWS가 API 요청의 허용(Allow) 여부를 판정하는 순서는 수학적 �
 }
 ```
 > **🎯 실전/시험 함정**: 위 정책에 `aws:SourceIp`를 쓰면 사설 IP(`10.0.1.5`)가 중복될 수 있고 AWS 내부 트래픽에서 예상치 못하게 차단될 수 있습니다. VPC Endpoint 경유 제한에는 반드시 **`aws:SourceVpce`** 또는 **`aws:SourceVpc`** 를 사용해야 합니다! (단, 관리자 콘솔 접근까지 막히지 않도록 필요 시 `aws:PrincipalArn` 예외를 추가하세요.)
+
+
+---
+
+## 6. 실전 SAA-C03 보안 & 네트워크 아키텍처 심화 (Deep-Dive)
+
+### 6.1 VPC 네트워크 격리 3계층 표준 아키텍처 (Public / Private App / Isolated DB)
+
+```
+[Internet] ──▶ [IGW] ──▶ [Public Subnet: ALB / NAT Gateway / Bastion(or SSM)]
+                              │ (Private IP 라우팅)
+                              ▼
+                         [Private App Subnet: ECS Fargate / EC2 / Lambda ENI]
+                              │ (SG Chaining: App SG만 허용!)
+                              ▼
+                         [Isolated DB Subnet: RDS Multi-AZ / Aurora / ElastiCache]
+                         (인터넷 라우팅 0.0.0.0/0 없음! 오직 VPC 내부 통신만)
+```
+
+* **Security Group Chaining (보안 그룹 참조)**: DB Security Group의 인바운드 소스에 CIDR(`10.0.2.0/24`) 대신 **`sg-app-tier` (App 서버의 Security Group ID)** 를 직접 지정하면, App 서버가 Auto Scaling으로 수십 대 늘어나도 방화벽 규칙 수정 없이 안전하게 접속이 허용됩니다.
+* **Security Group vs Network ACL (NACL) 5대 차이**:
+  1. **상태 저장**: SG는 **Stateful**(인바운드 허용 시 응답 아웃바운드 자동 허용) vs NACL은 **Stateless**(인바운드 + 아웃바운드 임시 포트 `1024-65535` 모두 명시 필수!).
+  2. **규칙 평가**: SG는 모든 Allow 규칙 평가(Deny 불가) vs NACL은 **규칙 번호 오름차순(100 → 200 → `*`)** 으로 첫 일치 시 즉시 종료(**특정 악성 IP 차단 Deny 가능**).
+  3. **적용 대상**: SG는 **ENI(인스턴스/RDS/ALB)** vs NACL은 **Subnet 전체**.
+
+### 6.2 S3 보안 6중 방어 체크리스트 (시험 100% 출제!)
+1. **Block Public Access**: 계정 또는 버킷 레벨 4개 옵션 모두 `ON`.
+2. **S3 Bucket Policy + `aws:SecureTransport: false` Deny**: 평문 HTTP 요청 원천 차단, 오직 HTTPS(TLS)만 허용.
+3. **Encryption at Rest**: 기본 **SSE-S3** 자동 적용, 감사 추적·키 회전 제어가 필요하면 **SSE-KMS (+ Bucket Key)**.
+4. **CloudFront OAC**: S3 정적 웹사이트/미디어를 퍼블릭에 열지 않고 오직 CloudFront만 접근 허용.
+5. **VPC Gateway Endpoint + `aws:SourceVpce`**: 프라이빗 EC2 → S3 트래픽이 인터넷을 타지 않고 AWS 내부망으로만 이동.
+6. **S3 Versioning + MFA Delete + Object Lock (WORM)**: 실수 삭제 및 랜섬웨어 암호화/삭제 방어.
+
+### 6.3 IAM Role 신뢰 정책(Trust Policy) & `ExternalId` (Confused Deputy 방어)
+
+서드파티 SaaS 모니터링/보안 업체(예: Datadog, Wiz)에게 내 AWS 계정의 읽기 전용 IAM Role(`AssumeRole`)을 내줄 때, 다른 고객사가 내 Role ARN을 추측해 탈취하지 못하도록 반드시 **`sts:ExternalId`** 조건을 걸어야 합니다.
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": { "AWS": "arn:aws:iam::999988887777:root" },
+      "Action": "sts:AssumeRole",
+      "Condition": {
+        "StringEquals": {
+          "sts:ExternalId": "partner-unique-secret-id-84920"
+        }
+      }
+    }
+  ]
+}
+```

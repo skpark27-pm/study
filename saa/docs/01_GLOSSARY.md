@@ -263,3 +263,57 @@
   - **Trusted Advisor**: 비용·성능·보안(퍼블릭 S3, 루트 MFA)·내결함성·서비스 할당량을 5대 카테고리로 점검.
   - **Compute Optimizer**: ML 기반 EC2/EBS/Lambda/ECS **적정 크기(Right-Sizing)** 추천.
   - **Amazon Inspector**: EC2, ECR 컨테이너 이미지, Lambda 함수의 **OS/패키지 CVE 취약점 및 네트워크 노출**을 에이전트리스/SSM 기반으로 지속 스캔.
+
+
+---
+
+## 제10장. SAA-C03 실전 아키텍처 심화 용어 15선
+
+### 10.1 Amazon S3 Access Points & Multi-Region Access Points
+- **핵심 정의**: 하나의 거대한 공유 데이터 레이크 S3 버킷에 팀별/앱별 독립된 전용 엔드포인트(`Access Point`)와 맞춤형 접근 정책(예: HR팀 Access Point는 `/hr/` 접두사만, 특정 VPC만 허용)을 부여하는 기능입니다.
+
+### 10.2 AWS Resource Access Manager (RAM) & VPC Sharing
+- **핵심 정의**: 중앙 네트워크 계정이 만든 VPC 서브넷, Transit Gateway, Route 53 Resolver 규칙을 조직 내 다른 AWS 계정에 공유해 중복 생성 없이 통합 네트워킹을 구현하는 서비스입니다.
+
+### 10.3 AWS Certificate Manager (ACM) & DNS Validation
+- **핵심 정의**: ALB, CloudFront, API Gateway에 무료 퍼블릭 TLS/SSL 인증서를 발급하고 만료 전 자동 갱신(DNS CNAME 검증 방식 권장)하는 관리형 인증서 서비스입니다.
+- **실전/시험 함정**: CloudFront용 ACM 인증서는 반드시 **`us-east-1` (N. Virginia)** 리전에서 발급해야 합니다!
+
+### 10.4 AWS Systems Manager Parameter Store vs AWS Secrets Manager
+- **핵심 정의**: 계층적 설정값(`/prod/db/host`)과 KMS 암호화 문자열을 무료(Standard 티어)로 저장하는 **Parameter Store**와, RDS/Aurora/Redshift/DocumentDB 비밀번호의 **자동 주기적 로테이션(Rotation)** 을 내장한 **Secrets Manager**(\$0.40/월 + API 과금)입니다.
+
+### 10.5 Amazon GuardDuty · Amazon Macie · Amazon Inspector
+- **핵심 정의**:
+  - **GuardDuty**: CloudTrail/VPC Flow/DNS/EKS/S3 로그를 ML 분석하는 지능형 위협 탐지.
+  - **Macie**: S3 버킷 내 주민번호·신용카드·API 키 등 PII 민감정보 자동 발견.
+  - **Inspector**: EC2·ECR 이미지·Lambda 함수의 소프트웨어 CVE 취약점 및 네트워크 노출 스캔.
+
+### 10.6 AWS CloudTrail (Management Events vs Data Events vs Insights)
+- **핵심 정의**: API 제어 평면 호출(`CreateBucket`, `RunInstances`)을 90일 무료 기록하는 **Management Events**, S3 객체 읽기/쓰기(`GetObject`, `PutObject`) 및 Lambda 호출을 기록하는 **Data Events**(유료, S3 감사 필수), 그리고 평상시와 다른 비정상 API 폭증을 자동 탐지하는 **CloudTrail Insights**입니다.
+
+### 10.7 AWS Global Accelerator vs Amazon Route 53
+- **핵심 정의**: DNS TTL 캐싱에 의존하는 **Route 53**과 달리, 전 세계 엣지 로케이션에서 고정 Anycast IP 2개로 TCP/UDP 트래픽을 받아 AWS 백본으로 최적 리전까지 30초 내 페일오버하는 **Global Accelerator**입니다.
+
+### 10.8 AWS Step Functions (Standard vs Express)
+- **핵심 정의**: 분산 마이크로서비스·Lambda 작업을 시각적 상태 머신으로 오케스트레이션하는 서비스로, 최대 1년·Exactly-once 보장의 **Standard**와 최대 5분·초고처리량 이벤트용 **Express**로 구분됩니다.
+
+### 10.9 Amazon EventBridge (Event Bus · Pipes · Scheduler)
+- **핵심 정의**: AWS 서비스·SaaS(Zendesk/Datadog)·커스텀 앱 이벤트를 패턴 매칭 라우팅하는 **Event Bus**, SQS/Kinesis/DDB Streams를 타겟과 코드 없이 연결하는 **Pipes**, 그리고 타임존 기반 수백만 크론 작업을 실행하는 **Scheduler**입니다.
+
+### 10.10 AWS Glue · Amazon Athena · Amazon EMR · AWS DataSync
+- **핵심 정의**: 서버리스 ETL + 메타데이터 카탈로그(**Glue**), S3 위 표준 SQL 쿼리(**Athena**), 관리형 Spark/Hadoop(**EMR**), 온프렘 NAS ↔ S3 고속 온라인 전송(**DataSync**)입니다.
+
+### 10.11 Amazon Bedrock & Amazon Q Business / Developer
+- **핵심 정의**: 다중 파운데이션 모델 서버리스 API + Knowledge Bases(RAG) + Guardrails(**Bedrock**), 사내 40+ 커넥터 기반 ACL 준수 AI 어시스턴트(**Q Business**), 코드 생성/리뷰 어시스턴트(**Q Developer**)입니다.
+
+### 10.12 AWS Storage Gateway (S3 File · FSx File · Volume · Tape)
+- **핵심 정의**: 온프레미스 서버가 로컬 NFS/SMB/iSCSI로 데이터를 쓰면 로컬 SSD 캐시로 즉시 응답하고 백그라운드에서 S3/FSx/Glacier와 동기화하는 하이브리드 스토리지 어플라이언스입니다.
+
+### 10.13 AWS Snowcone & Snowball Edge
+- **핵심 정의**: 네트워크 대역폭이 부족하거나 에어갭 환경에서 수십~수백 TB 데이터를 오프라인 물리 배송 + 엣지 컴퓨팅(EC2/Lambda)으로 이관하는 물리 장치입니다.
+
+### 10.14 AWS Compute Optimizer & Cost Explorer & AWS Budgets
+- **핵심 정의**: ML 기반 EC2/EBS/Lambda 적정 크기 추천(**Compute Optimizer**), 과거 비용 시각화·예측(**Cost Explorer**), 임계치 초과 시 알림 및 IAM/EC2 자동 제한(**AWS Budgets Actions**)입니다.
+
+### 10.15 AWS Well-Architected Framework 6대 원칙
+- **핵심 정의**: 운영 우수성, 보안, 안정성, 성능 효율, 비용 최적화, 지속가능성 — 모든 SAA-C03 아키텍처 트레이드오프 문제의 최종 판단 기준입니다.

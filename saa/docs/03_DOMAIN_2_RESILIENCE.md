@@ -130,3 +130,33 @@ aws sqs get-queue-attributes \
 - **Multi-AZ DB Instance (1 Primary + 1 Standby)**: 동기식 물리 복제, Standby는 **읽기 불가(오직 DR 전용)**, 자동 페일오버 60~120초.
 - **Multi-AZ DB Cluster (1 Writer + 2 Readable Standbys)**: **읽기 부하 분산 + 35초 미만 초고속 페일오버 + 2배 쓰기 처리량** 동시 제공.
 - **Read Replica (최대 15개)**: 비동기 복제, **Cross-Region 가능**, 읽기 확장 및 수동 승격 DR 용도.
+
+
+---
+
+## 6. 실전 SAA-C03 고가용성 · DR · 디커플링 심화 아키텍처
+
+### 6.1 Route 53 헬스체크 & 7대 라우팅 정책 실전 매핑
+
+| 라우팅 정책 | 핵심 동작 원리 | 시험 정답 키워드 |
+| :--- | :--- | :--- |
+| **Simple** | 단일 리소스 또는 다중 IP 랜덤 반환 (헬스체크 미지원) | 단순 단일 웹서버 |
+| **Weighted** | 가중치 비율(예: `90 : 10`)로 트래픽 분할 | **A/B 테스트, Blue/Green 카나리 배포** |
+| **Latency** | 사용자와 **네트워크 지연시간(RTT)이 가장 짧은** 리전으로 안내 | 글로벌 사용자 성능 최적화 |
+| **Failover** | Primary 헬스체크 실패 시 Secondary(DR/S3 정적 사과 페이지)로 전환 | **Active-Passive DR** |
+| **Geolocation** | 사용자의 **실제 국가/대륙** 기반 라우팅 | **국가별 법적 규제(GDPR 데이터 거주지), 언어/통화 현지화** |
+| **Geoproximity** | 리소스·사용자 위치 + **Bias(-99 ~ +99)** 로 트래픽 범위 조절 | 특정 리전 수용량에 따라 트래픽 유입 반경 조절 |
+| **Multivalue Answer** | 헬스체크를 통과한 정상 IP 최대 8개 반환 | 클라이언트 측 간단한 부하분산 (ELB 대체 불가) |
+
+### 6.2 ALB vs NLB vs GWLB 3대 로드밸런서 선택 매트릭스
+
+| 구분 | Application LB (ALB) | Network LB (NLB) | Gateway LB (GWLB) |
+| :--- | :--- | :--- | :--- |
+| **계층** | **L7** (HTTP / HTTPS / gRPC / WebSocket) | **L4** (TCP / UDP / TLS) | **L3/L4** (IP 패킷 투명 프록시, GENEVE 6081) |
+| **성능 / 지연** | 높은 유연성 (수만 RPS) | **초저지연 + 초당 수백만 요청** | 라인 레이트 투명 검사 |
+| **고정 IP** | 불가 (DNS CNAME/Alias만, Global Accelerator 결합 시 가능) | **기본 AZ당 고정 Elastic IP 할당 가능!** | — |
+| **핵심 기능** | URL 경로(`/api/*`), 호스트 헤더, HTTP 메서드, **Cognito/OIDC 인증 통합** | **클라이언트 원본 IP 보존**, PrivateLink Endpoint Service 제공자 | **서드파티 NGFW 방화벽/IDS/IPS** 투명 삽입 |
+
+### 6.3 비동기 디커플링 패턴: SQS + DLQ + Lambda Event Source Mapping
+- **배압 제어(Backpressure)**: 갑자기 주문이 100배 폭증해도 API Gateway → SQS에 먼저 적재하고, Lambda/ECS가 처리 가능한 속도(`Reserved Concurrency`)로 꺼내어 처리하면 뒷단 RDS가 절대 죽지 않습니다.
+- **부분 배치 실패 처리 (`ReportBatchItemFailures`)**: Lambda가 SQS에서 10개 메시지를 한 번에 받아 처리할 때 7번째 메시지만 실패하면, 전체 10개를 재시도하지 않고 **실패한 7번째 메시지 ID만 반환**해 중복 처리를 막습니다.
