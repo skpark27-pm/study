@@ -142,3 +142,27 @@
 2. **데이터 전송(Egress) 방향 최소화**: 동일 AZ 내 통신은 무료이므로, 대용량 데이터를 주고받는 분석 노드는 가능하면 같은 AZ에 배치하고, S3 앞단에는 CloudFront를 세워 인터넷 송신 단가를 낮춥니다.
 3. **압축 + 컬럼형 포맷**: Athena/Redshift Spectrum으로 S3를 조회할 때 JSON/CSV 대신 **Apache Parquet + ZSTD/Snappy 압축** 으로 변환하면 스캔 데이터량과 실행 시간이 동시에 **80~95%** 줄어듭니다.
 4. **AWS Budgets + Anomaly Detection**: 예상치 못한 무한 루프 Lambda나 NAT Gateway 루프로 청구서가 폭증하기 전에 예산 임계치 알람과 자동 차단(Budgets Actions)을 걸어둡니다.
+
+
+---
+
+## 7. 실전 SAA-C03 비용 최적화(FinOps) 심화 체크리스트 & 시험 함정 6선
+
+### 7.1 자주 출제되는 비용 함정 vs 최적 아키텍처 해법
+
+1. **NAT Gateway 비용 폭탄 함정**:
+   - 프라이빗 서브넷의 EC2/ECS가 같은 리전의 S3 또는 DynamoDB로 매일 100TB 백업을 올릴 때 NAT Gateway를 거치면 데이터 처리비만 **\$4,500+/월** 이 나옵니다.
+   - **해법**: 라우팅 테이블에 **S3 / DynamoDB Gateway VPC Endpoint (완전 무료!)** 를 추가하면 100TB 전송 비용이 **\$0** 이 됩니다.
+2. **EBS 스냅샷 & S3 구버전(Noncurrent Versions) 방치**:
+   - S3 Versioning을 켜두고 Lifecycle 만료 규칙을 안 걸면, 매일 덮어쓰는 파일의 과거 버전이 무한 누적되어 스토리지 비용이 10배로 불어납니다.
+   - **해법**: `NoncurrentVersionExpiration (예: 30일 후 삭제)` + `AbortIncompleteMultipartUpload (7일 후 중단)` Lifecycle Rule 필수 설정!
+3. **CloudFront vs S3 직접 다운로드 비용 비교**:
+   - 전 세계 사용자가 S3에서 매달 50TB의 정적 파일/영상을 다운로드할 때, S3에서 직접 인터넷으로 내보내면 GB당 \$0.09~0.126이 과금되지만, **CloudFront를 앞단에 두면 S3 → CloudFront 전송은 무료이고 CloudFront → 인터넷 단가가 더 저렴하며 캐시 히트 시 오리진 부하도 0**이 됩니다.
+4. **AWS Cost Explorer vs AWS Budgets vs Cost & Usage Report (CUR)**:
+   - **Cost Explorer**: 지난 13개월 비용 시각화 및 향후 12개월 ML 예측, RI/Savings Plans 추천 조회.
+   - **AWS Budgets**: 월간 비용 또는 사용량(예: EC2 시간) 임계치 초과 시 이메일/SNS 경고 및 **Budgets Actions(자동 IAM 차단/EC2 중지)**.
+   - **CUR (Cost and Usage Report)**: 시간별·리소스 ID별·태그별 가장 세분화된 원본 청구 데이터를 S3로 내보내 Athena/QuickSight로 분석.
+5. **DynamoDB 비용 최적화 (Standard vs Standard-IA)**:
+   - 테이블에 저장된 데이터 크기가 매우 크고(예: 50TB 로그/이력) 읽기/쓰기 트래픽은 적은 경우, **DynamoDB Standard-IA (Infrequent Access)** 테이블 클래스를 선택하면 **스토리지 비용을 60% 즉시 절감**할 수 있습니다.
+6. **RDS / Aurora 개발·테스트 환경 비용 절감**:
+   - 업무 시간 외(야간/주말)에 쓰지 않는 개발용 RDS는 **Amazon EventBridge + Lambda/SSM** 으로 자동 중지(`StopDBInstance` — 최대 7일 중지 가능, 이후 자동 재시작되므로 주간 스케줄 재중지)하거나 **Aurora Serverless v2 (Min 0 ACU)** 를 사용합니다.

@@ -172,3 +172,30 @@ TBLPROPERTIES ('parquet.compression'='SNAPPY');
 | **기존 상용 Oracle/SQL Server 호환 + OS/DB 패치 자동화** | **Amazon RDS** | Aurora는 MySQL/PostgreSQL 호환만 지원하므로 Oracle/MSSQL/MariaDB는 RDS 선택 |
 | **페타바이트급 사내 BI 리포팅 & 복잡한 다중 테이블 SQL 조인** | **Amazon Redshift** | MPP 컬럼형 데이터 웨어하우스, S3 데이터 레이크와 Spectrum 조인 |
 | **S3에 저장된 테라바이트급 로그/Parquet 일회성 Ad-hoc SQL 분석** | **Amazon Athena** | 서버 프로비저닝 0, 쿼리당 스캔 바이트(\$5/TB)만 과금 |
+
+
+---
+
+## 7. 실전 SAA-C03 고성능 데이터 분석 · 스트리밍 · 컴퓨트 최적화 심화
+
+### 7.1 실시간 스트리밍 & 빅데이터 파이프라인 아키텍처 4대 패턴
+
+1. **서버리스 실시간 로그/클릭스트림 → S3 Data Lake (코드 0줄)**:
+   - App/IoT → **Amazon Data Firehose** (60초/1MB 버퍼링, 동적 파티셔닝 `year/month/day`, Apache Parquet 자동 변환) → **Amazon S3** → **Glue Crawler** → **Amazon Athena** / **QuickSight** 시각화.
+2. **초저지연(<1초) 스트림 집계 및 이상 탐지**:
+   - **Kinesis Data Streams** → **Managed Service for Apache Flink** (슬라이딩 윈도우 실시간 집계) → **SNS / Lambda** 경보.
+3. **S3 대량 데이터 레이크 성능 10배 가속 패턴**:
+   - S3에 수백만 개의 작은 JSON 파일(각 10KB)이 있으면 Athena/EMR 파일 오픈 오버헤드가 큽니다.
+   - **Glue ETL** 로 ① **128MB~512MB 크기의 Apache Parquet** 로 병합, ② **Snappy/ZSTD 압축**, ③ **`dt=2026-12-21/` Hive 파티셔닝** 적용 시 쿼리 속도 10배↑ & Athena 비용 90%↓!
+4. **기계 학습 & GenAI 워크로드 고성능 스토리지**:
+   - 수십 대의 GPU EC2(`p5`/`g5`)가 S3의 수백 TB 이미지/학습 데이터를 동시에 읽어야 할 때 S3 API 지연이 병목이면 **Amazon FSx for Lustre (S3 DRA 연동)** 를 마운트해 수백 GB/s POSIX 속도로 학습합니다.
+
+### 7.2 EC2 · 컨테이너 · 서버리스 컴퓨트 선택 최종 가이드
+
+| 워크로드 유형 | 최적 컴퓨트 서비스 | 핵심 이유 & 시험 함정 |
+| :--- | :--- | :--- |
+| **15분 이내 완료되는 이벤트 기반 API/이미지 리사이징/웹훅** | **AWS Lambda** | 유휴 비용 0원, 밀리초 단위 자동 확장 (최대 15분 실행, 10GB RAM 제한) |
+| **Docker 컨테이너 + 서버 패치/클러스터 관리 0 + 장기 실행 API/배치** | **ECS on AWS Fargate** | 태스크 단위 vCPU/RAM 과금, 15분 제한 없음, ALB/NLB 완벽 통합 |
+| **기존 Kubernetes Helm 차트 및 멀티 클라우드 K8s 호환 필수** | **Amazon EKS** (with Karpenter / Fargate) | 표준 K8s API 100% 호환 |
+| **단순 웹 앱/컨테이너 이미지 URL만으로 HTTPS + 오토스케일링 5분 배포** | **AWS App Runner** | VPC/ALB 설정 없이 가장 빠른 PaaS 배포 |
+| **OS 커널 튜닝, GPU/HPC, Windows/SAP, 또는 24/7 고밀도 고정 부하** | **Amazon EC2** (Auto Scaling + Placement Group) | 완전한 OS/하드웨어 제어 + Spot/Savings Plans 최대 할인 |

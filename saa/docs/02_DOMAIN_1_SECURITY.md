@@ -256,3 +256,34 @@ AWS가 API 요청의 허용(Allow) 여부를 판정하는 순서는 수학적 �
   ]
 }
 ```
+
+
+---
+
+## 7. 실전 SAA-C03 보안 & 네트워크 아키텍처 심층 사례 연구 (Deep-Dive)
+
+### 7.1 하이브리드 네트워크 보안 설계: Direct Connect + VPN + PrivateLink + DNS
+
+엔터프라이즈 고객이 온프레미스 데이터센터와 AWS VPC를 연결할 때 자주 출제되는 복합 보안 요구사항 4가지와 정답 조합입니다.
+
+| 요구사항 | 잘못된 설계 (오답 함정) | SAA-C03 정답 아키텍처 |
+| :--- | :--- | :--- |
+| **1. Direct Connect 전용선 트래픽의 전송 중 암호화(Encryption in Transit) 필수** | Direct Connect만 연결하면 이미 사설망이므로 암호화 불필요하다고 가정 | **Direct Connect Public VIF 위 Site-to-Site VPN (IPsec)** 또는 **10G/100G MACsec** 구성 |
+| **2. 파트너사 VPC와 CIDR(`10.0.0.0/16`)이 겹치는데 특정 API만 사설 통신 필요** | VPC Peering 또는 Transit Gateway 연결 시도 | **AWS PrivateLink** (제공자 NLB + Endpoint Service ↔ 소비자 Interface Endpoint) |
+| **3. 온프레미스 서버가 AWS 내부 Private Hosted Zone(`db.internal.aws`) 도메인 해석 필요** | VPC 기본 `.2` DNS IP를 온프렘 Forwarder에 직접 입력 | **Route 53 Resolver Inbound Endpoint** 생성 후 온프렘 DNS Conditional Forwarder 연결 |
+| **4. 프라이빗 서브넷 EC2가 외부 인터넷 차단 상태에서 S3/DynamoDB만 접근** | NAT Gateway를 퍼블릭 서브넷에 배치 | **S3 / DynamoDB Gateway VPC Endpoint** (완전 무료, 인터넷·NAT 경유 0%) |
+
+### 7.2 IAM 정책 평가 & 보안 사고 대응 플레이북
+
+1. **EC2 침해 의심 시 포렌식 격리 순서 (시험 단골!)**:
+   - 절대 EC2를 **Terminate(종료)하거나 Reboot(재부팅)하지 마세요!** (RAM 메모리 증거 및 휘발성 네트워크 상태가 영구 소실됨!)
+   - ① EC2의 Security Group을 **모든 인/아웃바운드가 차단된 Quarantine SG** 로 교체 → ② Auto Scaling Group에서 `DetachInstances` 로 분리 (ASG가 인스턴스를 종료·교체하지 못하게!) → ③ 연결된 IAM Instance Profile 분리 & STS 세션 폐기 → ④ EBS 스냅샷 생성 후 포렌식 전용 인스턴스에 마운트해 분석.
+2. **AWS Systems Manager (SSM) Session Manager vs Bastion Host**:
+   - 퍼블릭 서브넷에 Bastion Host를 두고 TCP 22번 포트를 여는 대신, **SSM Session Manager** 를 쓰면 인바운드 포트를 0개 열면서 IAM 인증 + CloudTrail/S3 세션 명령어 전체 감사 로깅까지 무료로 달성합니다.
+
+### 7.3 KMS 암호화 실전 시나리오 4선 (EBS · RDS · S3 · Secrets Manager)
+- **암호화되지 않은 기존 EBS/RDS를 암호화 상태로 전환**:
+  - 기존 EBS 볼륨이나 RDS 인스턴스는 **제자리(In-place)에서 직접 암호화할 수 없습니다!**
+  - 반드시 **스냅샷 생성 → 스냅샷을 KMS CMK로 암호화 복사(Copy Snapshot) → 암호화된 스냅샷에서 새 볼륨/RDS 복원** 절차를 밟아야 합니다.
+- **S3 버킷 기본 암호화와 기존 객체**:
+  - S3 버킷의 기본 암호화를 SSE-S3에서 SSE-KMS로 바꿔도 **이미 저장되어 있던 과거 객체는 자동 재암호화되지 않으므로**, 과거 객체까지 KMS로 바꾸려면 **S3 Batch Operations (Copy Object)** 를 실행해야 합니다.

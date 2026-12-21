@@ -317,3 +317,53 @@
 
 ### 10.15 AWS Well-Architected Framework 6대 원칙
 - **핵심 정의**: 운영 우수성, 보안, 안정성, 성능 효율, 비용 최적화, 지속가능성 — 모든 SAA-C03 아키텍처 트레이드오프 문제의 최종 판단 기준입니다.
+
+
+---
+
+## 제11장. SAA-C03 실전 아키텍처 심화 용어 15선 (30,000자+ 완결판)
+
+### 11.1 Amazon VPC Flow Logs & Traffic Mirroring
+- **핵심 정의**: VPC/서브넷/ENI 수준에서 허용(`ACCEPT`) 및 거부(`REJECT`)된 IP 트래픽 메타데이터를 수집해 S3/CloudWatch로 보내는 **VPC Flow Logs**와, 실제 패킷 페이로드까지 복제해 보안 어플라이언스(IDS/DPI)로 전달하는 **Traffic Mirroring**입니다.
+
+### 11.2 AWS Network Firewall & DNS Firewall
+- **핵심 정의**: VPC 경계에서 Suricata 기반 Stateful 패킷 검사 및 TLS SNI 도메인 필터링을 수행하는 **Network Firewall**과, VPC 내부 DNS 쿼리 단계에서 악성 C2 도메인 질의를 차단하는 **Route 53 Resolver DNS Firewall**입니다.
+
+### 11.3 Amazon Cognito User Pools vs Identity Pools
+- **핵심 정의**: 회원가입·로그인·MFA·소셜 로그인(JWT 발급)을 담당하는 **User Pools**와, 인증된(또는 게스트) 사용자에게 AWS STS 임시 자격증명을 발급해 S3/DynamoDB에 직접 접근하게 하는 **Identity Pools**입니다.
+
+### 11.4 AWS Directory Service (Managed Microsoft AD · AD Connector · Simple AD)
+- **핵심 정의**: AWS 클라우드 내 완전 관리형 실제 Microsoft AD를 구축하는 **Managed Microsoft AD**, 온프렘 AD로 인증 요청을 프록시만 해주는 **AD Connector**, 그리고 소규모 Samba 기반 호환 AD인 **Simple AD**입니다.
+
+### 11.5 Amazon Aurora Serverless v2 & RDS Proxy
+- **핵심 정의**: 0.5 ACU 단위로 밀리초 만에 용량을 자동 스케일링하는 **Aurora Serverless v2**와, Lambda 등 서버리스 앱의 수만 개 연결을 소수의 DB 커넥션 풀로 다중화해 연결 고갈과 페일오버 지연을 줄이는 **RDS Proxy**입니다.
+
+### 11.6 Amazon ElastiCache (Valkey/Redis) vs Memcached
+- **핵심 정의**: 복제(Multi-AZ), 영속성(Snapshot), Sorted Set/Pub-Sub, IAM 인증을 지원하는 엔터프라이즈 표준 **Valkey/Redis**와, 멀티스레드 기반 단순 초고속 캐싱 전용 **Memcached**입니다.
+
+### 11.7 Amazon Redshift (RA3 · Serverless · Spectrum · Concurrency Scaling)
+- **핵심 정의**: 페타바이트급 MPP 컬럼형 데이터 웨어하우스 **Redshift**에서 S3 데이터 레이크 파일을 적재 없이 직접 조인하는 **Spectrum**과, 피크 시간 동시 쿼리 폭주를 자동 처리하는 **Concurrency Scaling**입니다.
+
+### 11.8 Amazon Kinesis Data Streams vs Data Firehose vs Amazon MSK
+- **핵심 정의**: 초저지연 커스텀 스트림 수집·소비(**Kinesis Data Streams**), 서버리스 Near Real-Time S3/Redshift/OpenSearch 적재 및 Parquet 변환(**Data Firehose**), 기존 Apache Kafka 무수정 이관(**Amazon MSK**)입니다.
+
+### 11.9 AWS Glue Data Catalog & Crawlers & Glue ETL
+- **핵심 정의**: S3 데이터 레이크의 스키마 메타데이터를 자동 추론(**Crawler**)하여 Athena·Redshift·EMR이 공유하는 중앙 카탈로그(**Glue Data Catalog**)와 서버리스 Spark ETL(**Glue ETL**)입니다.
+
+### 11.10 Amazon OpenSearch Service
+- **핵심 정의**: 대용량 로그 실시간 분석(ELK 스택), 전문 검색(Full-Text Search), 그리고 RAG용 k-NN 벡터 검색을 제공하는 관리형 검색·분석 엔진입니다.
+
+### 11.11 Amazon AppFlow & AWS Transfer Family
+- **핵심 정의**: Salesforce, Slack, Google Analytics, ServiceNow 등 SaaS 데이터를 코드 없이 S3/Redshift와 양방향 연동하는 **AppFlow**와, SFTP/FTPS/AS2 B2B 파일 전송을 S3/EFS로 바로 연결하는 **Transfer Family**입니다.
+
+### 11.12 AWS Elastic Beanstalk vs AWS App Runner
+- **핵심 정의**: EC2/ALB/Auto Scaling 제어권과 `.ebextensions` 커스터마이징을 유지하는 PaaS **Elastic Beanstalk**과, 소스 코드/컨테이너 이미지 URL만 주면 빌드·스케일링·TLS를 완전 자동화하는 **App Runner**입니다.
+
+### 11.13 AWS Batch & Spot Instances
+- **핵심 정의**: 수십만 개의 배치/HPC 작업을 큐에 넣어 EC2 On-Demand / Spot / Fargate 컴퓨팅 환경에서 자동 스케일링 실행하는 **AWS Batch**입니다.
+
+### 11.14 AWS Artifact & AWS Audit Manager
+- **핵심 정의**: AWS의 SOC 2 / ISO 27001 / PCI-DSS 인증서 및 BAA를 다운로드하는 **AWS Artifact**와, 내 계정의 리소스/로그 감사 증적을 자동 수집·보고하는 **Audit Manager**입니다.
+
+### 11.15 AWS Backup & Backup Vault Lock
+- **핵심 정의**: EBS, RDS, Aurora, DynamoDB, EFS, FSx, S3 백업을 중앙에서 통합 스케줄링·크로스 리전 복사하고, **Vault Lock (Compliance Mode WORM)** 으로 랜섬웨어 삭제를 원천 차단하는 서비스입니다.

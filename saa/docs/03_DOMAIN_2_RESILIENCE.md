@@ -160,3 +160,31 @@ aws sqs get-queue-attributes \
 ### 6.3 비동기 디커플링 패턴: SQS + DLQ + Lambda Event Source Mapping
 - **배압 제어(Backpressure)**: 갑자기 주문이 100배 폭증해도 API Gateway → SQS에 먼저 적재하고, Lambda/ECS가 처리 가능한 속도(`Reserved Concurrency`)로 꺼내어 처리하면 뒷단 RDS가 절대 죽지 않습니다.
 - **부분 배치 실패 처리 (`ReportBatchItemFailures`)**: Lambda가 SQS에서 10개 메시지를 한 번에 받아 처리할 때 7번째 메시지만 실패하면, 전체 10개를 재시도하지 않고 **실패한 7번째 메시지 ID만 반환**해 중복 처리를 막습니다.
+
+
+---
+
+## 7. 실전 SAA-C03 복원력(Resilience) & 이벤트 기반 디커플링 심화
+
+### 7.1 다중 계층 웹 애플리케이션 99.99% 가용성 청사진
+
+1. **DNS & Edge Layer**: Route 53 Alias + Health Check (또는 **Global Accelerator**) → **CloudFront** (다중 AZ/리전 Origin Failover Group).
+2. **Load Balancing & Compute Layer**: **ALB** (최소 2~3개 AZ 활성화 + Cross-Zone Load Balancing) → **ECS Fargate / EC2 Auto Scaling Group** (3개 AZ 균등 분산, `HealthCheckType: ELB` 설정으로 앱 장애 즉시 감지·교체!).
+   > **🎯 시험 함정**: Auto Scaling Group의 `HealthCheckType` 기본값은 **`EC2`** (하드웨어 상태만 검사)입니다. 웹 서버 프로세스(Nginx/Node)가 죽어 502 에러를 뿜는데 EC2 OS가 살아있으면 ASG가 인스턴스를 교체하지 않으므로, ALB 뒤에 연결된 ASG는 반드시 **`HealthCheckType: ELB`** 로 변경해야 합니다!
+3. **Database Layer**: **Amazon Aurora Multi-AZ** (3개 AZ에 6개 사본 자동 분산 + 1개 Writer + 다수 Reader) 또는 **RDS Multi-AZ DB Cluster** (35초 미만 페일오버).
+4. **Decoupling Layer**: 동기 호출로 타임아웃이 발생하는 이메일 발송, PDF 변환, 외부 결제 웹훅 연동은 **API Gateway → SQS → Lambda/ECS** 로 분리해 부분 장애가 전체 서비스 다운으로 번지지 않게 격리합니다.
+
+### 7.2 Amazon SQS · SNS · EventBridge · Step Functions 4대 통합 서비스 선택 매트릭스
+
+| 요구사항 | 최적 서비스 | 핵심 이유 |
+| :--- | :--- | :--- |
+| **1:1 비동기 버퍼링, 소비자가 자기 속도로 Pull 처리, 재시도 + DLQ** | **Amazon SQS** | Standard(무제한 TPS, At-least-once) vs FIFO(순서 보장, Exactly-once) |
+| **1:N Fan-Out 브로드캐스트 (주문 1건 → 결제/재고/알림 SQS 동시 전달)** | **Amazon SNS + SQS** | SNS Filter Policy로 구독 큐마다 관심 있는 이벤트만 필터링 수신 가능 |
+| **AWS 서비스 상태 변화(EC2 종료, S3 업로드) + SaaS 이벤트 기반 규칙 라우팅** | **Amazon EventBridge** | 200+ AWS 서비스 & SaaS 네이티브 이벤트 버스, 스키마 레지스트리, Cron/Rate 스케줄 |
+| **다단계 비즈니스 워크플로우 상태 관리, 조건 분기, 병렬 실행, 오류 보상(Saga)** | **AWS Step Functions** | 최대 1년 실행(Standard), 시각적 감사 추적, Try/Catch/Retry 내장 |
+
+### 7.3 재해 복구(DR) RPO/RTO별 실전 아키텍처 매핑
+- **RPO 4시간 / RTO 4시간 (저비용)**: AWS Backup 크로스 리전 복사 + CloudFormation 템플릿으로 DR 리전에 수동/스크립트 배포 (**Backup & Restore**).
+- **RPO 1분 / RTO 15분 (중간 비용)**: DR 리전에 Aurora Read Replica / DynamoDB Global Table만 상시 유지하고, 앱 서버는 Auto Scaling Min=0 대기 (**Pilot Light**).
+- **RPO < 1분 / RTO < 5분**: DR 리전에 최소 용량 앱 서버(10~20%) 상시 가동 + Route 53 Failover (**Warm Standby**).
+- **RPO ~ 0 / RTO < 1분**: 양 리전 100% 활성 + Global Accelerator + Aurora Global DB / DynamoDB Global Tables (**Multi-Site Active-Active**).
