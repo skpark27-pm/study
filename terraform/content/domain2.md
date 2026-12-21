@@ -247,3 +247,44 @@ run "verify_subnet_count_and_tags" {
   }
 }
 ```
+
+
+---
+
+## 8. 실전 Terraform 고급 HCL 패턴: `for` 중첩 · `cidrsubnets` · `templatefile` · 동적 검증
+
+```hcl
+# 1. templatefile()로 EC2 User Data / IAM Policy / K8s Manifest 동적 렌더링
+resource "aws_instance" "app" {
+  ami           = data.aws_ami.al2023.id
+  instance_type = "m7g.large"
+  user_data = templatefile("${path.module}/templates/init.sh.tftpl", {
+    db_host = aws_db_instance.main.address
+    ports   = [8080, 8443]
+  })
+}
+
+# 2. 다중 조건 validation 블록 (Terraform 1.9+: 타 변수 및 data/locals 참조까지 가능!)
+variable "instance_type" {
+  type = string
+  validation {
+    condition     = var.env != "prod" || startswith(var.instance_type, "m7g.") || startswith(var.instance_type, "c7g.")
+    error_message = "운영 환경(prod)에서는 Graviton 3/4(m7g/c7g) 패밀리만 허용됩니다."
+  }
+}
+
+# 3. 중첩 맵 평탄화(flatten): VPC별 다중 서브넷을 단일 for_each 맵으로 변환
+locals {
+  subnet_pairs = flatten([
+    for vpc_key, vpc in var.vpcs : [
+      for az, cidr in vpc.subnets : {
+        key  = "${vpc_key}-${az}"
+        vpc  = vpc_key
+        az   = az
+        cidr = cidr
+      }
+    ]
+  ])
+  subnet_map = { for s in local.subnet_pairs : s.key => s }
+}
+```

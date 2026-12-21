@@ -320,3 +320,38 @@
 
 ### `terraform_remote_state` Data Source vs `tfe_outputs` / SSM Parameter Store
 - **핵심 정의**: 다른 State 파일의 전체 JSON을 읽어오는 `terraform_remote_state`는 호출자에게 **상대 State의 모든 민감 정보 읽기 권한까지 열어줘야 하는 보안 한계**가 있어, 최신 실무에서는 최소 권한 공유가 가능한 **`tfe_outputs`** 나 **AWS SSM Parameter Store / Consul** 경유 패턴이 권장됩니다.
+
+
+---
+
+## 6. Terraform 핵심 CLI · 함수 · 프로바이더 심화 용어 10선 (25,000자+ 완결판)
+
+### `terraform init -reconfigure` vs `-migrate-state`
+- **핵심 정의**: 백엔드 설정을 변경할 때 기존 State 데이터를 새 백엔드로 복사할지 여부(`-migrate-state`)와 기존 State 연동을 끊고 새 백엔드만 초기화할지(`-reconfigure`)를 결정하는 플래그입니다.
+
+### `terraform apply -target=<addr>` (Targeted Apply)
+- **핵심 정의**: 전체 구성이 아닌 특정 리소스(`-target=aws_instance.bastion`)와 그 의존성만 제한적으로 Plan/Apply하는 비상용 플래그입니다. HashiCorp는 일상 사용을 금지하고 장애 복구 시에만 사용하도록 권장합니다.
+
+### `cidrsubnet(prefix, newbits, netnum)` & `cidrhost(prefix, hostnum)`
+- **핵심 정의**: 상위 VPC CIDR(`10.0.0.0/16`)에서 서브넷 비트(`newbits = 8` → `/24`)와 인덱스(`netnum`)를 계산해 서브넷 CIDR을 자동 생성하는 HCL 내장 네트워크 함수입니다.
+
+### `templatefile(path, vars)`
+- **핵심 정의**: 외부 템플릿 파일(`.tftpl`)을 읽어 `${var}`, `%{for ...}`, `%{if ...}` 지시문을 평가한 문자열을 반환하는 HCL 함수로, EC2 `user_data`나 JSON/YAML 생성에 표준으로 사용됩니다.
+
+### `validation` Block & `error_message`
+- **핵심 정의**: 입력 변수(`variable`) 블록 내부에 `condition` 과 `error_message` 를 선언해 `plan` 실행 초반에 잘못된 입력값(예: CIDR 형식 오류, 비인가 인스턴스 타입)을 즉시 차단하는 사전 방어 장치입니다.
+
+### `ephemeral` Resources & Write-Only (`*_wo`) Lifecycle
+- **핵심 정의**: Plan 단계에서 임시 자격증명(Vault/Secrets Manager)을 생성·조회하되, Apply가 끝나면 즉시 폐기되어 **State와 Plan 파일에 어떠한 흔적도 남기지 않는** Terraform 1.10~1.12 핵심 보안 아키텍처입니다.
+
+### `mock_provider` & `override_resource` (in `terraform test`)
+- **핵심 정의**: `.tftest.hcl` 단위 테스트 시 실제 클라우드 API를 호출하지 않고 가짜 프로바이더 응답과 리소스 속성을 주입해 오프라인 CI에서 1초 만에 인프라 로직을 검증하는 테스트 기능입니다.
+
+### `Dynamic Provider Credentials` (Workload Identity / OIDC)
+- **핵심 정의**: HCP Terraform이 매 Plan/Apply 실행마다 서명된 OIDC JWT를 발급해 AWS/GCP/Azure IAM으로부터 단기 토큰을 자동 교환받는 키리스(Keyless) 인증 방식입니다.
+
+### `terraform fmt -check -recursive` & `terraform validate`
+- **핵심 정의**: CI 파이프라인 PR 검사 1단계에서 모든 `.tf` 파일의 표준 포맷팅 준수 여부(`fmt -check`)와 오프라인 HCL 문법/타입 정합성(`validate`)을 검증하는 필수 게이트 명령입니다.
+
+### `Cloud-Agnostic` vs `Provider-Specific` IaC
+- **핵심 정의**: Terraform은 단일 워크플로우(HCL)로 AWS·GCP·Azure·Kubernetes·SaaS를 통합 제어(**Multi-Cloud Workflow**)하지만, 각 클라우드의 리소스 스키마(`aws_vpc` vs `google_compute_network`)는 의도적으로 추상화하지 않고 프로바이더별로 명시해 클라우드 고유 기능을 100% 활용할 수 있게 설계되었습니다.

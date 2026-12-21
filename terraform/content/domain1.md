@@ -213,3 +213,35 @@ jobs:
 | **`plan`** | `Reference to undeclared resource` / `Invalid index` | `count` 또는 `for_each` 리소스 참조 시 `[0]` 또는 `["key"]` 인덱스 누락 |
 | **`apply`** | `Provider produced inconsistent final plan` | 프로바이더 버그 또는 외부 값이 Apply 중 변함 → 프로바이더 패치 업그레이드 또는 `ignore_changes` |
 | **`destroy`** | `BucketNotEmpty` / `DependencyViolation` | S3 `force_destroy = true` 또는 ENI/VPC 의존성 정리 (`prevent_destroy` 해제 확인) |
+
+
+---
+
+## 8. 실전 Terraform 프로바이더 아키텍처 · 플러그인 캐시 · 오프라인/폐쇄망 배포 심화
+
+### 8.1 폐쇄망(Air-Gapped) 환경에서의 Terraform 프로바이더 미러링
+
+인터넷이 차단된 금융/국방 폐쇄망에서 `terraform init` 을 실행하면 `registry.terraform.io` 접속 실패로 중단됩니다. 이를 해결하기 위해 **Network Mirror** 또는 **Filesystem Mirror** 를 구성합니다.
+
+```bash
+# 1. 인터넷 연결된 빌드 서버에서 Linux/macOS용 프로바이더 바이너리 일괄 미러링 다운로드
+terraform providers mirror -platform=linux_amd64 -platform=darwin_arm64 /opt/tf-mirror
+
+# 2. 폐쇄망 러너의 ~/.terraformrc (CLI Configuration File) 설정
+cat << 'EOF' > ~/.terraformrc
+provider_installation {
+  filesystem_mirror {
+    path    = "/opt/tf-mirror"
+    include = ["registry.terraform.io/*/*"]
+  }
+  direct {
+    exclude = ["registry.terraform.io/*/*"]
+  }
+}
+EOF
+```
+
+### 8.2 `.terraform.lock.hcl` 해시 검증 원리 (`h1:` vs `zh:`)
+- **`zh:` (Zip Hash)**: `registry.terraform.io` 에서 배포하는 공식 zip 아카이브의 SHA-256 해시.
+- **`h1:` (Hash v1)**: 압축 해제된 실제 바이너리 파일 내용의 해시 (로컬 캐시/미러링 시 생성).
+- **CI/CD 모범 사례**: 개발자가 macOS(`darwin_arm64`)에서 `terraform init` 을 실행하면 Lock 파일에 `darwin_arm64` 해시만 기록되어 Linux(`linux_amd64`) CI 러너가 `init -lockfile=readonly` 에서 실패할 수 있습니다. 반드시 **`terraform providers lock -platform=linux_amd64 -platform=darwin_arm64`** 를 실행해 양쪽 플랫폼 해시를 모두 커밋해야 합니다!

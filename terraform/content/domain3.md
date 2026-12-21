@@ -181,3 +181,37 @@ modules/vpc-network/
 2. **`terraform state pull > backup.tfstate` / `terraform state push`**: 원격 State를 로컬 JSON으로 백업 후 수동 복구(항상 수정 전 백업 필수!).
 3. **`terraform plan -refresh-only` → `terraform apply -refresh-only`**: 콘솔에서 누군가 수동 변경한 태그/설정을 안전하게 Plan 검토 후 State에 동기화.
 4. **선언적 `moved` + `import` + `removed`**: Terraform 1.5~1.7+에서는 구식 `state mv` / `import` / `state rm` 명령형 CLI 대신 **반드시 HCL 블록으로 선언해 Git PR 리뷰를 거치는 것**이 정석입니다.
+
+
+---
+
+## 8. 실전 Terraform 대규모 멀티 계정/모듈 오케스트레이션 & State 분리 전략
+
+### 8.1 Monolithic State vs Layered (Micro-State) Architecture
+
+수백 개의 리소스(VPC + EKS + RDS + S3 + IAM + App)를 단일 `terraform.tfstate` 에 몰아넣으면 ① `plan` 시간이 10분 이상 걸리고, ② 1개 앱 수정 시 전체 네트워크 Blast Radius 위험에 노출되며, ③ 팀 간 Lock 경합이 발생합니다.
+
+```text
+infra/
+├── 01-network/        (VPC, Subnets, TGW — 변경 빈도: 월 1회, State A)
+├── 02-data-platform/  (Aurora, ElastiCache, S3 — 변경 빈도: 주 1회, State B)
+└── 03-app-services/   (ECS/EKS Apps, ALB — 변경 빈도: 일 10회, State C)
+```
+
+* **계층 간 데이터 연결 모범 사례**:
+  - `01-network` 가 `aws_ssm_parameter` (또는 `tfe_outputs`) 로 `vpc_id`, `private_subnet_ids` 를 발행하면, `03-app-services` 는 `data "aws_ssm_parameter"` 로 안전하게 읽어옵니다.
+  - 이 방식은 `terraform_remote_state` 와 달리 **상위 계층의 전체 State JSON 읽기 권한(민감 정보 노출 위험)** 이 전혀 필요 없습니다!
+
+### 8.2 대규모 리팩토링 실전: `count` → `for_each` 무중단 전환
+```hcl
+# 기존: count = length(var.buckets) 로 생성되어 주소가 aws_s3_bucket.logs[0], [1] 이던 경우
+# 변경: for_each = toset(var.buckets) 로 바꾸면서 moved 블록으로 실제 S3 삭제/재생성 0건 보장!
+moved {
+  from = aws_s3_bucket.logs[0]
+  to   = aws_s3_bucket.logs["app-audit-logs"]
+}
+moved {
+  from = aws_s3_bucket.logs[1]
+  to   = aws_s3_bucket.logs["vpc-flow-logs"]
+}
+```

@@ -133,3 +133,30 @@ main = rule {
 4. `provisioner` (`local-exec`, `remote-exec`)는 HashiCorp가 공식적으로 **Last Resort(최후의 수단)** 로 분류하며, 실패 시 리소스가 `tainted` 상태가 되어 다음 Apply 시 교체됩니다 (`on_failure = continue` 옵션 가능).
 5. `data` 블록은 읽기 전용 조회만 수행하며 State를 수정하지 않습니다.
 6. HCP Terraform에서 `Apply` 직전 정책 검증 엔진은 **Sentinel** 및 **OPA (Open Policy Agent)** 입니다.
+
+
+---
+
+## 8. HCP Terraform 고급 거버넌스: Dynamic Credentials (Azure/GCP) · Ephemeral Stacks · OPA
+
+### 8.1 HCP Terraform OPA (Open Policy Agent - Rego) 실전 정책 예제
+HCP Terraform은 HashiCorp 전용 Sentinel 외에도 오픈소스 CNCF 표준인 **OPA (Rego 언어)** 를 네이티브 Policy-as-Code 엔진으로 지원합니다.
+
+```rego
+# policy/s3_encryption.rego: 모든 신규/수정 S3 버킷에 SSE-KMS 암호화 강제 (Hard-Mandatory)
+package terraform.policies
+
+import input.tfplan as tfplan
+
+deny[msg] {
+    rc := tfplan.resource_changes[_]
+    rc.type == "aws_s3_bucket_server_side_encryption_configuration"
+    rule := rc.change.after.rule[_]
+    algo := rule.apply_server_side_encryption_by_default[_].sse_algorithm
+    algo != "aws:kms"
+    msg := sprintf("S3 bucket encryption '%s' must use aws:kms (found: %s)", [rc.address, algo])
+}
+```
+
+### 8.2 HCP Terraform Stacks (Deferred Changes & Multi-Region Orchestration)
+- **Terraform Stacks** 는 여러 개의 상호 의존적인 컴포넌트(예: VPC + EKS + Helm Addons)와 다중 리전/다중 환경 배포를 단일 선언적 `.tfcomponent.hcl` / `.tfdeploy.hcl` 로 묶어 **한 번의 실행으로 계층 간 의존성과 지연된 변경(Deferred Changes)을 자동 조율**하는 차세대 HCP Terraform 오케스트레이션 기능입니다.
