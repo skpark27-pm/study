@@ -199,3 +199,26 @@ TBLPROPERTIES ('parquet.compression'='SNAPPY');
 | **기존 Kubernetes Helm 차트 및 멀티 클라우드 K8s 호환 필수** | **Amazon EKS** (with Karpenter / Fargate) | 표준 K8s API 100% 호환 |
 | **단순 웹 앱/컨테이너 이미지 URL만으로 HTTPS + 오토스케일링 5분 배포** | **AWS App Runner** | VPC/ALB 설정 없이 가장 빠른 PaaS 배포 |
 | **OS 커널 튜닝, GPU/HPC, Windows/SAP, 또는 24/7 고밀도 고정 부하** | **Amazon EC2** (Auto Scaling + Placement Group) | 완전한 OS/하드웨어 제어 + Spot/Savings Plans 최대 할인 |
+
+
+---
+
+## 8. 실전 SAA-C03 고성능 스토리지 · 데이터베이스 · 네트워크 심화 설계 (22,000자+ 완성)
+
+### 8.1 Amazon S3 성능 최적화 5대 기법 (초고속 업로드/다운로드)
+
+1. **S3 Prefix 병렬 확장**: S3는 단일 프리픽스당 **초당 3,500 PUT/COPY/POST/DELETE** 및 **초당 5,500 GET/HEAD** 요청을 처리합니다. 프리픽스를 여러 개(`s3://bucket/part-a/`, `part-b/`, ...)로 분산하면 초당 수십만 요청까지 선형 확장됩니다.
+2. **Multipart Upload (필수 100MB+, 5GB 초과 강제)**: 대용량 파일을 여러 파트로 쪼개 **병렬 업로드**하므로 네트워크 끊김 시 해당 파트만 재전송하고 전체 업로드 시간을 대폭 단축합니다.
+3. **S3 Byte-Range Fetches**: 대용량 파일(예: 50GB Parquet/영상)의 특정 바이트 범위만 `Range: bytes=0-1048575` 헤더로 **병렬 분할 다운로드**해 읽기 속도를 배가시킵니다.
+4. **S3 Transfer Acceleration**: 전 세계 지사/사용자가 대용량 파일을 업로드할 때 공용 인터넷 대신 가장 가까운 **CloudFront Edge Location** 을 통해 AWS 전용 백본으로 S3에 전송합니다 (50~500% 속도 향상).
+5. **S3 Select / Athena**: 10GB CSV/JSON/Parquet 파일 전체를 EC2로 내려받아 필터링하는 대신, S3/Athena SQL로 필요한 행·컬럼만 추출해 네트워크 대역폭과 컴퓨트 비용을 절감합니다.
+
+### 8.2 EC2 인스턴스 패밀리 & EBS 성능 선택 실전 가이드
+
+| 워크로드 유형 | 추천 EC2 패밀리 | 추천 EBS 볼륨 | 핵심 이유 |
+| :--- | :--- | :--- | :--- |
+| **범용 웹/API/마이크로서비스** | **`m7g` (Graviton4/3)** / `m7i` | `gp3` (3,000 IOPS 기본) | 균형 잡힌 vCPU:RAM (1:4), 최고의 가격 대비 성능 |
+| **고성능 연산 · 미디어 인코딩 · 배치** | **`c7g` / `c7i`** | `gp3` | 높은 vCPU 비율 (1:2), 높은 클럭 속도 |
+| **인메모리 DB(SAP HANA, Redis) · 대용량 캐시** | **`r7g` / `x2idn`** | `io2 Block Express` | 높은 메모리 비율 (1:8~1:16) + 초저지연 IOPS |
+| **초고속 로컬 스크래치 캐시 (임시 데이터)** | **`i4i` / `im4gn`** (NVMe Instance Store) | OS 부트만 `gp3` | 수백만 IOPS 로컬 NVMe SSD (**인스턴스 Stop/Terminate 시 데이터 휘발 주의!**) |
+| **대규모 ML 학습 / LLM 추론** | **`p5` (H100) / `trn2` / `inf2`** | `FSx for Lustre` + `gp3` | GPU/Trainium/Inferentia 가속 및 EFA 초고속 네트워킹 |

@@ -367,3 +367,53 @@
 
 ### 11.15 AWS Backup & Backup Vault Lock
 - **핵심 정의**: EBS, RDS, Aurora, DynamoDB, EFS, FSx, S3 백업을 중앙에서 통합 스케줄링·크로스 리전 복사하고, **Vault Lock (Compliance Mode WORM)** 으로 랜섬웨어 삭제를 원천 차단하는 서비스입니다.
+
+
+---
+
+## 제12장. SAA-C03 네트워킹 · 컨테이너 · 서버리스 · 마이그레이션 심화 용어 15선 (30,000자+ 완결)
+
+### 12.1 Amazon Route 53 Resolver Inbound / Outbound Endpoints
+- **핵심 정의**: 온프레미스 DNS ↔ AWS Private Hosted Zone 간 양방향 이름 해석을 연결하는 관리형 DNS 포워더입니다. Inbound는 온프렘→AWS 질의, Outbound+Rules는 AWS→온프렘 질의에 사용합니다.
+
+### 12.2 AWS Site-to-Site VPN vs AWS Direct Connect (DX)
+- **핵심 정의**: 공용 인터넷 기반 IPsec 암호화 터널(터널당 1.25Gbps, 1시간 내 즉시 구축)인 **Site-to-Site VPN**과, 코로케이션 물리 광회선 직결(1~100Gbps, 일관된 저지연, 기본 미암호화)인 **Direct Connect**입니다.
+
+### 12.3 AWS Client VPN vs AWS Verified Access
+- **핵심 정의**: 엔지니어가 사내 Private IP(SSH/RDP/DB)에 접속할 때 쓰는 관리형 OpenVPN **Client VPN**과, VPN 클라이언트 없이 IdP+디바이스 신뢰 기반 L7 웹 앱에 접속하는 제로 트러스트 프록시 **Verified Access**입니다.
+
+### 12.4 Amazon ECS (EC2 vs Fargate) & Service Auto Scaling
+- **핵심 정의**: AWS 네이티브 컨테이너 오케스트레이터 **ECS**에서 EC2 호스트 관리 없이 태스크 단위로 서버리스 실행하는 **AWS Fargate**와, Target Tracking / Step Scaling 기반 태스크 자동 확장입니다.
+
+### 12.5 Amazon EKS & AWS Fargate / Karpenter
+- **핵심 정의**: 관리형 Kubernetes 컨트롤 플레인 **EKS**로, Pod 단위로 서버리스 실행(**Fargate**)하거나 EC2 노드를 워크로드에 맞춰 수십 초 만에 자동 프로비저닝(**Karpenter**)합니다.
+
+### 12.6 Amazon EventBridge Scheduler & Pipes
+- **핵심 정의**: 타임존/DST를 지원하며 수백만 개의 일회성·크론 작업을 실행하는 **Scheduler**와, SQS/Kinesis/DDB Streams를 필터링·보강해 타겟과 코드 없이 연결하는 **Pipes**입니다.
+
+### 12.7 AWS AppSync (GraphQL & Real-Time Subscriptions)
+- **핵심 정의**: 다중 데이터 소스(DynamoDB, Aurora, Lambda, OpenSearch)를 단일 GraphQL API로 통합하고 WebSocket 실시간 구독과 오프라인 동기화를 제공하는 서버리스 서비스입니다.
+
+### 12.8 Amazon QuickSight (SPICE Engine)
+- **핵심 정의**: S3/Athena/Redshift/RDS 데이터를 초고속 인메모리 엔진(**SPICE**)에 적재해 수만 명에게 서버리스 BI 대시보드를 제공하는 서비스입니다 (사용자/세션당 과금, 서버 관리 0).
+
+### 12.9 AWS DataSync vs AWS Storage Gateway
+- **핵심 정의**: 온프렘 NFS/SMB ↔ S3/EFS/FSx 간 고속 온라인 병렬 전송·검증 도구 **DataSync**와, 온프렘 앱이 로컬 SSD 캐시로 S3를 NFS/SMB/iSCSI 마운트해 지속 사용하는 **Storage Gateway**입니다.
+
+### 12.10 AWS Application Migration Service (MGN) & AWS DMS
+- **핵심 정의**: 온프렘 서버(VM/물리)를 연속 블록 레벨 복제로 EC2로 무중단 이관(Rehost)하는 **AWS MGN**과, 이기종/동종 DB를 초기 적재 + CDC 무중단 복제하는 **AWS DMS (+ SCT)** 입니다.
+
+### 12.11 AWS CloudFormation & AWS CDK (Cloud Development Kit)
+- **핵심 정의**: YAML/JSON 선언형 IaC 표준 **CloudFormation**과, TypeScript/Python/Java 등 익숙한 프로그래밍 언어로 인프라를 정의해 CloudFormation 템플릿으로 컴파일(`cdk synth`)하는 **AWS CDK**입니다.
+
+### 12.12 AWS Systems Manager (Session Manager · Patch Manager · Automation)
+- **핵심 정의**: 22번 포트/Bastion 없이 IAM+VPC Endpoint로 EC2/온프렘 셸에 접속하는 **Session Manager**, OS 패치 자동화 **Patch Manager**, 장애 자동 복구 런북 **Automation**입니다.
+
+### 12.13 AWS Config & AWS Trusted Advisor
+- **핵심 정의**: 리소스 구성 변경 이력 추적 및 규정 준수 감사를 수행하는 **AWS Config**와, 비용·성능·보안·내결함성·할당량 5대 영역 모범 사례를 자동 진단하는 **Trusted Advisor**입니다.
+
+### 12.14 Amazon CloudWatch (Logs Insights · Synthetics · Anomaly Detection)
+- **핵심 정의**: 대용량 로그를 SQL 유사 쿼리로 즉시 분석하는 **Logs Insights**, 실제 사용자 시나리오를 주기적 테스트하는 **Synthetics Canary**, ML로 동적 임계치를 학습하는 **Anomaly Detection**입니다.
+
+### 12.15 AWS X-Ray & OpenTelemetry (ADOT)
+- **핵심 정의**: API Gateway → Lambda → SQS → ECS → DynamoDB로 이어지는 분산 마이크로서비스 요청의 구간별 지연시간과 병목/오류 원인을 시각화하는 분산 트레이싱 서비스입니다.

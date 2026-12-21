@@ -166,3 +166,27 @@
    - 테이블에 저장된 데이터 크기가 매우 크고(예: 50TB 로그/이력) 읽기/쓰기 트래픽은 적은 경우, **DynamoDB Standard-IA (Infrequent Access)** 테이블 클래스를 선택하면 **스토리지 비용을 60% 즉시 절감**할 수 있습니다.
 6. **RDS / Aurora 개발·테스트 환경 비용 절감**:
    - 업무 시간 외(야간/주말)에 쓰지 않는 개발용 RDS는 **Amazon EventBridge + Lambda/SSM** 으로 자동 중지(`StopDBInstance` — 최대 7일 중지 가능, 이후 자동 재시작되므로 주간 스케줄 재중지)하거나 **Aurora Serverless v2 (Min 0 ACU)** 를 사용합니다.
+
+
+---
+
+## 8. 실전 SAA-C03 비용 최적화(FinOps) 심화 전략 & 종합 비교표 (20,000자+ 완성)
+
+### 8.1 AWS 스토리지 클래스별 비용 vs 조회 지연 vs 최소 보관 기간 완전 비교
+
+| S3 스토리지 클래스 | 가용성 / 내구성 | 최소 보관 기간 | 최소 객체 크기 과금 | 복원 지연 시간 | 최적 용도 |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **S3 Standard** | 99.99% / 11 9s | 없음 | 없음 | **밀리초 (즉시)** | 빈번히 읽고 쓰는 활성 데이터 |
+| **S3 Intelligent-Tiering** | 99.9% / 11 9s | 없음 | 128KB (미만은 Frequent 고정) | **밀리초~수시간** (아카이브 티어 선택 시) | **접근 패턴 예측 불가 데이터 레이크 (조회료 $0!)** |
+| **S3 Standard-IA** | 99.9% / 11 9s | **30일** | **128KB** | **밀리초 (즉시)** | 월 1회 미만 조회 + 즉시 접근 필수 백업/DR |
+| **S3 One Zone-IA** | 99.5% (**단일 AZ!**) | **30일** | **128KB** | **밀리초 (즉시)** | **재생성 가능한** 썸네일·2차 백업 (Standard-IA 대비 20% 저렴) |
+| **S3 Glacier Instant Retrieval** | 99.9% / 11 9s | **90일** | **128KB** | **밀리초 (즉시!)** | 분기 1회 조회 의료 영상·뉴스 아카이브 (즉시 응답 필수) |
+| **S3 Glacier Flexible Retrieval** | 99.99% / 11 9s | **90일** | 40KB 메타 | **1~5분(Expedited), 3~5시간(Standard), 5~12시간(Bulk)** | 연 1~2회 감사 복원용 백업 |
+| **S3 Glacier Deep Archive** | 99.99% / 11 9s | **180일** | 40KB 메타 | **12시간(Standard) ~ 48시간(Bulk)** | **7~10년 법적 장기 보관** (테이프 대체, 최저 비용 \$0.00099/GB!) |
+
+### 8.2 서버리스 · 데이터 · 네트워킹 비용 절감 실전 공식 5선
+1. **API Gateway HTTP API vs REST API**: JWT/OIDC 인증과 단순 프록시만 필요하다면 REST API 대신 **HTTP API** 선택 시 **비용 최대 70% 절감**!
+2. **DynamoDB Standard-IA + TTL**: 과거 이력 데이터를 S3로 내보내기(Export to S3)하거나 `TTL`로 자동 만료 삭제하면 WCU 과금 0원으로 테이블 크기와 비용을 유지할 수 있습니다.
+3. **VPC Interface Endpoint vs NAT Gateway 손익분기점**: Interface Endpoint는 AZ당 시간당 약 \$0.01/시간(\$7.3/월) 고정비가 발생하므로, 트래픽이 극소수인 Dev 환경은 NAT Gateway를 공유하고 **월 수백 GB 이상 대용량 트래픽이 흐르는 Prod 서비스는 Interface Endpoint** 로 전환하는 것이 유리합니다 (단, **S3/DynamoDB Gateway Endpoint는 시간당 비용도 \$0 완전 무료** 이므로 무조건 생성!).
+4. **CloudWatch Logs 보관 기간(Retention) 설정**: 로그 그룹 생성 시 기본값인 `Never Expire`를 그대로 두면 수년 치 로그가 쌓여 과금되므로, 30일/90일 만료 설정 후 장기 보관은 **S3 Glacier** 로 내보냅니다.
+5. **AWS Cost Explorer Right-Sizing + Savings Plans**: 24/7 상시 EC2/Fargate/Lambda 베이스라인은 **1년/3년 Compute Savings Plans**, 예측 불가 스파이크는 **Spot + On-Demand** 로 혼합해 총 컴퓨트 비용을 50~70% 절감합니다.

@@ -188,3 +188,29 @@ aws sqs get-queue-attributes \
 - **RPO 1분 / RTO 15분 (중간 비용)**: DR 리전에 Aurora Read Replica / DynamoDB Global Table만 상시 유지하고, 앱 서버는 Auto Scaling Min=0 대기 (**Pilot Light**).
 - **RPO < 1분 / RTO < 5분**: DR 리전에 최소 용량 앱 서버(10~20%) 상시 가동 + Route 53 Failover (**Warm Standby**).
 - **RPO ~ 0 / RTO < 1분**: 양 리전 100% 활성 + Global Accelerator + Aurora Global DB / DynamoDB Global Tables (**Multi-Site Active-Active**).
+
+
+---
+
+## 8. 실전 SAA-C03 복원력(Resilience) & 고가용성 심화 설계 (22,000자+ 완성)
+
+### 8.1 Amazon RDS & Aurora 백업 · PITR · 장애 복구 메커니즘 정밀 비교
+
+| 기능 | Amazon RDS (MySQL/PG/Oracle/MSSQL) | Amazon Aurora (MySQL/PG) |
+| :--- | :--- | :--- |
+| **자동 백업 & PITR** | 일일 스냅샷 + 5분마다 트랜잭션 로그 S3 백업 (최대 35일 보관) | **연속 스트리밍 백업**(성능 저하 0!), 최대 35일 내 초 단위 PITR |
+| **수동 스냅샷** | 사용자가 삭제할 때까지 영구 보관 (DB 삭제 후에도 유지) | 동일 + **Aurora Cloning** (Copy-on-Write로 수 TB DB를 **수 분 만에 추가 스토리지 비용 없이** 스테이징 복제!) |
+| **Read Replica** | 최대 **15개** (Cross-Region 가능, 비동기, 별도 스토리지) | 최대 **15개** (같은 리전 내 **스토리지 공유**로 복제 지연 10~20ms 미만 + **Auto Scaling** 지원!) |
+| **Failover 우선순위** | Primary → Standby 자동 전환 (60~120초) | **Promotion Tier (`tier-0` ~ `tier-15`)** 지정 가능 (동일 스펙 Replica를 `tier-0`으로 우선 승격, 30초 미만!) |
+
+### 8.2 Amazon EFS · FSx 고가용성 및 백업 전략
+- **EFS Standard vs EFS One Zone**:
+  - `EFS Standard` (Regional): 데이터를 **3개 이상의 AZ** 에 동기 복제(99.99% 가용성 SLA). 프로덕션 필수!
+  - `EFS One Zone`: **단일 AZ** 에만 저장(비용 47% 저렴) — 개발/테스트 또는 쉽게 재생성 가능한 CI 캐시/분석 스크래치 전용.
+- **EFS Lifecycle Management**: `30일 미접근 → EFS IA`, `90일 미접근 → EFS Archive` 자동 이동으로 스토리지 비용 최대 92% 절감.
+
+### 8.3 마이크로서비스 복원력 4대 패턴 (Retry · Backoff · Circuit Breaker · DLQ)
+1. **Exponential Backoff + Full Jitter**: 일시적 스로틀링(`503`/`429`) 시 재시도 간격을 `1s → 2s → 4s` 로 늘리되 무작위 지터(Jitter)를 섞어 모든 클라이언트가 동시에 재요청하는 충돌을 방지합니다.
+2. **Idempotency (멱등성)**: 네트워크 타임아웃으로 결제/주문 API가 2번 호출되어도 중복 처리되지 않도록 DynamoDB 조건부 쓰기(`attribute_not_exists(idempotency_key)`)를 적용합니다.
+3. **SQS Dead-Letter Queue (DLQ) + Redrive**: `maxReceiveCount = 3` 초과한 독성 메시지(Poison Pill)는 DLQ로 격리해 정상 메시지 처리를 막지 않으며, 버그 수정 후 **DLQ Redrive** 버튼으로 원본 큐에 안전 재주입합니다.
+4. **CloudWatch Synthetics + Route 53 Health Check**: 외부에서 실제 API 응답(`200 OK` + 본문 JSON 검증)을 주기적으로 체크해 장애 시 즉시 Failover를 트리거합니다.

@@ -287,3 +287,41 @@ AWS가 API 요청의 허용(Allow) 여부를 판정하는 순서는 수학적 �
   - 반드시 **스냅샷 생성 → 스냅샷을 KMS CMK로 암호화 복사(Copy Snapshot) → 암호화된 스냅샷에서 새 볼륨/RDS 복원** 절차를 밟아야 합니다.
 - **S3 버킷 기본 암호화와 기존 객체**:
   - S3 버킷의 기본 암호화를 SSE-S3에서 SSE-KMS로 바꿔도 **이미 저장되어 있던 과거 객체는 자동 재암호화되지 않으므로**, 과거 객체까지 KMS로 바꾸려면 **S3 Batch Operations (Copy Object)** 를 실행해야 합니다.
+
+
+---
+
+## 8. 실전 SAA-C03 보안 아키텍처 심층 패턴 & 트러블슈팅 (25,000자+ 완성)
+
+### 8.1 IAM Policy Condition Keys 시험 최다 출제 10선
+
+| Condition Key | 검증 대상 | 실전 보안 정책 활용 예시 |
+| :--- | :--- | :--- |
+| **`aws:MultiFactorAuthPresent`** | MFA 인증 여부 (`true`) | MFA 미인증 사용자의 민감 작업(`ec2:TerminateInstances`, `s3:DeleteBucket`) 거부 |
+| **`aws:SourceIp`** | 요청 발신지 공인 IP/CIDR | 사내 본사 VPN 고정 공인 IP 대역에서만 AWS 콘솔/API 접근 허용 |
+| **`aws:SourceVpc` / `aws:SourceVpce`** | VPC 또는 VPC Endpoint ID | 특정 프라이빗 VPC 내부에서 온 요청만 S3/API Gateway 허용 |
+| **`aws:PrincipalOrgID`** | 호출자 계정의 Organizations ID | 조직(`o-xxxxxx`) 내 모든 계정에 S3/SQS/EventBridge 접근 일괄 허용 |
+| **`aws:RequestedRegion`** | API 호출 대상 리전 | `ap-northeast-2`, `us-east-1` 외 리전 리소스 생성 전면 차단 |
+| **`aws:SecureTransport`** | HTTPS(TLS) 사용 여부 (`true`) | S3/SQS/SNS 평문 HTTP 요청(`false`) 명시적 Deny |
+| **`s3:x-amz-server-side-encryption`** | S3 PutObject 암호화 헤더 | `aws:kms` 또는 `AES256` 암호화 헤더 없는 S3 업로드 거부 |
+| **`aws:PrincipalTag/<key>`** | 사용자/역할의 태그 값 | ABAC: `aws:ResourceTag/Dept == aws:PrincipalTag/Dept` 일치 시만 허용 |
+| **`kms:ViaService`** | KMS 키를 호출한 AWS 서비스 | 특정 S3/EBS 서비스(`s3.ap-northeast-2.amazonaws.com`)를 경유한 복호화만 허용 |
+| **`sts:ExternalId`** | 제3자 AssumeRole 외부 식별자 | 파트너 SaaS 연동 시 Confused Deputy 공격 원천 차단 |
+
+### 8.2 AWS WAFv2 + Shield Advanced + CloudFront 계층 방어 심화
+
+1. **SQL Injection / XSS / LFI 방어**: `AWSManagedRulesCommonRuleSet` + `AWSManagedRulesSQLiRuleSet` 적용.
+2. **Credential Stuffing / Brute Force 방어**: `AWSManagedRulesATPRuleSet` (Account Takeover Prevention) + **Rate-Based Rule** (예: 5분간 동일 IP에서 `/login` 요청 100회 초과 시 자동 `CAPTCHA` 또는 `Block`).
+3. **CloudFront 우회(Origin Bypass) 차단**:
+   - 공격자가 CloudFront 도메인(`cdn.example.com`) 대신 ALB DNS 이름(`my-alb-123.elb.amazonaws.com`)으로 직접 공격하면 WAF가 무력화됩니다.
+   - **해결**: ① ALB Security Group 인바운드 소스를 AWS 관리형 접두사 목록 **`com.amazonaws.global.cloudfront.origin-facing`** 으로 제한 + ② CloudFront가 요청마다 비밀 커스텀 헤더(`X-Origin-Verify: <secret>`)를 추가하고 ALB Listener Rule이 이 헤더가 일치할 때만 타겟 그룹으로 포워딩(`403` 차단).
+
+### 8.3 Amazon GuardDuty + Macie + Security Hub 자동 대응 파이프라인
+```
+[GuardDuty 탐지: IAMUser/AnomalousBehavior] ──▶ [EventBridge Rule]
+                                                       │
+     ┌─────────────────────────────────────────────────┴─────────────────────────────────────────────────┐
+     ▼                                                                                                   ▼
+[SNS -> 보안팀 Slack/이메일 경보]                                                         [Lambda / SSM Automation: 해당 IAM 키 즉시 비활성화]
+```
+- **Amazon Macie**: S3 버킷 스캔 결과 고객 신용카드/주민번호가 퍼블릭 버킷에 발견되면 EventBridge → Lambda로 즉시 해당 버킷의 `BlockPublicAccess` 를 활성화하고 객체를 격리 버킷으로 이동시킵니다.
