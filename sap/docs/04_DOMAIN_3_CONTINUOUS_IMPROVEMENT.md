@@ -324,3 +324,85 @@ aws ce create-anomaly-monitor \
 1. **지역 선택**: 동일한 워크로드라도 탄소 집약도가 낮은 리전(재생 에너지 비율이 높은 리전) 우선 배치.
 2. **하드웨어 효율**: x86 대비 와트당 성능이 최대 60% 높은 **AWS Graviton4 (ARM64)** 및 AI 추론 전용 **Inferentia2** 채택.
 3. **유휴 자원 제거**: `Scale-to-Zero` 서버리스(Lambda, Aurora Serverless v2, Fargate) 및 사용하지 않는 데이터(S3 Lifecycle 만료 삭제) 정리로 스토리지·전력 낭비 최소화 (**AWS Customer Carbon Footprint Tool** 로 월별 탄소 배출량 추적).
+
+
+---
+
+## 8. 엔터프라이즈 운영 우수성 · 성능 · 비용 최적화 종합 사례 연구 (Case Study)
+
+### 8.1 대규모 운영 장애 대응 자동화(AIOps & Self-Healing) 3대 아키텍처
+
+1. **EC2 Auto Scaling + Lifecycle Hook + SSM Automation (우아한 종료 & 로그 수집)**:
+   - Scale-in 또는 장애 인스턴스 종료 전 `EC2_INSTANCE_TERMINATING` **Lifecycle Hook** 을 걸어, 인스턴스가 종료되기 전에 SSM Automation이 로컬 메모리 덤프와 미전송 로그를 S3로 안전하게 백업한 뒤 `CompleteLifecycleAction` 을 호출합니다.
+2. **RDS / Aurora 성능 저하 자동 진단(Performance Insights + CloudWatch Anomaly Detection)**:
+   - 정적 CPU > 80% 알람 대신 **CloudWatch Anomaly Detection** 으로 요일/시간대별 정상 트래픽 밴드를 학습하고, `DatabaseConnections` 또는 `DBLoad` 이상 급증 시 Performance Insights Top SQL을 추출해 Slack/PagerDuty로 자동 전송합니다.
+3. **CloudFront Origin Failover + S3 Static Fallback**:
+   - 동적 API/웹 오리진(ALB)이 `500/502/503/504` 응답을 반환하면 CloudFront **Origin Group** 이 1초 만에 보조 S3 정적 버킷(또는 보조 리전 ALB)으로 자동 페일오버하여 사용자에게 에러 화면 대신 캐시된/안내 페이지를 제공합니다.
+
+### 8.2 대규모 스토리지 · 데이터 웨어하우스 FinOps 심층 사례
+
+| 과제 | AS-IS (비효율 상태) | TO-BE (최적화 후) | 기대 절감률 |
+| :--- | :--- | :--- | :---: |
+| **1. S3 데이터 레이크에 100TB 비정형 JSON + 5년 전 구버전 300TB 방치** | 전부 S3 Standard (버전 만료 규칙 없음) | Parquet 변환 + **S3 Lifecycle (`NoncurrentVersionExpiration: 30일`)** + `Intelligent-Tiering` | **65~80%** |
+| **2. Amazon Redshift `dc2.8xlarge` 8노드 상시 가동 (주간 업무시간만 쿼리 집중)** | 24/7 프로비저닝 클러스터 | **Redshift Serverless** (유휴 시 0원, 피크 시 RPU 자동 확장) 또는 **RA3 Pause & Resume** | **55~70%** |
+| **3. 다중 리전 EC2가 매일 50TB 데이터를 타 리전 S3에서 다운로드** | 매번 Cross-Region Data Transfer (\$0.02/GB) 발생 | 대상 리전 버킷으로 **1회 복제(S3 CRR)** 후 동일 리전 S3 엔드포인트(무료)에서 반복 읽기 | **85%+** |
+| **4. 200개 계정에서 미사용 NAT Gateway, 유휴 ALB, 고아 EBS 볼륨 방치** | 수동 월말 점검 | **AWS Trusted Advisor + EventBridge + Lambda/SSM** 으로 매주 일요일 자동 탐지·알림·스냅샷 후 삭제 | **25~35%** |
+
+### 8.3 Well-Architected Pillar 간 트레이드오프 의사결정 매트릭스
+
+`SAP-C03`에서는 두 가지 원칙이 충돌할 때 지문의 우선순위를 읽어야 합니다.
+- **신뢰성(Reliability) vs 비용(Cost)**: `"미션 크리티컬 결제"` → Multi-AZ/Multi-Region 우선 / `"내부 배치/개발 환경"` → Single-AZ + Spot/Scheduled Stop 우선.
+- **성능(Performance) vs 운영 우수성(Operational Excellence)**: `"극한의 마이크로초 C++ 커널 튜닝"` → EC2 Cluster Placement + EFA / `"최소 운영 부담"` → 서버리스(Lambda/Fargate/Aurora Serverless v2).
+- **보안(Security) vs 성능(Performance)**: `"규제 환경 전송/저장 암호화 필수"` → KMS CMK + TLS 1.3 + MACsec (성능 약간 희생되더라도 보안 타협 불가!).
+
+
+---
+
+## 9. SAP-C03 Domain 3 운영 · 성능 · FinOps 실전 자동화 코드 & 최종 점검 (30,000자+ 완결)
+
+### 9.1 EventBridge + Lambda/SSM 기반 유휴 리소스 & 비용 누수 자동 차단 파이프라인
+
+대규모 엔터프라이즈에서는 사람이 매달 수동으로 미사용 리소스를 지우지 않고 **Trusted Advisor / Config / Cost Anomaly Detection 이벤트를 EventBridge로 받아 자동 정리**합니다.
+
+```json
+// EventBridge Event Pattern: Trusted Advisor가 'Underutilized Amazon EBS Volumes' 또는 'Idle Load Balancers' 탐지 시 자동 알림/태그
+{
+  "source": ["aws.trustedadvisor"],
+  "detail-type": ["Trusted Advisor Check Item Refresh Notification"],
+  "detail": {
+    "status": ["WARN", "ERROR"],
+    "check-name": [
+      "Underutilized Amazon EBS Volumes",
+      "Idle Load Balancers",
+      "Amazon RDS Idle DB Instances",
+      "Unassociated Elastic IP Addresses"
+    ]
+  }
+}
+```
+
+### 9.2 Amazon CloudWatch Logs 데이터 보호(Data Protection) & Live Tail
+- **CloudWatch Logs Data Protection Policies**: 애플리케이션이 실수로 로그에 **주민번호, 신용카드 번호, AWS Secret Key, 이메일** 을 출력하더라도 로그 그룹 수준에서 실시간 패턴 매칭으로 **자동 마스킹(`*****`)** 하여 S3/SIEM으로 PII가 유출되는 것을 원천 차단합니다.
+- **Subscription Filters**: 특정 에러 패턴(`ERROR`, `OutOfMemory`)만 실시간으로 Kinesis Data Firehose 또는 OpenSearch로 스트리밍해 불필요한 인덱싱 비용을 줄입니다.
+
+### 9.3 고성능 캐싱 전략 4대 패턴 정밀 비교 (ElastiCache Valkey / Redis)
+
+| 캐싱 패턴 | 동작 방식 (Read / Write) | 장점 & 단점 | 적합 워크로드 |
+| :--- | :--- | :--- | :--- |
+| **Lazy Loading (Cache-Aside)** | 읽기 시 캐시 미스면 DB 조회 후 캐시 적재 | 요청된 데이터만 캐싱(메모리 효율↑), 장애 시 DB로 우회 가능 / 초기 미스 지연 & 구데이터 위험 | **대부분의 읽기 집중 웹/API (기본 표준)** |
+| **Write-Through** | DB에 쓸 때마다 캐시도 동기 업데이트 | 캐시가 항상 최신 상태 유지 / 안 읽히는 데이터까지 캐시 점유(TTL 필수!) | **실시간 재고·가격·권한 캐시** |
+| **Write-Behind (Write-Back)** | 캐시에만 먼저 쓰고 비동기로 DB 배치 반영 | 극한의 쓰기 성능 / 캐시 장애 시 미반영 데이터 유실 위험 | **IoT 카운터, 게임 점수, 조회수 집계** |
+| **TTL + Jitter** | 만료 시간에 무작위 난수(`300s + rand(0..60s)`) 추가 | **Thundering Herd(동시 만료 DB 폭주) 완벽 방지** | 모든 프로덕션 캐시 키 표준 |
+
+### 9.4 FinOps 약정 관리(Savings Plans / RI) 실무 운영 4대 원칙
+1. **계단식 약정(Laddering)**: 한 번에 100% 3년 약정을 사지 말고, 변동성이 큰 베이스라인의 60~70%만 1년/3년 약정으로 채워 워크로드 축소 시 과잉 약정(Over-commitment)을 방지합니다.
+2. **Compute Savings Plans 우선**: EC2 → Fargate → Lambda 현대화 계획이 있다면 EC2 Instance SP(72%)보다 유연한 **Compute SP(66%)** 를 선택합니다.
+3. **비-EC2 관리형 서비스는 RI**: RDS, Aurora, ElastiCache, OpenSearch, Redshift는 반드시 **Reserved Instances** 로 할인받습니다.
+4. **Utilization & Coverage 모니터링**: Cost Explorer에서 Savings Plans Utilization(95%+ 목표)과 Coverage(70~80%+ 목표)를 주간 단위로 추적합니다.
+
+### 9.5 Domain 3 최종 합격 체크리스트
+- [ ] **조직 전체 표준 스택 자동 배포** → `CloudFormation StackSets (SERVICE_MANAGED + AutoDeployment)`
+- [ ] **무단 설정 변경 3초 내 자동 복구** → `AWS Config Rule` + `SSM Automation Remediation`
+- [ ] **폐쇄망 EC2 SSH 없는 접속** → `SSM Session Manager` + 3대 VPC Endpoint (`ssm`, `ssmmessages`, `ec2messages`)
+- [ ] **Lambda → RDS 연결 폭주** → `Amazon RDS Proxy`
+- [ ] **부서 간 약정 할인 격리** → Management Account Billing `Discount Sharing` 비활성화/그룹 제한

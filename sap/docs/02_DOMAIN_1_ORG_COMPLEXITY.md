@@ -563,3 +563,25 @@ aws networkmanager get-network-routes \
    - S3 Gateway Endpoint에 기본 전체 허용 정책 대신 특정 버킷만 허용하는 Endpoint Policy를 걸었다면, 호출자 IAM Role이 다른 버킷(`my-temp-bucket`) 접근 권한이 있어도 **Endpoint Policy에서 차단**됩니다.
 5. **Route 53 Resolver Inbound Endpoint의 Source IP 보안 그룹**:
    - 온프레미스 DNS 서버가 AWS Private Hosted Zone을 질의할 때 Inbound Endpoint의 Security Group에 온프레미스 DNS 서버 IP 대역으로부터의 **`TCP 53` 및 `UDP 53`** (대용량 DNSSEC/다수 레코드 응답 시 TCP 53 전환 필수!)을 모두 열어야 합니다.
+
+
+---
+
+## 9. 엔터프라이즈 멀티 계정 네트워크 · 보안 심층 사례 연구 (Case Study Walkthrough)
+
+### 사례: 글로벌 제조사 A사의 150개 AWS 계정 랜딩존 및 하이브리드 망 통합 설계
+- **배경 및 제약**:
+  1. 본사 온프레미스(서울)와 3개 해외 지사(미국, 독일, 싱가포르)를 보유하며, 기존에 각 팀이 임의로 만든 VPC `10.0.0.0/16` 대역이 12개나 중복됨.
+  2. 모든 인터넷 아웃바운드 트래픽은 중앙 보안팀의 L7 SNI/IPS 검사를 거쳐야 하며, AWS와 온프레미스 간 DNS 양방향 해석 필수.
+  3. 150개 계정의 루트 사용자 차단, 리전 제한(`ap-northeast-2`, `us-east-1`, `eu-central-1`), 그리고 외부 조직으로의 S3 데이터 유출 원천 차단.
+- **최종 `SAP-C03` 모범 아키텍처**:
+  1. **거버넌스**: Control Tower + CfCT로 Core OU(`Security`, `Infrastructure`) 및 `Workloads OU` 분리. Organization **SCP**로 루트/리전 차단, **RCP**로 `aws:PrincipalOrgID` 외 S3/KMS 접근 차단.
+  2. **글로벌 망**: 신규 VPC는 **Amazon VPC IPAM**으로 비중복 CIDR 할당 후 **AWS Cloud WAN** (`prod`, `nonprod`, `shared` 세그먼트)에 태그 기반 자동 부착 + **Service Insertion**으로 Inspection VPC(GWLB + Network Firewall) 강제 경유.
+  3. **중복 CIDR 레거시 연동**: 기존 `10.0.0.0/16`이 겹치는 12개 레거시 VPC 간 API 호출은 **AWS PrivateLink** 또는 **Amazon VPC Lattice** 로 연결해 재IP 할당 없이 해결.
+  4. **하이브리드 DNS & 전용선**: 서울 코로케이션 2곳에 **Direct Connect (Maximum Resiliency, BFD + MACsec)** + **DXGW** 연결, Network 계정 1곳의 Route 53 Inbound/Outbound Endpoint Rule을 **AWS RAM**으로 150개 계정에 공유.
+
+
+### 9.1 엔터프라이즈 거버넌스 최종 점검 5계명
+1. **Management Account 격리**: 워크로드 배포 금지, 오직 결제·Organizations 관리만 수행하고 보안/운영 서비스는 모두 Delegated Admin 계정으로 위임한다.
+2. **예방(SCP/RCP) + 탐지(Config/GuardDuty) + 자동 복구(SSM)**: 콘솔 수동 수정 대신 CfCT/StackSets GitOps로 가드레일을 코드화한다.
+3. **Inspection VPC 수직 정렬**: TGW Appliance Mode 활성화 + AZ별 `TGW ENI ↔ GWLBE ↔ NAT GW` 1:1 정렬로 비대칭 드롭을 0%로 만든다.

@@ -398,3 +398,8 @@
   - **AWS PrivateLink**: L4 NLB 기반 특정 서비스 포트 단방향 사설 노출 (CIDR 중복 허용).
   - **Amazon VPC Lattice**: L7 HTTP/gRPC 서비스 메시형 통신, **CIDR 중복 허용 + EKS/ECS/Lambda/EC2 이기종 통합 + IAM Auth Policy + 가중치 카나리 라우팅**.
 - **실전/시험 함정**: "CIDR이 겹치는 여러 계정의 EKS 파드와 Lambda가 서로 HTTP API를 호출하며 요청 경로별 세밀한 IAM 인증이 필요하다" → **VPC Lattice**가 정답입니다.
+
+
+### 8.18 AWS CloudTrail Lake vs Athena over S3
+- **핵심 정의**: CloudTrail 이벤트를 별도 Glue Crawler/Athena 테이블 구성 없이 **최대 7~10년 불변 저장(Immutable Lake)** 하며 SQL로 즉시 조회하는 관리형 보안 데이터 레이크(**CloudTrail Lake**)입니다.
+- **실전/시험 함정**: 다중 계정 조직 전체의 API 감사 로그를 7년 보존하면서 즉각적인 SQL 침해 조사가 필요하면 **CloudTrail Lake (Organization Event Data Store)** 가 운영 오버헤드가 가장 적습니다.

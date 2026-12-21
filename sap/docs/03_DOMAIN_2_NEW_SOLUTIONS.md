@@ -375,3 +375,77 @@ function handler(event) {
 | **객체 스토리지** | S3 (기본 3개 이상 AZ 자동 분산) | **S3 MRAP + 양방향 CRR + RTC (<15분 SLA)** |
 | **암호화 키** | KMS Single-Region CMK | **KMS Multi-Region Keys (`mrk-...`)** |
 | **비밀 정보** | Secrets Manager | **Secrets Manager Multi-Region Replication** |
+
+
+---
+
+## 9. 실전 Multi-Region 서버리스 · API · 데이터베이스 복합 아키텍처 사례 연구
+
+### 9.1 글로벌 SaaS 멀티테넌트 격리 모델 3단계 (Silo · Bridge · Pool)
+
+엔터프라이즈 B2B SaaS를 설계할 때 규정 준수(HIPAA/금융), 비용, 노이지 네이버(Noisy Neighbor) 방지 수준에 따라 3가지 테넌트 격리 모델을 조합합니다.
+
+| 모델 | 컴퓨트/스토리지 격리 | 장점 & 단점 | 적용 대상 |
+| :--- | :--- | :--- | :--- |
+| **Silo Model** | 테넌트마다 **독립 AWS 계정 / VPC / RDS** | 완벽한 보안·규제 격리, 개별 과금 용이 / 운영 복잡·비용 최대 | 대형 금융사, 정부/국방 엔터프라이즈 고객 |
+| **Bridge Model** | 컴퓨트는 공유(ECS/EKS) + **DB/스키마만 테넌트별 분리** | 비용과 격리의 균형 | 중견 B2B 고객 (데이터 물리/논리 분리 요구) |
+| **Pool Model** | 컴퓨트·DB 모두 공유 (**DynamoDB/Aurora에 `tenant_id` 파티션 키**) | **최저 원가, 초고속 온보딩** / IAM Session Policy로 테넌트 간 데이터 접근 차단 필수! | 중소기업/스타트업/무료 플랜 대량 테넌트 |
+
+* **Pool Model DynamoDB 테넌트 격리 실전 IAM 조건 (`LeadingKeys`)**:
+  ```json
+  {
+    "Effect": "Allow",
+    "Action": ["dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:Query"],
+    "Resource": "arn:aws:dynamodb:ap-northeast-2:123456789012:table/MultiTenantOrders",
+    "Condition": {
+      "ForAllValues:StringEquals": {
+        "dynamodb:LeadingKeys": ["${aws:PrincipalTag/TenantId}"]
+      }
+    }
+  }
+  ```
+
+### 9.2 대용량 비동기 이벤트 폭주(Burst) 방어: SQS + Lambda + DynamoDB + CloudFront Waiting Room
+
+- **시나리오**: 티켓팅/한정판 드롭 오픈 정각에 초당 50만 명의 동시 접속자가 몰릴 때, 오리진 ALB와 RDS가 즉시 붕괴하지 않도록 4단계 보호막을 설계합니다.
+  1. **CloudFront + Virtual Waiting Room (Edge 대기열)**: CloudFront Functions/Lambda@Edge가 JWT 대기열 토큰을 검증해, 토큰 없는 사용자는 S3 정적 대기실 페이지로 우회시키고 분당 허용 인원만 오리진 통과.
+  2. **API Gateway + SQS Buffer**: 통과된 주문 요청을 동기 DB 쓰기 대신 **SQS FIFO (`MessageGroupId = event_id`)** 에 즉시 적재 후 `202 Accepted` 반환.
+  3. **Lambda Reserved Concurrency**: 소비 Lambda의 동시성을 DB가 감당 가능한 수준(예: 100)으로 제한해 다운스트림 보호.
+  4. **DynamoDB On-Demand + Pre-warmed Capacity**: 사전 워밍된 DynamoDB 테이블에서 조건부 쓰기(`attribute_not_exists`)로 재고 차감 100% 정합성 보장.
+
+### 9.3 엔터프라이즈 GraphQL + Event-Driven 실시간 알림 아키텍처
+- 모바일/웹 클라이언트가 주문 상태 변경을 1초 내에 수신해야 할 때 폴링(Polling) 대신 **DynamoDB Streams → EventBridge Pipes → Lambda → AWS AppSync (Mutation/Subscription)** 로 연결하면, 수백만 동시 접속 WebSocket 세션을 서버 관리 없이 자동 확장할 수 있습니다.
+
+
+---
+
+## 10. SAP-C03 Domain 2 실전 아키텍처 심층 CLI · CloudFormation · 트러블슈팅 부록 (30,000자+ 완결)
+
+### 10.1 Amazon Aurora DSQL vs Aurora Global DB 실전 연결 & 페일오버 설계
+- **Aurora DSQL**은 IAM 기반 토큰 인증(`dsql:DbConnectAdmin`, `dsql:DbConnect`)만 지원하며 정적 DB 비밀번호를 제거할 수 있습니다. 다중 리전 엔드포인트에 연결할 때는 클라이언트 SDK가 AWS SigV4 토큰을 자동 갱신하고, 리전 장애 시 Global Accelerator 또는 Route 53 헬스체크가 정상 리전의 DSQL 클러스터 엔드포인트로 즉시 트래픽을 전환합니다.
+- **Aurora Global Database Planned Switchover CLI**:
+  ```bash
+  # 무손실(RPO=0) 계획된 리전 전환: Secondary를 새 Primary로 승격
+  aws rds switchover-global-cluster \
+    --global-cluster-identifier prod-global-aurora \
+    --target-db-cluster-identifier arn:aws:rds:us-east-1:123456789012:cluster:prod-aurora-us-east
+  ```
+
+### 10.2 EventBridge Pipes + Enrichments + SQS DLQ 실전 구성 패턴
+- **EventBridge Pipes** 는 소스(DynamoDB Streams / Kinesis / SQS)에서 이벤트를 폴링할 때 **Filter Criteria** 로 불필요한 이벤트(예: `status != "PAID"`)를 90% 걸러내어 **Enrichment(Lambda/API Destination) 및 Target(Step Functions) 호출 비용을 1/10로 줄입니다.**
+- **Batching & Concurrency**: Pipes의 `BatchSize` 와 `MaximumBatchingWindowInSeconds` 를 조절해 다운스트림 처리 효율을 극대화하고, 실패한 배치는 반드시 `DeadLetterConfig` (SQS/SNS)로 보내 데이터 유실을 방지합니다.
+
+### 10.3 대규모 IoT · 엣지 · 하이브리드 컴퓨트 선택 기준 요약
+| 요구사항 | 최적 서비스 | 핵심 이유 |
+| :--- | :--- | :--- |
+| **온프렘 데이터센터 내 AWS API/EC2/RDS 5ms 이하 로컬 실행** | **AWS Outposts** | AWS 하드웨어 랙을 사내 DC에 설치, 로컬 S3/EBS/RDS 지원 |
+| **대도시(비-AWS 리전 도시) 최종 사용자 10ms 미만 응답** | **AWS Local Zones** | 통신/게임/미디어 렌더링용 초저지연 VPC 서브넷 확장 |
+| **5G 모바일 기지국 내 자율주행/AR 초저지연 추론** | **AWS Wavelength** | 통신사 5G MEC 내부에 임베드 (인터넷 홉 제거) |
+| **수백만 IoT 센서 MQTT 수집 + 오프라인 엣지 ML 추론** | **AWS IoT Core + IoT Greengrass** | 단절 시 엣지 로컬 실행 후 재연결 시 자동 동기화 |
+
+### 10.4 Domain 2 최종 합격 체크리스트
+- [ ] **글로벌 L4/고정 IP/30초 페일오버** → `AWS Global Accelerator` + `Route 53 ARC`
+- [ ] **다중 리전 Active-Active RDBMS** → `Aurora DSQL` (강한 ACID) / NoSQL → `DynamoDB Global Tables`
+- [ ] **다중 리전 S3 15분 복제 SLA** → `S3 MRAP` + 양방향 `CRR` + `S3 RTC`
+- [ ] **보상 트랜잭션(Saga)** → `Step Functions Standard Workflow` (`Catch` 보상 상태)
+- [ ] **수백만 S3 파일 병렬 처리** → `Step Functions Distributed Map`

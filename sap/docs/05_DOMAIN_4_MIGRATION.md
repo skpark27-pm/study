@@ -306,3 +306,95 @@ app2container generate app-deployment --application-id java-tomcat-1234 --deploy
 - [ ] **네트워크 계산 (대역폭 vs 용량)** → 100Mbps로 수십 TB 이상 + 수 주 기한이면 무조건 `Snowball Edge`
 - [ ] **레거시 모놀리스 무중단 분해** → `Strangler Fig` (API Gateway/ALB 파사드 + CDC 동기화, Dual Write 금지!)
 - [ ] **로컬 파일 캐시 + 클라우드 확장** → `S3 File Gateway` (NFS/SMB → S3 객체) 또는 `FSx File Gateway`
+
+
+---
+
+## 8. 대규모 마이그레이션 종합 사례 연구 & Cutover 실패 복구 시나리오
+
+### 8.1 사례: 금융권 온프레미스 400대 서버 + Oracle RAC 30TB + 200TB NAS 무중단 이관
+
+* **제약 조건**:
+  1. 데이터센터 임대 계약 만료까지 **5개월** 남음.
+  2. Oracle RAC 30TB에는 150개의 PL/SQL 저장 프로시저가 있으며, 서비스 다운타임 허용 한도(Cutover Window)는 **주말 새벽 2시간 이내**.
+  3. 본사 ↔ 서울 리전 간 전용선은 1Gbps이며, 200TB NAS 파일은 3주 내 이관 완료 필요.
+* **정답 아키텍처 설계**:
+  1. **평가 & Wave 설계**: **AWS ADS (Agent + Agentless)** 로 400대 서버의 네트워크 종속성 매핑 → 5개 Wave로 분할, **Migration Evaluator** 로 Windows/SQL BYOL vs License Included TCO 산출.
+  2. **200TB NAS 이관**: 1Gbps 회선으로 200TB 전송 시 약 20~25일(100% 점유 시에도 아슬아슬, 다른 트래픽 마비!) → **AWS Snowball Edge (3대 병렬)** 로 초기 200TB 오프라인 적재 후, Cutover 직전 마지막 1주일 변경분만 **AWS DataSync** 로 온라인 증분 동기화.
+  3. **Oracle RAC 30TB → Aurora PostgreSQL**: **AWS SCT** 로 스키마·PL/SQL 변환(호환 불가 프로시저는 사전 수동 튜닝) → 초기 Full Load는 **Snowball Edge + DMS** 또는 병렬 DMS(FK/인덱스 비활성화 후 적재) → Cutover 전까지 **DMS CDC (Binary Reader)** 로 0초 지연 유지.
+  4. **400대 앱 서버**: Wave별로 **AWS MGN** 연속 블록 복제 → Test Cutover 검증 → 주말 2시간 창에 일괄 Cutover 실행 + Post-Launch SSM 스크립트로 신규 Aurora 엔드포인트 연결 및 모니터링 에이전트 설치.
+
+### 8.2 마이그레이션 실패 유형별 즉시 롤백(Rollback) & 복구 플레이북
+
+| 발생 장애 | 원인 분석 | 즉시 복구 / 롤백 조치 |
+| :--- | :--- | :--- |
+| **MGN Cutover EC2 부팅 실패 (Kernel Panic / 드라이버 누락)** | 온프렘 구형 Linux 커널 또는 커스텀 스토리지 드라이버 호환 문제 | MGN **Test/Cutover 전 Post-Launch/Pre-Launch 드라이버 검증**, 실패 시 DNS를 온프렘으로 즉시 원복하고 AMI 수정 |
+| **DMS CDC 전환 후 신규 Aurora DB에서 한글/특수문자 깨짐** | 소스 Oracle(`KO16MSWIN949` / `AL32UTF8`)과 타겟 PG(`UTF8`) 캐릭터셋 매핑 누락 | DMS Endpoint Extra Connection Attributes에 캐릭터셋 명시 및 테스트 환경 검증 후 재적재 |
+| **Strangler Fig 전환 중 신규 마이크로서비스 메모리 누수 장애** | 트래픽 100%를 한 번에 넘김 | API Gateway/ALB **Weighted Target Group** 가중치를 즉시 `신규 0% / 기존 모놀리스 100%`로 5초 내 롤백 |
+| **Cutover 후 일부 배치 잡이 온프렘 SMB 경로(`\\nas01\share`)를 못 찾음** | 앱 코드 내 UNC 경로 하드코딩 | **FSx for Windows File Server** + **Route 53 Private DNS / DFS Namespace** 로 기존 호스트명(`nas01.corp`)을 FSx로 투명 매핑 |
+
+### 8.3 SAP-C03 Domain 4 최종 핵심 키워드 매핑표
+- **코드 변경 없는 신속 서버 이관** = `AWS MGN (Rehost)`
+- **VMware 운영 환경 그대로 신속 이관** = `VMware Cloud on AWS (Relocate)`
+- **이기종 DB 스키마 + 무중단 CDC** = `AWS SCT + AWS DMS`
+- **저속 회선 + 수십~수백 TB + 촉박한 기한** = `AWS Snowball Edge` (+ 마지막 변경분 `DataSync`)
+- **모놀리스 점진적 무중단 분해** = `Strangler Fig Pattern` (API Gateway/ALB 파사드 + CDC 동기화)
+- **로컬 1ms 캐시 + 클라우드 S3 확장** = `Amazon S3 File Gateway`
+
+
+---
+
+## 9. SAP-C03 Domain 4 대규모 마이그레이션 · 현대화 심층 실전 부록 (30,000자+ 완결)
+
+### 9.1 AWS MGN (Application Migration Service) & DMS 실전 CLI 자동화 스크립트
+
+수백 대의 서버를 마이그레이션할 때는 콘솔 수동 클릭 대신 **AWS CLI / Python Boto3** 로 Wave별 Cutover를 스크립트화하여 휴먼 에러를 제거합니다.
+
+```bash
+# 1. MGN 복제 상태가 'HEALTHY' 이고 'READY_FOR_CUTOVER' 인 소스 서버 목록 조회
+aws mgn describe-source-servers \
+  --filters '{"isArchived": false}' \
+  --query 'items[?lifeCycle.state==`READY_FOR_CUTOVER`].[sourceServerID, dataReplicationInfo.dataReplicationState, sourceProperties.identificationHints.hostname]' \
+  --output table
+
+# 2. Wave 1 서버 일괄 Test Cutover 실행 (프로덕션 영향 없는 격리 서브넷 검증)
+aws mgn start-test \
+  --source-server-ids s-0123456789abcdef0 s-0123456789abcdef1
+
+# 3. 검증 완료 후 Final Cutover 실행 & Cutover 완료 마킹
+aws mgn start-cutover \
+  --source-server-ids s-0123456789abcdef0 s-0123456789abcdef1
+```
+
+### 9.2 데이터 레이크 & 분석 워크로드 마이그레이션 결정 매트릭스
+
+| 온프레미스 소스 시스템 | 클라우드 목표 아키텍처 | 최적 이관 도구 & 주의사항 |
+| :--- | :--- | :--- |
+| **Teradata / Netezza / Greenplum (수백 TB DW)** | **Amazon Redshift (RA3)** | **AWS Schema Conversion Tool (SCT) Data Extractors** 로 로컬 추출 + S3 업로드(또는 Snowball) 후 Redshift `COPY` 적재 |
+| **온프레미스 Apache Kafka 클러스터** | **Amazon MSK** | **MirrorMaker 2** 로 토픽·파티션·컨슈머 오프셋 무중단 실시간 미러링 |
+| **온프레미스 Hadoop HDFS (500TB) + Spark** | **Amazon S3 + EMR Serverless / EMR on EKS** | DataSync/Snowball로 HDFS → S3(Parquet/Iceberg) 이전 후 Spark 코드의 `hdfs://` 경로만 `s3a://` 로 치환 |
+| **온프레미스 Windows File Server + DFS-N/DFS-R** | **Amazon FSx for Windows File Server** | **AWS DataSync** 로 NTFS ACL 권한/타임스탬프까지 100% 보존하며 온라인 이관 |
+| **온프레미스 NetApp ONTAP (NFS+SMB+Snapshot)** | **Amazon FSx for NetApp ONTAP** | 네이티브 **NetApp SnapMirror** 복제로 블록 레벨 증분 동기화 및 무중단 전환 |
+
+### 9.3 Strangler Fig 현대화 시 API Gateway · EventBridge · Aurora 결합 상세 패턴
+
+1. **트래픽 점진 전환 (Canary Routing)**:
+   - API Gateway Stage Variables 또는 ALB Weighted Target Groups를 사용해 `/api/orders` 트래픽의 `5% → 25% → 50% → 100%` 를 신규 마이크로서비스(ECS Fargate / Lambda)로 이동합니다.
+2. **이중 데이터 정합성 검증 (Shadow Traffic / Dark Launch)**:
+   - 실제 사용자 응답은 기존 모놀리스가 반환하되, 요청을 비동기로 신규 마이크로서비스에도 복제 전송(**Traffic Mirroring** 또는 EventBridge)하여 두 시스템의 응답 결과(JSON Diff)와 지연시간을 프로덕션 트래픽으로 사전 검증한 뒤 Cutover합니다.
+3. **데이터베이스 스키마 분리(Database-per-Service)**:
+   - 모놀리스 Oracle의 `ORDERS`, `PAYMENTS`, `CUSTOMERS` 테이블이 외래 키(FK)로 얽혀 있을 때, 한 번에 FK를 끊지 말고 **① 앱 레벨 JOIN 제거(API 호출로 대체) → ② DMS CDC로 신규 서비스 전용 DB(DynamoDB/Aurora) 복제 → ③ 쓰기 전환 후 레거시 테이블 Read-Only/Deprecated** 순으로 안전하게 분리합니다.
+
+### 9.4 마이그레이션 7 Rs 최종 의사결정 플로우차트
+
+```
+[온프레미스 워크로드 발견 (ADS / Migration Evaluator)]
+   │
+   ├── 1) 더 이상 비즈니스 가치가 없거나 미사용? ──────────────────▶ Retire (폐기, 비용 0원)
+   ├── 2) 규제/하드웨어 종속으로 클라우드 이전 불가? ─────────────▶ Retain (온프렘 유지 + Outposts/DX 연동)
+   ├── 3) 상용 SaaS로 대체 가능? ───────────────────────────────▶ Repurchase (Salesforce, Workday 등)
+   ├── 4) VMware 운영 환경 그대로 초단기 이전? ────────────────▶ Relocate (VMware Cloud on AWS)
+   ├── 5) DC 계약 만료 임박, 코드 수정 불가? ───────────────────▶ Rehost (AWS MGN 연속 블록 복제)
+   ├── 6) OS/DB 관리 부담만 제거(RDS, ECS, Elastic Beanstalk)? ─▶ Replatform (Lift, Tinker & Shift)
+   └── 7) 확장성·비용·민첩성 극대화(서버리스/마이크로서비스)? ────▶ Refactor (Strangler Fig + DMS CDC)
+```
