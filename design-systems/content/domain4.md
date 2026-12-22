@@ -264,3 +264,162 @@ Token Coverage (%) =
 | **제품팀이 마감에 쫓겨 `Modal` 30개를 전부 `Detach`함** | "앞으로 Detach 금지" 공지 발송 | 즉시 인터뷰하여 누락된 **Slot(예: 헤더 커스텀 배지 영역)**이나 `size="xl"` 옵션을 Core에 추가 후 재연결 |
 | **다수 제품팀이 `@company/ui` v1.x에서 v3.0 업그레이드를 거부함** | 구버전 기술 지원 강제 종료 선언 | 핵심 Prop 변환 **AST Codemod** 배포 + 1~2개 파일럿 팀과 1시간 페어링 마이그레이션 후 사례 전파 |
 | **특정 스쿼드가 Core 리뷰 대기를 못 참고 사내 UI 키트를 새로 포크함** | 포크 레포지토리 강제 폐쇄 요청 | Core 팀 **Review SLA(영업일 2일 이내 응답)** 수립 + Domain Recipe 계층 개방으로 자발적 합류 유도 |
+---
+
+## 15. 엔터프라이즈 디자인 시스템 팀 토폴로지(Team Topologies)와 RACI 매트릭스
+
+디자인 시스템은 기술 프로젝트이기 전에 **조직 커뮤니케이션 구조(Conway's Law)의 산물**입니다. 팀 규모와 성숙도에 맞는 팀 토폴로지와 책임 분담(RACI) 없이는 아무리 훌륭한 컴포넌트도 사내에서 외면받습니다.
+
+### 15.1 Team Topologies 3가지 상호작용 모드 적용
+
+| 팀 역할 | Team Topologies 유형 | 주력 상호작용 모드 | 핵심 미션 |
+| :--- | :--- | :--- | :--- |
+| **Core DS Team** (코어 플랫폼팀) | **Platform Team** | **X-as-a-Service** (문서·패키지·CI 셀프서비스 제공) + 신규 패턴 시 **Collaboration** | 토큰 파이프라인, 코어 컴포넌트 API, 접근성/성능 SLA, Codemod 유지 |
+| **Product Squads** (제품 스쿼드) | **Stream-Aligned Team** | Platform 소비 + **Contribution RFC** 제안 | 비즈니스 가치 전달, 도메인 특화 Recipe 관리, 실전 버그·요구사항 피드백 |
+| **DS Advocates / Guild** | **Enabling Team** | **Facilitating** (Office Hours, 페어 코딩, 온보딩 워크숍) | 스쿼드 내부의 마이그레이션 장애물 제거, 디자인 시스템 역량 상향 평준화 |
+
+### 15.2 코어팀 vs 제품 스쿼드 RACI 책임 분담표
+
+| 활동 항목 | Core DS Team | Product Squad | DS Guild / Advocates | UX / A11y Lead |
+| :--- | :---: | :---: | :---: | :---: |
+| **Tier 1~2 토큰 체계 변경 & SemVer 배포** | **A / R** | I | C | C |
+| **신규 코어 컴포넌트 제안 (RFC 작성)** | C | **R** (또는 공동) | C | C |
+| **신규 코어 컴포넌트 최종 API 승인 & 유지** | **A / R** | I | I | C |
+| **도메인 특화 Recipe 컴포넌트 관리** | I (컨설팅) | **A / R** | C | I |
+| **Major 업그레이드 AST Codemod 제공** | **A / R** | R (실행 및 PR) | C (지원) | I |
+
+---
+
+## 16. 다중 브랜드 M&A 통합 및 화이트라벨(White-Label) 거버넌스 전략
+
+기업 인수합병(M&A)이나 다중 브랜드 확장 시 "각 브랜드의 개성을 살리면서 하나의 코어 시스템을 공유할 것인가, 아니면 따로 갈 것인가"는 가장 어려운 아키텍처 의사결정입니다.
+
+### 16.1 브랜드 자율성 vs UX 일관성 경계 매트릭스 (Locked vs Themeable)
+
+| 레이어 | 허용 여부 | 구체적 항목 | 경계 이유 |
+| :--- | :---: | :--- | :--- |
+| **Themeable (자유 변경 허용)** | **허용 (Semantic Token)** | Brand Primary/Accent Color, Font Family, Border Radius(각진 vs 둥근), Shadow 톤, 브랜드 일러스트/모션 이징 | 브랜드 정체성(Brand Identity) 표현을 극대화하면서 HTML 구조나 JS 로직을 건드리지 않음 |
+| **Constrained (범위 내 선택)** | **제한적 허용** | Density Mode(Compact/Comfortable), 타이포그래피 스케일 비율 | 극단적 밀도 축소로 터치 타겟이 깨지는 것을 막기 위해 사전 정의된 모드 내에서만 선택 |
+| **Locked Contract (절대 변경 금지)** | **금지 (Core 계약)** | **WCAG 2.2 명도 대비(4.5:1/3:1)**, 키보드 내비게이션(APG), Focus Ring 가시성, 에러 상태 구조, `4px/8px` 기본 그리드 리듬 | 접근성과 사용성 표준은 브랜드가 바뀌어도 타협할 수 없는 제품 안전 계약 |
+
+### 16.2 다중 브랜드 통합 6개월 3단계 로드맵
+
+1. **Months 1–2 (Token Unification First)**: 각 자회사 제품의 레거시 색상을 억지로 바꾸지 말고, 먼저 동일한 **Semantic Token 이름(`--ds-bg-action-primary`)**을 각 사의 기존 CSS 위에 매핑해 **어휘(Vocabulary)를 100% 통일**합니다.
+2. **Months 3–4 (Headless Core 공유)**: 접근성과 상태 로직이 동일한 `Modal`, `Combobox`, `Tabs`, `Toast`를 공통 Headless + Token Styled 패키지로 통합 배포합니다.
+3. **Months 5–6 (Brand Switch CI & Visual Matrix)**: Chromatic이나 Playwright에서 단일 PR마다 `Brand A × Dark`, `Brand B × Light` 매트릭스 스냅샷을 자동 비교해 한 브랜드의 수정이 타 브랜드 레이아웃을 깨뜨리지 않도록 방어합니다.
+
+---
+
+## 17. Design System Analytics & Telemetry: Figma + Code Scanner 통합 측정
+
+"디자인 시스템 팀이 1년 동안 열심히 만들었는데 실제로 얼마나 쓰이고 있나?"를 감이 아니라 **디자인(Figma) + 프로덕션 코드(AST) 양면 텔레메트리**로 증명해야 예산을 방어할 수 있습니다.
+
+### 17.1 Figma Library Analytics API + AST Code Scanner 결합 지표
+
+1. **Figma 측 (Design Adoption & Detachment)**:
+   - Figma Enterprise의 **Library Analytics API**를 주간 크론잡으로 수집해 컴포넌트별 `Insertions(삽입 수)`, `Detachments(인스턴스 분리 수)`, `Detachment Rate = Detach / (Insert + Detach)`를 추적합니다.
+   - 특정 컴포넌트(예: `Card_v2`)의 Detach율이 `15%`를 넘었다면 디자이너가 나태한 것이 아니라 **Slot Prop이 누락되어 강제로 분해하고 있다는 아키텍처 결함 신호**입니다.
+2. **Code 측 (`react-scanner` AST 정적 분석)**:
+   - 매주 전사 프론트엔드 레포지토리를 AST로 스캔해:
+     - **Component Adoption Rate** = $\frac{\text{DS 컴포넌트 인스턴스 수}}{\text{DS 컴포넌트 수} + \text{동등한 레거시/네이티브 DOM 요소 수}}$
+     - **Prop Distribution (프롭 사용률 분석)**: `Button`에 `variant="subtle-outline"`이 1년간 전사 코드에서 단 2번만 쓰였다면 다음 Major 버전에서 폐기(Deprecation)할 객관적 근거를 확보합니다.
+     - **Zombie Components (좀비 컴포넌트)**: 6개월간 신규 Insert와 코드 Import가 모두 0건인 컴포넌트는 유지보수 부채이므로 아카이브합니다.
+
+---
+
+## 18. AI 시대(2025–2026) 디자인 시스템 거버넌스: AI-Generated UI 품질 통제
+
+LLM과 AI 코딩 에이전트가 프론트엔드 코드의 절반 이상을 생성하는 환경에서, 가장 새로운 디자인 시스템 파괴 요인은 **"AI가 매번 임의의 Tailwind 클래스와 하드코딩 Hex로 새 버튼을 즉석 생성하는 현상"**입니다.
+
+### 18.1 AI-Generated UI 거버넌스 3중 방어막 (Guardrails)
+
+1. **Context Layer (MCP + `llms.txt` / Code Connect)**: 디자인 시스템 문서 사이트 루트에 AI 에이전트용 압축 명세 파일(`llms-full.txt`: 전체 컴포넌트 Props, 금지 안티패턴, 시맨틱 토큰 목록)을 제공하고, Figma MCP를 통해 실제 사내 컴포넌트 시그니처를 컨텍스트로 주입합니다.
+2. **Static Guard Layer (Custom ESLint Rules in CI)**: AI가 생성한 PR이라도 `no-restricted-syntax` ESLint 규칙이 **하드코딩 색상(`#...`), Raw `<button>` / `<input>` 직접 사용, 금지된 Legacy Import**를 감지하면 CI 빌드를 즉시 차단하고 에러 메시지에 `"대신 @ds/react의 <Button variant='primary'>를 사용하세요"`라고 자동 교정 힌트를 출력합니다.
+3. **Living Documentation Single Source**: 컴포넌트의 TSDoc 주석, TypeScript Prop 타입, `.figma.tsx` Code Connect, Storybook 문서를 단일 소스에서 자동 생성해 **사람과 AI가 보는 문서가 100% 일치**하게 유지합니다.
+
+---
+
+## 19. Design Systems 아키텍트 종합 심사 체크리스트 & 90일 조직 설득 플레이북
+
+신규 디자인 시스템 런칭 또는 전면 리빌딩 시 첫 90일 동안 경영진과 제품 스쿼드의 지지를 동시에 확보하는 실행 플레이북입니다.
+
+| 기간 | 핵심 목표 | 구체적 산출물 & 설득 전략 |
+| :--- | :--- | :--- |
+| **Day 1–30 (Audit & Alignment)** | UI 파편화 가시화 & 파일럿 선정 | 실제 프로덕션에서 쓰이는 **버튼 14종·회색 27종 스크린샷 콜라주(Interface Inventory)**로 경영진 설득 + 가장 의욕적인 **1개 파일럿 스쿼드** 확보 |
+| **Day 31–60 (Tokens + Core 8)** | 최소 실용 시스템(MVDS) 구축 | W3C DTCG 3계층 토큰 + **Core 8 컴포넌트**(Button, Input, Select, Checkbox, Modal, Toast, Badge, Card)를 접근성·다크모드 내장 상태로 배포 |
+| **Day 61–90 (Pilot Impact & Governance)** | 정량 성과 입증 & 거버넌스 오픈 | 파일럿 팀의 **화면 구현 속도 단축 + QA 버그 감소 수치** 발표, 주간 Office Hours 및 첫 Contribution RFC 프로세스 개시 |
+---
+
+## 20. 디자인 시스템 예산 · 스폰서십 유지 & 엔터프라이즈 위기 대응 플레이북
+
+훌륭하게 구축된 디자인 시스템도 **스폰서 임원이 교체되거나 경기 침체로 플랫폼 팀 구조조정 압박**이 오면 1순위로 축소 대상이 되기 쉽습니다. 장기 생존과 재무적 정당성을 지키는 거버넌스 전략입니다.
+
+### 20.1 경영진 설득용 ROI 화폐 환산 공식 (Forrester / Anova 모델)
+
+단순히 "일관성이 좋아졌다"는 추상적 보고는 통하지 않습니다. **시간 절감(Efficiency) + 결함 감소(Quality) + 출시 단축(Time-to-Market)** 3개 축을 보수적 재무 수치로 환산합니다.
+
+$$\text{Annual Net Savings} = \left(N_{\text{screens}} \times \Delta T_{\text{hours}} \times C_{\text{hourly}}\right) + \left(\Delta B_{\text{QA}} \times C_{\text{bugfix}}\right) - C_{\text{DS\_Team}}$$
+
+- **실전 산출 예시**:
+  - 사내 12개 제품 스쿼드가 연간 신규 화면/플로우 `240개`를 구현할 때, 디자인 시스템 + Code Connect 도입으로 화면당 디자인·프론트엔드·QA 왕복 시간이 평균 `14시간 → 5시간`(**화면당 9시간 절감**)으로 단축되었다면: `240 × 9시간 × 보수적 시간당 인건비 7만 원 = 1억 5,120만 원`.
+  - 여기에 UI·접근성 회귀 버그 감소분과 다중 브랜드 테마 전환 공수 절감액을 합산해 **보수적 할인 계수(0.7×)**를 곱해도 플랫폼 팀 운영비 대비 명확한 순이익(Positive ROI)을 입증할 수 있습니다.
+
+### 20.2 디자인 시스템 조직의 4대 위기 상황별 대응 매트릭스
+
+| 위기 시나리오 | 징후 (Early Warning) | 즉각 대응 플레이북 |
+| :--- | :--- | :--- |
+| **1. "디자인 시스템 때문에 신기능 개발이 느려진다"** | 제품 스쿼드들이 코어 팀 PR 리뷰를 우회해 로컬 복제(`Snowflake`) 남발 | 코어 팀의 중앙 승인 병목 해체! **3-Tier 격리(Core / Domain Recipe / Local)**를 선언하고, 제품 스쿼드가 **Office Hours + Self-Serve RFC**로 직접 기여할 수 있게 통로 개방 |
+| **2. "디자이너와 개발자의 컴포넌트 버전이 반년째 어긋나 있다"** | Figma에서는 `v3`, 코드 npm은 `v1.8` 사용 중 | 2주간 신규 기능 추가 동결(**Parity Sprint**) 선언 → Code Connect 매핑 점검 → AST Codemod로 제품팀 `v3` 일괄 마이그레이션 지원 |
+| **3. "외부 에이전시/신규 입사자가 시스템을 무시하고 새 CSS 작성"** | PR마다 임의의 Tailwind 색상·커스텀 모달 유입 | `eslint-plugin` + CI 게이트로 Raw 태그/하드코딩 색상 차단 + **15분 온보딩 튜토리얼 & AI MCP 규칙 파일** 자동 배포 |
+| **4. "경영진이 디자인 시스템 팀 예산을 절반으로 줄이려 함"** | "이제 버튼 다 만들었으니 유지보수 인력 1명만 남기자" 주장 | **Design System Health Scorecard** 제출: 컴포넌트 유지보수가 아니라 **WCAG/EAA 법적 컴플라이언스, AI UI 가드레일, 분기별 스쿼드 개발 속도(+35%)** 유지가 핵심 가치임을 데이터로 증명 |
+
+### 20.3 분기별 Design System Health Scorecard 표준 템플릿
+
+| 지표 영역 | 핵심 KPI | 목표 임계값 (Target) | 데이터 출처 |
+| :--- | :--- | :---: | :--- |
+| **코드 채택률** | 전사 제품 코드 내 DS 컴포넌트 점유율 | **≥ 75%** | `react-scanner` AST 주간 크론 |
+| **디자인 무결성** | Figma 라이브러리 평균 Detachment Rate | **≤ 5%** | Figma Library Analytics API |
+| **접근성 준수율** | 코어 컴포넌트 `axe-core` + 키보드 APG 통과율 | **100%** | Storybook / Playwright CI |
+| **개발자 경험 (DX)** | 분기별 내부 NPS / CSAT 설문 & RFC 평균 머지 리드타임 | **NPS ≥ +40 / ≤ 5영업일** | 사내 설문 + GitHub Insights |
+---
+
+## 21. 오픈소스·인하우스 디자인 시스템 벤치마킹 & 거버넌스 성숙도 자가진단
+
+전 세계 선도 기업들의 디자인 시스템(Polaris, Carbon, Spectrum, Material 3, Radix)이 어떤 거버넌스 문제를 해결하기 위해 특정 아키텍처를 택했는지 비교하고, 자사 조직의 현재 좌표를 진단합니다.
+
+### 21.1 글로벌 레퍼런스 디자인 시스템 4대 아키텍처 비교
+
+| 시스템 (조직) | 아키텍처 핵심 특징 | 배워야 할 실무 거버넌스 패턴 |
+| :--- | :--- | :--- |
+| **Shopify Polaris** | 강력한 도메인 특화(커머스) + 명쾌한 Do/Don't 문서화 + App Bridge 통합 | 제품 맥락(커머스 관리자)에 맞춘 Opinionated API 설계와 촘촘한 UX 라이팅 가이드 |
+| **IBM Carbon** | **Multi-theme(White/g10/g90/g100) + 16컬럼 그리드 + 엔터프라이즈 데이터 테이블** | 대규모 B2B 고밀도 UI, 엄격한 W3C/WCAG 접근성 검증 및 다중 프레임워크(React/Web Components) 병행 |
+| **Adobe Spectrum 2** | **Adaptive Color(Leonardo 알고리즘)** + 다중 플랫폼(Web/iOS/Android/Desktop) SSoT | 알고리즘 기반 대비 보장 색상 생성과 광범위한 플랫폼 패리티 관리 |
+| **Radix Primitives** | **Zero-Styling Headless + `asChild` Slot + 완전한 WAI-ARIA APG 내장** | 스타일(Design Tokens)과 인터랙션/접근성(Behavior)의 완벽한 관심사 분리(SoC) |
+
+### 21.2 조직 거버넌스 성숙도 자가진단 6대 질문 (Audit Check)
+
+1. 디자인 토큰 값을 변경했을 때 Figma, Web CSS, iOS, Android가 **수동 복사 없이 단일 PR로 자동 동기화**되는가?
+2. 제품 스쿼드가 코어 컴포넌트의 버그를 고치거나 새 Variant를 추가하고 싶을 때 **명확한 RFC 템플릿과 5영업일 이내 리뷰 SLA**가 작동하는가?
+3. Major 버전 업그레이드 시 제품 팀의 수작업 수정 부담을 줄여주는 **`jscodeshift` Codemod**와 마이그레이션 가이드가 함께 배포되는가?
+4. 사내 프론트엔드 코드베이스에서 **디자인 시스템 채택률(Adoption Rate)과 Figma 이탈률(Detachment Rate)**을 매월 정량적으로 추적하고 있는가?
+5. AI 코딩 어시스턴트(MCP/Copilot)가 임의의 div와 하드코딩 색상을 생성하지 않도록 **Code Connect + `llms.txt` + ESLint 가드**가 연결되어 있는가?
+---
+
+## 22. 글로벌 거버넌스 사례 심층: Contribution 심사 루브릭 & 다중 팀 온보딩
+
+### 22.1 Contribution RFC 승인/반려 4대 평가 루브릭 (Rule of Three 기반)
+
+제품 스쿼드가 새 컴포넌트나 기능을 코어 시스템에 기여(Contribute)하겠다고 RFC를 올렸을 때, 코어 팀은 감정이나 직급이 아닌 아래 4개 객관적 기준표로 5영업일 내 판정합니다.
+
+| 심사 기준 | 코어 편입 승인 (Green) | 도메인 Recipe 또는 로컬 유지 (Yellow/Red) |
+| :--- | :--- | :--- |
+| **1. 범용성 (Rule of Three)** | 최소 **3개 이상의 독립 제품/도메인**에서 동일한 인터랙션 요구 확인 | 특정 1개 팀의 특수 비즈니스 로직(예: 특정 정산 위젯)에 종속 |
+| **2. 토큰·API 일관성** | 기존 DTCG 시맨틱 토큰과 코어 Prop 네이밍 규칙(`variant`, `size`)을 100% 준수 | 독자적 Hex 색상과 타 컴포넌트와 충돌하는 비표준 Prop 구조 사용 |
+| **3. 접근성 & 테스트 완결성** | WAI-ARIA APG 키보드 계약 + `vitest-axe` + Storybook 스냅샷 포함 | 마우스 클릭만 되고 키보드·스크린리더 검증 누락 |
+| **4. 장기 유지보수 책임** | 최초 기여 후 코어 팀이 유지보수 이관(Handover) 받을 수 있는 명확한 문서·테스트 구비 | "일단 급하니 넣고 나중에 고치자" 식의 테스트 없는 임시 코드 |
+
+### 22.2 신규 스쿼드 온보딩 30분 워크숍 표준 커리큘럼
+
+1. **0~10분 (Token Mindset)**: 하드코딩 금지 원칙, `@theme`/CSS 변수 구조, 다크모드·밀도 모드 자동 전환 데모.
+2. **10~20분 (Figma Dev Mode + Code Connect + MCP)**: Figma에서 컴포넌트를 클릭해 실제 JSX 스니펫을 복사하고 ESLint/AI 가드레일을 통과하는 실습.
+3. **20~30분 (Escape Hatch & Contribution)**: 코어에 없는 UI가 필요할 때 **Local Snowflake → Domain Recipe → RFC 제안** 순으로 안전하게 확장하는 절차 안내.

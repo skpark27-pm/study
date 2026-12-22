@@ -279,3 +279,186 @@ aws sagemaker list-monitoring-executions \
 ```
 
 > **운영 전환 체크포인트**: Challenger 변형이 24시간 동안 지연(`ModelLatency < 50ms`), 오류율(`Invocation5XXErrors == 0`), 드리프트 위반(`Violations == 0`) 기준을 모두 통과하면 `update_endpoint_weights_and_capacities` API로 무중단 100% 트래픽 승격을 완료합니다.
+
+---
+
+## 10. 대규모 분산 학습(SMDDP/SMP) & Managed Spot Training 체크포인트 아키텍처
+
+파운데이션 모델이나 초대형 딥러닝 모델을 직접 학습·파인튜닝할 때 단일 GPU의 메모리(VRAM)와 학습 시간 한계를 돌파하려면 **분산 학습(Distributed Training)** 과 **비용 최적화 컴퓨팅** 설계가 필수입니다.
+
+### 10.1 Data Parallelism (SMDDP) vs Model Parallelism (SMP) 선택 기준
+
+| 비교 차원 | Data Parallelism (**SMDDP**) | Model Parallelism (**SMP**) | Hybrid (3D Parallelism) |
+| :--- | :--- | :--- | :--- |
+| **핵심 문제 해결** | 데이터가 너무 많아 **학습 시간**이 오래 걸림 (단일 GPU에 모델 적재 가능) | 모델 파라미터가 너무 커서 **단일 GPU VRAM을 초과(OOM)** 함 | 초거대 모델(70B~400B+)의 **메모리 + 속도** 동시 해결 |
+| **분할 대상** | 미니배치 **데이터셋**을 GPU/노드마다 분할 | 모델 **레이어(Pipeline)** 또는 **가중치 행렬(Tensor)**·옵티마이저 상태(FSDP) 분할 | 노드 내 Tensor Parallel + 노드 간 Pipeline/Data Parallel |
+| **통신 병목 및 AWS 가속** | AllReduce 그래디언트 동기화 → **EFA(Elastic Fabric Adapter)** 기반 SMDDP로 최대 20~40% 가속 | AllGather / ReduceScatter 활성화 값 전송 → **NVLink** + **EFA** 초저지연 인터커넥트 필수 | SMDDP + SMP(FSDP/Tensor Parallel) 통합 스케줄링 |
+| **대표 적용 시나리오** | BERT, ResNet, YOLO, 1B~7B 경량 모델의 대규모 코퍼스 학습 | 30B~70B+ LLM Continued Pre-Training / SFT (VRAM 부족 해소) | 100B+ 프론티어 FM 사전학습 (**Trainium2 UltraCluster**) |
+
+### 10.2 Managed Spot Training & Checkpointing + Warm Pools 실전 Boto3 구성
+
+실습이나 엔터프라이즈 야간 재학습에서는 `use_spot_instances=True` 와 **S3 체크포인트(`checkpoint_s3_uri`)** 를 결합해 온디맨드 대비 학습 비용을 최대 90%까지 절감할 수 있습니다. 또한 **SageMaker Warm Pools** (`keep_alive_period_in_seconds`)를 켜두면 하이퍼파라미터 튜닝이나 반복 디버깅 시 매번 3~5분 걸리는 EC2 프로비저닝·도커 풀링 시간을 0초대로 단축합니다.
+
+```python
+import sagemaker
+from sagemaker.pytorch import PyTorch
+
+# 1. Managed Spot Training + Checkpointing으로 대규모 학습 비용 최대 90% 절감
+estimator = PyTorch(
+    entry_point="train_ddp.py",
+    source_dir="src/",
+    role="arn:aws:iam::111122223333:role/SageMakerExecRole",
+    instance_count=4,
+    instance_type="ml.p4d.24xlarge",
+    framework_version="2.3",
+    py_version="py311",
+    distribution={"smdistributed": {"dataparallel": {"enabled": True}}},  # SMDDP 활성화
+    use_spot_instances=True,
+    max_run=36000,       # 실제 순수 학습 허용 시간 (10시간)
+    max_wait=43200,      # Spot 용량 대기 포함 최대 총 시간 (12시간, max_wait >= max_run 필수!)
+    checkpoint_s3_uri="s3://corp-ml-checkpoints/churn-transformer-v2/",
+    checkpoint_local_path="/opt/ml/checkpoints",
+    # Warm Pools는 On-Demand 반복 실험 시 활성화 (Spot과 동시 사용 불가)
+    # keep_alive_period_in_seconds=1800,
+)
+estimator.fit({"train": "s3://corp-ml-data/train/", "val": "s3://corp-ml-data/val/"})
+```
+
+> **아키텍트 설계 주의점**: `max_wait` 는 반드시 `max_run` 보다 크거나 같아야 하며(그렇지 않으면 `ValidationException` 발생), 학습 스크립트(`train_ddp.py`) 내부에서도 주기적으로 `/opt/ml/checkpoints` 에 `epoch`, `optimizer.state_dict()`, `model.state_dict()` 를 저장하고 시작 시 기존 체크포인트를 로드하도록 구현해야 Spot 회수 후 처음부터 재학습하는 참사를 막습니다.
+
+---
+
+## 11. 특화 도메인 AWS 관리형 AI 서비스 의사결정 매트릭스
+
+AWS AIF-C01 시험과 실무 아키텍처 설계에서 가장 높은 빈도로 출제되는 영역은 **"범용 LLM(Bedrock)이나 직접 코딩(SageMaker) 대신, 가장 비용 효율적이고 정확한 특화 관리형 AI 서비스(Domain-Specific Managed AI)를 1초 만에 매핑하는 능력"** 입니다.
+
+### 11.1 정형/시계열/추천/이상탐지/의료/대화형 특화 서비스 1:1 매핑표
+
+| 비즈니스 문제 시나리오 | 최적 AWS 관리형 서비스 | 왜 Bedrock LLM이나 일반 SageMaker가 아닌가? | 핵심 시험 키워드 |
+| :--- | :--- | :--- | :--- |
+| **이커머스 개인화 추천** ("함께 구매한 상품", 맞춤 피드, 콜드스타트 아이템 추천) | **Amazon Personalize** | LLM은 실시간 사용자 클릭-아이템 협업 필터링 및 밀리초 랭킹에 부적합하며 비용이 수십 배 높음 | `User-Item Interaction`, `Real-time Recommendations`, `Cold-start` |
+| **수요·재고·매출 시계열 예측** (가격/프로모션/날씨 변수 반영, P10/P50/P90 안전재고) | **Amazon Forecast** (또는 SageMaker Canvas Time-Series) | LLM은 시계열 자기상관·계절성 수치 외삽 정확도가 낮음. Forecast는 DeepAR+/Prophet 자동 앙상블 제공 | `Time-series`, `Demand Forecasting`, `Quantile (P10/P50/P90)` |
+| **온라인 결제 사기·허위 가입 탐지** (과거 사기 로그 + 비즈니스 룰 결합 실시간 점수화) | **Amazon Fraud Detector** | 계정 생성/결제 시 밀리초 판정과 룰 엔진(`BLOCK`/`REVIEW`) 결합이 턴키로 내장됨 | `Fraudulent transactions`, `Account takeover`, `Guest checkout` |
+| **비즈니스 KPI·제조 설비 센서 이상 탐지** (갑작스러운 매출 급락, 펌프 진동 고장 징후) | **Amazon Lookout for Metrics** / **Lookout for Equipment** | 다변량 시계열 센서·KPI의 정상 패턴 학습 및 원인 지표 자동 근본 원인 분석(RCA) 특화 | `Sensor anomaly`, `Predictive maintenance`, `Metric spike/drop` |
+| **임상 기록·처방전 의학 NLP & FHIR 저장** (약물-복용량 관계, ICD-10-CM 코드 추출) | **Amazon Comprehend Medical** + **AWS HealthLake** | 일반 Comprehend는 약물 용법·진단 코드 온톨로지를 모름. HIPAA 적격 의학 개체명·FHIR 레이크 표준 | `Clinical notes`, `ICD-10`, `RxNorm`, `FHIR`, `HIPAA` |
+| **음성·채팅 다중 턴 의도 완결 챗봇 & 콜센터 AI** (항공권 예약 슬롯 채우기, 상담 감정 분석) | **Amazon Lex V2** + **Amazon Connect Contact Lens** | Intent/Slot 기반 트랜잭션 완결성과 전화망(PSTN) 통합, 실시간 상담원 코칭·통화 요약 내장 | `Intent & Slots`, `IVR / Call center`, `Multi-turn booking` |
+
+### 11.2 데이터 전처리 파이프라인 선택: Data Wrangler vs Glue vs Ground Truth Plus
+
+- **정형 테이블 EDA · 피처 생성 · 타깃 누수 탐지**: **SageMaker Data Wrangler** (+ **Feature Processor** 로 주기적 Feature Store 갱신).
+- **페타바이트급 전사 ETL · 데이터 카탈로그 · 스키마 크롤링**: **AWS Glue** (Spark 분산 ETL 후 SageMaker 입력으로 전달).
+- **이미지·텍스트·비디오 대규모 정답 레이블링 구축**:
+  - 민감·고품질 턴키 외주 필요 → **SageMaker Ground Truth Plus**
+  - 사내 보안 인력 직접 검수 → **Ground Truth (Private Workforce)**
+  - 공개·단순 범용 크라우드 태스크 → **Amazon Mechanical Turk (MTurk)**
+
+---
+
+## 12. SageMaker Model Monitor 4종 드리프트 탐지 Boto3 Lab & EventBridge 자동 재학습
+
+모델이 프로덕션에 배포된 순간부터 현실 세계의 데이터는 변하기 시작합니다. ML 수명주기의 마지막이자 순환 고리인 **지속적 모니터링 및 자동 재학습(Continuous Training, CT)** 파이프라인을 Boto3 코드 수준에서 완벽히 이해해야 합니다.
+
+### 12.1 4대 드리프트 비교 및 선행 조건
+
+1. **Data Quality Drift (데이터 품질 드리프트)**: 입력 피처의 통계 분포(평균·표준편차·결측률·범주 이탈)가 학습 기준선(Baseline)과 달라지는 현상. **정답 레이블(Ground Truth) 불필요**.
+2. **Model Quality Drift (모델 품질 드리프트)**: 입력 분포와 무관하게 현실의 인과관계가 변해(Concept Drift) RMSE·F1·AUC가 하락하는 현상. **사후 수집된 정답 레이블(S3 병합) 필수**.
+3. **Bias Drift (편향 드리프트)**: 운영 트래픽에서 성별·연령 등 보호 속성 간 예측 비율 차이(`DPL`, `DI`)가 악화되는 현상(**SageMaker Clarify** 연계).
+4. **Feature Attribution Drift (피처 기여도 드리프트)**: 모델이 예측을 내릴 때 의존하는 **SHAP** 상위 피처 순위가 변하는 현상(예: 과거에는 `소득`이 1위였으나 갑자기 `우편번호`가 1위로 부상 → 우회 편향 징후).
+
+### 12.2 실전 Boto3: Data Quality Baseline 생성 & 모니터링 스케줄 + EventBridge 자동 트리거
+
+```python
+import boto3
+from sagemaker.model_monitor import DefaultModelMonitor, CronExpressionGenerator
+from sagemaker.model_monitor.dataset_format import DatasetFormat
+
+# 1. Data Quality Monitor 초기화 및 학습 데이터 기준선(Baseline) 통계 산출
+dq_monitor = DefaultModelMonitor(
+    role="arn:aws:iam::111122223333:role/SageMakerMonitorRole",
+    instance_count=1,
+    instance_type="ml.m5.xlarge",
+    volume_size_in_gb=30,
+    max_runtime_in_seconds=3600,
+)
+
+dq_monitor.suggest_baseline(
+    baseline_dataset="s3://corp-ml-data/churn/train_baseline.csv",
+    dataset_format=DatasetFormat.csv(header=True),
+    output_s3_uri="s3://corp-ml-monitor/churn/baseline-results/",
+    wait=True,
+)
+
+# 2. 매시간 운영 엔드포인트의 DataCapture와 기준선 비교 스케줄 등록
+dq_monitor.create_monitoring_schedule(
+    monitor_schedule_name="churn-dq-hourly-schedule",
+    endpoint_input="churn-prod-endpoint",
+    output_s3_uri="s3://corp-ml-monitor/churn/reports/",
+    statistics=dq_monitor.baseline_statistics(),
+    constraints=dq_monitor.suggested_constraints(),
+    schedule_cron_expression=CronExpressionGenerator.hourly(),
+    enable_cloudwatch_metrics=True,  # 위반 시 CloudWatch Alarm 연동 가능
+)
+```
+
+**CloudWatch Alarm → EventBridge → SageMaker Pipelines 자동 재학습 연결 JSON 패턴**:
+CloudWatch에서 `feature_baseline_drift_age` 또는 `Violations > 0` 알람이 `ALARM` 상태로 전이되면, 아래 EventBridge 규칙이 자동으로 최신 S3 데이터를 읽어 **SageMaker Pipeline(`ChurnRetrainPipeline`)** 을 시작합니다.
+
+```json
+{
+  "source": ["aws.cloudwatch"],
+  "detail-type": ["CloudWatch Alarm State Change"],
+  "detail": {
+    "alarmName": ["churn-prod-data-drift-alarm"],
+    "state": { "value": ["ALARM"] }
+  }
+}
+```
+> **Target**: `arn:aws:sagemaker:ap-northeast-2:111122223333:pipeline/ChurnRetrainPipeline` (Pipeline 실행 후 Model Registry `PendingManualApproval` 등록 → MLOps/리스크 팀 최종 승인 후 Canary 10% 배포).
+
+---
+
+## 13. Domain 1 고난도 멀티 시나리오 의사결정 드릴 & 시험 함정 10선
+
+실제 AIF-C01 Domain 1에서는 2~3개 서비스 요건이 결합된 복합 시나리오가 출제됩니다. 아래 드릴로 핵심 판단 기준을 체화하십시오.
+
+### 13.1 복합 시나리오 판단 드릴 (Decision Drills)
+
+- **드릴 1 (불균형 사기 탐지 + 오프라인/실시간 이원화)**:
+  - *요건*: 1,000만 건 카드 거래 중 0.2% 사기 탐지. 개발 리소스 최소화로 실시간 결제 승인(50ms 이내)과 매주 오프라인 정밀 모델 학습을 원함.
+  - *정답 설계*: 결제 사기 실시간 판별은 **Amazon Fraud Detector**, 자체 커스텀 정형 데이터 학습 시 평가 지표는 **PR-AUC / Recall / F1-Score** (절대 Accuracy 아님), 불균형 처리는 **Class Weights / SMOTE** 적용.
+- **드릴 2 (대용량 비동기 vs 서버리스 vs 배치 변환)**:
+  - *요건*: 사내 법무팀이 150MB짜리 스캔 PDF 묶음을 부정기적으로 업로드하면 3분 내 비전 모델로 분류해야 하며, 야간에는 호출이 전혀 없어 유휴 비용을 0원으로 만들고 싶음.
+  - *정답 설계*: 페이로드 4MB/타임아웃 60초 제한인 Serverless Inference는 탈락. 최대 1GB·1시간·Scale-to-Zero를 지원하는 **SageMaker Asynchronous Inference** 가 유일한 정답.
+- **드릴 3 (하드웨어 칩셋 & 컴파일 선택)**:
+  - *요건*: ① 70B LLM 사전학습 비용을 40% 줄이고 싶음 → **AWS Trainium2**, ② 프로덕션 LLM/비전 추론 단가를 낮추고 싶음 → **AWS Inferentia2**, ③ 공장 내 오프라인 Jetson 카메라에서 10ms 추론하고 싶음 → **SageMaker Neo + Edge Manager**.
+
+### 13.2 Domain 1 추가 빈출 오답 함정
+
+6. **함정 6 — "Model Quality Monitor는 레이블 없이도 입력 데이터만으로 모델 정확도 하락을 감지한다"**:
+   - 입력 분포 변화만 감시하는 것은 **Data Quality Monitor** 입니다. **Model Quality Monitor** 는 실제 관측된 **정답 레이블(Ground Truth)** 이 있어야만 F1/RMSE 저하를 측정할 수 있습니다.
+7. **함정 7 — "단일 GPU에서 OOM이 발생하는 70B 모델에 SMDDP(Data Parallelism)를 켜면 메모리가 부족하지 않다"**:
+   - Data Parallelism은 **각 GPU가 모델 전체 사본을 모두 보유**해야 하므로 메모리 부족을 해결하지 못합니다. 모델이 단일 GPU VRAM을 초과할 때는 **SMP(Model Parallelism: Tensor/Pipeline/FSDP)** 가 정답입니다.
+8. **함정 8 — "고객의 민감한 의료 차트 레이블링 비용을 아끼려고 Amazon Mechanical Turk(MTurk)에 작업을 올린다"**:
+   - MTurk는 불특정 다수 공용 워커입니다. HIPAA/PII 민감 데이터는 반드시 **Ground Truth Private Workforce** 또는 NDA가 보장된 **Ground Truth Plus** 를 사용해야 합니다.
+9. **함정 9 — "Shadow Deployment를 쓰면 신규 모델(Challenger)에 대한 인스턴스 비용이 부과되지 않는다"**:
+   - Shadow 변형 역시 트래픽을 복제받아 실제로 추론 연산을 수행하므로 **실시간 엔드포인트와 동일한 컴퓨팅 비용이 발생**합니다. 비용 절감이 아니라 **무위험 운영 검증**이 목적입니다.
+10. **함정 10 — "시계열 재고 수요 예측이나 개인화 상품 추천을 구축할 때 가장 먼저 Amazon Bedrock LLM 프롬프트 엔지니어링을 시도한다"**:
+    - 정형 시계열 예측은 **Amazon Forecast / SageMaker Canvas**, 행동 기반 추천은 **Amazon Personalize** 가 정확도·지연·비용 모든 면에서 LLM보다 압도적으로 우수합니다.
+
+### 13.3 SageMaker Training Compiler & 파이프라인 캐싱/리니지 검증 CLI
+
+대규모 PyTorch/TensorFlow 학습 시 연산 그래프를 퓨전해 GPU 활용률을 끌어올리는 **SageMaker Training Compiler** 와, 운영 중인 파이프라인·모델 계보(Lineage)를 점검하는 AWS CLI 운영 검증 스니펫입니다.
+
+| 최적화 기능 | 적용 대상 | 기대 효과 및 주의사항 |
+| :--- | :--- | :--- |
+| **SageMaker Training Compiler** | Hugging Face Transformer / PyTorch XLA 호환 모델 | 연산자 융합(Operator Fusion)으로 학습 속도 최대 **50% 가속** (초기 XLA 컴파일에 수분 소요되므로 단기 5분 실험에는 비효율) |
+| **SageMaker Pipelines Step Caching** | `ProcessingStep`, `TrainingStep` (`CacheConfig(enable_caching=True, expire_after="P7D")`) | 전처리 입력·코드 해시가 동일하면 재실행을 건너뛰고 이전 S3 아티팩트를 즉시 재사용해 반복 MLOps 비용 절감 |
+| **SageMaker Lineage Tracking** | 학습 데이터셋 → 전처리 → 모델 아티팩트 → 엔드포인트 계보 | 규제 감사 시 특정 운영 엔드포인트가 정확히 어떤 S3 데이터 버전과 하이퍼파라미터로 학습되었는지 역추적 |
+
+```bash
+# SageMaker Pipelines 최근 실행 상태 및 단계별 캐시 적중 여부 확인
+aws sagemaker list-pipeline-execution-steps \
+  --pipeline-execution-arn arn:aws:sagemaker:ap-northeast-2:111122223333:pipeline/churn-retrain/execution/abc123 \
+  --query "PipelineExecutionSteps[*].{Step:StepName,Status:StepStatus,CacheHit:CacheHitResult.SourcePipelineExecutionArn}" \
+  --output table
+```

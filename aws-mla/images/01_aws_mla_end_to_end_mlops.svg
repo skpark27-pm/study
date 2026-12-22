@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="960" height="460" role="img" aria-label="AWS MLA-C01 End-to-End ML Engineering &amp; MLOps Lifecycle">
+  <defs>
+    <linearGradient id="hdr" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#ea580c"/></linearGradient>
+  </defs>
+  <rect x="0" y="0" width="960" height="460" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <rect x="0" y="0" width="960" height="74" rx="14" fill="url(#hdr)"/>
+  <rect x="0" y="54" width="960" height="20" fill="url(#hdr)"/>
+  <text x="28" y="34" font-family="Inter, Noto Sans KR, sans-serif" font-size="20" font-weight="800" fill="#ffffff">AWS MLA-C01 End-to-End ML Engineering &amp; MLOps Lifecycle</text>
+  <text x="28" y="58" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="500" fill="#cbd5e1">데이터 준비(28%) → 분산 학습·튜닝(26%) → 배포·파이프라인(22%) → 드리프트·보안(24%)</text>
+  <rect x="24.0" y="92" width="216.0" height="346" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="24.0" y="92" width="216.0" height="42" rx="12" fill="#fff7ed"/>
+  <rect x="24.0" y="122" width="216.0" height="12" fill="#fff7ed"/>
+  <text x="38.0" y="112" font-family="Inter, Noto Sans KR, sans-serif" font-size="10.5" font-weight="800" fill="#ea580c">INGEST &amp; FEATURE</text>
+  <text x="38.0" y="128" font-family="Inter, Noto Sans KR, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">1. Data Prep (28%)</text>
+  <rect x="36.0" y="146.0" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="146.0" width="4" height="62.5" rx="2" fill="#ea580c"/>
+  <text x="48.0" y="168.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Kinesis · Glue · EMR</text>
+  <text x="48.0" y="187.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">스트리밍·Spark ETL·Parquet/Iceberg</text>
+  <rect x="36.0" y="218.5" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="218.5" width="4" height="62.5" rx="2" fill="#ea580c"/>
+  <text x="48.0" y="240.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Data Wrangler · Clarify</text>
+  <text x="48.0" y="259.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">시각적 변환·사전 편향(CI/DPL) 탐지</text>
+  <rect x="36.0" y="291.0" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="291.0" width="4" height="62.5" rx="2" fill="#ea580c"/>
+  <text x="48.0" y="313.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">SageMaker Feature Store</text>
+  <text x="48.0" y="332.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">Online(ms) vs Offline(S3 Parquet) 일관성</text>
+  <rect x="36.0" y="363.5" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="363.5" width="4" height="62.5" rx="2" fill="#ea580c"/>
+  <text x="48.0" y="385.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">FastFile · FSx for Lustre</text>
+  <text x="48.0" y="404.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">S3 스트리밍·병렬 POSIX 초고속 I/O</text>
+  <text x="243.0" y="265.0" font-family="Inter, sans-serif" font-size="16" font-weight="800" fill="#ea580c">→</text>
+  <rect x="256.0" y="92" width="216.0" height="346" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="256.0" y="92" width="216.0" height="42" rx="12" fill="#fff7ed"/>
+  <rect x="256.0" y="122" width="216.0" height="12" fill="#fff7ed"/>
+  <text x="270.0" y="112" font-family="Inter, Noto Sans KR, sans-serif" font-size="10.5" font-weight="800" fill="#ea580c">TRAIN &amp; GENAI</text>
+  <text x="270.0" y="128" font-family="Inter, Noto Sans KR, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">2. Model Dev (26%)</text>
+  <rect x="268.0" y="146.0" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="268.0" y="146.0" width="4" height="62.5" rx="2" fill="#ea580c"/>
+  <text x="280.0" y="168.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Built-in Algorithms</text>
+  <text x="280.0" y="187.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">XGBoost·DeepAR·BlazingText·RCF</text>
+  <rect x="268.0" y="218.5" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="268.0" y="218.5" width="4" height="62.5" rx="2" fill="#ea580c"/>
+  <text x="280.0" y="240.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">SMDDP · SMMP · Spot</text>
+  <text x="280.0" y="259.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">데이터/모델 병렬화·Managed Checkpointing</text>
+  <rect x="268.0" y="291.0" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="268.0" y="291.0" width="4" height="62.5" rx="2" fill="#ea580c"/>
+  <text x="280.0" y="313.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Hyperband · Autopilot</text>
+  <text x="280.0" y="332.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">조기 종료 HPO·AutoML 앙상블/HPO</text>
+  <rect x="268.0" y="363.5" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="268.0" y="363.5" width="4" height="62.5" rx="2" fill="#ea580c"/>
+  <text x="280.0" y="385.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Bedrock RAG &amp; QLoRA</text>
+  <text x="280.0" y="404.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">Knowledge Bases·Guardrails·PEFT 미세조정</text>
+  <text x="475.0" y="265.0" font-family="Inter, sans-serif" font-size="16" font-weight="800" fill="#ea580c">→</text>
+  <rect x="488.0" y="92" width="216.0" height="346" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="488.0" y="92" width="216.0" height="42" rx="12" fill="#fff7ed"/>
+  <rect x="488.0" y="122" width="216.0" height="12" fill="#fff7ed"/>
+  <text x="502.0" y="112" font-family="Inter, Noto Sans KR, sans-serif" font-size="10.5" font-weight="800" fill="#ea580c">ORCHESTRATION</text>
+  <text x="502.0" y="128" font-family="Inter, Noto Sans KR, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">3. MLOps Deploy (22%)</text>
+  <rect x="500.0" y="146.0" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="500.0" y="146.0" width="4" height="62.5" rx="2" fill="#ea580c"/>
+  <text x="512.0" y="168.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">SageMaker Pipelines</text>
+  <text x="512.0" y="187.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">Step Caching·ConditionStep·Model Registry</text>
+  <rect x="500.0" y="218.5" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="500.0" y="218.5" width="4" height="62.5" rx="2" fill="#ea580c"/>
+  <text x="512.0" y="240.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Real-Time / Multi-Model</text>
+  <text x="512.0" y="259.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">초저지연·MME(유사 프레임워크) 집적</text>
+  <rect x="500.0" y="291.0" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="500.0" y="291.0" width="4" height="62.5" rx="2" fill="#ea580c"/>
+  <text x="512.0" y="313.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Async · Serverless · Batch</text>
+  <text x="512.0" y="332.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">대용량 1GB/60분·간헐 트래픽·오프라인</text>
+  <rect x="500.0" y="363.5" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="500.0" y="363.5" width="4" height="62.5" rx="2" fill="#ea580c"/>
+  <text x="512.0" y="385.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">LMI vLLM / Canary</text>
+  <text x="512.0" y="404.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">Continuous Batching·Blue/Green 트래픽</text>
+  <text x="707.0" y="265.0" font-family="Inter, sans-serif" font-size="16" font-weight="800" fill="#ea580c">→</text>
+  <rect x="720.0" y="92" width="216.0" height="346" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="720.0" y="92" width="216.0" height="42" rx="12" fill="#fff7ed"/>
+  <rect x="720.0" y="122" width="216.0" height="12" fill="#fff7ed"/>
+  <text x="734.0" y="112" font-family="Inter, Noto Sans KR, sans-serif" font-size="10.5" font-weight="800" fill="#ea580c">GOVERNANCE</text>
+  <text x="734.0" y="128" font-family="Inter, Noto Sans KR, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">4. Monitor &amp; Sec (24%)</text>
+  <rect x="732.0" y="146.0" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="732.0" y="146.0" width="4" height="62.5" rx="2" fill="#ea580c"/>
+  <text x="744.0" y="168.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Model Monitor + Clarify</text>
+  <text x="744.0" y="187.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">데이터/품질/편향/SHAP 드리프트 알람</text>
+  <rect x="732.0" y="218.5" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="732.0" y="218.5" width="4" height="62.5" rx="2" fill="#ea580c"/>
+  <text x="744.0" y="240.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">A2I + Auto Retrain</text>
+  <text x="744.0" y="259.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">저신뢰 예측 인적 검토·EventBridge 재학습</text>
+  <rect x="732.0" y="291.0" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="732.0" y="291.0" width="4" height="62.5" rx="2" fill="#ea580c"/>
+  <text x="744.0" y="313.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">VPC · PrivateLink · KMS</text>
+  <text x="744.0" y="332.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">네트워크 격리·CMK 볼륨/출력 암호화</text>
+  <rect x="732.0" y="363.5" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="732.0" y="363.5" width="4" height="62.5" rx="2" fill="#ea580c"/>
+  <text x="744.0" y="385.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Model Cards · Lineage</text>
+  <text x="744.0" y="404.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">거버넌스 문서화·아티팩트 계보 추적</text>
+</svg>

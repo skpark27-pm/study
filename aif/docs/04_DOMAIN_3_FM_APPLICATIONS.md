@@ -293,3 +293,219 @@ RAG 시스템은 **검색(Retrieval)** 이 망가지면 **생성(Generation)** �
 - [ ] **Prompt → RAG → Instruction Fine-Tuning(LoRA) → Continued Pre-Training** 4단계 사다리의 비용·데이터(레이블 유무)·적용 대상을 구분할 수 있는가?
 - [ ] **ROUGE(요약/Recall)**, **BLEU(번역/Precision)**, **BERTScore(의미 유사도)**, **Perplexity(낮을수록 좋음)** 를 1초 만에 매칭할 수 있는가?
 - [ ] **Bedrock Flows(고정 DAG)** vs **Bedrock Agents(동적 ReAct + Action Group)** 의 선택 기준을 설명할 수 있는가?
+
+---
+
+## 11. Bedrock Data Automation(BDA) 멀티모달 추출 & Knowledge Bases GraphRAG · Structured Data Retrieval
+
+전통적인 텍스트 기반 RAG는 문서 내 복잡한 다단 표, 차트 이미지, 여러 문서에 걸친 관계(Multi-hop), 그리고 데이터베이스 집계 질의 앞에서 한계를 드러냅니다. Amazon Bedrock은 이를 해결하는 3가지 차세대 데이터 파이프라인을 제공합니다.
+
+### 11.1 Amazon Bedrock Data Automation (BDA) 멀티모달 추출 패턴
+
+**BDA**는 PDF·스캔 이미지·오디오·비디오를 단일 통합 API로 처리해 RAG에 바로 투입하거나 비즈니스 DB에 적재할 수 있는 구조화 JSON을 생성합니다.
+
+| 입력 자산 유형 | BDA Standard Output (RAG 최적화) | BDA Custom Blueprint Output (업무 자동화) |
+| :--- | :--- | :--- |
+| **문서 / PDF / 차트** | 레이아웃 계층, 표(Markdown/HTML), 차트·도표 자연어 설명 자동 생성 | 보험 청구서·선하증권(B/L)·계약서 커스텀 필드 JSON + **신뢰도 점수 + 바운딩 박스** |
+| **이미지** | 장면 설명, 객체 텍스트(OCR), IAB 콘텐츠 카테고리 분류 | 제품 불량 유형, 영수증 품목·금액 스키마 추출 |
+| **오디오 / 비디오** | 타임스탬프별 씬 분할, 전체 요약, 화자 분리 스크립트, 음향 이벤트 | 콜센터 통화 품질 점검 항목, 방송 영상 규정 위반 구간 탐지 |
+
+> **RAG 결합 팁**: Bedrock Knowledge Bases 데이터 소스 생성 시 `parsingConfiguration` 의 `parsingStrategy` 로 **`BEDROCK_DATA_AUTOMATION`** 을 지정하면 PDF 안의 건축 도면이나 재무 차트 이미지까지 텍스트로 정교하게 해석해 벡터 인덱스에 포함합니다.
+
+### 11.2 Knowledge Bases 3대 검색 아키텍처 비교 (Vector vs GraphRAG vs Structured Data)
+
+1. **표준 Vector / Hybrid RAG (`OpenSearch Serverless` / `Aurora pgvector` / `S3 Vectors`)**:
+   - 단일 문단 내 의미 검색 및 키워드 매칭에 최적화.
+2. **GraphRAG (`Amazon Neptune Analytics` 연동)**:
+   - 문서 인제스천 시 LLM이 개체(Entity)와 관계(Edge)를 추출해 지식 그래프를 자동 구축합니다. *"A 협력사의 반도체 공급 지연이 B 모델 출시 일정과 C 고객사 위약금 조항에 미치는 연쇄 영향은?"* 같은 **다중 문서 횡단(Multi-hop) 추론**에서 일반 벡터 검색 대비 월등한 회수율을 보입니다.
+3. **Structured Data Retrieval (`Amazon Redshift` 연동)**:
+   - 정형 테이블 스키마·비즈니스 용어집·과거 검증된 SQL 예제를 학습해 자연어 질의를 **Text-to-SQL** 로 변환하고 Redshift에서 직접 실행합니다. *"지난달 서울 지점 VIP 고객 반품률 Top 5"* 같은 **집계·필터링·정렬** 질문에 환각 없는 100% 정확한 수치를 반환합니다.
+
+---
+
+## 12. Bedrock Multi-Agent Collaboration (Supervisor vs Collaborator Routing) 실전 Boto3 아키텍처
+
+단일 에이전트에 15~20개 이상의 Tool(Action Group)과 방대한 지침을 넣으면 컨텍스트가 비대해져 잘못된 도구를 고르거나 루프에 빠지기 쉽습니다. **Bedrock Multi-Agent Collaboration** 은 이를 전문화된 에이전트 팀으로 분업화합니다.
+
+### 12.1 2가지 협업 모드 비교
+
+- **Supervisor Mode**: 모든 요청을 중앙 Supervisor 에이전트가 받아 작업을 분해하고, 여러 Collaborator에게 하위 과업을 위임한 뒤 결과를 종합(Synthesize)해 최종 응답을 생성합니다. 복합 다중 도메인 과업에 적합합니다.
+- **Supervisor with Routing Mode**: Supervisor가 사용자 의도를 파악한 뒤, 단일 Collaborator로 완결 가능한 질문은 중간 가공 없이 **해당 Collaborator에게 직접 라우팅**해 불필요한 LLM 왕복 지연을 크게 줄입니다.
+
+### 12.2 실전 Boto3: Collaborator 연결 및 호출 패턴
+
+```python
+import boto3
+
+bedrock_agent = boto3.client("bedrock-agent", region_name="us-east-1")
+
+# 1. Supervisor 에이전트에 전문 Collaborator(예: OrderAgent, RefundPolicyAgent) 연결
+bedrock_agent.associate_agent_collaborator(
+    agentId="SUPERVISOR_AGENT_ID",
+    agentVersion="DRAFT",
+    agentDescriptor={
+        "aliasArn": "arn:aws:bedrock:us-east-1:111122223333:agent-alias/ORDER_AGENT_ID/PROD_ALIAS"
+    },
+    collaboratorName="OrderTrackingSpecialist",
+    collaborationInstruction=(
+        "주문 번호 조회, 배송 상태 추적, 반품 접수 가능 여부 확인이 필요할 때만 이 에이전트에게 위임하세요."
+    ),
+    relayConversationHistory="TO_COLLABORATOR",  # 직전 대화 맥락 전달로 중복 질문 방지
+)
+
+# 2. Supervisor 에이전트 준비(Prepare) 후 Runtime 호출 시 내부 협업 트레이스(Trace) 관찰 가능
+bedrock_agent.prepare_agent(agentId="SUPERVISOR_AGENT_ID")
+```
+
+> **아키텍트 모범 사례**: Collaborator 에이전트 간 **순환 참조(Cyclic Dependency)** 가 생기지 않도록 단방향 계층(Tree) 구조를 유지하고, 각 Collaborator는 반드시 자기 도메인의 최소 권한 IAM 역할과 전용 Action Group만 소유하도록 격리해야 보안 사고 시 피해 반경(Blast Radius)을 최소화할 수 있습니다.
+
+---
+
+## 13. Bedrock Flows 조건 분기 · 반복(Iterator/Collector) · Prompt Node 실전 정의 패턴
+
+**Amazon Bedrock Flows** 는 결정론적 실행 순서·재현성·감사가 필수인 업무 워크플로우를 시각적 DAG(Directed Acyclic Graph) 및 JSON/CloudFormation으로 정의하는 서비스입니다.
+
+### 13.1 Bedrock Flows 핵심 8대 노드 역할
+
+1. **Input / Output Node**: 워크플로우 시작 페이로드 검증 및 최종 JSON/텍스트 반환.
+2. **Condition Node**: CEL(Common Expression Language) 조건식으로 경로 분기 (`category == "REFUND"` vs `"TECH_SUPPORT"`).
+3. **Prompt Node**: 버전 관리되는 Bedrock Prompt Management 템플릿과 모델(`Nova Lite`/`Claude`) 결합 실행.
+4. **Knowledge Base Node**: 검색 전용 또는 검색+생성(RAG) 수행.
+5. **Lambda Function Node**: 외부 DB 조회, 정규식 검증, 비즈니스 수식 계산 등 결정론적 코드 실행.
+6. **Lex Node**: 자연어 슬롯 채우기(Slot Filling) 대화 위임.
+7. **Iterator / Collector Node**: 배열 입력(예: 계약서 조항 20개 리스트)을 1건씩 병렬/순차 분해 처리(Iterator)한 뒤 결과를 하나의 배열로 재취합(Collector).
+8. **Guardrails 통합**: Prompt Node 및 Knowledge Base Node마다 별도 Guardrail 버전 연결 가능.
+
+### 13.2 실전 Flow 정의 구조 (JSON 스니펫: 문서 분류 → 조건 분기 → 다국어 번역)
+
+```json
+{
+  "nodes": [
+    { "name": "FlowInput", "type": "Input", "outputs": [{ "name": "document", "type": "Object" }] },
+    {
+      "name": "ClassifyDoc",
+      "type": "Prompt",
+      "configuration": {
+        "prompt": {
+          "sourceConfiguration": {
+            "inline": {
+              "modelId": "amazon.nova-micro-v1:0",
+              "templateType": "TEXT",
+              "templateConfiguration": {
+                "text": { "text": "다음 문서가 CONTRACT 또는 INVOICE 중 무엇인지 한 단어로 답하시오: {{text}}" }
+              }
+            }
+          }
+        }
+      },
+      "inputs": [{ "name": "text", "type": "String", "expression": "$.data.body" }],
+      "outputs": [{ "name": "modelCompletion", "type": "String" }]
+    },
+    {
+      "name": "RouteByDocType",
+      "type": "Condition",
+      "inputs": [{ "name": "docType", "type": "String", "expression": "$.data" }],
+      "configuration": {
+        "condition": {
+          "conditions": [
+            { "name": "IsContract", "expression": "docType == \"CONTRACT\"" },
+            { "name": "default", "expression": "default" }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+> **언제 Flows vs Agents?**: "1단계 분류 → 계약서면 법무 KB 조회 → 요약"처럼 **흐름이 이미 정해져 있고 100% 일관된 경로로 실행되어야 할 때**는 **Bedrock Flows** 를, "사용자 목표에 따라 에이전트가 스스로 어떤 API를 몇 번 부를지 판단해야 할 때"는 **Bedrock Agents** 를 선택합니다.
+
+---
+
+## 14. Advanced RAG Failure Mode · Reranking/Query Decomposition 튜닝 매트릭스 & 시나리오 해설
+
+RAG 시스템이 프로덕션에서 실패할 때는 "LLM 성능이 나쁘다"고 단정 짓기 전에, **검색(Retrieval) 실패인지 생성(Generation) 실패인지** 7가지 실패 모드(Failure Mode)로 분해 진단해야 합니다.
+
+### 14.1 RAG 7대 실패 모드 & 정밀 튜닝 매트릭스
+
+| 실패 현상 (증상) | 근본 원인 | 검증된 엔지니어링 해법 (AWS Bedrock 기능 매핑) |
+| :--- | :--- | :--- |
+| **1. 관련 문서가 아예 검색되지 않음** | 사용자 모호한 질문, 동의어/약어 불일치 | **Query Transformation(HyDE / Query Expansion)** + **Hybrid Search(BM25 + Vector)** |
+| **2. 복합 질문에서 한쪽 정보만 찾음** | *"A 정책과 B 예외 조항을 비교해줘"* 단일 벡터화 | **Query Decomposition** (질문을 2개 하위 쿼리로 분해 후 병렬 검색) |
+| **3. 정답 청크가 12위에 있는데 Top-5에 못 듦** | 단순 코사인 유사도의 미세 문맥 판별 한계 | 1차 `numberOfResults=25` 회수 후 **Amazon Rerank / Cohere Rerank** 로 Top-5 재정렬 |
+| **4. 청크 앞뒤 문맥/표 헤더가 잘려 오독** | 고정 길이(Fixed-size) 청킹이 표/문단을 절단 | **Hierarchical Chunking** (자식 300토큰 매칭 → 부모 1,500토큰 전달) + **Semantic Chunking** |
+| **5. 구버전 문서·타 부서 문서가 섞여 답변** | 메타데이터 권한·유효기간 필터 미적용 | `vectorSearchConfiguration.filter` 에 `status == "ACTIVE"` 및 사용자 부서 ACL 적용 |
+| **6. 검색은 완벽한데 LLM이 없는 내용을 지어냄** | 불충분한 시스템 프롬프트 제약 + 높은 Temperature | `temperature=0.0`, `"모르면 모른다고 답하라"` 명시 + **Guardrails Contextual Grounding** 차단 |
+| **7. 통계·합계·순위 질의에서 산술 오류** | 정형 집계 질의를 비정형 텍스트 청크 검색으로 처리 | **Knowledge Bases Structured Data Retrieval (Redshift)** 또는 Tool Use SQL 쿼리 라우팅 |
+
+### 14.2 Domain 3 실전 시나리오 문제 해설 (AIF-C01 스타일)
+
+**문제 예시**: *"한 글로벌 제조사가 10만 개의 설비 부품 매뉴얼 PDF를 기반으로 RAG 챗봇을 구축했으나, 엔지니어가 정확한 부품 코드(`PART-994-X`)를 입력할 때 엉뚱한 유사 부품 문서가 검색되고, 긴 복합 질문 시 답변의 근거가 빈약하다. 비용을 최소화하면서 검색 정확도를 높이는 최적 조합은?"*
+
+- **오답 선지 분석**:
+  - *"전체 매뉴얼로 Foundation Model을 Continued Pre-Training 한다"* → 최신 부품 추가 시마다 막대한 재학습 비용 발생 및 출처 인용 불가.
+  - *"Context Window 200K 모델에 매번 매뉴얼 50개를 통째로 넣는다"* → 비용 폭발 및 Context Rot 유발.
+- **정답 설계**:
+  1. **Hybrid Search (`HYBRID`)** 활성화로 부품 코드(`PART-994-X`)의 정확한 키워드(BM25) 매칭 보장.
+  2. **Reranking 모델(Amazon/Cohere Rerank)** 을 결합해 1차 후보 25개 중 가장 정확한 Top-5만 LLM에 전달.
+  3. **Query Decomposition** 으로 복합 질문을 분해하고 **RAG Triad(`Context Relevance`, `Faithfulness`, `Answer Relevance`)** 로 회귀 테스트 수행.
+
+### 14.3 Bedrock Knowledge Bases Sync · Structured Data Retrieval · Flows 운영 검증 CLI & Boto3 Lab
+
+엔터프라이즈 RAG와 에이전트·워크플로우가 운영 환경에 올라간 뒤에는 문서 증분 동기화(`StartIngestionJob`), RAG 검색 품질 디버깅(`Retrieve` 단독 호출), 그리고 Flows 실행 추적이 핵심 운영 과제가 됩니다.
+
+```python
+import boto3
+
+agent_rt = boto3.client("bedrock-agent-runtime", region_name="ap-northeast-2")
+
+# 1. LLM 생성을 생략하고 순수 검색(Retrieve) 품질 + Reranking 점수만 단독 디버깅!
+retrieve_resp = agent_rt.retrieve(
+    knowledgeBaseId="KB_ID_PROD_01",
+    retrievalQuery={"text": "해외 출장 시 비즈니스석 탑승 가능 근속 및 직급 기준"},
+    retrievalConfiguration={
+        "vectorSearchConfiguration": {
+            "numberOfResults": 20,  # 1차 후보군을 넉넉히 회수
+            "overrideSearchType": "HYBRID",
+            "rerankingConfiguration": {
+                "type": "BEDROCK_RERANKING_MODEL",
+                "bedrockRerankingConfiguration": {
+                    "modelConfiguration": {
+                        "modelArn": "arn:aws:bedrock:ap-northeast-2::foundation-model/amazon.rerank-v1:0"
+                    },
+                    "numberOfRerankedResults": 5,  # 교차 인코더로 정밀 Top-5 압축
+                },
+            },
+        }
+    },
+)
+
+for idx, chunk in enumerate(retrieve_resp["retrievalResults"], 1):
+    score = chunk.get("score", 0.0)
+    src = chunk["location"]["s3Location"]["uri"]
+    print(f"[{idx}] score={score:.4f} | source={src}")
+```
+
+```bash
+# 2. Knowledge Base 데이터 소스 증분 동기화(Ingestion Job) 트리거 및 상태 모니터링
+aws bedrock-agent start-ingestion-job \
+  --knowledge-base-id KB_ID_PROD_01 \
+  --data-source-id DS_S3_HR_POLICY
+
+aws bedrock-agent list-ingestion-jobs \
+  --knowledge-base-id KB_ID_PROD_01 \
+  --data-source-id DS_S3_HR_POLICY \
+  --max-results 3 \
+  --query "ingestionJobSummaries[*].{Id:ingestionJobId,Status:status,Scanned:statistics.numberOfDocumentsScanned,Indexed:statistics.numberOfNewDocumentsIndexed}" \
+  --output table
+```
+
+> **RAG 운영 팁**: 답변 품질이 갑자기 떨어졌을 때 곧바로 프롬프트부터 고치지 말고, 먼저 위 `retrieve()` 단독 호출로 **Top-5 청크 안에 정답 문단이 실제로 포함되었는지** 확인하십시오. 검색(Retrieval)에 정답이 없다면 프롬프트를 아무리 수정해도 환각이 해결되지 않습니다.
+
+### 14.4 Synthetic Evaluation Data 생성 & LLM-as-a-Judge Swap Testing 검증 체크리스트
+
+RAG 및 에이전트 파이프라인의 지속적 품질 관리를 위해 골든 평가셋을 구축하고 자동 채점기(Judge)의 편향을 통제하는 실무 절차입니다.
+
+- **합성 평가 데이터(Synthetic QA) 생성**: 사내 문서 청크를 고성능 교사 모델(Nova Premier / Claude Opus)에 입력해 ① 단순 사실 추출형, ② 다중 문서 종합형(Multi-hop), ③ 문서에 답이 없어 거절해야 하는 부정 테스트(Negative/Unanswerable) 3가지 유형의 질문-정답 쌍을 생성한 뒤, 도메인 전문가가 15~20% 샘플 검증을 수행합니다.
+- **Swap Testing (Position Bias 제거)**: 모델 A와 모델 B의 답변 품질을 LLM Judge로 비교 평가할 때는 `(A, B)` 순서와 `(B, A)` 순서로 각각 1회씩 총 2회 평가해 위치 편향을 상쇄해야 신뢰할 수 있는 승률(Win Rate)을 얻습니다.
+- **Verbosity Bias 통제**: Judge 시스템 프롬프트에 *"문장의 길이나 화려한 미사여구와 무관하게 오직 출처 근거성(Faithfulness)과 핵심 사실 정확성만 채점하라"* 는 명시적 루브릭을 고정합니다.

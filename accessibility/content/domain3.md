@@ -308,3 +308,198 @@ test("결제 페이지 WCAG 2.2 AA 자동 스캔", async ({ page }) => {
 2. **단계 건너뛰기(Level Skipping) 금지**: 디자인 폰트 크기 때문에 `<h1>` 다음에 곧바로 `<h4>`를 쓰지 마세요! 시맨틱은 `<h2>`로 유지하고 시각적 크기만 CSS 클래스(`.text-sm`)로 조절해야 합니다.
 3. **로고에 `<h1>` 남발 금지**: 모든 서브 페이지의 상단 헤더 로고에 `<h1>`을 달면, 막상 본문 제목이 `<h2>`로 밀려나 스크린리더 사용자가 본문 시작점을 찾기 어려워집니다. 로고는 `<a><img alt="홈"></a>`으로 두고 본문 제목에 `<h1>`을 사용하세요.
 4. **고유한 랜드마크 라벨링**: 한 페이지에 `<nav>`가 2개 이상(상단 GNB + 좌측 사이드바 + 하단 페이지네이션) 있으면 반드시 `aria-label="주 메뉴"`, `aria-label="보조 메뉴"`, `aria-label="페이지네이션"`으로 구분해 `D` 키/Rotor 탐색 시 혼동을 방지합니다.
+---
+
+## 13. WAI-ARIA APG 고급 복합 위젯 완전 HTML + Vanilla JS 구현 Lab II
+
+Domain 3 전반부에서 다룬 Tabs, Accordion, Combobox, Disclosure/Menu에 이어, 엔터프라이즈 웹앱에서 구현 난이도가 가장 높은 **Data Grid, Multi-Range Slider, Accessible Feed**의 완전한 APG 패턴을 구축합니다.
+
+### 13.1 Pattern 7: Accessible Data Grid (`role="grid"`) — 2차원 키보드 내비게이션 + Actionable Mode
+
+일반 읽기 전용 데이터 표는 네이티브 `<table>`로 충분하지만, Excel처럼 **셀 단위로 편집·버튼 클릭이 가능한 인터랙티브 표**는 1개만 `tabindex="0"`을 갖는 Roving `tabindex` 2차원 그리드로 구현해야 `Tab` 키 100번 누르는 지옥을 막을 수 있습니다.
+
+```html
+<div role="grid" aria-label="주문 내역 관리" aria-rowcount="3" aria-colcount="3" id="order-grid">
+  <div role="row" aria-rowindex="1">
+    <div role="columnheader" aria-colindex="1" tabindex="0">주문번호</div>
+    <div role="columnheader" aria-colindex="2" tabindex="-1">상태</div>
+    <div role="columnheader" aria-colindex="3" tabindex="-1">액션</div>
+  </div>
+  <div role="row" aria-rowindex="2">
+    <div role="gridcell" aria-colindex="1" tabindex="-1">ORD-1024</div>
+    <div role="gridcell" aria-colindex="2" tabindex="-1">배송중</div>
+    <div role="gridcell" aria-colindex="3" tabindex="-1"><button tabindex="-1">취소</button></div>
+  </div>
+</div>
+<script>
+(() => {
+  const grid = document.getElementById('order-grid');
+  const rows = [...grid.querySelectorAll('[role="row"]')];
+  const matrix = rows.map(r => [...r.querySelectorAll('[role="columnheader"], [role="gridcell"]')]);
+  let rIdx = 0, cIdx = 0, actionable = false;
+
+  const focusCell = (nr, nc) => {
+    matrix[rIdx][cIdx].tabIndex = -1;
+    rIdx = Math.max(0, Math.min(matrix.length - 1, nr));
+    cIdx = Math.max(0, Math.min(matrix[rIdx].length - 1, nc));
+    matrix[rIdx][cIdx].tabIndex = 0;
+    matrix[rIdx][cIdx].focus();
+  };
+
+  grid.addEventListener('keydown', (e) => {
+    const cell = matrix[rIdx][cIdx];
+    const innerControl = cell.querySelector('button, input, a');
+
+    if (e.key === 'Enter' || e.key === 'F2') {
+      if (innerControl && !actionable) {
+        actionable = true;
+        innerControl.focus();
+        e.preventDefault();
+      }
+      return;
+    }
+    if (e.key === 'Escape' && actionable) {
+      actionable = false;
+      cell.focus();
+      e.preventDefault();
+      return;
+    }
+    if (actionable) return; // 편집 모드에서는 화살표 키를 내부 컨트롤에 양보
+
+    if (e.key === 'ArrowRight') { e.preventDefault(); focusCell(rIdx, cIdx + 1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); focusCell(rIdx, cIdx - 1); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); focusCell(rIdx + 1, cIdx); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); focusCell(rIdx - 1, cIdx); }
+    else if (e.key === 'Home') { e.preventDefault(); focusCell(e.ctrlKey ? 0 : rIdx, 0); }
+    else if (e.key === 'End') { e.preventDefault(); focusCell(e.ctrlKey ? matrix.length - 1 : rIdx, matrix[rIdx].length - 1); }
+  });
+})();
+</script>
+```
+
+### 13.2 Pattern 8: Accessible Custom Slider (`role="slider"`) + `2.5.7` 단일 클릭 대안
+
+커스텀 가격 범위 슬라이더를 만들 때는 `role="slider"`, `tabindex="0"`, `aria-valuemin`, `aria-valuemax`, `aria-valuenow`, 그리고 사람이 이해하는 단위 표현인 **`aria-valuetext="50만 원"`**을 반드시 갱신해야 합니다.
+- **필수 키보드 맵**: `ArrowRight`/`ArrowUp` (+1 step), `ArrowLeft`/`ArrowDown` (-1 step), `PageUp`/`PageDown` (+10% 큰 단계 이동), `Home`/`End` (최솟값/최댓값 점프).
+- **WCAG `2.5.7` 준수**: 트랙 클릭으로 바로 값이 점프하거나 좌우 `[-]` / `[+]` 버튼(또는 직접 숫자 입력창)을 함께 제공해 드래그 없이도 정밀 값을 설정할 수 있게 합니다.
+
+### 13.3 Pattern 9: Accessible Feed (`role="feed"`)
+
+무한 스크롤 소셜/뉴스 피드를 구현할 때는 피드 컨테이너에 `role="feed"`와 로딩 상태를 알리는 `aria-busy="true/false"`, 각 카드에 `<article tabindex="0" aria-posinset="3" aria-setsize="-1">`(전체 개수를 알 수 없을 때 `-1`)을 부여하고 `PageUp`/`PageDown`으로 기사 간 점프를 지원해야 키보드 사용자가 피드 아래 `<footer>`에 도달하거나 기사를 순회할 수 있습니다.
+
+---
+
+## 14. 음성 제어(Voice Control) 및 스위치(Switch Access) 사용자를 위한 UI 엔지니어링
+
+스크린리더만 생각하고 코딩하면 **시력은 정상이지만 손 사용이 어려워 음성 제어(Dragon NaturallySpeaking, macOS Voice Control)나 스위치 기기를 쓰는 사용자**를 가로막는 함정에 빠집니다.
+
+### 14.1 `2.5.3 Label in Name` 심층 위반 사례와 교정법
+
+음성 제어 사용자는 화면에 보이는 버튼 글자를 보고 `"Click 검색"`이라고 말합니다. 만약 버튼의 시각 텍스트와 DOM Accessible Name이 어긋나면 명령이 먹히지 않습니다.
+
+- **위반 사례 1**: `<button aria-label="상품 검색 엔진 열기">찾기</button>` → `"Click 찾기"` 명령 실패!
+- **위반 사례 2**: `<button aria-label="상세">상품 상세 보기</button>` → `"Click 상품 상세 보기"` 실패!
+- **정확한 구현**: `aria-label`은 **가시 텍스트 전체 문자열을 그대로 포함**(가급적 **문자열 맨 앞**에 배치: `aria-label="찾기: 상품 검색 열기"`)하거나, 가장 좋은 방법은 `<button>찾기 <span class="sr-only">상품 검색 열기</span></button>`처럼 시각 텍스트 뒤에 보조 설명만 덧붙이는 것입니다.
+
+### 14.2 Switch Access (스위치 접근) 사용자와 포커스 그룹화
+
+지체장애로 1~2개의 물리적 스위치만 누르는 사용자는 화면의 스캔 하이라이트가 1개 요소씩 순차 이동할 때 타이밍에 맞춰 스위치를 누릅니다.
+- 100개 카드에 각각 `좋아요`, `공유`, `상세`, `저장` 4개 링크가 전부 `Tab` 정지점으로 노출되면 스위치 사용자가 페이지 하단까지 내려가는 데 400번의 스캔 주기를 기다려야 합니다.
+- **해결**: 카드 제목 링크 하나만 주 Tab 정지점으로 두거나 **Skip Link**, **Landmark**, **Roving `tabindex`**로 불필요한 중복 Tab 정지점을 줄여 스캔 피로를 최소화합니다.
+
+---
+
+## 15. 대규모 접근성 감사(WCAG-EM 5단계 방법론) & 샘플링 전략
+
+수천 페이지짜리 웹사이트를 한 페이지도 빠짐없이 수동 감사하는 것은 불가능합니다. W3C가 공식 표준화한 **WCAG-EM (Website Accessibility Conformance Evaluation Methodology)** 5단계를 적용합니다.
+
+### 15.1 WCAG-EM 5단계 실행 절차
+
+1. **Step 1 — 평가 범위 정의 (Define Scope)**: 평가 대상 URL 범위(도메인·서브도메인), 목표 적합성 수준(`WCAG 2.2 AA`), 지원 기준(Accessibility Supported Technologies: Chrome+NVDA, Safari+VoiceOver 등)을 확정합니다.
+2. **Step 2 — 웹사이트 탐색 (Explore Website)**: 공통 템플릿(Header/Footer/GNB), 핵심 기능 프로세스(가입·검색·결제), 사용된 기술(PDF, 비디오, 차트, SPA 라우팅)을 목록화합니다.
+3. **Step 3 — 대표 샘플 선정 (Select Representative Sample)**:
+   - **Structured Sample**: 홈, 로그인, 검색 결과, 폼/결제 프로세스 전체 단계, 접근성 성명서, 서로 다른 레이아웃 템플릿 대표 페이지 전수 포함.
+   - **Random Sample**: Structured Sample 개수의 **최소 10% 이상**을 무작위 URL로 추가 추출해 편향 방지.
+4. **Step 4 — 선정 샘플 감사 (Audit Sample)**: 자동 도구(axe-core) + 키보드 전용 탐색(Mouse Unplugged) + 스크린리더 테스트 + 200%/400% Reflow 테스트를 수행합니다.
+5. **Step 5 — 결과 보고 및 심각도 트리아지 (Report Findings)**: 단순 Pass/Fail이 아니라 **Blocker(결제/가입 불가, P0) → Serious(우회 어렵고 불편, P1) → Moderate(P2)** 순으로 교정 우선순위를 매깁니다.
+
+---
+
+## 16. E2E 접근성 자동화 아키텍처 심화: Playwright 키보드 & 포커스 통합 테스트
+
+정적 린트(`eslint-plugin-jsx-a11y`)와 `axe-core`는 **전체 WCAG 기준의 약 30~40%(대비, ARIA 문법, 대체텍스트 누락)**만 잡을 수 있습니다. 나머지 60%인 **포커스 트랩, 키보드 화살표 이동, 포커스 복귀**는 Playwright E2E 코드로 검증해야 CI 회귀를 막을 수 있습니다.
+
+```typescript
+import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+test('모달 열기 → 포커스 트랩 → Esc 닫기 → 원래 버튼 복귀 및 axe 검증', async ({ page }) => {
+  await page.goto('/settings');
+  const openBtn = page.getByRole('button', { name: '계정 삭제' });
+  await openBtn.click();
+
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  // 모달 내부 첫 포커스 요소로 이동했는지 검증
+  await expect(dialog.locator(':focus')).toBeVisible();
+
+  // Tab 키를 여러 번 눌러도 포커스가 모달 밖으로 탈출하지 않는지 검증
+  for (let i = 0; i < 6; i++) {
+    await page.keyboard.press('Tab');
+    const insideDialog = await page.evaluate(() => {
+      const d = document.querySelector('[role="dialog"]');
+      return d ? d.contains(document.activeElement) : false;
+    });
+    expect(insideDialog).toBe(true);
+  }
+
+  // Esc 닫기 후 트리거 버튼으로 포커스 복귀 검증
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(openBtn).toBeFocused();
+
+  // axe-core WCAG 2.2 AA 스캔
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(results.violations).toEqual([]);
+});
+```
+
+---
+
+## 17. 복합 위젯 & 포커스 관리 실전 코드 리뷰 안티패턴 6선 (Before / After)
+
+| 안티패턴 (PR 거부 사유) | 왜 실패하는가? | 올바른 교정 코드 |
+| :--- | :--- | :--- |
+| **`<div onClick={open}>열기</div>`** | 키보드 `Tab` 진입 불가, `Enter`/`Space` 무반응, 스크린리더가 버튼으로 미인식 | `<button type="button" onClick={open}>열기</button>` |
+| **`* { outline: none; }`** | 모든 키보드 포커스 링 삭제 (`2.4.7` 치명적 위반) | `*:focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; }` |
+| **모달 열릴 때 `tabindex="5"`로 순서 강제** | 페이지 전체 Tab 순서를 망가뜨리는 양수 `tabindex` 안티패턴 | DOM 순서를 논리적으로 맞추고 `tabindex="0"` / `-1`만 사용 |
+| **에러 메시지를 토스트(`setTimeout` 3초)로만 띄움** | 스크린리더 사용자가 읽거나 수정하기 전에 오류 안내가 사라짐 | 필드 아래 고정 `<p id="err">` + `aria-describedby="err"` + `aria-invalid="true"` |
+| **아코디언 헤더 전체 `<button><h3>제목</h3></button>`** | 버튼 안에 블록 헤딩 태그 중첩은 HTML 명세 오류 및 일부 AT 헤딩 트리 파괴 | **`<h3><button aria-expanded="false">제목</button></h3>`** (헤딩이 바깥!) |
+| **모달 닫힌 후 `document.body.focus()`** | 포커스가 페이지 맨 위로 날아가 사용자가 원래 작업을 잃어버림 | 모달 열기 직전 `document.activeElement`를 저장해 닫힘 시 `.focus()` 복원 |
+---
+
+## 18. 복합 위젯 키보드 명세 최종 요약표 & 실전 QA 버그 리포트 작성법
+
+### 18.1 WAI-ARIA APG 8대 핵심 위젯 키보드 계약 치트시트
+
+| 위젯 (Role) | 필수 키보드 인터랙션 | 핵심 ARIA 상태 / 속성 |
+| :--- | :--- | :--- |
+| **Tabs (`tablist` / `tab`)** | `ArrowLeft/Right` (수평) 또는 `Up/Down` (수직), `Home`/`End` | `aria-selected="true/false"`, `aria-controls`, `aria-labelledby`, Roving `tabindex` |
+| **Accordion** | `Enter`/`Space` 토글 (`Tab`으로 다음 헤더 이동) | `<h3><button aria-expanded aria-controls>` |
+| **Modal Dialog** | `Tab`/`Shift+Tab` 내부 트랩, `Escape` 닫기 + 트리거 포커스 복귀 | `role="dialog"` + `aria-modal="true"` (또는 `<dialog>.showModal()`), `aria-labelledby` |
+| **Combobox (Select/Autocomplete)** | `ArrowDown/Up` 옵션 탐색, `Enter` 선택, `Escape` 닫기 | `role="combobox"`, `aria-expanded`, `aria-controls`, `aria-activedescendant` |
+| **Disclosure Menu** | `Tab`으로 메뉴 항목 이동, `Enter`/`Space` 실행, `Escape` 닫기 | `<button aria-expanded aria-controls>` + 내부 `<ul><li><a>/button>` (**`role="menu"` 금지!**) |
+| **Application Menu (`role="menu"`)** | `ArrowDown/Up` 항목 이동, `Home`/`End`, `Escape` 닫기 (단일 Tab 진입) | `role="menu"`, `role="menuitem"` / `menuitemcheckbox` |
+| **Data Grid (`role="grid"`)** | `Arrow` 4방향 셀 이동, `Enter`/`F2` 셀 내부 편집 진입, `Esc` 복귀 | `role="grid"`, `aria-rowcount`, `aria-colcount`, Roving `tabindex` |
+| **Slider (`role="slider"`)** | `Arrow` ±1, `PageUp/Down` 큰 단계, `Home`/`End` 최소/최대 | `aria-valuemin/max/now`, **`aria-valuetext`**, `2.5.7` 클릭/버튼 대안 |
+
+### 18.2 개발자가 바로 고칠 수 있는 접근성 결함 리포트(Jira Issue) 표준 템플릿
+
+단순히 `"여기 접근성 안 됨"`이라고 적으면 개발자는 재현할 수 없어 수정이 지연됩니다. 아래 5요소를 포함해 티켓을 발행하세요.
+1. **위반 기준 & 심각도**: 예) `WCAG 2.2 2.4.11 Focus Not Obscured (AA) / P1 Serious`
+2. **재현 환경 & 보조기술**: `macOS Chrome 134 + Keyboard Only (또는 Windows NVDA 2025.1)`
+3. **재현 단계 & 실제 결과**: `장바구니 목록에서 Tab 키로 3번째 상품 '삭제' 버튼 이동 시 상단 고정 헤더(72px) 뒤에 포커스 링이 100% 가려져 보이지 않음.`
+4. **기대 결과 (User Impact)**: `키보드 전용 사용자가 현재 어느 상품의 삭제 버튼에 위치해 있는지 식별 불가.`
+5. **권장 수정 코드**: `html { scroll-padding-top: 84px; }` 적용으로 포커스 시 항상 헤더 아래 여백 확보.

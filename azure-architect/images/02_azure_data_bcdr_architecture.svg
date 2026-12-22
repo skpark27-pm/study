@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="960" height="460" role="img" aria-label="Azure Data Storage Tiers, Cosmos DB Consistency &amp; BCDR Matrix">
+  <defs>
+    <linearGradient id="hdr" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#0284c7"/></linearGradient>
+  </defs>
+  <rect x="0" y="0" width="960" height="460" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <rect x="0" y="0" width="960" height="74" rx="14" fill="url(#hdr)"/>
+  <rect x="0" y="54" width="960" height="20" fill="url(#hdr)"/>
+  <text x="28" y="34" font-family="Inter, Noto Sans KR, sans-serif" font-size="20" font-weight="800" fill="#ffffff">Azure Data Storage Tiers, Cosmos DB Consistency &amp; BCDR Matrix</text>
+  <text x="28" y="58" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="500" fill="#cbd5e1">SQL Failover Group · Cosmos DB 5대 일관성 · Blob ZRS/GZRS · Azure Site Recovery (RTO/RPO)</text>
+  <rect x="24.0" y="92" width="293.3" height="346" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="24.0" y="92" width="293.3" height="42" rx="12" fill="#f0f9ff"/>
+  <rect x="24.0" y="122" width="293.3" height="12" fill="#f0f9ff"/>
+  <text x="38.0" y="112" font-family="Inter, Noto Sans KR, sans-serif" font-size="10.5" font-weight="800" fill="#0284c7">DOMAIN 2 (25%)</text>
+  <text x="38.0" y="128" font-family="Inter, Noto Sans KR, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">1. Relational &amp; NoSQL</text>
+  <rect x="36.0" y="146.0" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="146.0" width="4" height="62.5" rx="2" fill="#0284c7"/>
+  <text x="48.0" y="168.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Azure SQL DB / Hyperscale</text>
+  <text x="48.0" y="187.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">100TB+ 탄력·Auto-Failover Group</text>
+  <rect x="36.0" y="218.5" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="218.5" width="4" height="62.5" rx="2" fill="#0284c7"/>
+  <text x="48.0" y="240.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">SQL Managed Instance (MI)</text>
+  <text x="48.0" y="259.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">VNet 네이티브·CLR/Agent 리프트</text>
+  <rect x="36.0" y="291.0" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="291.0" width="4" height="62.5" rx="2" fill="#0284c7"/>
+  <text x="48.0" y="313.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Cosmos DB 5대 일관성</text>
+  <text x="48.0" y="332.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">Strong·Bounded Staleness·Session</text>
+  <rect x="36.0" y="363.5" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="363.5" width="4" height="62.5" rx="2" fill="#0284c7"/>
+  <text x="48.0" y="385.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Fabric / Synapse / Databricks</text>
+  <text x="48.0" y="404.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">Delta Lake 레이크하우스 분석</text>
+  <text x="320.3" y="265.0" font-family="Inter, sans-serif" font-size="16" font-weight="800" fill="#0284c7">→</text>
+  <rect x="333.3" y="92" width="293.3" height="346" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="333.3" y="92" width="293.3" height="42" rx="12" fill="#f0f9ff"/>
+  <rect x="333.3" y="122" width="293.3" height="12" fill="#f0f9ff"/>
+  <text x="347.3" y="112" font-family="Inter, Noto Sans KR, sans-serif" font-size="10.5" font-weight="800" fill="#0284c7">BLOB / FILES / ADLS</text>
+  <text x="347.3" y="128" font-family="Inter, Noto Sans KR, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">2. Storage &amp; Access</text>
+  <rect x="345.3" y="146.0" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="345.3" y="146.0" width="4" height="62.5" rx="2" fill="#0284c7"/>
+  <text x="357.3" y="168.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">ADLS Gen2 (HNS)</text>
+  <text x="357.3" y="187.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">계층적 네임스페이스·POSIX ACL</text>
+  <rect x="345.3" y="218.5" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="345.3" y="218.5" width="4" height="62.5" rx="2" fill="#0284c7"/>
+  <text x="357.3" y="240.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Hot / Cool / Cold / Archive</text>
+  <text x="357.3" y="259.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">수명주기 정책 기반 티어 자동 이동</text>
+  <rect x="345.3" y="291.0" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="345.3" y="291.0" width="4" height="62.5" rx="2" fill="#0284c7"/>
+  <text x="357.3" y="313.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Azure Files Premium + Sync</text>
+  <text x="357.3" y="332.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">SMB 엔터프라이즈 공유·온프레미스 캐시</text>
+  <rect x="345.3" y="363.5" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="345.3" y="363.5" width="4" height="62.5" rx="2" fill="#0284c7"/>
+  <text x="357.3" y="385.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">SAS vs Entra RBAC + CMK</text>
+  <text x="357.3" y="404.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">User Delegation SAS·고객관리키</text>
+  <text x="629.7" y="265.0" font-family="Inter, sans-serif" font-size="16" font-weight="800" fill="#0284c7">→</text>
+  <rect x="642.7" y="92" width="293.3" height="346" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="642.7" y="92" width="293.3" height="42" rx="12" fill="#f0f9ff"/>
+  <rect x="642.7" y="122" width="293.3" height="12" fill="#f0f9ff"/>
+  <text x="656.7" y="112" font-family="Inter, Noto Sans KR, sans-serif" font-size="10.5" font-weight="800" fill="#0284c7">DOMAIN 3 (15%)</text>
+  <text x="656.7" y="128" font-family="Inter, Noto Sans KR, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">3. HA &amp; Disaster Recovery</text>
+  <rect x="654.7" y="146.0" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="654.7" y="146.0" width="4" height="62.5" rx="2" fill="#0284c7"/>
+  <text x="666.7" y="168.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">LRS / ZRS / GRS / GZRS</text>
+  <text x="666.7" y="187.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">영역 장애(ZRS) vs 리전 장애(GZRS)</text>
+  <rect x="654.7" y="218.5" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="654.7" y="218.5" width="4" height="62.5" rx="2" fill="#0284c7"/>
+  <text x="666.7" y="240.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Azure Backup Vault + Immutable</text>
+  <text x="666.7" y="259.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">WORM 잠금·Soft Delete 랜섬웨어 방어</text>
+  <rect x="654.7" y="291.0" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="654.7" y="291.0" width="4" height="62.5" rx="2" fill="#0284c7"/>
+  <text x="666.7" y="313.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Azure Site Recovery (ASR)</text>
+  <text x="666.7" y="332.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">VM 리전 간 복제·복구 계획 오케스트레이션</text>
+  <rect x="654.7" y="363.5" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="654.7" y="363.5" width="4" height="62.5" rx="2" fill="#0284c7"/>
+  <text x="666.7" y="385.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">RTO / RPO &amp; Availability Zone</text>
+  <text x="666.7" y="404.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">99.99% SLA 다중 가용영역 설계</text>
+</svg>

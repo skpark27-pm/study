@@ -291,3 +291,194 @@ curl -s -X POST "https://corp-lang-prod.cognitiveservices.azure.com/language/:an
 | **Azure AI Language (CLU / PII)** | 1,000 텍스트 레코드(1,000자 단위) | ✅ | REST 호출 텍스트 미보존, 커스텀 프로젝트 학습 데이터는 Blob/프로젝트 격리 |
 | **Azure AI Speech (STT / TTS)** | 오디오 시간(시간당) / 합성 문자 수(1M chars) | ✅ | Batch Transcription은 고객 Blob SAS 경로에만 결과 저장 |
 | **Azure AI Translator (Text / Doc)** | 백만 문자(1M chars) 단위 | ✅ (Text만, Doc은 S1/D3) | **No-Trace 정책**: 표준 S1 이상 티어는 번역 원문·결과를 저장하지 않음 |
+
+---
+
+## 11. Azure AI Language Orchestration Workflow · Custom Text Classification · Custom NER 심화 Lab
+
+엔터프라이즈 챗봇과 문서 분류 파이프라인에서는 사전 학습 모델(Prebuilt)만으로 사내 고유 약어, 계약 조항, 복합 의도를 처리하기 어렵습니다. Azure AI Language는 **CLU + CQA를 하나로 묶는 Orchestration Workflow** 와 **Custom Text Classification / Custom NER** 을 통해 도메인 특화 NLP 모델을 구축합니다.
+
+### 11.1 Custom Text Classification (Single-Label vs Multi-Label) & Custom NER 설계 기준
+
+| 기능 유형 | 입력 데이터 및 라벨링 방식 | 대표 실무 사례 | 핵심 아키텍처 주의점 |
+| :--- | :--- | :--- | :--- |
+| **Custom Single-Label Classification** | 문서 1건당 **상호 배타적 1개 클래스** 지정 (Blob JSON/텍스트) | 고객 문의 티켓 라우팅(`결제`, `배송`, `계정`, `기타` 중 택1) | 프로젝트 생성 시 Single vs Multi 선택 후 **추후 유형 변경 불가** |
+| **Custom Multi-Label Classification** | 문서 1건당 **0개~N개 복수 클래스** 동시 태깅 | 뉴스/보고서 주제 태깅, 컴플라이언스 위반 항목 다중 체크 | 클래스 불균형 시 소수 클래스 샘플 최소 10~20건 이상 확보 필수 |
+| **Custom NER** | 문장 내 특정 텍스트 구간(Offset/Length)에 사용자 정의 개체 태깅 | 계약서의 `지체상금률`, `갑/을 당사자`, 의료 차트의 `투약량` 추출 | **Precision vs Recall vs F1** 을 확인하고 경계 오류(Span Boundary) 집중 보완 |
+| **Orchestration Workflow** | 기존 **CLU + CQA + LUIS** 프로젝트를 연결해 상위 라우팅 모델 학습 | "비밀번호 초기화해줘"(CLU) vs "연차 규정 알려줘"(CQA) 통합 봇 | 각 하위 프로젝트별 대표 발화(Utterance)를 균형 있게 등록해야 오라우팅 방지 |
+
+### 11.2 Python SDK Lab: Orchestration Workflow 라우팅 & Custom NER 분석 호출
+
+```python
+# pip install azure-ai-language-conversations azure-ai-textanalytics azure-identity
+import os
+from azure.identity import DefaultAzureCredential
+from azure.ai.language.conversations import ConversationAnalysisClient
+from azure.ai.textanalytics import TextAnalyticsClient
+
+credential = DefaultAzureCredential()
+endpoint = os.environ["AZURE_LANGUAGE_ENDPOINT"]
+
+# 1. Orchestration Workflow로 CLU(작업 의도) vs CQA(FAQ 지식) 자동 라우팅
+conv_client = ConversationAnalysisClient(endpoint=endpoint, credential=credential)
+orch_result = conv_client.analyze_conversation(
+    task={
+        "kind": "Conversation",
+        "analysisInput": {
+            "conversationItem": {
+                "id": "turn-1",
+                "participantId": "user-101",
+                "text": "법인카드 한도 증액은 어디서 신청하고, 1회 최대 한도는 얼마인가요?",
+                "language": "ko",
+            }
+        },
+        "parameters": {
+            "projectName": "corp-orch-prod",
+            "deploymentName": "prod-v2",
+            "verbose": True,
+        },
+    }
+)
+
+top_intent = orch_result["result"]["prediction"]["topIntent"]
+target_kind = orch_result["result"]["prediction"]["intents"][top_intent]["targetProjectKind"]
+print(f"라우팅된 대상: {top_intent} ({target_kind})")
+# target_kind == "QuestionAnswering" 이면 응답 내 answers[0].answer 바로 사용,
+# target_kind == "Conversation" 이면 CLU entities(예: 금액, 카드종류) 추출 후 API 실행!
+
+# 2. Custom NER 모델을 호출해 비정형 계약 문구에서 사내 개체(당사자, 위약금율) 추출
+ta_client = TextAnalyticsClient(endpoint=endpoint, credential=credential)
+poller = ta_client.begin_recognize_custom_entities(
+    documents=["본 계약의 을(수급인) 주식회사 가나다는 납기 지연 시 일 0.15%의 지체상금을 부담한다."],
+    project_name="legal-contract-ner",
+    deployment_name="prod-ner-v1",
+)
+for doc in poller.result():
+    if not doc.is_error:
+        for ent in doc.entities:
+            print(f"[{ent.category}] '{ent.text}' (신뢰도: {ent.confidence_score:.2f})")
+```
+
+> **LUIS 마이그레이션 팁**: 레거시 LUIS(Language Understanding)는 은퇴 수순이므로 기존 LUIS JSON 앱 내보내기 후 **Language Studio에서 CLU 프로젝트로 임포트** 하여 마이그레이션해야 합니다. CLU는 다국어(한/영 혼용 발화)를 단일 모델에서 교차 학습(Multilingual Support)하는 장점이 있습니다.
+
+---
+
+## 12. Azure AI Speech 심화: Diarization · Fast Transcription · Custom Speech · Pronunciation Assessment
+
+### 12.1 음성 인식 3대 실행 모드 정밀 비교 (Real-Time vs Fast Transcription vs Batch)
+
+| 비교 항목 | **Real-Time Streaming STT** | **Fast Transcription API** | **Batch Transcription API** |
+| :--- | :--- | :--- | :--- |
+| **통신 방식** | WebSocket / gRPC 양방향 스트리밍 (`SpeechRecognizer`) | **동기식 REST POST** (오디오 파일 업로드 즉시 JSON 반환) | **비동기 REST Polling / Webhook** (Blob SAS URI 입력) |
+| **처리 속도** | 실시간 1x (말하는 즉시 부분 자막 `recognizing` 방출) | 실시간 대비 **10~30배 초고속** (최대 2시간 / 300MB 파일) | 대규모 병렬 처리 (수천 시간 녹음 일괄 전사) |
+| **화자 분리 (Diarization)** | `ConversationTranscriber` 로 실시간 `Guest-1` 식별 | `diarizationOptions` 파라미터로 동기 JSON 내 즉시 포함 | `diarizationEnabled: true` 로 다채널/모노 화자 분리 |
+| **최적 사용처** | 라이브 회의 자막, 실시간 보이스 에이전트 | 사용자가 업로드한 회의록/인터뷰 파일을 **수초 내 즉시 변환** | 콜센터 일일 녹음 10,000건 야간 일괄 전사 |
+
+### 12.2 Custom Speech 적응 전략 & Python SDK (Fast Transcription + Pronunciation Assessment)
+
+1. **Custom Speech WER(Word Error Rate) 개선 전략**:
+   - **Plain Text / Structured Text (Language Adaptation)**: 사내 제품 코드, 의학 용어, 인명 오류는 오디오 없이 **텍스트 문장만 업로드** 해도 몇 분 내 언어 모델 가중치를 조정해 빠르게 WER을 낮춥니다.
+   - **Audio + Human-labeled Transcript (Acoustic Adaptation)**: 공장 소음, 무전기 잡음, 특수 방언처럼 음향 자체가 왜곡된 경우 1~20시간 분량의 `16kHz WAV + 정답 텍스트` 쌍을 업로드해 음향 모델을 적응시킵니다.
+   - **Pronunciation Lexicon (발음 사전)**: 영어 약어를 한국식으로 읽는 특수 발음(`AWS -> 에이더블유에스`) 매핑에 효과적입니다.
+
+```python
+# pip install azure-cognitiveservices-speech requests azure-identity
+import os, json, requests
+import azure.cognitiveservices.speech as speechsdk
+from azure.identity import DefaultAzureCredential
+
+token = DefaultAzureCredential().get_token("https://cognitiveservices.azure.com/.default").token
+region = os.environ["AZURE_SPEECH_REGION"]  # e.g., "koreacentral"
+
+# 1. Fast Transcription API (동기식 초고속 전사 + 화자 분리 Diarization)
+fast_url = f"https://{region}.api.cognitive.microsoft.com/speechtotext/transcriptions:transcribe?api-version=2024-11-15"
+definition = {
+    "locales": ["ko-KR", "en-US"],  # 다국어 자동 감지 및 전사
+    "diarization": {"enabled": True, "maxSpeakers": 4},
+}
+with open("meeting_sample.wav", "rb") as audio_file:
+    resp = requests.post(
+        fast_url,
+        headers={"Authorization": f"Bearer {token}"},
+        files={
+            "audio": ("meeting_sample.wav", audio_file, "audio/wav"),
+            "definition": (None, json.dumps(definition), "application/json"),
+        },
+        timeout=60,
+    )
+resp.raise_for_status()
+for phrase in resp.json().get("phrases", []):
+    print(f"Speaker {phrase.get('speaker')}: {phrase['text']} ({phrase['offsetMilliseconds']}ms)")
+
+# 2. Pronunciation Assessment (어학 학습 앱용 음소·유창성·운율 채점)
+speech_config = speechsdk.SpeechConfig(auth_token=token, region=region)
+speech_config.speech_recognition_language = "en-US"
+audio_config = speechsdk.audio.AudioConfig(filename="student_read.wav")
+
+pron_config = speechsdk.PronunciationAssessmentConfig(
+    reference_text="Enterprise zero trust architecture requires managed identity.",
+    grading_system=speechsdk.PronunciationAssessmentGradingSystem.HundredMark,
+    granularity=speechsdk.PronunciationAssessmentGranularity.Phoneme,
+    enable_miscue=True,
+)
+pron_config.enable_prosody_assessment()  # 억양/운율(Prosody) 평가 추가
+
+recognizer = speechsdk.SpeechRecognizer(speech_config=speech_config, audio_config=audio_config)
+pron_config.apply_to(recognizer)
+res = recognizer.recognize_once()
+pa_result = speechsdk.PronunciationAssessmentResult(res)
+print(f"정확도: {pa_result.accuracy_score}, 유창성: {pa_result.fluency_score}, 운율: {pa_result.prosody_score}")
+```
+
+---
+
+## 13. Azure AI Vision 4.0 · Custom Vision · Spatial Analysis · Face Liveness 심화 아키텍처
+
+### 13.1 OCR / 문서 추출 서비스 정밀 선택 기준 (Vision Read vs Document Intelligence vs Content Understanding)
+
+| 시나리오 | 최적 서비스 선택 | 이유 및 비용/정확도 근거 |
+| :--- | :--- | :--- |
+| **길거리 간판, 차량 번호판, 상품 포장지 사진 속 글자 읽기** | **Azure AI Vision 4.0 (`Read`)** | 자연 장면 이미지(In-the-wild) 내 회전/왜곡 텍스트와 이미지 캡션·객체 탐지를 단일 호출로 처리 |
+| **송장·영수증·여권·다단 PDF 표를 구조화 JSON/Markdown으로 추출** | **Document Intelligence (`prebuilt-layout` / `prebuilt-invoice`)** | 표(행/열 병합), 체크박스, 섹션 계층, 바코드/수식 추출에 특화되어 RAG 청킹 품질이 월등히 높음 |
+| **블랙박스 영상 + 현장 사진 + 견적서 PDF를 한 스키마로 심사** | **Azure AI Content Understanding** | 멀티모달(비디오·오디오·이미지·문서) 입력을 단일 커스텀 JSON 스키마 + 필드별 신뢰도로 통합 추출 |
+| **매장/공장 실시간 CCTV 스트림에서 인원 카운트 및 체류 시간 측정** | **Vision Spatial Analysis (Edge Container)** | 로컬 엣지에서 RTSP 영상 처리 후 익명화된 JSON 좌표 이벤트만 전송 (클라우드 영상 업로드 불필요) |
+| **아카이브된 대용량 비디오에서 "빨간 헬멧 작업자" 자연어 검색** | **Vision Video Retrieval (Florence)** | 멀티모달 벡터 인덱스를 구축해 자연어 텍스트 쿼리로 정확한 타임스탬프 클립 반환 |
+
+### 13.2 Custom Vision (Classification vs Object Detection & Edge Export) + Face Liveness 보안 흐름
+
+1. **Custom Vision 도메인 & 내보내기(Export) 제약**:
+   - **Image Classification**: 이미지 전체 판별 (`Multiclass`: 정상/불량 중 택1 vs `Multilabel`: 스크래치 + 변색 동시 판별).
+   - **Object Detection**: 이미지 내 불량 위치 좌표(`boundingBox`: left, top, width, height) 검출.
+   - **Compact 도메인 규칙**: 공장 PLC/스마트폰/Raspberry Pi에 오프라인 **ONNX / TensorFlow / CoreML / Dockerfile** 로 내보내려면 프로젝트 생성 시 반드시 **`General (compact)`** 등 Compact 도메인을 선택해야 합니다. 일반 도메인으로 학습하면 클라우드 엔드포인트 전용으로만 배포됩니다.
+2. **Face Liveness Detection (비대면 eKYC 아키텍처)**:
+   - ① 백엔드가 Face API `createLivenessWithVerifySession` 으로 일회용 `authToken` 과 `sessionId` 발급 (신분증 기준 사진 포함 가능).
+   - ② 모바일/웹 클라이언트(`Azure AI Vision Face UI SDK`)가 전면 카메라로 화면 빛 반사/미세 움직임을 캡처해 직접 Azure Face 서비스와 세션 완료.
+   - ③ 백엔드가 `getLivenessSessionResult` 로 `livenessDecision: "realface"` (vs `"spoofface"`) 및 `verifyResult.isIdentical` 최종 확인 (**Limited Access 사전 승인 필수**).
+
+---
+
+## 14. Domain 3 멀티모달 트러블슈팅 & AI-103 / AI-900 고난도 시험 함정
+
+### 14.1 Domain 3 실전 운영 장애 진단표
+
+| 장애 증상 | 근본 원인 | 진단 포인트 | 해결 조치 |
+| :--- | :--- | :--- | :--- |
+| **Custom Vision 모델 학습 완료 후 `Export` 버튼이 비활성화되어 있음** | 클라우드 전용 일반 도메인(`General [A1/A2]`)으로 프로젝트 생성 | Custom Vision Settings → Domain 확인 | 도메인을 **`General (compact)`** 으로 변경 후 재학습(Retrain)해야 ONNX/Docker 내보내기 가능 |
+| **Face API로 출입구 얼굴 인식(`Identify`) 호출 시 `403 UnsupportedFeature` 반환** | Face API Identification/Verification/Liveness는 **Limited Access** 미승인 시 차단 | Azure Portal Resource → Access Control / Limited Access 승인 상태 확인 | Microsoft Limited Access 신청서 제출 및 승인 완료된 구독/리소스 ID로 호출 |
+| **1시간짜리 회의 녹음 1건을 Speech API로 즉시 변환하려는데 `10초~60초` 제한으로 끊김** | 단순 동기 `recognize_once()` 또는 짧은 오디오용 REST v1 엔드포인트 사용 | 호출 API 경로 및 SDK 메서드(`recognize_once` vs `start_continuous_recognition`) 확인 | 2시간 이내 파일 즉시 변환은 **Fast Transcription API**, 실시간 스트림은 **`start_continuous_recognition`**, 대량은 **Batch Transcription** 사용 |
+| **PDF 계약서를 Vision `Read` OCR로 뽑아 RAG에 넣었더니 표의 좌우 열 값이 뒤섞여 환각 발생** | `Read` OCR은 읽기 순서 기반 평문 라인만 출력하며 표 셀 구조를 유지하지 않음 | 추출된 텍스트 내 표 행/열 붕괴 여부 확인 | **Document Intelligence `prebuilt-layout` (`outputContentFormat=markdown`)** 로 교체 |
+
+### 14.2 AI-103 / AI-900 Domain 3 고난도 실전 함정 (추가 6선)
+
+1. **함정 6 — "고객센터 한국어 음성 인식이 사내 신제품 이름 30개만 계속 틀릴 때, 즉시 수십 시간 오디오 녹음을 수집해 Acoustic Adaptation을 수행한다"**:
+   - 고유명사·신조어·약어 인식 개선은 오디오 없이 텍스트 문장/목록만 넣는 **Language Model Adaptation (Plain/Structured Text)** 으로 훨씬 빠르고 저렴하게 해결됩니다. Acoustic Adaptation은 배경 소음·특수 억양 환경용입니다.
+2. **함정 7 — "다중 라벨(하나의 사진에 '모자'와 '안경'이 동시에 있는 경우) 이미지 태깅을 위해 Custom Vision Classification 프로젝트를 `Multiclass` 로 생성한다"**:
+   - `Multiclass` 는 이미지당 단 1개의 상호 배타적 태그만 허용합니다. 복수 태그 동시 부여는 **`Multilabel`** 입니다.
+3. **함정 8 — "Azure AI Translator로 50페이지 분량의 사내 Word/PDF 매뉴얼을 서식(표·폰트·레이아웃) 그대로 번역하기 위해 Text Translation API를 호출한다"**:
+   - Text Translation API는 순수 문자열만 번역합니다. 원본 파일 포맷과 레이아웃을 유지하는 비동기/동기 파일 번역은 **Document Translation** 이 정답입니다.
+4. **함정 9 — "Custom Neural Voice(CNV)를 사용하려고 Azure Speech S0 리소스를 생성했으니 곧바로 대표이사 목소리를 학습시킬 수 있다"**:
+   - Custom Neural Voice는 딥페이크 악용 방지를 위해 **Limited Access 승인** 과 **성우/본인의 명시적 음성 동의서 녹음(Verbal Statement)** 이 모두 필수입니다.
+5. **함정 10 — "Document Translation의 표준(S1) 또는 D3 볼륨 티어를 사용하면 Microsoft가 번역된 기업 문서를 모델 학습에 재사용할 수 있다"**:
+   - **No-Trace 정책**: Azure AI Translator의 표준 티어(S1, C2/C3/C4, D3)는 번역 요청 텍스트나 문서를 서버에 저장하지 않으며 모델 학습에도 사용하지 않습니다(단, 무료 티어 F0 제외 여부를 확인하고 기업 프로덕션은 항상 S1 이상 사용).
+6. **함정 11 — "Azure AI Language에서 CLU와 CQA를 함께 쓰는 챗봇을 만들 때 매번 클라이언트에서 CLU 호출 후 점수가 낮으면 CQA를 다시 호출한다"**:
+   - 두 서비스를 수동으로 순차 호출하면 지연과 비용이 2배로 듭니다. 단일 엔드포인트에서 의도/FAQ 라우팅을 통합 처리하는 **Orchestration Workflow** 를 사용하는 것이 공식 권장 패턴입니다.

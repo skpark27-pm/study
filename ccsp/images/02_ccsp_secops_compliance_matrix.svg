@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="960" height="460" role="img" aria-label="CCSP Cloud Security Operations, Forensics &amp; Governance Control Matrix">
+  <defs>
+    <linearGradient id="hdr" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#4f46e5"/></linearGradient>
+  </defs>
+  <rect x="0" y="0" width="960" height="460" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <rect x="0" y="0" width="960" height="74" rx="14" fill="url(#hdr)"/>
+  <rect x="0" y="54" width="960" height="20" fill="url(#hdr)"/>
+  <text x="28" y="34" font-family="Inter, Noto Sans KR, sans-serif" font-size="20" font-weight="800" fill="#ffffff">CCSP Cloud Security Operations, Forensics &amp; Governance Control Matrix</text>
+  <text x="28" y="58" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="500" fill="#cbd5e1">BCP/DRP(RTO/RPO/Vendor Lock-in) · 클라우드 포렌식(Snapshot/Metadata) · SIEM/SOAR · SOC 2/CSA STAR</text>
+  <rect x="24.0" y="92" width="293.3" height="346" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="24.0" y="92" width="293.3" height="42" rx="12" fill="#eef2ff"/>
+  <rect x="24.0" y="122" width="293.3" height="12" fill="#eef2ff"/>
+  <text x="38.0" y="112" font-family="Inter, Noto Sans KR, sans-serif" font-size="10.5" font-weight="800" fill="#4f46e5">DOMAIN 5A (8%)</text>
+  <text x="38.0" y="128" font-family="Inter, Noto Sans KR, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">1. Cloud Infrastructure Ops</text>
+  <rect x="36.0" y="146.0" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="146.0" width="4" height="62.5" rx="2" fill="#4f46e5"/>
+  <text x="48.0" y="168.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Host/Image Hardening</text>
+  <text x="48.0" y="187.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">CIS/DISA STIG 골든 이미지 · Immutable</text>
+  <rect x="36.0" y="218.5" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="218.5" width="4" height="62.5" rx="2" fill="#4f46e5"/>
+  <text x="48.0" y="240.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Patch vs Immutable Roll</text>
+  <text x="48.0" y="259.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">블루/그린 교체 vs 에이전트 패치 관리</text>
+  <rect x="36.0" y="291.0" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="291.0" width="4" height="62.5" rx="2" fill="#4f46e5"/>
+  <text x="48.0" y="313.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Virtual Network Monitoring</text>
+  <text x="48.0" y="332.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">VPC Flow Logs · TAP/Traffic Mirroring</text>
+  <rect x="36.0" y="363.5" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="363.5" width="4" height="62.5" rx="2" fill="#4f46e5"/>
+  <text x="48.0" y="385.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Zero-Day &amp; DDoS Scrubbing</text>
+  <text x="48.0" y="404.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">Anycast BPG 스크러빙 · WAF 가상 패치</text>
+  <text x="320.3" y="265.0" font-family="Inter, sans-serif" font-size="16" font-weight="800" fill="#4f46e5">→</text>
+  <rect x="333.3" y="92" width="293.3" height="346" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="333.3" y="92" width="293.3" height="42" rx="12" fill="#eef2ff"/>
+  <rect x="333.3" y="122" width="293.3" height="12" fill="#eef2ff"/>
+  <text x="347.3" y="112" font-family="Inter, Noto Sans KR, sans-serif" font-size="10.5" font-weight="800" fill="#4f46e5">DOMAIN 5B (8%)</text>
+  <text x="347.3" y="128" font-family="Inter, Noto Sans KR, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">2. Forensics &amp; Incident</text>
+  <rect x="345.3" y="146.0" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="345.3" y="146.0" width="4" height="62.5" rx="2" fill="#4f46e5"/>
+  <text x="357.3" y="168.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Chain of Custody &amp; API</text>
+  <text x="357.3" y="187.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">CSP 승인 하 RAM/스냅샷·해시 무결성</text>
+  <rect x="345.3" y="218.5" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="345.3" y="218.5" width="4" height="62.5" rx="2" fill="#4f46e5"/>
+  <text x="357.3" y="240.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Multi-Tenant Evidence</text>
+  <text x="357.3" y="259.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">공유 로그 분리 · 클라우드 타임스탬프 NTP</text>
+  <rect x="345.3" y="291.0" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="345.3" y="291.0" width="4" height="62.5" rx="2" fill="#4f46e5"/>
+  <text x="357.3" y="313.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">SIEM / SOAR Playbooks</text>
+  <text x="357.3" y="332.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">UEBA 이상 탐지 · 자동 격리·티켓팅</text>
+  <rect x="345.3" y="363.5" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="345.3" y="363.5" width="4" height="62.5" rx="2" fill="#4f46e5"/>
+  <text x="357.3" y="385.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">BCP/DRP &amp; Portability</text>
+  <text x="357.3" y="404.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">멀티리전 페일오버 · Vendor Lock-in 회피</text>
+  <text x="629.7" y="265.0" font-family="Inter, sans-serif" font-size="16" font-weight="800" fill="#4f46e5">→</text>
+  <rect x="642.7" y="92" width="293.3" height="346" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="642.7" y="92" width="293.3" height="42" rx="12" fill="#eef2ff"/>
+  <rect x="642.7" y="122" width="293.3" height="12" fill="#eef2ff"/>
+  <text x="656.7" y="112" font-family="Inter, Noto Sans KR, sans-serif" font-size="10.5" font-weight="800" fill="#4f46e5">DOMAIN 6 (13%)</text>
+  <text x="656.7" y="128" font-family="Inter, Noto Sans KR, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">3. Assurance &amp; Risk</text>
+  <rect x="654.7" y="146.0" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="654.7" y="146.0" width="4" height="62.5" rx="2" fill="#4f46e5"/>
+  <text x="666.7" y="168.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">CSA CCM &amp; STAR Level 1~3</text>
+  <text x="666.7" y="187.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">CAIQ 자가평가·제3자 감사·지속 모니터링</text>
+  <rect x="654.7" y="218.5" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="654.7" y="218.5" width="4" height="62.5" rx="2" fill="#4f46e5"/>
+  <text x="666.7" y="240.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">SOC 1 / SOC 2 / SOC 3</text>
+  <text x="666.7" y="259.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">Type I(설계 시점) vs Type II(운영 기간)</text>
+  <rect x="654.7" y="291.0" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="654.7" y="291.0" width="4" height="62.5" rx="2" fill="#4f46e5"/>
+  <text x="666.7" y="313.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">ISO 27017 &amp; ISO 27018</text>
+  <text x="666.7" y="332.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">클라우드 통제 vs 클라우드 PII 보호</text>
+  <rect x="654.7" y="363.5" width="269.3" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="654.7" y="363.5" width="4" height="62.5" rx="2" fill="#4f46e5"/>
+  <text x="666.7" y="385.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">SLA &amp; Contract Exit</text>
+  <text x="666.7" y="404.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">가용성 크레딧·데이터 반환(Portability)</text>
+</svg>

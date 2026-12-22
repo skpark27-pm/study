@@ -285,3 +285,219 @@ aws sagemaker-a2i-runtime list-human-loops \
 ```
 
 > **감사 대응 팁**: Model Card는 모델 학습 시점에 한 번만 쓰고 방치하는 정적 문서가 아닙니다. **Model Monitor** 가 월간 Bias Drift를 보고하거나 **A2I** 에서 오탐률이 상승할 때마다 신규 버전을 발행해야 ISO 42001 및 EU AI Act 수명주기 추적 요건을 충족합니다.
+
+---
+
+## 11. Bedrock Automated Reasoning Checks (형식 논리 검증) & Contextual Grounding 심화 Lab
+
+생성형 AI에서 가장 위험한 실패는 **유창하지만 규정과 논리에 어긋나는 답변**입니다. AWS는 이를 확률적 감지가 아닌 **수학적 증명**과 **출처 대조**로 차단하는 이중 검증 계층을 제공합니다.
+
+### 11.1 Contextual Grounding vs Automated Reasoning Checks 정밀 비교
+
+| 검증 차원 | Contextual Grounding Check | **Automated Reasoning Checks** |
+| :--- | :--- | :--- |
+| **핵심 질문** | *"LLM의 답변이 RAG로 검색된 참조 문서(Source)에 근거하고 있는가?"* | *"LLM의 답변이 기업의 공식 규정/약관/법규와 논리적으로 모순되지 않는가?"* |
+| **검증 메커니즘** | 의미적 수반(Entailment) 및 관련성 점수 (`GROUNDING` / `RELEVANCE`, `0.0~1.0`) | 규정 문서를 변수·논리 규칙(Automated Reasoning Policy)으로 컴파일해 **SMT Solver 형식 논리 검증** |
+| **탐지 가능한 오류** | 검색 문서에 없는 허위 사실 지어내기(Hallucination), 질문 이탈 | *"근속 1년 이상만 가능"* 규정을 *"1년 미만도 예외 가능"* 으로 **조건/부등호 왜곡** |
+| **출력 결과** | `GroundingScore`, `RelevanceScore` 및 임계치 미달 시 차단 | `VALID`, `INVALID`, `SATISFIABLE`, `IMPOSSIBLE`, `TRANSLATION_AMBIGUOUS` + 구체적 논리 반례 |
+
+### 11.2 실전 Boto3: Automated Reasoning Policy & Contextual Grounding 적용
+
+```python
+import boto3
+
+bedrock = boto3.client("bedrock", region_name="us-east-1")
+brt = boto3.client("bedrock-runtime", region_name="us-east-1")
+
+# 1. 사내 규정 PDF로부터 추출/검증된 Automated Reasoning Policy가 포함된 Guardrail 생성
+guardrail = bedrock.create_guardrail(
+    name="hr-policy-formal-verification-guardrail",
+    blockedInputMessaging="질문이 사내 정책 보안 기준에 부합하지 않습니다.",
+    blockedOutputsMessaging="사내 공식 인사 규정과 논리적으로 상충하거나 근거가 부족한 응답이 감지되어 차단되었습니다.",
+    contextualGroundingPolicyConfig={
+        "filtersConfig": [
+            {"type": "GROUNDING", "threshold": 0.80},   # 출처 근거성 0.80 미만 차단
+            {"type": "RELEVANCE", "threshold": 0.70},   # 질문 관련성 0.70 미만 차단
+        ]
+    },
+    automatedReasoningPolicyConfig={
+        "policies": [
+            "arn:aws:bedrock:us-east-1:111122223333:automated-reasoning-policy/hr-leave-policy-v2"
+        ],
+        "confidenceThreshold": 0.85,
+    },
+)
+
+# 2. ApplyGuardrail API 호출 시 source / query / target을 명시해 환각 및 논리 모순 동시 검증
+check_resp = brt.apply_guardrail(
+    guardrailIdentifier=guardrail["guardrailId"],
+    guardrailVersion="DRAFT",
+    source="OUTPUT",
+    content=[
+        {"text": {"text": "근속 6개월 이상 정규직은 매년 유급 휴가 15일을 즉시 사용할 수 있습니다.", "qualifiers": ["guard_content"]}},
+        {"text": {"text": "사내 규정 제4조: 입사 1년 미만 직원은 월 1일씩 최대 11일의 유급 휴가가 발생한다.", "qualifiers": ["grounding_source"]}},
+        {"text": {"text": "입사 6개월 된 정규직의 유급 휴가 일수는?", "qualifiers": ["query"]}},
+    ],
+)
+print("판정 조치:", check_resp["action"])  # GUARDRAIL_INTERVENED
+```
+
+> **실무 활용 핵심**: `TRANSLATION_AMBIGUOUS` 또는 `SATISFIABLE` 판정이 나오면 사용자의 질문이나 모델의 답변에 조건(예: 정규직/계약직 여부)이 빠져 있다는 뜻이므로, 시스템이 자동으로 추가 확인 질문을 던져 오답을 원천 차단할 수 있습니다.
+
+---
+
+## 12. SageMaker Clarify Bias/SHAP Boto3 AnalysisConfig & Amazon A2I FlowDefinition 실전 Lab
+
+전통적 ML(신용평가·채용·보험 언더라이팅)에서 설명 가능성과 인간 개입(HITL)은 선택이 아니라 규제 준수의 필수 요건입니다.
+
+### 12.1 SageMaker Clarify `DataConfig` / `BiasConfig` / `SHAPConfig` 정밀 구조
+
+```python
+from sagemaker import clarify
+
+clarify_processor = clarify.SageMakerClarifyProcessor(
+    role="arn:aws:iam::111122223333:role/SageMakerClarifyRole",
+    instance_count=1,
+    instance_type="ml.m5.xlarge",
+)
+
+# 1. DataConfig: 보호 대상 속성(Facet)과 긍정 예측 레이블 정의
+data_config = clarify.DataConfig(
+    s3_data_input_path="s3://corp-ml-audit/loan_eval_dataset.csv",
+    s3_output_path="s3://corp-ml-audit/clarify-report/",
+    label="loan_approved",
+    headers=["age_group", "gender", "income", "debt_ratio", "credit_score", "loan_approved"],
+    dataset_type="text/csv",
+)
+
+# 2. BiasConfig: 사전 편향(CI, DPL) 및 사후 편향(DI, DPPL, RD, CDDPL) 계산 대상 지정
+bias_config = clarify.BiasConfig(
+    label_values_or_threshold=[1],     # 긍정 결과값(승인=1)
+    facet_name="age_group",
+    facet_values_or_threshold=["under_25", "over_60"],  # 불이익을 받을 수 있는 보호 그룹
+    group_name="gender",               # 교차 편향(Conditional Demographic Disparity) 분석용
+)
+
+# 3. SHAPConfig: Kernel SHAP 기반 전역(Global) + 개별(Local) 변수 기여도 산출
+shap_config = clarify.SHAPConfig(
+    baseline=[["35_49", "M", 65000, 0.25, 720]],  # 기준 레코드(보통 학습 데이터 평균/최빈값)
+    num_samples=150,
+    agg_method="mean_abs",
+    save_local_shap_values=True,       # 개별 신청자별 거절 사유 설명 감사 증적 저장!
+)
+
+model_config = clarify.ModelConfig(
+    model_name="loan-approval-xgb-v3",
+    instance_type="ml.m5.xlarge",
+    instance_count=1,
+    accept_type="text/csv",
+)
+
+# 학습 전·후 편향 + SHAP 설명 가능성 통합 실행
+clarify_processor.run_bias_and_explainability(
+    data_config=data_config,
+    model_config=model_config,
+    predictions_config=clarify.ModelPredictedLabelConfig(probability_threshold=0.5),
+    bias_config=bias_config,
+    explainability_config=shap_config,
+)
+```
+
+### 12.2 Amazon A2I (Augmented AI) `create_flow_definition` 실전 Boto3 패턴
+
+A2I는 **Amazon Textract**, **Amazon Rekognition**, 또는 **커스텀 ML/Bedrock 모델**의 예측 신뢰도가 임계치 미만일 때만 사람을 호출해 검토 비용을 최소화합니다.
+
+```python
+import boto3
+
+sagemaker_client = boto3.client("sagemaker", region_name="ap-northeast-2")
+
+# 1. Textract 문서 추출에서 핵심 필드 신뢰도 < 85% 이면 사내 Private Workforce로 전송하는 Flow Definition
+flow_resp = sagemaker_client.create_flow_definition(
+    FlowDefinitionName="insurance-claim-textract-hitl",
+    RoleArn="arn:aws:iam::111122223333:role/A2IExecutionRole",
+    HumanLoopRequestSource={"AwsManagedHumanLoopRequestSource": "AWS/Textract/AnalyzeDocument/Forms/V1"},
+    HumanLoopActivationConfig={
+        "HumanLoopActivationConditionsConfig": {
+            "HumanLoopActivationConditions": (
+                '{"Conditions": [{"ConditionType": "ImportantFormKeyConfidenceCheck", '
+                '"ConditionParameters": {"ImportantFormKey": "청구금액", "ImportantFormKeyAliases": ["TotalAmount"], '
+                '"KeyValueBlockConfidenceLessThan": 85}}]}'
+            )
+        }
+    },
+    HumanLoopConfig={
+        "WorkteamArn": "arn:aws:sagemaker:ap-northeast-2:111122223333:workteam/private-crowd/claims-review-team",
+        "HumanTaskUiArn": "arn:aws:sagemaker:ap-northeast-2:111122223333:human-task-ui/textract-kv-template",
+        "TaskTitle": "저신뢰 보험 청구금액 검증 요청",
+        "TaskDescription": "OCR 신뢰도가 85% 미만인 청구금액 필드를 원본 스캔과 대조해 확정하세요.",
+        "TaskCount": 2,  # 동일 건을 2명이 교차 검증(Consensus)
+    },
+    OutputConfig={"S3OutputPath": "s3://corp-a2i-human-reviews/claims/"},
+)
+```
+
+---
+
+## 13. AI 투명성 거버넌스 감사 매트릭스 (Model Cards · AI Service Cards · C2PA 워터마킹)
+
+Responsible AI의 **투명성(Transparency)** 과 **설명 책임(Accountability)** 은 단일 문서로 해결되지 않으며, 모델 계층(자체 개발 vs AWS 관리형 vs 멀티모달 생성물)에 따라 적합한 도구를 조합해야 합니다.
+
+### 13.1 3대 투명성 아티팩트 & 감사 증적 매트릭스
+
+| 비교 항목 | **SageMaker Model Cards** | **AWS AI Service Cards** | **Watermarking & C2PA Provenance** |
+| :--- | :--- | :--- | :--- |
+| **작성 주체** | **고객 (ML 엔지니어 · 거버넌스 팀)** | **AWS (서비스 제공자)** | **생성형 모델 런타임 (Nova Canvas/Reel 등)** |
+| **적용 대상** | 고객이 직접 학습/파인튜닝/호스팅한 SageMaker 커스텀 모델 | Rekognition, Textract, Transcribe, Comprehend, Titan/Nova 등 관리형 서비스 | AI가 생성한 이미지·비디오·오디오 콘텐츠 파일 자체 |
+| **핵심 포함 내용** | 학습 데이터셋 출처, 목적함수, 평가 지표, Clarify 편향 결과, 의도된 용도/금지 용도, 위험 완화 조치 | 서비스 동작 원리, 주요 설계 한계(예: 악천후·저조도 인식 저하), 프라이버시 및 공정성 설계 원칙 | 암호화 서명(Content Credentials) 및 변조 내성 비가시성 워터마크 페이로드 |
+| **생명주기 관리** | 버전 관리(`v1, v2...`), **PDF 감사 보고서 내보내기** 지원 | AWS 콘솔/문서에서 상시 최신본 열람 | 파일 배포 후 외부 검증기 및 Bedrock 탐지 API로 생성 출처 사후 확인 |
+| **대응 규제 요건** | EU AI Act 기술 문서(Annex IV), ISO/IEC 42001 수명주기 기록 | 제3자 공급망(Third-Party AI) 실사 및 투명성 고지 증적 | EU AI Act Art. 50(AI 생성물 표시 의무), 딥페이크/저작권 분쟁 방어 |
+
+### 13.2 투명성 거버넌스 실무 체크포인트
+
+- **내부 개발 모델과 AWS API를 결합한 하이브리드 파이프라인**에서는 두 카드가 모두 필요합니다. 예를 들어 *Textract(AI Service Card)* 로 문서를 추출하고 *자체 XGBoost 모델(SageMaker Model Card)* 로 대출을 심사한 뒤 *A2I* 로 저신뢰 건을 검수하는 흐름을 하나의 감사 패키지로 묶어야 합니다.
+- **비가시성 워터마크 vs EXIF 메타데이터**: EXIF 텍스트 메타데이터는 이미지 리사이징이나 스크린샷으로 즉시 소실되므로, 신뢰할 수 있는 출처 증명은 반드시 픽셀/주파수 영역에 삽입되는 **Invisible Watermark** 기반이어야 합니다.
+
+---
+
+## 14. Domain 4 고난도 사례 분석 & 책임 있는 AI 시험 함정 정복
+
+### 14.1 고난도 복합 사례 분석: 의료 영상 AI + 생성형 판독문 요약 시스템
+
+**시나리오**: 한 대학병원이 흉부 X-ray 폐렴 탐지 커스텀 비전 모델(SageMaker)과 판독 소견서 초안 생성 LLM(Bedrock)을 결합한 진단 보조 시스템을 구축하려 합니다.
+1. **임상 안전 및 인간 감독**: AI 예측 확률이 0.60~0.85 구간인 경계 사례는 영상의학과 전문의 2명이 교차 검증한 뒤 최종 소견을 확정해야 함 → **Amazon A2I (`TaskCount=2`, Private Workforce)**.
+2. **인구통계 편향 제거**: 특정 연령대/성별 환자군에서 위음성(병변 미탐지) 비율이 높아지지 않는지 검증 → **SageMaker Clarify (`Recall Difference` / Equal Opportunity 중심 모니터링)**.
+3. **생성 소견서 왜곡 방지**: X-ray 판독 수치와 병원 임상 가이드라인 규정을 LLM이 반대로 서술하지 않는지 검증 → **Bedrock Guardrails (`Contextual Grounding` + `Automated Reasoning Checks`)**.
+4. **배포 후 지속 감시**: 장비 교체로 X-ray 영상 밝기/대비 분포가 변하거나 계절성 폐렴 유행으로 성능이 하락하는지 감시 → **SageMaker Model Monitor (Data Quality + Model Quality + Bias Drift)**.
+
+### 14.2 Domain 4 추가 빈출 시험 함정 6선
+
+5. **함정 5 — "불균형 데이터나 고위험 의료/사기 모델에서 모든 집단의 Accuracy만 같으면 공정한(Fair) 모델이다"**:
+   - **오답**입니다. Chouldechova/Kleinberg 불가능성 정리에 따라 기저율(Base Rate)이 다르면 모든 공정성 지표를 동시에 만족할 수 없으며, 의료 진단처럼 미탐이 치명적인 경우 **Recall Difference (Equal Opportunity)** 나 **False Negative Rate 차이**를 최우선 공정성 지표로 삼아야 합니다.
+6. **함정 6 — "Model Cards는 AWS가 자사 Bedrock 및 Rekognition 모델의 한계를 설명하기 위해 미리 작성해 제공하는 문서이다"**:
+   - AWS 관리형 서비스에 대해 AWS가 제공하는 문서는 **AWS AI Service Cards** 이며, 고객의 커스텀 모델을 문서화하는 것은 **SageMaker Model Cards** 입니다.
+7. **함정 7 — "Amazon A2I는 모든 추론 요청의 100%를 반드시 인간에게 전달해 승인받도록 강제한다"**:
+   - **오답**입니다. A2I의 핵심 가치는 설정한 신뢰도 임계치(`Confidence < 0.85` 등)나 무작위 감사 샘플링 조건에 해당하는 **불확실한 건만 선별적으로 라우팅**해 정확도와 인건비의 균형을 맞추는 것입니다.
+8. **함정 8 — "SHAP 설명 가능성에서 Global SHAP 값만 확인하면 개별 고객에게 '왜 당신의 대출이 거절되었는지' 설명할 수 있다"**:
+   - Global SHAP은 전체 모델의 평균 피처 중요도입니다. 개별 고객 맞춤형 사유 고지(Right to Explanation)는 반드시 **Local SHAP** 값을 산출해야 합니다.
+9. **함정 9 — "RAG 답변이 사내 약관의 숫자 조건('1년 이상' vs '1년 미만')을 반대로 말했을 때 Contextual Grounding 임계치만 높이면 100% 수학적으로 증명된다"**:
+   - Contextual Grounding은 의미적 유사/수반 확률 점수이며, 규정 내 조건·수식의 **형식 논리적 모순 증명과 반례 제시**는 **Automated Reasoning Checks** 가 담당합니다.
+10. **함정 10 — "Proxy Attribute(우편번호 등)로 인한 간접 편향은 데이터셋에서 성별/인종 컬럼만 삭제(Fairness Through Unawareness)하면 완전히 해결된다"**:
+    - 우편번호·학교·소비 패턴 같은 대리 변수(Proxy Variable)가 민감 속성과 강하게 상관되어 있으므로, 단순 컬럼 삭제만으로는 편향이 사라지지 않습니다. **SageMaker Clarify** 로 보호 그룹별 사후 편향 지표(`DI`, `DPPL`)를 직접 측정해야 합니다.
+
+### 14.3 Responsible AI 운영 감사 체크리스트 & 워터마크 탐지 검증 CLI
+
+고위험 AI 시스템이 정기 감사(ISO/IEC 42001, EU AI Act)나 내부 모델 리스크 위원회(MRC) 심사를 통과하려면 다음 증적 산출물이 최신 상태로 유지되어야 합니다.
+
+1. **데이터·모델 편향 증적**: SageMaker Clarify JSON/HTML 리포트 (`CI`, `DPL`, `DI`, `Recall Difference`) 및 **Local SHAP** 개별 설명 로그.
+2. **투명성 문서화**: 자체 모델용 **SageMaker Model Card (PDF Export)** + 연동된 관리형 서비스용 **AWS AI Service Cards** 링크 패키지.
+3. **인간 감독(HITL) 기록**: **Amazon A2I** Human Loop 완료 건수, 합의율(Inter-annotator Agreement), 저신뢰 구간 재검토 비율.
+4. **생성물 출처 및 논리 검증**: **Nova Canvas/Reel 비가시성 워터마크** 검증 로그 및 **Automated Reasoning Checks** 정책 테스트 통과율.
+
+```bash
+# SageMaker Model Monitor 4종(DataQuality/ModelQuality/ModelBias/ModelExplainability) 스케줄 통합 상태 점검
+aws sagemaker list-monitoring-schedules \
+  --endpoint-name loan-approval-prod-endpoint \
+  --query "MonitoringScheduleSummaries[*].{Name:MonitoringScheduleName,Type:MonitoringType,Status:MonitoringScheduleStatus}" \
+  --output table
+```

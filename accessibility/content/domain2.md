@@ -297,3 +297,174 @@ WAI-ARIA 1.2 명세의 모든 역할(Role)은 6가지 카테고리로 분류되�
 | **3. 토스트 메시지가 떴는데 NVDA/JAWS가 안 읽음** | `aria-live` 요소가 토스트 발생 순간 DOM에 새로 마운트됨 | 빈 `<div role="status" aria-live="polite"></div>`를 페이지 초기 로드 시 미리 마운트해 두고 텍스트만 업데이트 |
 | **4. `<ul role="tablist">`에서 탭 개수를 `"1 / 1"`로 잘못 읽음** | 중간 `<li>` 요소가 `tablist`→`tab` 소유 관계를 가로막음 | `<li role="presentation">` (또는 `role="none"`) 추가하여 리스트 시맨틱 제거 |
 | **5. `<label>`이 있는데도 입력창 이름이 `"편집창"`만 읽힘** | `<label for="...">`의 `for` 값과 `<input id="...">` 불일치 또는 중복 ID | `for`와 `id`를 1:1 고유 ID로 정확히 일치시키거나 `<label>이메일 <input ...></label>` 암묵적 래핑 병행 |
+---
+
+## 12. Accessible Name & Description Computation (AccName 1.2) 8단계 완전 추적 실습
+
+스크린리더와 음성 제어(Voice Control)가 브라우저의 접근성 트리(Accessibility Tree)에서 요소의 이름을 계산할 때, 브라우저는 **W3C AccName 1.2 알고리즘**을 엄격한 우선순위로 실행합니다.
+
+### 12.1 AccName 1.2 핵심 계산 우선순위 7단계
+
+1. **Step A (숨김 검사)**: 요소에 `aria-hidden="true"`이거나 CSS `display: none` / `visibility: hidden`이면 이름을 계산하지 않고 트리에 넣지 않습니다. (단, `aria-labelledby`가 숨겨진 ID를 직접 가리키는 경우는 예외적으로 텍스트를 끌어와 계산함!)
+2. **Step B (`aria-labelledby` 최우선)**: 요소에 `aria-labelledby="id1 id2"`가 있으면 **다른 모든 속성(`aria-label`, `<label>`, 자식 텍스트)을 전부 무시**하고 지정된 ID들의 텍스트를 공백으로 이어 붙여 이름으로 확정합니다.
+3. **Step C (`aria-label`)**: `aria-labelledby`가 없을 때 비어 있지 않은 `aria-label` 문자열을 이름으로 채택합니다. (자식 텍스트와 `<label>`을 덮어씀!)
+4. **Step D (호스트 언어 네이티브 라벨링)**: HTML `<label for="...">`, `<img alt="...">`, `<table><caption>`, `<fieldset><legend>`를 참조합니다.
+5. **Step E (자식 서브트리 `nameFrom: contents`)**: `<button>`, `<a>`, `<h1>`처럼 콘텐츠로부터 이름을 얻는 요소는 내부 자식 노드와 **CSS `::before` / `::after`의 `content` 문자열까지** 재귀적으로 수집합니다.
+6. **Step F (`title` 최후 폴백)**: 위 5단계에서 아무 이름도 얻지 못했을 때만 `title` 속성을 Accessible Name으로 승격합니다(이미 이름이 있으면 `title`은 **Accessible Description**이 됨).
+7. **비표준 폴백 주의 (`placeholder`)**: 일부 브라우저가 라벨 없는 `<input placeholder="검색">`에서 placeholder를 AccName으로 임시 폴백하기도 하나, 입력 순간 사라지므로 WCAG `3.3.2` 및 `1.3.1` 위반입니다.
+
+### 12.2 실전 DOM AccName 계산 퀴즈 4종
+
+```html
+<!-- 케이스 1: <button aria-label="닫기" aria-labelledby="title-id">✕</button> + <h2 id="title-id">결제 확인</h2> -->
+<!-- 결과 AccName: "결제 확인" (Step B aria-labelledby가 Step C aria-label과 Step E '✕'를 모두 이김!) -->
+
+<!-- 케이스 2: <a href="/cart" aria-label="장바구니">상품 담기 <span>(3)</span></a> -->
+<!-- 결과 AccName: "장바구니" (주의! 시각 텍스트 "상품 담기"가 AccName에 포함되지 않아 WCAG 2.5.3 Label in Name 위반!) -->
+
+<!-- 케이스 3: <button><img src="del.svg" alt=""><span>삭제</span></button> -->
+<!-- 결과 AccName: "삭제" (장식용 alt=""는 무시되고 span 텍스트만 합산) -->
+
+<!-- 케이스 4: <style>.req::after { content: " *"; }</style><label class="req" for="em">이메일</label><input id="em"> -->
+<!-- 결과 AccName: "이메일 *" (Step E가 CSS ::after 문자열까지 포함하므로 장식용 아이콘 폰트에는 content: "★" / "" 대체텍스트 지정 필수!) -->
+```
+
+---
+
+## 13. 모던 HTML 네이티브 요소 vs ARIA 패턴 선택 가이드 (`<dialog>`, `popover`, `<details>`)
+
+"나쁜 ARIA보다 ARIA를 쓰지 않는 것이 낫다(No ARIA is better than Bad ARIA)"는 제1원칙을 가장 우아하게 실천하는 방법은 **최신 네이티브 HTML5 API**를 활용하는 것입니다.
+
+### 13.1 네이티브 `<dialog>.showModal()` vs 커스텀 `role="dialog"`
+
+- **`dialog.showModal()`의 내장 접근성 특혜**:
+  1. 브라우저 **Top Layer**에 렌더링되어 `z-index` 전쟁 없이 모든 요소 위에 뜹니다.
+  2. 모달 바깥쪽 전체 문서에 자동으로 **`inert` 상태**를 걸어 완벽한 **Focus Trapping**과 스크린리더 가상 커서 차단을 0줄의 JS로 구현합니다.
+  3. **`Escape` 키** 입력 시 자동으로 닫히며(`cancel` 이벤트), 닫힌 뒤 모달을 열었던 원래 버튼으로 **포커스를 자동 복귀**시킵니다.
+- **실무 주의점**: `<dialog open>` HTML 속성만으로 열면 모달이 아닌 비모달(Non-modal)로 열려 배경 `inert`와 포커스 트랩이 작동하지 않습니다. 반드시 JavaScript **`dialogEl.showModal()`** 메서드로 열어야 하며, `<form method="dialog">`를 사용하면 제출 시 자동 닫힘이 처리됩니다.
+
+### 13.2 HTML Popover API (`popover="auto"` vs `popover="manual"`) & `<details>`
+
+- **Popover API**: 툴팁, 드롭다운 메뉴, 토스트 등 모달이 아닌 비모달 오버레이에 적합합니다.
+  - `<button popovertarget="help-box">도움말</button>` + `<div id="help-box" popover="auto">...</div>` 선언 시 JS 없이도 `Esc` 닫기, 외부 클릭(Light Dismiss), 접근성 연결(`aria-expanded`/`aria-details` 유사 힌트)이 브라우저 기본 동작으로 제공됩니다.
+- **`<details>` & `<summary>`**: FAQ 아코디언의 가장 가벼운 네이티브 구현체입니다. 단, `<summary>` 내부에 `<h3>` 헤딩을 직접 넣으면 일부 구형 스크린리더에서 역할이 충돌하거나 헤딩 구조가 깨질 수 있으므로, 복합 엔터프라이즈 Accordion에서는 `<h3><button aria-expanded="...">` 패턴을 쓰는 편이 안정적입니다.
+
+---
+
+## 14. Shadow DOM과 Web Components 접근성: `ElementInternals` & Cross-Root ARIA
+
+디자인 시스템을 Web Components(Lit 등)로 구축할 때 개발자들이 가장 많이 부딪히는 접근성 장벽은 **Shadow Boundary가 `id` 참조(`for`, `aria-labelledby`, `aria-describedby`, `aria-controls`)를 가로막는다**는 점입니다.
+
+### 14.1 Shadow DOM 접근성 단절 문제와 `ElementInternals` 해법
+
+```javascript
+class DsSwitch extends HTMLElement {
+  static formAssociated = true; // <form> 제출 및 <label for="my-switch"> 연결 허용!
+
+  constructor() {
+    super();
+    this._internals = this.attachInternals();
+    this._internals.role = 'switch';       // 호스트 요소 자체에 암묵적 Role 부여
+    this._internals.ariaChecked = 'false'; // Shadow DOM 바깥에서도 스크린리더가 상태 인식
+  }
+
+  toggle() {
+    const next = this._internals.ariaChecked !== 'true';
+    this._internals.ariaChecked = String(next);
+    this._internals.setFormValue(next ? 'on' : null);
+  }
+}
+```
+
+- **Cross-Root ARIA 한계와 우회 패턴**: 부모 DOM의 `<label id="lbl">`가 Shadow DOM 내부 `<input aria-labelledby="lbl">`을 가리킬 수 없습니다. `formAssociated = true` + `attachInternals()`를 쓰면 호스트 요소(`<ds-switch id="s1">`)가 `<label for="s1">`과 직접 연결되어 폼 유효성 검증(`setValidity`)과 스크린리더 이름 계산이 매끄럽게 동작합니다.
+
+---
+
+## 15. SVG 데이터 시각화(차트·지도) 및 Canvas 접근성 아키텍처
+
+대시보드와 리포트 페이지의 핵심인 막대 그래프, 꺾은선 차트, `<canvas>` 그래픽은 스크린리더에게 기본적으로 "빈 침묵"으로 보입니다.
+
+### 15.1 접근 가능한 차트 설계 3단 아키텍처
+
+1. **요약 + 구조화 데이터 테이블 병행 (가장 확실한 AA 준수)**: 차트 바로 아래 또는 `[데이터 표로 보기]` 토글 버튼으로 동일한 수치를 담은 시맨틱 `<table>`을 제공합니다.
+2. **SVG Graphics ARIA & 색각 이상 방어**:
+   - 차트 루트 `<svg role="graphics-document" aria-roledescription="막대 차트" aria-labelledby="chart-title chart-desc">`를 지정하고, 각 막대에 `role="graphics-symbol"` + `aria-label="1분기 매출: 1억 2천만 원"` + `tabindex="0"`을 부여해 화살표 키로 데이터 포인트를 탐색하게 합니다.
+   - 색상만으로 시리즈를 구분(`1.4.1`)하지 말고, 선 그래프는 **실선/점선/파선**, 막대는 **사선/점박이 SVG `<pattern>`**을 병행합니다.
+3. **`<canvas>` Fallback DOM 전략**: WebGL이나 Chart.js 같은 `<canvas>` 요소는 내부 픽셀이 DOM에 노출되지 않으므로, `<canvas> ...여기에 동기화된 <button> 및 <table> 삽입... </canvas>` 형태의 **Shadow Fallback Sub-tree**를 구성해야 키보드·스크린리더 사용자가 그래프 데이터를 읽을 수 있습니다.
+
+---
+
+## 16. 스크린리더(NVDA · JAWS · VoiceOver) 실전 테스트 키보드 단축키 & 버그 진단표
+
+개발자와 QA 엔지니어가 Chrome DevTools만 보지 않고 실제 보조기술로 5분 안에 핵심 결함을 잡아내기 위한 필수 단축키 치트시트입니다.
+
+| 탐색 기능 | NVDA (Windows, `NVDA`=`Insert`/`CapsLock`) | JAWS (Windows) | VoiceOver (macOS, `VO`=`Ctrl+Option`) | 진단할 접근성 결함 |
+| :--- | :---: | :---: | :---: | :--- |
+| **다음/이전 요소 이동** | `↓` / `↑` (Browse Mode) | `↓` / `↑` | `VO + →` / `VO + ←` | DOM 읽기 순서 오류, `aria-hidden` 누락 |
+| **헤딩(H1~H6) 점프** | `H` / `Shift + H` (숫자 `1`~`6`) | `H` / `Shift + H` | `VO + Cmd + H` (또는 Rotor `VO + U`) | 헤딩 레벨 건너뛰기, `<div>` 가짜 제목 |
+| **랜드마크 / 링크 / 폼 목록** | `NVDA + F7` (Elements List) | `Insert + F3` / `F5` / `F7` | `VO + U` (Web Rotor) | `<main>` 누락, `"더 보기"` 중복 링크명 |
+| **버튼 / 폼 컨트롤 점프** | `B` / `F` | `B` / `F` | `VO + Cmd + J` (Control) | `<div onclick>` 가짜 버튼, `<label>` 누락 |
+| **테이블 셀 상하좌우 이동** | `Ctrl + Alt + 방향키` | `Ctrl + Alt + 방향키` | `VO + 방향키` | `<th scope>` 누락으로 행/열 헤더 미낭독 |
+| **Focus Mode 수동 전환** | `NVDA + Space` | `Enter` / `Esc` | 자동 또는 `VO + Shift + ↓` | 커스텀 Combobox/Grid에서 화살표 키 먹통 |
+---
+
+## 17. HTML5 폼 접근성 · 에러 아키텍처 & SPA 동적 알림 완전 구현 Lab
+
+웹 애플리케이션에서 사용자가 가장 빈번하게 좌절을 겪는 지점은 **회원가입·결제 폼 유효성 검증**과 **단일 페이지 앱(SPA)의 비동기 화면 전환**입니다.
+
+### 17.1 완벽한 접근성 폼 필드 계약 (Label + Hint + Error + Autocomplete)
+
+```html
+<form novalidate>
+  <div class="field-group">
+    <label for="user-email">이메일 주소 <span aria-hidden="true">*</span></label>
+    <p id="email-hint" class="hint">업무용 이메일(예: name@company.com)을 입력하세요.</p>
+    <input
+      id="user-email"
+      name="email"
+      type="email"
+      autocomplete="email"
+      required
+      aria-required="true"
+      aria-invalid="true"
+      aria-describedby="email-error email-hint"
+    />
+    <p id="email-error" class="error" role="alert">
+      올바른 이메일 형식이 아닙니다. '@' 기호를 포함해 주세요.
+    </p>
+  </div>
+</form>
+```
+
+- **왜 4가지 속성이 모두 필요한가?**:
+  1. `autocomplete="email"`: WCAG **`1.3.5 Identify Input Purpose` (AA)** 준수 및 인지/운동장애 사용자의 자동 완성 지원.
+  2. `aria-describedby="email-error email-hint"`: 에러 메시지를 힌트보다 **앞에(ID 순서)** 배치해 스크린리더가 인풋에 포커스했을 때 `"이메일 주소, 필수, 잘못된 입력 — 올바른 이메일 형식이 아닙니다..."` 순으로 에러를 먼저 읽게 합니다.
+  3. `aria-invalid="true"`: 에러 상태에서만 `true`로 설정하고 정상 입력 시 속성을 제거(또는 `false`)해야 `"잘못된 입력"` 오낭독을 막습니다.
+  4. **Submit Error Summary (제출 시 에러 요약)**: `submit` 버튼 클릭 후 3개 필드에서 오류가 났다면 폼 최상단에 `<div role="alert" tabindex="-1">총 3개의 오류가 있습니다...</div>` 요약 박스로 포커스를 이동시키고 각 항목 링크를 클릭하면 해당 필드로 점프시킵니다.
+
+### 17.2 SPA (React/Next.js) 클라이언트 라우팅 시 3대 필수 접근성 훅
+
+1. **문서 제목(`document.title`) 즉시 갱신 (`2.4.2`)**: 라우트 이동마다 `"결제하기 — 서비스명"`처럼 고유한 `<title>`을 업데이트해야 브라우저 탭과 스크린리더가 페이지 전환을 인지합니다.
+2. **포커스 리셋 + Skip Target 이동**: 새 페이지가 마운트될 때 이전 페이지의 삭제된 버튼에 포커스가 묶여 `body`로 증발하지 않도록, 새 페이지의 `<h1>` (`tabindex="-1"`)이나 최상단 라우트 안내 영역으로 포커스를 옮깁니다.
+3. **Visually-Hidden Route Announcer**: `<div aria-live="polite" class="sr-only">결제하기 페이지로 이동했습니다.</div>`로 화면 전환 사실을 청각적으로 공지합니다.
+---
+
+## 18. 시맨틱 HTML5 랜드마크 & WAI-ARIA Live Region 실전 디버깅 체크리스트
+
+### 18.1 랜드마크(Landmarks) 5대 구조와 다중 랜드마크 라벨링 규칙
+
+스크린리더 사용자는 랜드마크 목록(`NVDA+F7` / `VoiceOver Rotor`)을 통해 본문이나 내비게이션으로 즉시 점프합니다.
+
+1. **단일 `<main>` 원칙**: 한 페이지에는 눈에 보이는 `<main>`이 반드시 **오직 1개**만 존재해야 합니다.
+2. **동일 랜드마크 중복 시 고유 이름 필수**: 페이지에 `<nav>`가 2개(상단 GNB + 좌측 사이드바 또는 하단 페이지네이션) 있다면 반드시 `<nav aria-label="주 메뉴">`, `<nav aria-label="페이지네이션">`처럼 `aria-label`로 구분해야 스크린리더에서 `"내비게이션, 내비게이션"`으로 중복 혼동되는 현상을 막습니다.
+3. **고아(Orphan) 콘텐츠 금지**: 페이지의 모든 가시적 콘텐츠(특히 `Skip to main content` 링크와 쿠키 배너를 제외한 본문·사이드바)는 적절한 랜드마크(`<header>`, `<nav>`, `<main>`, `<aside>`, `<footer>`) 내부에 포함되어야 합니다.
+
+### 18.2 `aria-live` 실무 디버깅 4대 황금률
+
+1. **빈 컨테이너 선행 마운트 (Pre-mounted Live Region)**: 페이지 초기 로드 시 `<div aria-live="polite" class="sr-only"></div>`가 DOM에 이미 존재해야 하며, 나중에 조건부 렌더링(`{msg && <div aria-live="polite">...</div>}`)으로 통째로 마운트하면 다수의 스크린리더가 첫 공지를 놓칩니다.
+2. **`assertive` 남용 금지**: `aria-live="assertive"`(`role="alert"`)는 사용자가 지금 읽고 있는 문장을 강제로 끊고 끼어듭니다. **세션 만료 임박, 결제 실패, 치명적 폼 오류**에만 제한적으로 사용하고, 검색 결과 건수·장바구니 담김·저장 완료는 반드시 **`polite` (`role="status"`)**를 사용하세요.
+3. **같은 문구 연속 갱신 트릭**: `"저장됨"` 상태에서 또 `"저장됨"` 문자열을 넣으면 DOM 텍스트 변화가 없어 스크린리더가 재낭독하지 않습니다. 갱신 전 50ms 비우거나 `"저장됨 (14:32)"`처럼 고유한 타임스탬프/건수를 포함해야 합니다.
+### 18.3 CSS 생성 콘텐츠(`::before` / `::after`) 및 `inert` 속성 실무 체크
+
+- **CSS `content` 대체 텍스트 문법**: 장식용 별표나 아이콘 폰트를 `::before`에 넣을 때 `content: "★" / "";`처럼 슬래시(`/`) 뒤 빈 문자열을 지정해야 AccName 1.2 계산 시 스크린리더가 "별표"라고 오낭독하지 않습니다.
+- **`inert` 속성 활용**: 모달이나 드로어가 열렸을 때 배경 컨테이너에 `inert` HTML 속성을 부여하면 내부 모든 링크·버튼의 포커스 진입과 스크린리더 가상 커서 탐색을 한 번에 차단할 수 있습니다.

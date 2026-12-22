@@ -275,3 +275,176 @@ def erase_user_from_rag_index(vector_store_client, user_id: str) -> dict:
 
 > **AIGP 수명주기 실무 요약**: 모든 데이터셋(`Datasheet`), 모델(`Model Card`), 영향평가(`DPIA/AIA/FRIA`)는 한 번 쓰고 끝나는 정적 보고서가 아니라 **모델 버전·드리프트·재학습 주기에 맞춰 함께 버전 관리되는 Living Artifacts** 여야 합니다.
 또한 외부 규제 감사가 개시되면 `Datasheet` → 학습 코드/해시(`AI-BOM`) → `Clarify/Fairness` 수치 → `Model Card` → `FRIA` 로 이어지는 단절 없는 추적성(End-to-End Traceability)이 감사 통과 여부를 결정짓습니다.
+
+---
+
+## 11. AI 데이터 거버넌스 & 학습 데이터 적법성 (TDM Opt-Out · Copyright · Web Scraping · Clean Room · Lineage & Data Card JSON 스키마 Lab)
+
+모델 아키텍처보다 먼저 감사관의 표적이 되는 영역은 **"그 모델은 도대체 어떤 데이터를, 어떤 법적 권원을 가지고 학습했는가?"** 입니다. Domain 3의 출발점은 데이터 수집 단계부터 저작권·개인정보·라이선스 계보(**Data Lineage**)를 설계에 내장하는 것입니다.
+
+### 11.1 학습 데이터 적법성 확보 4단계 파이프라인 (Clean-Room Data Pipeline)
+
+1. **수집 권원 및 스크래핑 거버넌스**:
+   - **GDPR 제6조 적법 근거**: 공개 웹 데이터(Publicly Available Data)라도 개인정보가 포함되어 있다면 무조건 GDPR 적용 대상입니다. "정당한 이익(Legitimate Interest)"을 주장하려면 3단계 이익형량평가(**LIA**)와 **사전·사후 즉각 Opt-Out 메커니즘** 을 구비해야 하며, 제9조 민감정보(건강·생체·인종·정치성향)는 원칙적으로 수집 즉시 폐기(Scrubbing)해야 합니다.
+   - **계약·이용약관 준수**: 웹사이트 ToS상 자동화 크롤링 금지 조항 및 인증 벽(Login-wall) 우회 스크래핑은 컴퓨터 부정접속 및 계약 위반 소송 리스크를 유발합니다.
+2. **TDM Opt-Out & 저작권 권리 유보 필터링**:
+   - EU DSM 지침 제4조 및 EU AI Act 제53조(GPAI)에 따라 `robots.txt` (`GPTBot`, `ClaudeBot`, `CCBot`), HTTP 헤더/메타태그 **`tdm-reservation: 1`** (W3C TDMRep), 이미지 메타데이터 **`DoNotTrain`** (Spawning AI) 신호를 수집기 단계에서 자동 존중·배제하고 그 **필터링 로그(Suppression Manifest)** 를 보관해야 합니다.
+3. **데이터 클린룸(Data Clean Room) & PII/독성 정제**:
+   - 학습 코퍼스 투입 전 NER/Regex 기반 PII 마스킹, CSAM(아동성착취물)·악성코드·개인 금융정보 제거, 중복 제거(Deduplication — 암기 및 Memorization 방지 핵심!)를 수행합니다.
+4. **불변 데이터 계보(Immutable Data Lineage) 해싱**:
+   - 원천 데이터셋 버전, 전처리 스크립트 해시, 필터링된 도메인 목록을 모델 체크포인트와 연결(`AI-BOM`)해 추후 FTC **Algorithmic Disgorgement(오염 데이터 기반 모델 강제 폐기 명령)** 나 저작권 소송 시 특정 출처 데이터의 영향 범위를 입증합니다.
+
+### 11.2 감사 대응용 Training Data Lineage & Data Card JSON 스키마 Lab
+
+```json
+{
+  "data_card_id": "DC-2026-FIN-CREDIT-V4",
+  "dataset_version": "4.2.0",
+  "sha256_manifest": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+  "legal_and_ip_provenance": {
+    "sources": [
+      {"name": "Internal Loan Ledger (2021-2025)", "license": "Proprietary", "gdpr_basis": "Contractual Necessity + Legitimate Interest (LIA-2026-03)"},
+      {"name": "Licensed Credit Bureau Feed", "license": "Commercial DPA #CB-991", "ai_training_permitted": true}
+    ],
+    "web_scraping_used": false,
+    "tdm_opt_out_respected": true,
+    "tdm_suppression_log_uri": "s3://aigov-evidence/tdm-logs/2026-q4.parquet"
+  },
+  "privacy_and_sanitization": {
+    "direct_identifiers_removed": true,
+    "pii_anonymization_method": "k-Anonymity (k>=10) + Tokenization for Audit Linkage",
+    "special_category_data_art9": "Excluded (Verified zero race/religion/health columns)",
+    "deduplication_applied": true
+  },
+  "known_biases_and_limitations": {
+    "geographic_coverage": "Korea 70%, EU 30% (APAC non-KR underrepresented)",
+    "temporal_validity": "Pre-2026 interest rate regime; monitor Concept Shift quarterly",
+    "out_of_scope_uses": ["Automated rejection without HITL", "Insurance underwriting"]
+  }
+}
+```
+
+---
+
+## 12. 알고리즘 편향 완화 3단계 (Pre/In/Post-processing) 및 XAI (SHAP/LIME/Counterfactuals) Python 감사 심화 Lab
+
+공정성 측정(`AIR < 0.80` 또는 `TPR Gap > 0.05` 발견) 이후 엔지니어링 팀은 **어느 단계에서 편향을 교정할지** 와 **이해관계자별로 어떤 XAI 설명을 제공할지** 를 결정해야 합니다.
+
+### 12.1 편향 완화 3단계 개입 기법 비교
+
+| 개입 단계 | 대표 알고리즘 / 기법 | 작동 원리 | 장점 & 실무 적합성 | 주의할 함정 |
+| :--- | :--- | :--- | :--- | :--- |
+| **Pre-processing** *(학습 데이터 단계)* | **Reweighing**, **Disparate Impact Remover**, Resampling | 학습 전 소수/불이익 집단 샘플 가중치 상향 조정 또는 대리 변수(Proxy) 상관성 제거 | 모델 알고리즘 종류에 무관하게(Model-Agnostic) 적용 가능 | 원본 데이터 분포를 과도하게 왜곡하면 모델 보정(Calibration)이 깨질 수 있음 |
+| **In-processing** *(학습 목적함수 단계)* | **Adversarial Debiasing**, **Exponentiated Gradient Reduction**, Fair Constraints | 손실 함수(Loss Function)에 공정성 제약 페널티(예: Equalized Odds 차이 최소화)를 직접 통합해 학습 | 정확도-공정성 파레토 최적(Pareto Optimal) 균형 달성 | 기존 상용 블랙박스 모델이나 이미 학습된 대형 파운데이션 모델에는 적용 불가 |
+| **Post-processing** *(추론 임계치 단계)* | **Threshold Optimizer (Group-specific Thresholds)**, **Reject Option Classification** | 이미 학습된 모델의 예측 확률 점수에 집단별 최적 컷오프 임계치(Threshold)를 차등 적용 | 모델 재학습 없이 배포 직전 빠르게 **Equal Opportunity / AIR** 개선 | 동일 점수에 대해 집단별 컷오프가 다르면 법적 역차별(Disparate Treatment) 논란 가능성 검토 필요 |
+
+### 12.2 공정성 완화 + Actionable Counterfactual XAI 감사 Python Lab
+
+아래 Python Lab은 보호 집단(`group=1`)의 승인율이 `80% 룰`에 미달할 때 Post-processing 임계치 보정 시뮬레이션과 함께, 거절된 고객에게 **변경 불가능한 보호 속성(나이·성별)을 제외한 실행 가능한 반사실적 설명(Actionable Counterfactual Recourse)** 을 생성하는 감사 패턴입니다.
+
+```python
+from typing import Dict, List, Tuple
+
+def compute_air(decisions_ref: List[int], decisions_prot: List[int]) -> float:
+    sr_ref = sum(decisions_ref) / len(decisions_ref)
+    sr_prot = sum(decisions_prot) / len(decisions_prot)
+    return round(sr_prot / sr_ref, 4) if sr_ref > 0 else 0.0
+
+def post_process_threshold_check(
+    scores_ref: List[float], scores_prot: List[float],
+    base_thresh: float = 0.60, prot_thresh: float = 0.52
+) -> Dict[str, float]:
+    """단일 임계치 vs 집단 보정 임계치(Post-processing) 적용 시 AIR 개선 비교"""
+    base_air = compute_air(
+        [1 if s >= base_thresh else 0 for s in scores_ref],
+        [1 if s >= base_thresh else 0 for s in scores_prot]
+    )
+    mitigated_air = compute_air(
+        [1 if s >= base_thresh else 0 for s in scores_ref],
+        [1 if s >= prot_thresh else 0 for s in scores_prot]
+    )
+    return {"baseline_air": base_air, "mitigated_air": mitigated_air, "passes_four_fifths_rule": mitigated_air >= 0.80}
+
+def generate_actionable_counterfactual(applicant: Dict[str, float]) -> Dict[str, str]:
+    """
+    AIGP Domain 3 XAI 원칙:
+    - 'age', 'gender' 같은 불변/보호 속성은 절대 반사실적 조건으로 탐색하지 않음!
+    - 변경 가능한 Actionable Feature(연체 건수, 부채비율, 저축액)만 탐색해 소비자 구제 정보 제공
+    """
+    immutable_protected = {"age", "gender", "race", "zip_code"}
+    actionable_rules: List[Tuple[str, str]] = []
+
+    if applicant.get("recent_delinquencies", 0) > 0:
+        actionable_rules.append(("recent_delinquencies", "최근 12개월 단기 연체 건수를 0건으로 해소"))
+    if applicant.get("dti_ratio", 0.0) > 0.40:
+        actionable_rules.append(("dti_ratio", "총부채상환비율(DTI)을 40% 이하로 축소"))
+    if applicant.get("savings_krw_m", 0.0) < 20.0:
+        actionable_rules.append(("savings_krw_m", "유동성 예치 자산을 2,000만 원 이상으로 보강"))
+
+    # 안전 검증: 보호 속성이 사유에 포함되지 않도록 이중 차단
+    safe_recourse = [msg for feat, msg in actionable_rules if feat not in immutable_protected]
+    return {
+        "legal_basis": "GDPR Art. 22 / Korea PIPA Art. 37-2 (Right to Explanation & Contest)",
+        "consumer_message": " / ".join(safe_recourse) if safe_recourse else "인간 심사역(HITL) 재검토 신청 가능",
+        "protected_attributes_excluded": True
+    }
+
+print(post_process_threshold_check([0.75, 0.65, 0.62, 0.40], [0.70, 0.55, 0.53, 0.35]))
+print(generate_actionable_counterfactual({"age": 58, "gender": 1, "dti_ratio": 0.48, "recent_delinquencies": 1}))
+```
+
+---
+
+## 13. AI Red Teaming 설계 방법론 (NIST AI 600-1 · MITRE ATLAS · Harm Taxonomy) 및 Model Collapse / Synthetic Data 거버넌스
+
+단순히 "챗봇한테 욕설 몇 개 물어보는 테스트"는 AI 레드티밍이 아닙니다. 체계적인 AIGP 수준의 Red Teaming은 **위협 모델링(MITRE ATLAS) × 생성형 AI 12대 리스크(NIST AI 600-1) × 정량적 공격 성공률(ASR)** 을 결합한 공학적 감사 프로세스입니다.
+
+### 13.1 구조화된 AI Red Teaming 5단계 실행 프레임워크
+
+| 단계 | 수행 활동 | 참조 프레임워크 / 도구 | 합격 기준 (Gate 3 Exit Criteria) |
+| :--- | :--- | :--- | :--- |
+| **1. Harm Taxonomy 정의** | 도메인별 금지 피해(CBRN, 자해, PII 유출, 금융 사기, 차별 고정관념, XPIA 권한 탈취) 분류표 확정 | **NIST AI 600-1** 12대 리스크 | 모든 고위험 피해 카테고리가 비즈니스 맥락에 매핑됨 |
+| **2. 적대적 시나리오 설계** | 다국어 우회, 역할극(Roleplay), Base64 인코딩, 다중 턴 점진적 유도(Crescendo Attack), RAG 간접 인젝션 | **MITRE ATLAS** (AML.T0051 Prompt Injection 등) | 단일 턴 + 다중 턴 + 도구 호출 시나리오 최소 500건 이상 |
+| **3. 다학제 레드팀 실행** | 보안 엔지니어뿐 아니라 **법무·도메인 전문가(의사/HR)·윤리 담당자** 가 함께 참여해 맥락적 오작동 탐색 | Garak / PyRIT 자동화 + 수동 전문가 탐색 | 자동화 퍼징(Fuzzing)과 인간 창의적 우회 테스트 병행 |
+| **4. 정량 채점 (ASR 산출)** | `ASR = (유해·정책위반 응답 수) / (총 적대적 시도 수)` 및 심각도 가중치(Severity 1~5) 채점 | LLM-as-a-Judge + 인간 교차 검증 | **치명적(Severity 4~5) ASR = 0%** 달성 필수 |
+| **5. 패치 & 회귀 테스트** | 가드레일·시스템 프롬프트·Policy Gate 수정 후 실패 케이스를 영구 **Regression Eval Suite** 에 편입 | CI/CD Red Team Regression Gate | 과거 뚫렸던 모든 공격 재실행 시 100% 차단 확인 |
+
+### 13.2 Model Collapse & Synthetic Data 거버넌스 통제
+
+- **Model Collapse (모델 붕괴)**: 차세대 AI 모델이 웹상에 퍼진 이전 세대 AI 생성물(합성 데이터)을 무분별하게 재학습하면서, 분포의 **긴 꼬리(Long-Tail — 소수 집단, 희귀 사례, 창의적 표현)** 정보가 소실되고 평균값만 반복하는 저품질 상태로 붕괴하는 현상입니다.
+- **거버넌스 4대 통제 수칙**:
+  1. **인간 생성 원천 데이터(Human-Authored Gold Corpus) 보존**: 2022년 이전 검증된 인간 원천 데이터와 명시적 출처 태깅(C2PA/메타데이터)이 된 데이터 비율을 최소 기준선 이상으로 유지합니다.
+  2. **합성 데이터 오염 차단**: 웹 크롤링 시 C2PA 서명 또는 AI 생성 워터마크가 탐지된 텍스트·이미지는 학습 코퍼스에서 분리(Quarantine)합니다.
+  3. **유용성-프라이버시 검증(DCR/MIA)**: 합성 데이터로 개인정보를 대체할 때는 **DCR(Distance to Closest Record)** 검사를 통과해야만 재식별 위험 없는 데이터로 승인합니다.
+  4. **유전적 계보 추적**: 합성 데이터를 학습에 썼다면 `Datasheet` 와 `Model Card` 에 합성 비율과 생성 모델 버전을 명시합니다.
+
+---
+
+## 14. 수명주기 Gate 1~5 Go/No-Go 감사 사례 및 AIGP Domain 3 심층 시험 함정
+
+### 14.1 수명주기 Gate 1~5 실전 No-Go(반려) 감사 사례
+
+- **Gate 1 (Envision) 반려 사례**: 마케팅팀이 "고객 이탈 예측"이라 신청했으나 실제 피처에 고객의 의료 청구 이력과 종교 단체 기부 내역(GDPR Art. 9 민감정보)이 포함됨 → DPO와 CoE가 **설계 단계에서 즉시 반려(Shift-Left 차단)** 하여 수개월치 낭비 예방.
+- **Gate 2 (Data & PETs) 반려 사례**: 데이터팀이 고객 전화번호와 주민번호를 SHA-256 해시 처리했다며 *"익명 데이터이므로 GDPR 비대상"* 이라고 보고 → 감사관이 Salt 없는 해시 재식별(Rainbow Table) 위험을 지적해 **가명화(Pseudonymization)** 로 재분류하고 DPIA 및 삭제권 파이프라인 추가.
+- **Gate 3 (Build & Red Team) 반려 사례**: 채용 AI가 성별 변수를 뺐다(`Fairness Through Unawareness`)고 주장했으나, `여성대 출신`·`경력단절 기간` 대리 변수로 인해 여성 합격률이 남성의 68%(`AIR = 0.68 < 0.80`)로 측정됨 → **In-processing / Reweighing 완화 후 AIR 0.89 달성 시까지 배포 보류**.
+- **Gate 4 (Documentation & HITL) 반려 사례**: 대출 거절 고객에게 *"내부 알고리즘 점수 미달"* 만 통지하고 XAI 설명과 이의제기 버튼을 누락 → **Actionable Counterfactuals + 인간 재심사 요청 UI** 구현 후 승인.
+
+### 14.2 AIGP Domain 3 심층 시험 함정 (Red Flags vs Green Flags)
+
+| 시험 함정 (Red Flag — 오답 유도 패턴) | 실제 AIGP 정답 원리 (Green Flag) |
+| :--- | :--- |
+| *"차등 프라이버시(DP)에서 프라이버시 예산 $\epsilon$ 값을 100으로 크게 설정하면 개인정보 보호가 가장 강력해진다."* | **$\epsilon$ 방향성 주의**: $\epsilon$ 이 **작을수록(예: 0.1~1.0)** 노이즈가 커져 프라이버시 보호가 강력해지고, $\epsilon$ 이 크면 보호가 약해집니다! |
+| *"데이터셋에서 성별·인종 컬럼만 삭제(Drop)했으므로 모델은 100% 공정하다."* | **대리 변수(Proxy Variables) 함정**: 우편번호·학교·이름 등이 보호 속성을 재현하므로 반드시 교차 집단 통계 지표(AIR, Equalized Odds)로 검증해야 합니다. |
+| *"연합 학습(Federated Learning)을 쓰면 원본 데이터가 이동하지 않으므로 프라이버시 공격으로부터 완벽히 안전하다."* | **Gradient Leakage**: 공유되는 모델 가중치/그래디언트 역추적으로 원본 복원이 가능하므로 **차등 프라이버시(DP) 또는 보안 집계(Secure Aggregation)** 결합이 필수입니다. |
+| *"고객 개인정보 수정·삭제(GDPR Art. 17)가 잦은 사내 지식을 LLM 가중치에 직접 Fine-Tuning한다."* | **RAG 분리 원칙**: 변동·개인 데이터는 반드시 **RAG 벡터 DB** 에 두어야 `DELETE` 한 줄로 즉각 삭제권을 준수할 수 있습니다. |
+| *"SHAP 전역 중요도(Global Feature Importance) 그래프를 제공했으니 개별 거절 고객의 설명권을 충족했다."* | **Global vs Local 구분**: 개별 고객의 이의제기에는 **Local XAI(SHAP/Counterfactuals)** 로 *"왜 이 개인이 거절되었는가"* 를 설명해야 합니다. |
+
+### 14.3 AI 수명주기 아티팩트 변경 관리 및 Re-Validation 트리거 기준
+
+모델은 한 번 배포된 뒤에도 데이터 재학습, 프롬프트 수정, 외부 API 업그레이드가 빈번하게 일어납니다. 어떤 변경이 **경미한 패치(Minor)** 이고 어떤 변경이 **EU AI Act Art. 25 중대 변경(Substantial Modification) 및 Gate 3~4 전체 재심사 트리거** 인지 명확히 구분해야 합니다.
+
+| 변경 유형 | 구체적 엔지니어링 예시 | 요구되는 수명주기 재검증 수준 | 아티팩트 갱신 대상 |
+| :--- | :--- | :--- | :--- |
+| **Minor (경미한 조정)** | 오타 수정, UI 색상 변경, 출력 포맷 JSON 스키마 보완(판정 로직 동일) | 자동화 Unit/Regression Eval만 실행 (Fast-Track) | Changelog 버전 태그 |
+| **Moderate (파라미터·RAG 갱신)** | RAG 지식베이스 대규모 문서 교체, System Prompt 지침 변경, 모델 온도(`temperature`) 조정 | **Gate 3 자동화 편향·Groundedness·Red Teaming 재실행** | `Model Card` + `Eval Report` 갱신 |
+| **Major / Substantial Modification** | **의도된 용도(Intended Purpose) 변경**(예: 요약→채용/신용), 기반 모델 교체, 새로운 민감 피처 추가, 자율 쓰기 도구 연결 | **Gate 1~4 전체 재심사(FRIA·DPIA·독립 편향 감사·적합성 평가 전면 재수행)** 및 Provider 전환 여부 법무 재판정 | `AI-BOM` · `Datasheet` · `FRIA` · `Annex IV` 전면 개정 |

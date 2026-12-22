@@ -365,3 +365,195 @@ function resolveToken(path, tokensMap, visited = new Set()) {
 1. **Tier 2/3 Alias 강제 규칙**: `tokens/semantic/**/*.json` 내부의 `$value`가 `{...}` 참조가 아닌 원시 Hex(`#2563EB`)나 픽셀(`16px`)이면 CI 빌드 실패 처리(예외: `opacity: 0` 또는 투명 값만 허용).
 2. **SSoT 방향 단일화**: 디자인 변경은 반드시 **Figma Variables → Tokens Studio/REST API → Git PR** 단방향으로 흐르게 하거나, 반대로 **Git → Figma REST API Push**로 고정해야 합니다. 양쪽에서 동시에 같은 토큰을 수정하는 양방향 편집을 허용하면 머지 충돌과 값 덮어쓰기가 발생합니다.
 3. **Deprecated Token Alias 유지**: `--ds-color-bg-accent`를 `--ds-color-bg-brand`로 개명할 때 즉시 지우지 말고, 최소 1개 메이저 사이클 동안 기존 이름이 새 이름을 가리키도록 Alias로 유지하고 `$extensions.deprecated: true`를 표기합니다.
+---
+
+## 12. W3C DTCG v2025.10 Resolver 명세 & 알고리즘적 색상 생성 파이프라인
+
+단일 JSON 파일에 토큰을 저장하는 단계를 넘어, 다중 브랜드·다크모드·밀도 모드를 선언적으로 조합해 출력하는 **DTCG Resolver 아키텍처**와 **OKLCH 알고리즘 색상 스케일 생성**이 현대 토큰 엔지니어링의 핵심입니다.
+
+### 12.1 DTCG Resolver (`tokens.resolver.json`) 컨텍스트 조합 규칙
+
+W3C DTCG v2025.10 생태계에서는 **Sets(기본 토큰 묶음)**와 **Modifiers(테마/모드별 조건부 오버라이드)**를 분리해 빌드 엔진이 결정론적으로 토큰 그래프를 해석하게 합니다.
+
+```json
+{
+  "version": "2025.10",
+  "sets": {
+    "primitives": { "sources": [{ "$ref": "./tokens/core/primitives.json" }] },
+    "semantic": { "sources": [{ "$ref": "./tokens/semantic/base.json" }] }
+  },
+  "modifiers": {
+    "theme": {
+      "contexts": {
+        "light": [{ "$ref": "./tokens/themes/light.json" }],
+        "dark": [{ "$ref": "./tokens/themes/dark.json" }],
+        "high-contrast": [{ "$ref": "./tokens/themes/high-contrast.json" }]
+      }
+    },
+    "brand": {
+      "contexts": {
+        "core": [{ "$ref": "./tokens/brands/core.json" }],
+        "fintech": [{ "$ref": "./tokens/brands/fintech.json" }]
+      }
+    }
+  },
+  "resolutionOrder": [
+    { "$ref": "#/sets/primitives" },
+    { "$ref": "#/sets/semantic" },
+    { "$ref": "#/modifiers/brand" },
+    { "$ref": "#/modifiers/theme" }
+  ]
+}
+```
+
+- **해석 우선순위(Resolution Order)**: 나중에 선언된 `theme` 레이어가 앞선 `semantic` 기본값을 덮어쓰므로, 별도의 분기 코드(`if/else`) 없이도 `brand=fintech × theme=dark` 조합의 최종 CSS 변수 파일을 자동 생성할 수 있습니다.
+
+### 12.2 OKLCH 11-Step (50~950) 알고리즘 색상 스케일 & APCA 대비 검증
+
+디자이너가 스포이트로 일일이 찍은 색상 팔레트는 Hue마다 체감 밝기가 달라(예: Yellow 500과 Blue 500의 명도 괴리) WCAG 대비 기준이 깨지기 쉽습니다. OKLCH 색공간에서는 3개 파라미터를 수학적 곡선으로 제어해 균일한 지각 명도를 보장합니다.
+
+1. **Lightness Ramp ($L$)**: `50`($L=0.97$)부터 `950`($L=0.20$)까지 비선형 이징(Easing)으로 배분해 밝은 영역과 어두운 영역 모두에서 구분력을 확보합니다.
+2. **Chroma Bell Curve ($C$)**: 극단적으로 밝거나(`50`) 어두운(`950`) 끝단에서는 채도를 낮추고 중간 스텝(`500~600`)에서 채도를 정점으로 올려 색 번짐(Gamut Clipping)을 방지합니다.
+3. **Hue Shift 보정 ($H$)**: 노란색이 어두워질수록 올리브·갈색으로 탁해지는 현상(Bezold-Brücke Shift)을 막기 위해 어두운 스텝에서 Hue를 따뜻한 주황 쪽으로 `-4° ~ -8°` 회전시킵니다.
+4. **Magic Number 계약 검증**: 생성된 모든 팔레트는 `|StepA - StepB| >= 500`이면 배경/텍스트 조합이 항상 **WCAG AA 4.5:1 이상(APCA $L_c \ge 60$)**을 통과하도록 CI 스크립트에서 자동 단언(Assert)합니다.
+
+---
+
+## 13. 멀티 플랫폼 토큰 변환: iOS(SwiftUI), Android(Jetpack Compose) & Tailwind v4
+
+웹 CSS만 바라보고 만든 토큰은 모바일 네이티브 앱에서 단위·색공간·다크모드 모델이 충돌해 재사용이 불가능해집니다. Style Dictionary v4에서 **Single Source of Truth → 4대 플랫폼 동시 컴파일** 파이프라인을 구축해야 합니다.
+
+### 13.1 플랫폼별 토큰 변환 계약 매트릭스
+
+| 토큰 카테고리 | W3C DTCG 원본 | Web (CSS Variables) | Tailwind v4 (`@theme`) | iOS (SwiftUI) | Android (Compose) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Color** | `{"colorSpace":"oklch","components":[0.55,0.2,250]}` | `oklch(0.55 0.2 250)` + `srgb` 폴백 | `--color-brand-primary` | `Color(UIColor { trait in ... })` | `Color(0xFF2563EB)` (Theme `CompositionLocal`) |
+| **Dimension** | `{"value":16,"unit":"px"}` | `1rem` (접근성 글꼴 확대 대응) | `--spacing-4: 1rem` | `16.0` (`CGFloat`) | `16.dp` (`Dp`) |
+| **Typography** | `fontSize: 16px, lineHeight: 1.5` | `font: 500 1rem/1.5 var(...)` | `--text-body` | `.font(.system(size: 16))` (`Dynamic Type` 스케일) | `TextStyle(fontSize = 16.sp, lineHeight = 24.sp)` |
+| **Cubic Bezier** | `[0.2, 0.0, 0.0, 1.0]` | `cubic-bezier(0.2, 0, 0, 1)` | `--ease-standard` | `Animation.timingCurve(0.2, 0, 0, 1)` | `CubicBezierEasing(0.2f, 0f, 0f, 1f)` |
+
+### 13.2 iOS Dynamic UIColor & Android Dark Theme 자동 생성 패턴
+
+웹에서는 `[data-theme="dark"]` CSS 선택자 하나로 런타임에 변수를 덮어쓰지만, iOS SwiftUI에서는 라이트/다크 RGB 쌍을 하나의 동적 객체로 묶어 내보내야 시스템 다크모드 전환 시 즉시 반영됩니다.
+
+```swift
+// Style Dictionary 커스텀 SwiftUI 포맷터 출력 예시
+public enum SemanticColor {
+  public static let bgSurface = Color(UIColor { traitCollection in
+    traitCollection.userInterfaceStyle == .dark
+      ? UIColor(red: 0.06, green: 0.09, blue: 0.16, alpha: 1.0) // #0F172A
+      : UIColor(red: 1.00, green: 1.00, blue: 1.00, alpha: 1.0) // #FFFFFF
+  })
+}
+```
+
+- **모바일 접근성 단위 함정**: 웹에서 `px` → `rem` 변환이 필수이듯, Android Compose에서 **글꼴 크기는 반드시 `sp`**, **간격·패딩은 `dp`**로 분리해 내보내야 사용자가 OS 설정에서 글꼴을 200% 키웠을 때 레이아웃 여백까지 함께 폭발하는 참사를 막습니다.
+
+---
+
+## 14. Figma Variables REST API & GitHub Actions 양방향 동기화 아키텍처
+
+디자인 팀이 Figma Variables를 수정한 뒤 개발자에게 "색상 바꿨어요"라고 슬랙으로 알리는 수동 프로세스를 제거하는 **Figma ↔ Git 자동화 파이프라인**입니다.
+
+### 14.1 SSoT 방향 결정: Figma-First vs Git-First
+
+| 아키텍처 모드 | 변경의 시작점 (SSoT) | 자동화 흐름 | 장점 및 적합한 조직 |
+| :--- | :--- | :--- | :--- |
+| **Figma-First (Design-Driven)** | 디자이너가 Figma Variables UI에서 값 수정 | Figma Plugin/Webhook → `GET /v1/files/:key/variables/local` → DTCG 변환 → GitHub PR 자동 생성 | 디자이너의 자율성과 시각적 즉각 피드백 극대화 (초·중기 디자인 시스템) |
+| **Git-First (Code-Driven)** | 엔지니어/디자인 엔지니어가 Git DTCG JSON PR 병합 | GitHub Actions → Style Dictionary 빌드(npm 배포) + **`POST /v1/files/:key/variables`** 로 Figma 역동기화 | 엄격한 SemVer 리뷰, CI 대비/스키마 검증 선행 가능 (엔터프라이즈 규모) |
+
+### 14.2 Figma Variables REST API 연동 시 4대 실무 함정
+
+1. **Alias ID 불일치**: Figma REST API는 변수 참조를 이름이 아닌 내부 ID(`VariableID:12:34`)로 반환합니다. 변환 스크립트에서 반드시 `variables` 맵을 1차 순회해 `{id → "color.primitive.blue.600"}` 심볼 테이블을 구축한 뒤 DTCG `{color.primitive.blue.600}` 문법으로 역직렬화해야 합니다.
+2. **Mode 개수 제한 (Enterprise 40개 / Organization 4개)**: Figma는 한 Collection당 Mode 수에 요금제 제한이 있습니다. `Brand(5종) × Theme(2종) × Density(3종) = 30개`를 한 컬렉션에 몰아넣으면 조합 폭발이 일어나므로, **Brand/Theme 컬렉션과 Density/Breakpoint 컬렉션을 반드시 분리**해야 합니다.
+3. **Tokens Studio vs Native Variables**: 아직 `typography`·`shadow` Composite Token의 완전한 네이티브 변수 바인딩이 부족한 영역이나 무료/Pro 플랜의 Mode 제한을 우회해야 할 때는 Tokens Studio JSON을 Git SSoT로 유지하고 Variables로 동기화(Sync)하는 하이브리드 구성을 취합니다.
+
+---
+
+## 15. 런타임 성능과 CSS Custom Properties 스케일링 최적화
+
+디자인 시스템이 커져서 시맨틱·컴포넌트 토큰이 2,000개를 넘어가면 브라우저의 **Style Recalculation(스타일 재계산)** 비용과 초기 CSS 페이로드 크기가 핵심 웹 바이탈(INP/LCP)에 직접 영향을 미칩니다.
+
+### 15.1 CSS 변수 성능 병목과 3대 최적화 규칙
+
+1. **`:root` 거대 전역 선언 vs 스코프 분산**: `:root`에 3,000개의 컴포넌트 전용 토큰(`--btn-xs-icon-gap`, `--table-cell-hover-bg` 등)을 모두 올리면 DOM 최상단에서 테마 클래스가 바뀔 때 **페이지 내 모든 DOM 노드의 상속 체인이 무효화(Recalc Style)**됩니다. 컴포넌트 전용 토큰은 해당 컴포넌트 클래스(`.ds-button { --_btn-bg: var(--color-action-primary); }`) 또는 `@scope` 내부로 격리하세요.
+2. **깊은 `var()` 체인(Indirection) 단축**: 런타임 CSS에서 `Tier4 → Tier3 → Tier2 → Tier1`처럼 4~5단계 `var()` 중첩을 그대로 배포하면 브라우저 스타일 엔진 계산 부하가 커집니다. **빌드 타임(Style Dictionary)에 Primitive/Alias 중 변하지 않는 참조는 정적 해체(Flatten)**하고, 실제 런타임 테마 전환에 필요한 **Semantic 경계 1~2단만 CSS `var()`로 남기는 것**이 모범 사례입니다.
+3. **Critical Theme CSS 인라이닝(FOUC 방지)**: 다크모드 사용자에게 초기 로딩 시 흰 화면이 번쩍이는 Flash of Unstyled/Light Theme을 막기 위해, `<head>` 최상단 블로킹 인라인 `<script>`로 `localStorage` / `prefers-color-scheme`를 즉시 읽어 `data-theme` 속성을 0ms 만에 부여합니다.
+
+---
+
+## 16. 실전 토큰 아키텍처 장애 진단(Troubleshooting) 시나리오 5선
+
+| 장애 현상 | 근본 원인 (Root Cause) | 해결 및 예방 가드레일 |
+| :--- | :--- | :--- |
+| **1. Style Dictionary 빌드 시 `Maximum call stack size exceeded` 에러** | Semantic 토큰 A가 B를 참조하고 B가 다시 A를 참조하는 **순환 참조(Circular Alias)** 발생 | CI 파이프라인에 DFS 그래프 사이클 탐지 스크립트를 넣고, 참조 방향을 `Component → Semantic → Primitive` 단방향 DAG로 강제 |
+| **2. Safari 외 구형 사내 PC Chrome에서 브랜드 버튼 색상이 투명하게 사라짐** | `oklch()` / `color(display-p3 ...)` 토큰만 출력하고 sRGB 폴백을 누락 | `@supports (color: oklch(0 0 0))` 미디어/기능 쿼리 분기 또는 PostCSS `postcss-oklab-function`으로 Hex/RGB 폴백 동시 출력 |
+| **3. 다크모드 전환 시 모달 카드가 배경과 구분되지 않고 한 덩어리로 뭉개짐** | 라이트모드용 그림자(`box-shadow`)만 쓰고 다크모드의 **Surface Luminance Stepping + 1px Border** 누락 | 다크모드 Semantic Surface 토큰을 `bg-canvas(#0B0F19) < bg-surface(#111827) < bg-elevated(#1F2937)` 순으로 밝아지게 설계 |
+| **4. 디자이너가 Figma에서 변수 이름을 바꿨는데 코드 배포 시 버튼 색상이 깨짐** | Figma-to-Git 동기화 시 변수 이름 변경이 Breaking Change로 간주되어 구 CSS 변수명이 삭제됨 | 변수 Rename 시 1 메이저 버전 동안 **Deprecated Alias(`--old-name: var(--new-name)`)**를 자동 유지하는 마이그레이션 레이어 생성 |
+| **5. 컴포넌트 토큰이 하드코딩된 Hex 값을 포함해 화이트라벨 브랜드 전환 실패** | 누군가 `--card-bg: #FFFFFF`처럼 Tier 3에서 Tier 1/Hex를 직접 입력 | CI Lint 규칙으로 Tier 2(Semantic)와 Tier 3(Component) 파일 내부에 `#`, `rgb(`, `oklch(` 리터럴 사용 시 PR 빌드 즉시 실패 처리 |
+---
+
+## 17. W3C DTCG JSON Schema 검증 스크립트 & 타이포그래피/간격 토큰 심화
+
+실제 운영 환경에서는 디자이너나 개발자가 PR로 올린 DTCG JSON 파일에 오타(`$tpye`), 순환 참조, 접근성 미달 색상이 섞이는 것을 막기 위해 **자동화된 Node.js/Python 토큰 게이트 스크립트**를 실행합니다.
+
+### 17.1 DTCG 토큰 그래프 무결성 검증 스크립트 (Node.js)
+
+```javascript
+// scripts/validate-tokens.mjs — CI Pipeline Gate
+import fs from 'node:fs';
+
+const ALIAS_RE = /^\{([a-zA-Z0-9._-]+)\}$/;
+const HARDCODED_COLOR_RE = /^(#[0-9a-fA-F]{3,8}|rgba?\(|oklch\()/;
+
+function flattenTokens(obj, prefix = [], tier = 'primitive', out = new Map()) {
+  for (const [k, v] of Object.entries(obj)) {
+    if (k.startsWith('$')) continue;
+    const path = [...prefix, k].join('.');
+    if (v && typeof v === 'object' && '$value' in v) {
+      out.set(path, { ...v, tier });
+    } else if (v && typeof v === 'object') {
+      flattenTokens(v, [...prefix, k], tier, out);
+    }
+  }
+  return out;
+}
+
+export function validateTokenGraph(tokensMap) {
+  const errors = [];
+  for (const [name, token] of tokensMap.entries()) {
+    const val = String(token.$value);
+    const match = val.match(ALIAS_RE);
+
+    // 규칙 1: Semantic / Component 레이어에서 Raw 색상 리터럴 직접 사용 금지
+    if (token.tier !== 'primitive' && HARDCODED_COLOR_RE.test(val)) {
+      errors.push(`[Hardcoding Violation] ${name} uses raw color ${val} instead of alias`);
+    }
+    // 규칙 2: Alias 대상 존재 여부 & DFS 순환 참조(Cycle) 탐지
+    if (match) {
+      const visited = new Set([name]);
+      let cur = match[1];
+      while (cur) {
+        if (visited.has(cur)) {
+          errors.push(`[Circular Alias] Cycle detected at ${name} -> ${cur}`);
+          break;
+        }
+        if (!tokensMap.has(cur)) {
+          errors.push(`[Broken Reference] ${name} references missing token ${cur}`);
+          break;
+        }
+        visited.add(cur);
+        const nextVal = String(tokensMap.get(cur).$value);
+        const nextMatch = nextVal.match(ALIAS_RE);
+        cur = nextMatch ? nextMatch[1] : null;
+      }
+    }
+  }
+  if (errors.length) throw new Error(errors.join('\n'));
+}
+```
+
+### 17.2 Fluid Typography (`clamp()`) & Optical Letter-Spacing 토큰 규칙
+
+- **글로벌 스케일**: 본문(`1rem`)은 고정하되, 디스플레이·히어로 제목은 뷰포트 너비(`375px ~ 1440px`)에 따라 선형 보간되는 `clamp(2rem, 1.5rem + 2.5vw, 3.75rem)` 토큰을 사용합니다. 단, `vw` 단독 사용(`font-size: 4vw`)은 브라우저 글꼴 확대(Zoom 200%, WCAG `1.4.4`)를 무력화하므로 반드시 **`rem` 항을 혼합(`1.5rem + 2.5vw`)**해야 접근성을 통과합니다.
+- **Display vs Body 자간(Tracking)**: 폰트 크기가 커질수록(`32px+`) 자간을 `-0.02em ~ -0.03em`으로 좁히고, 아주 작은 캡션(`11~12px`)은 `+0.01em ~ +0.02em`으로 넓혀 가독성을 최적화하는 타이포그래피 복합 토큰을 표준화합니다.

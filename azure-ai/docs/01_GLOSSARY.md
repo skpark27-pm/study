@@ -337,3 +337,225 @@
 - **동작 메커니즘**: 단, 무조건 면책되는 것이 아니라 고객이 **Azure AI Content Safety의 Protected Material / Guardrails 필터를 비활성화하지 않고 그대로 활성화해 운영**했을 것 등 필수 안전장치 준수 요건(Mitigations)을 충족해야 효력이 유지됩니다.
 - **실전 예시**: 법무팀이 생성형 AI 코드·마케팅 문구 도입을 반대할 때 **CCC 요건 충족(Content Safety + Protected Material 활성화 유지)** 을 계약·아키텍처 증적으로 제시해 승인을 얻습니다.
 - **실전/시험 함정**: "Content Safety 필터를 끄고 써도 무조건 Microsoft가 저작권 소송을 배상해 준다"는 오답입니다! **필수 가드레일(Protected Material 등) 유지가 CCC 적용의 전제 조건** 입니다.
+
+---
+
+## 제9장. Microsoft Foundry SDK · 관측성 · 평가 · 게이트웨이 심화
+
+### 9.1 Azure AI Foundry SDK (`AIProjectClient`) & Connection Management
+- **핵심 정의**: Microsoft Foundry 프로젝트의 연결(Azure OpenAI, AI Search, Storage, App Insights), 에이전트, 평가, 트레이싱, 파일 자산을 단일 클라이언트 진입점으로 통합 제어하는 공식 Python/C# SDK(`azure-ai-projects`)의 핵심 클래스입니다.
+- **동작 메커니즘**: `AIProjectClient(endpoint=os.environ["PROJECT_ENDPOINT"], credential=DefaultAzureCredential())` 로 프로젝트를 초기화한 뒤 `project_client.connections.get_default(ConnectionType.AZURE_AI_SEARCH)` 또는 `get_openai_client()` 를 호출하면 하드코딩된 엔드포인트·API 키 없이 프로젝트에 연결된 하위 서비스 클라이언트를 동적으로 획득합니다.
+- **실전 예시**: 개발·스테이징·운영 환경마다 코드 수정 없이 `PROJECT_ENDPOINT` 환경 변수만 교체해 각 Foundry Project에 바인딩된 OpenAI 배포와 AI Search 인덱스를 안전하게 호출합니다.
+- **실전/시험 함정**: 레거시 `azure-ai-ml` 의 `MLClient` 와 혼동하기 쉽습니다. 최신 Foundry 프로젝트의 에이전트·평가·추론 연결 통합 관리는 `azure-ai-projects` 의 **`AIProjectClient`** 가 표준입니다.
+
+### 9.2 Azure OpenAI Provisioned-Managed (PTU) Spillover & Dynamic Quota
+- **핵심 정의**: 예약 처리량(Provisioned-Managed PTU)이 100% 포화되었을 때 `429` 에러를 반환하지 않고 종량제(Standard / Global Standard)로 자동 우회하는 **Spillover** 와, 글로벌 유휴 용량 범위 내에서 기본 할당량 이상을 탄력적으로 허용하는 **Dynamic Quota** 메커니즘입니다.
+- **동작 메커니즘**: PTU 배포에서 초과 요청이 발생하면 Azure OpenAI 응답 헤더 `retry-after-ms` 와 `x-ratelimit-remaining-tokens` 가 감소·차단되며, APIM AI Gateway의 Circuit Breaker가 이를 감지해 즉시 Priority 2 백엔드(PayGo)로 우회시킵니다. 한편 **Dynamic Quota** 는 PayGo 배포에서 글로벌 잔여 용량이 있을 때 일시적 버스트를 허용하되 SLA를 보장하지는 않습니다.
+- **실전 예시**: 연말정산 챗봇에 상시 50 PTU를 예약하고 APIM Spillover로 `Global Standard` 를 백업 연결한 뒤, 스파이크 시 초과분만 PayGo 단가로 과금되도록 FinOps를 최적화합니다.
+- **실전/시험 함정**: Dynamic Quota는 비보장(Best-effort) 버스트 기능일 뿐이므로 P95 지연 SLA가 필수인 프로덕션 트래픽은 반드시 **PTU + APIM Spillover** 로 설계해야 합니다.
+
+### 9.3 Azure AI Evaluation SDK (`evaluate()`, Custom Evaluators, Simulator)
+- **핵심 정의**: 생성형 AI 앱과 에이전트의 품질·안전성·도구 호출 정확도를 코드 레벨과 CI/CD 파이프라인에서 자동 채점하는 `azure-ai-evaluation` 패키지입니다.
+- **동작 메커니즘**: 내장 Quality Evaluator(`GroundednessEvaluator`, `RelevanceEvaluator`, `RetrievalEvaluator`, `CoherenceEvaluator`, `ToolCallAccuracyEvaluator`)와 Safety Evaluator(`ViolenceEvaluator`, `IndirectAttackEvaluator`), 그리고 사용자 정의 Python 함수/프롬프트 기반 **Custom Evaluator** 를 `evaluate(data=..., evaluators={...}, azure_ai_project=...)` 에 넘기면 로컬 실행 후 결과를 Foundry Portal 대시보드에 자동 업로드합니다. 또한 `Simulator` / `AdversarialSimulator` 로 실제 배포 전 합성 질의·적대적 대화를 자동 생성할 수 있습니다.
+- **실전 예시**: GitHub Actions PR 머지 단계에서 골든 JSONL 데이터셋 200건에 대해 `evaluate()` 를 실행해 `Groundedness < 4.2` 이거나 `IndirectAttack` 탐지 시 배포를 자동 차단(Quality Gate)합니다.
+- **실전/시험 함정**: AI-assisted 평가기(Groundedness 등)는 채점용 LLM(Judge Model, 예: `gpt-4o`) 배포 설정(`model_config`)이 반드시 필요하며, 추론 대상 모델과 별도 배포를 지정해 평가 편향을 줄이는 것이 권장됩니다.
+
+### 9.4 Azure AI Tracing & App Insights OpenTelemetry Span Schema
+- **핵심 정의**: LLM 호출, 프롬프트 템플릿 렌더링, RAG 벡터 검색, 에이전트 도구 실행(Tool Call)의 지연 시간·토큰 수·오류 상태를 **OpenTelemetry (`GenAI Semantic Conventions`)** 표준 Span 트리로 수집해 Application Insights 및 Foundry Tracing UI에 시각화하는 관측성 스키마입니다.
+- **동작 메커니즘**: `configure_azure_monitor(connection_string=...)` 와 `AIInferenceInstrumentor().instrument()` / `OpenAIAgentsInstrumentor` 를 활성화하면 부모 Span(`invoke_agent`) 하위에 `chat <model>`, `execute_tool <tool_name>`, `embeddings` 자식 Span이 `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens`, `gen_ai.system` 속성(Attributes)과 함께 기록됩니다.
+- **실전 예시**: 고객 질의 응답이 8초 걸렸을 때 App Insights Transaction Search에서 Trace ID를 열어 `ai_search_retrieval` 은 120ms였으나 `execute_tool_erp_api` 가 6.8초를 소모했음을 즉시 병목 진단합니다.
+- **실전/시험 함정**: 기본 설정에서는 개인정보 보호를 위해 프롬프트/응답 본문(Content Recording)이 꺼져 있을 수 있으며, 디버깅용 본문 로깅(`AZURE_TRACING_GEN_AI_CONTENT_RECORDING_ENABLED=true`)은 민감 데이터 마스킹 없이 운영에 켜면 PII 유출 위험이 발생합니다.
+
+### 9.5 Azure OpenAI Assistants Thread/Run/VectorStore vs Responses API
+- **핵심 정의**: 서버 측 상태(`Thread`, `Message`, `Run`, `VectorStore`)를 다단계 객체로 관리하던 레거시 **Assistants API** 와, 단일 동기/스트리밍 호출 체인(`previous_response_id`)으로 상태·도구·구조화 출력을 통합한 **Responses API** 의 아키텍처 세대 차이입니다.
+- **동작 메커니즘**: Assistants API는 `thread.create` → `message.create` → `run.create` → Polling(`run.status == "completed"`)의 다중 왕복과 별도 Vector Store 수명주기 관리를 요구했지만, Responses API는 `client.responses.create(model=..., input=..., previous_response_id=..., tools=[...])` 한 번으로 상태를 이어가고 내장 도구를 즉시 실행합니다.
+- **실전 예시**: 신규 멀티턴 챗봇을 설계할 때 Polling 루프와 복잡한 Thread 정리 로직을 제거하고 Responses API(또는 Foundry Agent Service)로 응답 지연을 단축합니다.
+- **실전/시험 함정**: 기존 Assistants API는 신규 기능(최신 Reasoning·통합 도구) 반영이 제한되고 단계적 전환 대상이므로, 신규 아키텍처 문제에서 Thread/Run Polling을 권장하는 선지는 구식 오답입니다.
+
+### 9.6 Azure AI Agent Service File Search, Bing Grounding & Logic Apps/Functions Tools
+- **핵심 정의**: Foundry Agent Service가 외부 세계 및 사내 시스템과 상호작용하기 위해 기본 제공하는 선언적/서버리스 도구(Tooling) 세트입니다.
+- **동작 메커니즘**:
+  - **File Search**: 에이전트에 업로드된 문서를 관리형 Vector Store로 자동 청킹·색인해 즉시 RAG 검색을 수행합니다(소규모/신속 프로토타입용).
+  - **Bing Grounding**: 최신 웹 정보 검색 및 URL 인용 제공(Azure DPA 경계 외부 동작 주의).
+  - **Azure Functions Tool / Logic Apps Tool**: 에이전트가 JSON 인자를 큐(Storage Queue)나 HTTP 커넥터로 넘기면 서버리스 Azure Function 코드나 Logic Apps의 1,000+ 엔터프라이즈 커넥터(SAP, Salesforce, ServiceNow, Teams)가 실제 사내 워크플로를 실행합니다.
+- **실전 예시**: 고객 환불 요청 에이전트가 File Search로 환불 규정을 확인한 뒤, Logic Apps 도구를 호출해 SAP ERP 전표 취소와 승인 메일 발송을 무코드 커넥터로 처리합니다.
+- **실전/시험 함정**: 대규모 엔터프라이즈 문서(수십만 건)와 Entra ID ACL 보안 트리밍이 필요할 때는 Agent 내장 `File Search` 가 아니라 **Azure AI Search 연동** 을 선택해야 합니다.
+
+### 9.7 Azure API Management Token Rate Limit Policy (`azure-openai-token-limit`)
+- **핵심 정의**: Azure API Management(APIM)가 HTTP 요청 수(RPM)가 아닌 **실제 LLM 입력/출력 토큰 소비량(TPM) 및 일일/주간 총 토큰 쿼터**를 기준으로 테넌트·앱별 트래픽을 정밀 제어하는 AI Gateway 전용 인바운드 정책입니다.
+- **동작 메커니즘**: APIM이 요청 본문에서 프롬프트 토큰을 사전 추정(`estimate-prompt-tokens="true"`)해 카운터를 차감하고, 백엔드 Azure OpenAI 응답의 실제 `usage.total_tokens` 로 잔여 토큰을 보정합니다. 한도 초과 시 Azure OpenAI 백엔드까지 가지 않고 게이트웨이 단에서 `429 Too Many Requests` 와 `retry-after` 헤더를 즉시 반환합니다.
+- **실전 예시**: 동일 Foundry 리소스를 쓰는 사내 10개 부서 중 마케팅 봇의 폭주로 전사 장애가 나지 않도록 `counter-key="@(context.Subscription.Id)"` 로 부서별 분당 30,000 토큰 상한을 격리합니다.
+- **실전/시험 함정**: 일반 APIM의 `rate-limit-by-key` 는 HTTP 요청 횟수(Calls)만 셀 뿐 프롬프트 길이(100토큰 vs 10만 토큰)를 구분하지 못합니다. LLM 비용·TPM 보호는 반드시 **`azure-openai-token-limit`** 을 써야 합니다.
+
+### 9.8 Azure API Management Semantic Caching (`azure-openai-semantic-cache-lookup/store`)
+- **핵심 정의**: 문자열이 100% 일치하지 않더라도 의미적으로 유사한 사용자 질문을 임베딩 코사인 유사도로 판별해 Azure Managed Redis에서 기존 LLM 응답을 즉시 반환하는 게이트웨이 캐싱 정책입니다.
+- **동작 메커니즘**: `<inbound>` 의 `azure-openai-semantic-cache-lookup` 이 입력 프롬프트를 지정된 임베딩 백엔드(`embeddings-backend-id`)로 벡터화한 뒤 Redis Vector Store에서 `score-threshold`(예: `0.90`~`0.95`) 이상인 캐시 히트가 있으면 LLM 호출을 건너뛰고 즉시 응답하며, 미스 시 `<outbound>` 의 `azure-openai-semantic-cache-store` 가 TTL 동안 결과를 저장합니다.
+- **실전 예시**: "연차 신청 방법이 뭐야?" 와 "휴가 쓰려면 어디서 신청하나요?" 같은 반복 FAQ 질의를 Redis 시맨틱 캐시에서 20ms 만에 응답해 GPT-4o 토큰 비용을 40% 이상 절감합니다.
+- **실전/시험 함정**: 사용자 개인정보나 실시간 DB 조회 결과(예: "내 이번 달 잔여 연차 며칠이야?")에 전역 시맨틱 캐시를 켜면 **타인의 개인 답변이 노출되는 캐시 오염 사고** 가 발생합니다. 범용 정적 FAQ에만 적용하거나 테넌트/사용자 키로 캐시 파티션을 분리해야 합니다.
+
+### 9.9 Azure OpenAI Prompt Caching (Automatic Prefix Caching)
+- **핵심 정의**: 1,024토큰 이상으로 시작하는 동일한 시스템 프롬프트·Few-Shot 예시·긴 도구 정의(Prefix)가 반복 전송될 때, Azure OpenAI 추론 엔진이 KV 캐시를 재사용해 **입력 토큰 비용 할인(최대 50~75%) 및 TTFT(첫 토큰 지연) 단축**을 자동 제공하는 기능입니다.
+- **동작 메커니즘**: 별도 설정 없이 프롬프트 앞부분(Prefix)이 1,024토큰 이상이고 128토큰 단위 블록이 직전 최근 요청(보통 5~10분 윈도우)과 정확히 일치하면 캐시 히트(`usage.prompt_tokens_details.cached_tokens`)가 발생합니다.
+- **실전 예시**: 수천 줄의 사내 SQL 스키마와 20개 도구 정의를 시스템 프롬프트 최상단에 고정 배치하고, 매번 바뀌는 사용자 질문·날짜 타임스탬프는 반드시 프롬프트 **맨 끝**에 위치시켜 캐시 히트율을 극대화합니다.
+- **실전/시험 함정**: 시스템 프롬프트 맨 앞에 `현재 시각: 2026-12-22 13:05:11` 같은 동적 문자열을 넣으면 매 요청마다 Prefix가 깨져 **Prompt Caching이 0% 작동** 합니다! 정적 컨텍스트는 항상 앞, 동적 입력은 뒤에 배치해야 합니다.
+
+### 9.10 Azure AI Foundry Model Leaderboard & Benchmarks
+- **핵심 정의**: Microsoft Foundry 포털 내에서 GPT-4o, o3, Llama, Mistral, DeepSeek 등 수백 개 모델의 품질(Quality), 안전성(Safety), 처리 속도(Throughput, tokens/sec), 지연(Latency), 토큰당 비용을 표준 벤치마크 데이터셋과 사용자 커스텀 데이터로 나란히 비교하는 모델 선정 도구입니다.
+- **동작 메커니즘**: 작업 도메인(Reasoning, Coding, Multilingual, Summarization)별로 파레토 프론티어(품질 대비 비용/속도 최적점)를 시각화하며, 사용자의 실제 비즈니스 프롬프트셋으로 **Model Benchmarking** 작업을 돌려 정량 근거 기반의 모델 교체를 지원합니다.
+- **실전 예시**: 모든 요청에 비싼 `gpt-4o` 를 쓰던 요약 파이프라인을 Benchmark 결과에 따라 품질 저하 1% 미만이면서 비용이 1/10인 `gpt-4o-mini` 또는 `Phi-4` 로 전환합니다.
+- **실전/시험 함정**: 공개 리더보드(MMLU, HumanEval) 점수만 보고 한국어/도메인 특화 작업을 결정하면 안 되며, 반드시 자사 골든 데이터셋으로 **Foundry Evaluation** 재검증을 거쳐야 합니다.
+
+### 9.11 Azure AI Agent Service OpenAPI Spec Tool & Stateful Thread Persistence
+- **핵심 정의**: 사내 레거시 REST API의 OpenAPI 3.0 YAML/JSON 명세서만 등록하면 별도 래퍼 코드 없이 Foundry Agent가 엔드포인트·파라미터·인증 스키마를 이해하고 직접 호출하는 **OpenAPI Spec Tool** 과, 대화 상태를 Cosmos DB 등 엔터프라이즈 저장소에 영속화하는 **Thread Persistence** 아키텍처입니다.
+- **동작 메커니즘**: OpenAPI 스펙의 `operationId`, `description`, `parameters` 를 모델이 도구 정의로 해석하며, 인증은 Managed Identity, OAuth Passthrough, 또는 Key Vault 연결 시크릿으로 처리합니다. Enterprise Agent 구성 시에는 기본 Microsoft 관리형 스토리지 대신 고객 소유 **Azure Cosmos DB for NoSQL + AI Search + Key Vault** 를 Bring-Your-Own(BYO) 리소스로 바인딩해 모든 스레드 데이터와 파일을 고객 테넌트 내에 영구 보관합니다.
+- **실전 예시**: 금융 규제 때문에 대화 이력을 Microsoft 공유 스토리지에 둘 수 없는 은행이 **Foundry Agent Standard Setup (BYO Cosmos DB + BYO AI Search + VNet)** 를 구성해 사내 OpenAPI 코어뱅킹 조회 에이전트를 운영합니다.
+- **실전/시험 함정**: Basic Agent Setup은 테스트용 Microsoft 관리형 저장소를 쓰므로 데이터 주권 및 사내 네트워크(Private Link) 격리가 요구되는 프로덕션 환경에서는 반드시 **Standard Setup (BYO Resources + VNet)** 을 선택해야 합니다.
+
+---
+
+## 제10장. Azure AI Search · Document Intelligence · Content Understanding 심화 II
+
+### 10.1 Azure AI Search Scoring Profiles & Freshness/Geo-Distance Boosting
+- **핵심 정의**: BM25 텍스트 관련성 점수에 비즈니스 규칙(최신 문서 가중치, 사용자 위치 거리, 중요 필드 가중치, 태그 부스트)을 수학적으로 곱해 검색 순위를 미세 조정하는 **Scoring Profile** 기능입니다.
+- **동작 메커니즘**: 인덱스 스키마에 `scoringProfiles` 를 정의하며, `text.weights`(예: `title` 3.0배, `content` 1.0배)와 함께 `freshness`(기준일 대비 최근 문서 부스트), `magnitude`(평점/조회수 부스트), `distance`(`Edm.GeographyPoint` 기반 반경 거리 감쇠), `tag`(사용자 관심 카테고리 일치 부스트) 함수를 `linear`/`quadratic`/`logarithmic` 보간으로 결합합니다.
+- **실전 예시**: 사내 정책 RAG에서 2026년 개정 규정 문서가 2021년 구버전 문서보다 항상 상단에 검색되도록 `lastUpdated` 필드에 **Freshness Scoring Profile (`boostingDuration: P180D`)** 을 적용합니다.
+- **실전/시험 함정**: Scoring Profile은 **L1 단계(BM25 키워드/하이브리드 RRF)** 순위 계산에 작용하며, **Semantic Ranker(L2)** 가 켜지면 L2 딥러닝 점수가 최종 순위를 재정렬하므로 L1에서 필터링(`$filter`)과 Scoring Profile의 역할을 명확히 구분해야 합니다.
+
+### 10.2 Azure AI Search Synonym Maps & Custom Analyzers (`ko.microsoft` vs `ko.lucene`)
+- **핵심 정의**: 동의어·사내 약어(`연차` = `휴가` = `PTO`, `K8s` = `Kubernetes`)를 검색 시 자동 확장하는 **Synonym Map** 과, 한국어 교착어(조사·어미)를 어근 단위로 정확히 토큰화하는 언어 분석기(`ko.microsoft` / `ko.lucene`) 및 사용자 정의 **Custom Analyzer** 입니다.
+- **동작 메커니즘**:
+  - **Synonym Map**: Solr 형식(`연차, 연가, 유급휴가` 또는 `AI => 인공지능, 머신러닝`)으로 생성해 인덱스 필드의 `synonymMaps` 속성에 연결하며, 인덱스 재생성 없이도 런타임에 즉시 반영됩니다.
+  - **`ko.microsoft` vs `ko.lucene`**: Microsoft 자연어 처리 기반 형태소 분석기(`ko.microsoft`)는 복합명사 분해와 한국어 조사 처리가 정교해 일반 한국어 문서 검색에 최적이며, Apache Lucene 기반(`ko.lucene`)은 Nori 형태소 분석기 계열의 커스터마이징과 오픈소스 호환이 필요할 때 씁니다. 제품 코드(`SKU-2026-KR`)처럼 쪼개지면 안 되는 필드는 **`keyword` 분석기** 또는 Custom Analyzer(`standard` + `lowercase`)를 지정합니다.
+- **실전 예시**: 한글 기술 매뉴얼의 본문 필드에는 `analyzerName: "ko.microsoft"` 를, 정확한 부품 번호 필드에는 `analyzerName: "keyword"` 를 지정하고 사내 약어용 Synonym Map을 연결합니다.
+- **실전/시험 함정**: 인덱스 생성 후 기존 필드의 `analyzer` 를 변경하려면 **인덱스 재구축(Rebuild)** 이 필요하지만, **Synonym Map** 업데이트는 재색인 없이 즉시 검색에 적용됩니다.
+
+### 10.3 Azure AI Search Knowledge Store & Projection Tables (Table/Object/File)
+- **핵심 정의**: AI Search Skillset이 문서 크래킹·OCR·개체 인식·감성 분석으로 생성한 풍부한 AI 보강 결과를 검색 인덱스뿐만 아니라 **Azure Storage (Table, Blob Object JSON, 추출 이미지 File)** 에 영구 저장해 Power BI·Synapse·Fabric 분석에 재사용하는 파이프라인 기능입니다.
+- **동작 메커니즘**: Skillset 정의 내 `knowledgeStore` 블록에 Storage 연결 문자열과 **3가지 Projection(Table, Object, File)** 매핑을 선언하면, Indexer가 실행될 때마다 정규화된 관계형 테이블(Azure Table Storage), JSON 문서(Blob), 추출된 PNG 이미지(Blob)를 자동으로 뿜어냅니다.
+- **실전 예시**: 수만 건의 고객 불만 PDF에서 Skillset으로 감성 점수와 제품명, 첨부 불량 사진을 추출한 뒤 검색 인덱스로 RAG 검색을 제공하는 동시에 **Table Projection** 을 Power BI에 연결해 불량률 대시보드를 자동 생성합니다.
+- **실전/시험 함정**: Knowledge Store는 검색 인덱스 자체가 아니라 **외부 Azure Storage로의 출력 투영** 이므로, Search Index 필드만 채울 때는 `indexProjections` 를, BI 분석용 영구 데이터 적재에는 `knowledgeStore` 를 사용합니다.
+
+### 10.4 Azure AI Search Semantic Configuration & Prioritized Fields
+- **핵심 정의**: Azure AI Search의 딥러닝 재정렬 모델(**Semantic Ranker L2**)이 문서의 어떤 필드를 제목, 핵심 본문, 키워드 태그로 해석해 문맥 점수를 계산할지 지정하는 인덱스 메타데이터 설정입니다.
+- **동작 메커니즘**: 인덱스 스키마의 `semantic.configurations` 에 `prioritizedFields` 로 `titleField`(1개), `prioritizedContentFields`(최대 10개 본문 필드, 순서대로 중요도 부여), `prioritizedKeywordsFields`(카테고리·태그)를 등록해야만 `queryType="semantic"` 호출이 동작합니다.
+- **실전 예시**: 기술 위키 인덱스에서 `titleField="doc_title"`, `prioritizedContentFields=["chunk_text", "summary"]`, `prioritizedKeywordsFields=["product_tags"]` 로 Semantic Configuration을 구성해 L2 재정렬 정확도를 높입니다.
+- **실전/시험 함정**: Semantic Ranker는 상위 50개 L1 결과의 텍스트 토큰 앞부분(약 256~512 단어 윈도우 위주)에 집중해 채점하므로, 너무 긴 문서 전체를 한 필드에 넣지 말고 **Chunking(512토큰 내외) + `prioritizedContentFields` 에 핵심 본문 최우선 배치** 가 필수입니다.
+
+### 10.5 Azure AI Search Vector Compression & Asymmetric Quantization (Matryoshka)
+- **핵심 정의**: 임베딩 모델(`text-embedding-3-large` 3,072차원 등)이 생성하는 거대한 벡터를 저장·탐색할 때 **Matryoshka 차원 축소(`dimensions=1024`)**, **Scalar(int8)**, **Binary(1-bit)** 압축을 조합하고, **Truncated/Rescored 비대칭 탐색** 으로 RAM 사용량과 정확도를 동시 최적화하는 기법입니다.
+- **동작 메커니즘**: Azure OpenAI `text-embedding-3-*` 모델은 앞부분 차원에 핵심 의미가 집중된 Matryoshka 표현 학습을 지원하므로, 생성 시 `dimensions` 파라미터로 차원을 줄이거나(`3072 → 1024`), 인덱스 레벨에서 `binaryQuantization` 압축 + `defaultOversampling=4` + `rescoreWithOriginalVectors=true` 를 조합해 메모리 점유를 최대 96% 줄이면서도 원본 정밀도를 복원합니다.
+- **실전 예시**: 1억 개 청크 벡터를 3,072차원 `float32` 로 올리면 1.2TB RAM이 필요해 수십 개의 Search Unit이 소모되지만, **1,024차원 + Binary Quantization + Rescoring** 으로 40GB대 메모리에 수용합니다.
+- **실전/시험 함정**: `rescoreWithOriginalVectors` 를 쓰려면 원본(비압축) 벡터를 디스크에 보관하는 옵션(`discardOriginalVectors: false`, 기본값)을 유지해야 합니다. `discardOriginalVectors: true` 로 설정하면 재채점이 불가능해져 정확도가 하락합니다.
+
+### 10.6 Azure Document Intelligence Prebuilt Models (Invoice, Receipt, ID, W-2, Layout)
+- **핵심 정의**: 별도의 라벨링·학습 없이 즉시 REST/SDK로 호출해 표준 비즈니스 문서의 구조화 JSON을 추출하는 Azure Document Intelligence의 사전 학습 모델군입니다.
+- **동작 메커니즘**:
+  - **`prebuilt-read`**: 인쇄/손글씨/다국어 텍스트 라인과 단어 좌표 추출(가장 저렴).
+  - **`prebuilt-layout`**: 텍스트 + 표(행/열 병합 포함) + 선택 마크(체크박스) + 문단/제목 역할을 **Markdown** 으로 추출(RAG 전처리 최강).
+  - **도메인 특화 Prebuilt**: `prebuilt-invoice`(공급자/세액/품목 라인), `prebuilt-receipt`, `prebuilt-idDocument`(여권/운전면허증 MRZ 포함), `prebuilt-tax.us.w2`, `prebuilt-contract`, `prebuilt-healthInsuranceCard.us`.
+- **실전 예시**: 글로벌 경비 정산 앱에서 직원이 찍은 영수증은 `prebuilt-receipt` 로, 법인세 계산서는 `prebuilt-invoice` 로, 사내 RAG용 PDF 매뉴얼은 `prebuilt-layout` (`outputContentFormat="markdown"`) 으로 라우팅합니다.
+- **실전/시험 함정**: RAG용으로 PDF 표와 제목 구조를 유지해야 하는데 `prebuilt-read` 만 호출하면 표의 행/열 관계가 깨져 줄글로 뭉개집니다. 표·구조 보존은 반드시 **`prebuilt-layout`** 입니다.
+
+### 10.7 Azure Document Intelligence Add-on Capabilities (Barcodes, Formulas, HighRes, KeyValuePairs)
+- **핵심 정의**: `prebuilt-read` 나 `prebuilt-layout` 호출 시 `features` 쿼리 파라미터로 필요한 고급 추출 기능만 선택적으로 켜는 모듈형 애드온 기능입니다.
+- **동작 메커니즘**:
+  - `barcodes`: 물류 송장·의료 팔찌의 QR/Code128/PDF417 바코드 위치와 디코딩 값 추출.
+  - `formulas`: 논문·공학 PDF 내 LaTeX 수식(`$E=mc^2$`) 인식.
+  - `ocrHighResolution`: A1/A0 대형 건축 도면·CAD 청사진 내 깨알 같은 미세 글씨 판독.
+  - `keyValuePairs` / `styleFont`: 일반 문서 내 Key-Value 쌍 및 폰트/취소선 스타일 추출.
+- **실전 예시**: 건설 설계 도면(A0 PDF)에서 치수 표기와 자재 바코드를 추출할 때 `prebuilt-layout` 에 `features=["ocrHighResolution", "barcodes"]` 를 추가해 과금 효율과 정확도를 동시 확보합니다.
+- **실전/시험 함정**: Add-on 기능을 켜면 페이지당 추가 요금이 부과되므로, 일반 A4 오피스 문서에 불필요하게 `ocrHighResolution` 이나 `formulas` 를 전역 활성화하면 비용이 급증합니다.
+
+### 10.8 Azure Document Intelligence Custom Classification & Composed Models
+- **핵심 정의**: 단일 PDF 파일 안에 여러 종류의 문서(예: 대출 신청서 + 재직증명서 + 소득금액증명원)가 섞여 스캔되어 들어올 때 페이지 경계를 자동 분할·분류하는 **Custom Classification Model** 과, 여러 커스텀 추출 모델을 하나로 묶어 자동 라우팅하는 **Composed Model** 입니다.
+- **동작 메커니즘**: 먼저 Custom Classifier가 다중 페이지 PDF의 각 페이지 범위를 `[신청서: 1-3p, 소득증명: 4-5p]` 로 분류(`split="auto"`)한 뒤, 단일 엔드포인트인 **Composed Model ID** 에 문서를 보내면 내부적으로 가장 신뢰도 높은 하위 Custom Extraction Model(Template 또는 Neural)을 자동 매칭해 필드를 추출합니다.
+- **실전 예시**: 은행 주택담보대출 심사 시스템에서 고객이 일괄 스캔해 올린 20페이지 통합 PDF를 Custom Classifier로 서류별 분할한 뒤 Composed Model로 각 서류의 필수 항목을 일괄 추출합니다.
+- **실전/시험 함정**: Composed Model 안에는 동일한 API 버전으로 학습된 하위 Custom Extraction 모델들을 최대 100개까지 조합할 수 있으며, 분류 자체가 목적일 때는 추출 모델이 아니라 **Custom Document Classification (`split`)** 모델을 써야 합니다.
+
+### 10.9 Azure AI Content Understanding Analyzer Schema & Field Extraction Confidence
+- **핵심 정의**: 문서·이미지·오디오·비디오를 분석할 때 추출 대상 필드명·데이터 타입·추출 지시 설명(Description)·후처리 방식(`extract`, `generate`, `classify`)을 JSON으로 정의하는 **Analyzer Schema** 와, 각 추출 결과에 신뢰도 점수 및 원본 근거 위치(Grounding)를 함께 반환하는 검증 체계입니다.
+- **동작 메커니즘**: `fieldSchema` 에 `fields` (예: `claim_amount: number, method: extract`, `incident_summary: string, method: generate`, `risk_tier: string, enum: [Low, High], method: classify`)를 선언하면 멀티모달 파이프라인이 원문 추출과 생성 요약을 단일 호출로 처리하고 `estimateFieldSourceAndConfidence=true` 옵션으로 인간 검토(HITL) 분기 기준을 제공합니다.
+- **실전 예시**: 보험 청구 심사에서 `confidence < 0.85` 인 필드만 자동 보류 상태로 전환해 심사원 검토 큐(Human-in-the-loop)로 라우팅하고, 나머지는 자동 승인합니다.
+- **실전/시험 함정**: 단순 LLM 프롬프트로 JSON 추출을 시키면 원본 문서의 정확한 페이지/바운딩 박스 좌표와 보정된 필드별 신뢰도(Confidence)를 얻기 어렵습니다. 감사 추적이 필요한 엔터프라이즈 멀티모달 추출은 **Content Understanding Analyzer** 가 유리합니다.
+
+### 10.10 Azure AI Search Private Link Outbound & Shared Private Link (Skillset VNet)
+- **핵심 정의**: 사내 VNet에 격리된 Azure Storage, Cosmos DB, Azure OpenAI에 Azure AI Search Indexer/Skillset이 안전하게 접근하도록 Search 서비스 내부에서 대상 리소스로 생성하는 **Shared Private Link Resource (Outbound Private Endpoint)** 아키텍처입니다.
+- **동작 메커니즘**: Azure AI Search 자체로 들어오는 인바운드 트래픽은 고객 VNet 내 Private Endpoint가 막아주고, 반대로 Search 서비스(Managed Service)가 폐쇄형 Blob Storage에서 PDF를 크롤링하거나 폐쇄형 Azure OpenAI에 임베딩을 요청할 때는 **Shared Private Link** 를 생성해 대상 리소스 소유자가 승인(Approve)함으로써 양방향 모두 공용 인터넷을 거치지 않게 됩니다.
+- **실전 예시**: Storage, OpenAI, AI Search 모두 `publicNetworkAccess: Disabled` 로 잠근 금융권 RAG에서 Indexer 실행 시 403 방화벽 차단 오류를 막기 위해 AI Search에 Storage 및 OpenAI 대상 Shared Private Link를 각각 연결·승인합니다.
+- **실전/시험 함정**: AI Search에 인바운드 Private Endpoint만 뚫어두고 Storage 쪽 방화벽을 닫아두면 Indexer가 Storage에 접근하지 못해 실패합니다! **Indexer/Skillset의 아웃바운드 통신에는 반드시 Shared Private Link (+ Trusted Services 예외 또는 Private Link 승인)** 가 필요합니다.
+
+### 10.11 Azure AI Search Push API vs Pull Indexer (Hybrid Ingestion Pattern)
+- **핵심 정의**: Azure AI Search가 지원되는 데이터 소스(Blob/ADLS/Cosmos DB/SQL/SharePoint)를 스케줄로 자동 크롤링하는 **Pull(Indexer)** 방식과, 애플리케이션/파이프라인이 REST/SDK(`upload_documents`, `merge_or_upload_documents`)로 JSON 문서를 직접 밀어넣는 **Push API** 방식의 아키텍처 비교입니다.
+- **동작 메커니즘**: Pull Indexer는 문서 크래킹·Skillset·증분 변경 추적을 코드 없이 자동화하지만 지원 소스 유형과 스킬 실행 타임아웃 제약이 있습니다. 반면 **Push API** 는 ERP/사내 커스텀 DB/실시간 스트리밍 이벤트(Kafka/Event Hubs)나 복잡한 커스텀 Python 전처리(예: PyMuPDF + 커스텀 ACL 매핑)를 거친 정제 청크를 배치(최대 1,000문서 또는 16MB/요청)로 즉시 색인할 때 씁니다.
+- **실전 예시**: SharePoint/Blob의 일반 PDF는 Indexer + Integrated Vectorization으로 자동 수집하고, 실시간 주문 변경이나 커스텀 RDBMS 권한 테이블 조합 데이터는 Azure Functions에서 **Push API (`merge_or_upload_documents`)** 로 1초 내 반영합니다.
+- **실전/시험 함정**: 실시간(Sub-second) 색인 반영이 필수이거나 지원되지 않는 외부 SaaS/커스텀 DB에서 가져올 때 5분 최소 주기를 갖는 Indexer만 고집하면 안 되며, **Push API** 가 정답입니다.
+
+---
+
+## 제11장. Vision · Language · Speech · ML Compute · Defender/Purview 거버넌스 심화
+
+### 11.1 Azure AI Vision Spatial Analysis & Video Retrieval (Florence Foundation Model)
+- **핵심 정의**: 매장·공장 CCTV 스트림에서 사람 수 카운팅, 구역 진입/체류 시간(Dwell time), 사회적 거리두기를 Edge 컨테이너로 실시간 분석하는 **Spatial Analysis** 와, Florence 멀티모달 파운데이션 모델을 기반으로 대용량 비디오 인덱스에서 자연어 문장("빨간 헬멧을 쓴 작업자가 지게차 옆을 지나는 장면")으로 특정 타임스탬프 구간을 검색하는 **Video Retrieval** 입니다.
+- **동작 메커니즘**: Spatial Analysis는 RTSP 카메라 피드를 로컬 Azure Stack Edge/IoT Edge 컨테이너에서 처리해 익명화된 JSON 이벤트(좌표/카운트)만 클라우드로 전송하며, Video Retrieval은 비디오 프레임을 멀티모달 벡터 공간에 색인해 텍스트 쿼리와의 코사인 유사도로 정확한 클립 구간을 찾아냅니다.
+- **실전 예시**: 스마트 팩토리 안전 관제에서 대시보드에는 Spatial Analysis로 위험 구역 무단 침입 이벤트를 실시간 집계하고, 사고 조사 시에는 Video Retrieval로 100시간 녹화본 중 "지게차 후진 경고 장면"을 3초 만에 탐색합니다.
+- **실전/시험 함정**: Spatial Analysis는 실시간 엣지 카메라 스트림용 컨테이너 기반 기능이며, 사후 미디어 파일의 대본·얼굴·화자·감정 타임라인 전체 추출은 **Azure AI Video Indexer**, 자연어 장면 검색은 **Vision Video Retrieval** 로 구분해야 합니다.
+
+### 11.2 Azure AI Vision Background Removal & Smart Crops
+- **핵심 정의**: Image Analysis 4.0 API(`features=backgroundRemoval` / `smartCrops`)를 통해 이미지의 전경 피사체만 정교하게 분리하거나(Alpha Matte / Foreground), 지정된 가로세로 비율(`smartCropsAspectRatios=0.9,1.33,1.78`)에 맞춰 핵심 피사체가 잘리지 않도록 최적의 자르기(Crop) 좌표를 계산하는 기능입니다.
+- **동작 메커니즘**: 이커머스 상품 사진이나 인물 프로필을 업로드하면 딥러닝 Saliency 맵이 주인공 객체 영역을 식별해 투명 배경 PNG를 생성하거나 모바일/데스크톱/배너 비율별 `boundingBox` 좌표를 반환합니다.
+- **실전 예시**: 수만 개 상품 이미지를 웹(16:9), 앱(1:1), 썸네일(4:5) 배너로 자동 리사이징할 때 모델의 얼굴이나 상품 로고가 잘리지 않도록 `smartCrops` 좌표를 사용해 자동 크롭합니다.
+- **실전/시험 함정**: Image Analysis 4.0의 **Background Removal** 은 별도 세그멘테이션 엔드포인트(`imageanalysis:segment`)를 사용하며, 단순 객체 위치만 찾는 `objects` 기능과 혼동하지 않아야 합니다.
+
+### 11.3 Azure AI Language Custom Text Classification (Single vs Multi-Label) & Custom NER
+- **핵심 정의**: 사전 정의된 일반 분류가 아닌 도메인 특화 기준(예: 법률 계약서 조항 유형, 사내 IT 티켓 카테고리)으로 문서를 자동 분류하는 **Custom Text Classification** 과, 비정형 텍스트에서 기업 고유 개체(예: 부품 코드, 질병명, 계약 당사자)를 추출하는 **Custom NER(Named Entity Recognition)** 입니다.
+- **동작 메커니즘**:
+  - **Single-label Classification**: 문서 1개당 상호 배타적인 단 1개의 클래스만 할당(예: 티켓 긴급도 `High / Medium / Low`).
+  - **Multi-label Classification**: 문서 1개에 복수의 태그 동시 할당(예: 고객 이메일 1건에 `결제오류` + `배송지연` 동시 라벨링).
+  - **Custom NER**: Language Studio에서 텍스트 구간을 직접 태깅해 Blob Storage 학습 데이터로 모델을 훈련·배포하며 Precision/Recall/F1 점수로 품질을 평가합니다.
+- **실전 예시**: 사내 법무팀 계약서 검토 시 Custom NER로 "지체상금 비율", "관할 법원", "자동 갱신 조항"을 추출하고, Multi-label 분류로 포함된 특약 유형들을 다중 태깅합니다.
+- **실전/시험 함정**: 하나의 문서에 여러 주제가 동시에 포함될 수 있는 시나리오에서 `Single-label` 프로젝트를 생성하면 복수 태그 할당이 불가능합니다. 처음 프로젝트 생성 시 **Single vs Multi-label** 유형을 잘못 고르면 재구축해야 하므로 주의해야 합니다.
+
+### 11.4 Azure AI Language Orchestration Workflow (CLU + CQA Routing)
+- **핵심 정의**: 챗봇으로 들어온 사용자 발화가 "업무 처리 의도(CLU, 예: 송금/예약)"인지, "단순 규정 질문(CQA, 예: 영업시간 FAQ)"인지, "기존 LUIS 앱"인지 판별해 가장 적합한 하위 프로젝트로 자동 라우팅하는 통합 오케스트레이션 계층입니다.
+- **동작 메커니즘**: 상위 Orchestration 프로젝트가 각 하위 프로젝트(CLU 1개, CQA KB 2개 등)의 발화 예시와 질문 목록을 메타 분류기로 학습한 뒤, 런타임에 발화를 받으면 `topIntent` 로 라우팅 대상을 결정하고 선택적 옵션(`autoExecute=true`)에 따라 해당 하위 CLU/CQA의 최종 응답까지 한 번의 API 호출로 반환합니다.
+- **실전 예시**: 은행 챗봇에서 "계좌 이체해 줘"는 `Banking-CLU` 프로젝트로, "이체 한도가 얼마야?"는 `BankFAQ-CQA` 지식베이스로 자동 분기합니다.
+- **실전/시험 함정**: CLU와 CQA가 이미 따로 있을 때 클라이언트 코드에서 두 엔드포인트를 매번 순차 호출해 점수를 비교하는 대신 **Orchestration Workflow** 로 단일 통합 엔드포인트를 구성하는 것이 정석입니다.
+
+### 11.5 Azure AI Speech Diarization, Fast Transcription API & Text-to-Speech Avatar
+- **핵심 정의**: 오디오 속 여러 명의 목소리를 "Guest-1", "Guest-2"로 자동 분리하는 **Conversation Transcription (Diarization)**, 긴 녹음 파일을 동기식 초고속으로 처리하는 **Fast Transcription API**, 그리고 입력 텍스트나 실시간 음성에 맞춰 입 모양과 표정이 동기화된 실사형/3D 가상 인간 영상을 생성하는 **Text-to-Speech Avatar** 입니다.
+- **동작 메커니즘**: Fast Transcription API는 실시간 스트리밍보다 최대 수십 배 빠른 속도로 2시간 이내 오디오 파일을 동기 REST 응답(`phrases` + `speaker` ID)으로 즉시 반환하므로 Batch API의 큐 대기 시간 없이 즉각적 파일 전사가 가능합니다. TTS Avatar는 WebRTC(실시간 대화형) 또는 Batch Synthesis(동영상 파일 생성) 모드를 지원하며 Custom Avatar 학습은 Limited Access 승인이 필요합니다.
+- **실전 예시**: 30분짜리 회의 녹음 파일을 업로드하자마자 10초 이내에 화자별 회의록을 뽑고 싶을 때는 **Fast Transcription API (Diarization 활성화)** 를 사용합니다.
+- **실전/시험 함정**: 2시간 이하의 단일 업로드 녹음을 즉시 동기 응답으로 받아야 하는데 비동기 폴링이 필요한 Batch Transcription을 쓰면 UX 지연이 생깁니다. 반대로 수천 건의 야간 대량 파일 처리는 **Batch Transcription** 이 비용·동시성 면에서 유리합니다.
+
+### 11.6 Azure AI Content Safety ShieldGemma, Task Adherence & Groundedness Correction
+- **핵심 정의**: Microsoft 자체 Prompt Shields 외에 경량 가드레일 옵션으로 활용 가능한 오픈 가드레일 계열과, 에이전트가 시스템 프롬프트의 원래 목적에서 벗어나지 않았는지 검사하는 **Task Adherence(작업 준수)**, 그리고 환각 탐지 시 단순 차단을 넘어 근거 문맥에 맞게 문장을 자동 재작성해 주는 **Groundedness Detection (`correction=true`)** 입니다.
+- **동작 메커니즘**: **Task Adherence** 는 에이전트가 도구 호출을 실행하기 직전, 도구 호출 인자와 다음 행동이 시스템 지침·사용자 원래 의도와 일치하는지 검증해 간접 인젝션(XPIA)으로 인한 무단 데이터 전송·삭제 행위를 차단합니다. **Groundedness Correction** 은 RAG 답변 중 근거 없는 구절(`ungroundedDetected: true`)을 탐지하고 `suggestedText` 로 수정된 문장을 반환합니다.
+- **실전 예시**: 사내 이메일 요약 에이전트가 메일 본문에 숨어 있던 악성 지시문 때문에 `send_email` 도구를 호출하려 할 때 **Task Adherence** 가 원래 작업("이메일 요약")과의 불일치를 감지해 실행을 차단합니다.
+- **실전/시험 함정**: 일반 Prompt Shields가 입력 텍스트의 공격 패턴을 본다면, **Task Adherence** 는 에이전트의 **도구 호출 의도 이탈** 까지 감시하므로 자율 에이전트 보안에서 필수 방어선입니다.
+
+### 11.7 Azure Machine Learning Compute Instance vs Compute Cluster vs Serverless Compute
+- **핵심 정의**: Azure ML 및 Foundry 학습/실험 환경에서 워크로드 성격에 따라 선택하는 3가지 컴퓨팅 타겟입니다.
+- **동작 메커니즘**:
+  - **Compute Instance**: 개발자 개인 전용 단일 클라우드 워크스테이션(Jupyter, VS Code 원격 접속, 프로토타이핑용). 자동 스케일 아웃 불가.
+  - **Compute Cluster**: 다중 노드 GPU/CPU 분산 학습·배치 추론 클러스터(`min_nodes=0` 설정 시 유휴 시 0대로 자동 축소되어 비용 절감).
+  - **Serverless Compute (`serverless`)**: 사용자가 클러스터를 사전 프로비저닝하거나 관리하지 않고 Pipeline Job 제출 시 Azure ML이 작업 단위 컴퓨팅을 즉시 할당·반납하는 완전 관리형 컴퓨팅.
+- **실전 예시**: 데이터 과학자가 노트북에서 탐색적 분석을 할 때는 **Compute Instance** (자동 종료 스케줄 설정)를 쓰고, 야간 PyTorch 분산 학습 파이프라인은 **Compute Cluster(`min_nodes=0`)** 또는 **Serverless Compute** 에서 실행합니다.
+- **실전/시험 함정**: 대규모 분산 학습 파이프라인을 개발자용 **Compute Instance** 에서 돌리면 멀티 노드 확장이 안 되고 미사용 시에도 비용이 계속 청구됩니다. 자동화된 프로덕션 학습은 반드시 **Compute Cluster (`min=0`)** 또는 **Serverless Compute** 입니다.
+
+### 11.8 Azure Container Apps (ACA) & AKS Serverless GPU for MaaS/OSS Models
+- **핵심 정의**: 오픈웨이트 LLM/비전 모델(vLLM, Ollama, NIM, PyTorch)을 Kubernetes 클러스터 직접 운영 부담 없이 **Serverless GPU(NVIDIA A100/T4)** 위에서 0-to-N 오토스케일링으로 호스팅하는 **Azure Container Apps(ACA) Serverless GPU** 와, 대규모 멀티노드 GPU 파드 및 커스텀 네트워킹이 필요한 **AKS(Azure Kubernetes Service) GPU Node Pool** 아키텍처입니다.
+- **동작 메커니즘**: ACA Serverless GPU는 컨테이너가 요청을 받을 때만 GPU 워커를 초 단위로 할당하고 유휴 시 0으로 스케일 다운(Scale-to-Zero)해 초당 사용량만 과금합니다. 반면 AKS GPU(KAITO: Kubernetes AI Toolchain Operator 포함)는 상시 고처리량 추론, MIG(Multi-Instance GPU) 분할, 커스텀 RDMA/InfiniBand 분산 추론에 최적화되어 있습니다.
+- **실전 예시**: 간헐적 트래픽이 들어오는 사내 커스텀 Whisper/Llama-3 추론 API는 **ACA Serverless GPU** 로 유휴 비용을 \$0으로 줄이고, 24시간 상시 대규모 GPU 추론 팜은 **AKS + KAITO** 로 운영합니다.
+- **실전/시험 함정**: 24/7 고밀도 상시 트래픽에 Serverless GPU만 쓰면 콜드 스타트와 단가 면에서 불리할 수 있으며, 반대로 간헐적 워크로드에 AKS GPU VM을 상시 켜두면 비용이 폭증합니다.
+
+### 11.9 Microsoft Defender for Cloud AI Threat Protection & Purview DSPM for AI Alerts
+- **핵심 정의**: Azure OpenAI 및 Foundry 워크로드의 런타임 위협(탈옥 시도, 자격 증명 유출, 악성 URL 피싱, 비정상 대량 데이터 추출)을 실시간 탐지해 보안 경보(Security Alerts)로 올리는 **Defender for Cloud (Defender for AI)** 와, 프롬프트/응답 속 민감 정보(신용카드·주민번호·기밀 라벨) 흐름을 탐지·감사하는 **Microsoft Purview DSPM for AI** 의 보안 통합 체계입니다.
+- **동작 메커니즘**: Defender for AI는 Azure OpenAI/Foundry 및 AI Agent의 프롬프트 텔레메트리와 Azure AI Content Safety 신호를 상관 분석해 XPIA·Wallet Abuse(토큰 탈취 남용)·민감 데이터 유출 경보를 Microsoft Sentinel(SIEM/SOAR)로 전송합니다. Purview DSPM for AI는 어떤 사용자가 어떤 민감 라벨 문서를 AI 앱에 붙여넣었는지 활동 탐색기(Activity Explorer)에 기록하고 DLP 정책으로 차단합니다.
+- **실전 예시**: 공격자가 탈취한 앱 토큰으로 새벽 3시에 대량 프롬프트를 쏘거나 XPIA를 반복 시도할 때 Defender for AI가 Sentinel 경보를 발령하고 자동 플레이북으로 해당 Service Principal을 정지합니다.
+- **실전/시험 함정**: Content Safety가 단일 요청 단위의 인라인 콘텐츠 차단(Preventive Filter)이라면, **Defender for Cloud AI Threat Protection** 은 다중 요청 패턴·계정 탈취·SIEM 경보 Correlaton을 담당하는 탐지·대응(Detection & Response) 계층입니다.
+
+### 11.10 Azure AI Foundry Data Import, Synthetic Data Generation & Distillation
+- **핵심 정의**: 소규모 고성능 교사 모델(Teacher Model, 예: `o3` 또는 `gpt-4o`)이 생성한 고품질 추론 궤적과 응답을 합성 데이터(Synthetic Data)로 정제해, 빠르고 저렴한 학생 모델(Student Model, 예: `gpt-4o-mini` 또는 `Phi-4`)에 파인튜닝으로 지식을 전이하는 **Model Distillation(모델 증류)** 파이프라인입니다.
+- **동작 메커니즘**: Foundry에서 프로덕션 로그나 시드 프롬프트로 교사 모델의 응답을 수집·평가(`evaluate()`)해 고득점 샘플만 JSONL로 필터링한 뒤, 학생 모델의 SFT/DPO 학습 데이터로 자동 연결해 품질은 교사 모델 수준에 근접하면서 지연과 추론 단가를 80~90% 절감합니다.
+- **실전 예시**: 복잡한 금융 약관 분류에서 `o3` 로 정답 추론 데이터셋 2,000건을 합성·검증한 뒤 `gpt-4o-mini` 에 Distillation(SFT)을 적용해 1/10 비용으로 프로덕션 배포합니다.
+- **실전/시험 함정**: 검증되지 않은 합성 데이터를 그대로 학생 모델에 학습시키면 교사 모델의 환각까지 증폭(Model Collapse)되므로, Distillation 전 반드시 **Foundry Evaluation / Human Review 필터링** 을 거쳐야 합니다.

@@ -267,3 +267,140 @@ Core Library에 신규 컴포넌트를 `Publish`하기 전 반드시 통과해�
 
 ### 13.4 Figma Breakpoint Mode를 활용한 반응형 1-Click 검수
 Figma Variables에 `Viewport` 컬렉션(`Mobile 375`, `Tablet 768`, `Desktop 1280` 3개 Mode)을 만들고, 페이지 루트 프레임의 `Width`, `Padding`, `Grid Gap`, `Heading Font Size`를 이 변수에 바인딩해 두면, 디자이너가 별도의 3배수 시안을 복제하지 않고도 **프레임 우측 Mode 스위처 클릭 1번으로 모바일 ↔ 데스크톱 레이아웃 변형을 즉시 검수**할 수 있습니다.
+---
+
+## 14. Figma Advanced Variables Prototyping & Multi-Mode 상호작용 아키텍처
+
+과거에는 장바구니 수량 `+`/`-`나 탭 3개 전환을 프로토타이핑하기 위해 수십 개의 중복 Frame을 복사해 스파게티 와이어로 연결했습니다. **Variables + Conditional Logic**을 사용하면 단 1~2개의 마스터 프레임만으로 실제 앱과 동일한 상태 기반 프로토타입을 구축할 수 있습니다.
+
+### 14.1 스파게티 프레임 제거를 위한 3대 프로토타입 변수 패턴
+
+1. **String Variable 기반 탭·필터 상태 전환**: `activeTab` 문자열 변수를 만들고, 각 탭 클릭 시 `Set variable activeTab = "billing"` 액션을 부여합니다. 본문 영역 컴포넌트의 Variant 이름(`tab=overview`, `tab=billing`)을 `activeTab` 변수에 바인딩하면 화면 복제 없이 즉시 콘텐츠가 전환됩니다.
+2. **Number & Boolean Variable 조건부 장바구니 연산**: `itemCount` 숫자 변수와 `isEmpty` 불리언 변수를 두고, `-` 버튼 클릭 시 `if (itemCount > 1) { itemCount = itemCount - 1 } else { itemCount = 0; isEmpty = true }` 조건문을 실행해 Empty State 전환까지 1프레임 안에서 시연합니다.
+3. **Wrap Auto Layout + Min/Max Width 반응형 카드**: Figma 프레임에 `Wrap`을 켜고 카드 컴포넌트에 `Min width: 280px`, `Max width: 420px`, `Fill container`를 지정하면, 부모 프레임 너비를 드래그할 때 CSS Grid `auto-fit / minmax()`와 동일하게 3열 → 2열 → 1열로 자동 줄바꿈됩니다.
+
+---
+
+## 15. 엔터프라이즈 복합 컴포넌트 패턴 심화 II: Date Picker, Toast Queue & Tree Grid
+
+버튼과 배지를 넘어 엔터프라이즈 디자인 시스템의 진정한 난이도를 가르는 **고난도 복합(Composite) 위젯 3종**의 Figma + 아키텍처 설계 표준입니다.
+
+### 15.1 Date Range Picker 6대 필수 상태 및 로컬라이제이션
+
+- **상태 매트릭스**: `Default`, `Today (현재 날짜 강조 링)`, `Selected Start / End (양 끝 원형 강조)`, `In-Range (시작과 끝 사이 연한 배경 띠)`, `Hover Range Preview (끝 날짜 선택 전 마우스 이동에 따른 실시간 범위 미리보기)`, `Disabled / Blackout Dates (선택 불가 날짜)`.
+- **글로벌 로케일 변수**: 미국/한국(`일요일` 시작) vs 유럽/ISO-8601(`월요일` 시작) 요일 헤더 순서, 그리고 `YYYY.MM.DD` vs `MM/DD/YYYY` 입력 마스크 포맷을 Component Property 또는 Locale Mode로 전환할 수 있어야 합니다.
+
+### 15.2 Toast Notification Queue & Tree Grid 설계 규칙
+
+- **Toast Queue 규격**: 동시에 최대 **3개**까지만 수직 스택으로 노출(초과분은 큐 대기)하고, 사용자가 마우스를 올리거나 키보드 포커스를 두면 **자동 닫힘 타이머(4~6초)를 일시 정지**합니다. 액션 버튼이 있는 토스트(`실행 취소`)는 자동 소멸 시간을 8초 이상으로 늘리거나 수동 닫기를 보장합니다.
+- **Tree Grid (계층형 데이터 테이블)**: 행(Row)마다 `Depth Level(0, 1, 2, 3)`에 따른 좌측 들여쓰기 토큰(`depth * 24px`)과 펼침/접힘 셰브론(`aria-expanded`)을 별도 Cell Sub-component로 캡슐화해, 1,000행 이상에서는 가상 스크롤(Virtualization)이 작동해도 컬럼 너비 정렬이 어긋나지 않도록 `fixed` / `minmax` 컬럼 계약을 유지합니다.
+
+---
+
+## 16. 디자인 파일에서의 접근성 주석(Accessibility Annotation) 표준 규격
+
+접근성을 개발 막바지 QA에 맡기면 수정 비용이 10배 폭증합니다(Shift-Left 실패). 디자이너가 Figma에서 "Ready for Dev"로 넘기기 전에 **접근성 계약(A11y Contract)**을 직접 도면에 명시해야 합니다.
+
+### 16.1 Figma Dev Mode A11y Annotation Kit 5대 필수 주석
+
+1. **Heading Hierarchy (`H1` ~ `H6`)**: 시각적 폰트 크기와 무관하게 스크린리더 아웃라인으로 노출할 논리적 헤딩 태그(`H1: 페이지 제목`, `H2: 섹션 제목`)를 배지로 부착합니다. (예: 디자인상 작은 부제목이지만 구조상 `H2`여야 하는 경우 명시)
+2. **Focus Order (Tab 이동 순서 번호)**: 모달 내부나 복잡한 2단 대시보드 카드에서 키보드 `Tab` 이동 순서(`1 → 2 → 3`)를 화살표와 원형 번호로 지정해, Visual Order와 DOM Order의 불일치를 사전에 차단합니다.
+3. **Accessible Name (`aria-label`)**: 텍스트 없이 아이콘만 있는 버튼(`✕`, `⚙`, `🔔`) 옆에 실제 스크린리더가 읽어야 할 한국어/영어 라벨(`"알림 설정 열기"`)을 명시합니다.
+4. **Landmark Regions**: `<header>`, `<nav aria-label="주 메뉴">`, `<main>`, `<aside>`, `<footer>` 영역 경계를 점선 박스로 구획화합니다.
+5. **Dynamic Live Region Trigger**: `"검색 결과 14건 업데이트됨"`이나 `"저장 완료"` 등 화면 전환 없이 동적으로 바뀌어 스크린리더가 즉시 읽어야 하는 영역에 `aria-live="polite"` 주석을 달아줍니다.
+
+---
+
+## 17. 다크모드 · 고대비(Windows Forced Colors) & 다국어 RTL Figma 미러링 규칙
+
+글로벌 서비스와 공공/엔터프라이즈 환경에서 디자인 시스템 컴포넌트가 무너지지 않기 위한 **시각적 극한 환경 대응 설계**입니다.
+
+### 17.1 Windows High Contrast (`forced-colors: active`) 대응 규칙
+
+Windows 고대비 모드에서는 OS가 모든 `background-color`와 `box-shadow`를 강제로 단색으로 덮어씁니다.
+- **Shadow 의존 금지**: 카드, 모달, 드롭다운, 입력 필드의 경계를 `box-shadow`로만 구분하고 `border`를 없애면 고대비 모드에서 경계가 완전히 사라져 허공에 글자만 떠다니게 됩니다.
+- **해법**: 모든 표면(Surface)과 컨트롤 컴포넌트는 다크모드·고대비 모드에서 투명 border라도 **`border: 1px solid transparent`**(또는 Semantic Border 토큰)를 기본 내장해, OS가 고대비 테두리 색상을 자동으로 그릴 수 있는 물리적 경계를 제공해야 합니다.
+
+### 17.2 RTL (Right-to-Left, 아랍어·히브리어) 레이아웃 & 아이콘 미러링 2분법
+
+CSS Logical Properties(`margin-inline-start`, `padding-inline-end`)를 사용하면 레이아웃은 자동 반전되지만, **아이콘과 비주얼 그래픽**은 디자인 시스템 메타데이터에 미러링 여부를 명시해야 합니다.
+- **반전해야 하는 아이콘 (Directional)**: 뒤로/앞으로 화살표(`←`, `→`), 셰브론(`>`), 텍스트 정렬(왼쪽 정렬), 들여쓰기, 진행 표시줄, 사이드바 접기 아이콘.
+- **절대 반전하면 안 되는 아이콘 (Non-Directional / Universal)**: 체크마크(`✓`, 왼손잡이·오른손잡이 무관한 보편 기호), 시계(시계 방향 회전), 돋보기, 재생/일시정지(`▶`, 테이프 표준 방향), 숫자·음표·브랜드 로고.
+
+---
+
+## 18. Figma Component Library 리팩토링 및 무중단 교체(Swap Library) 실전 플레이북
+
+기존 레거시 UI 키트에서 신규 v2 디자인 시스템 라이브러리로 전환할 때, 수십 개 제품 팀의 피그마 파일이 한꺼번에 깨지지 않게 안전하게 이전하는 실전 절차입니다.
+
+1. **Prop Parity & Mapping Table 작성**: 구 `Button_Old`의 Variant명(`Style=Solid, Size=M`)과 신 `Button_v2`의 속성명(`variant=primary, size=md`)을 1:1 매핑표로 정리합니다.
+2. **Swap Library 전 `Hidden Prefix (_)` 격리**: v2 컴포넌트 내부에서 쓰는 하위 빌딩 블록(예: `_ButtonIcon`, `_TableCell`)은 이름 앞에 `.` 또는 `_`를 붙여 팀 라이브러리 퍼블리싱 목록에서 숨김으로써 디자이너가 내부 파츠를 직접 꺼내 쓰는 사고를 막습니다.
+3. **점진적 Deprecated 태깅**: 구 컴포넌트 이름 앞에 `[DEPRECATED — v2 사용 권장]`과 붉은색 배너 설명을 붙이되 **즉시 삭제하지 않고 1~2분기 병행 유지**해 기존 진행 중인 프로젝트 파일의 링크가 끊어지는(Broken Instances) 대참사를 예방합니다.
+4. **Figma Branching 활용**: 대규모 컴포넌트 API 변경은 메인 라이브러리 파일에서 직접 수정하지 말고 반드시 **Branch**를 생성해 시범 파일 2~3곳에 적용 테스트 후 PR 리뷰를 거쳐 Merge 합니다.
+---
+
+## 19. Figma Component API 인체공학 & 엔터프라이즈 캔버스 운영 표준
+
+코드의 함수 시그니처처럼, Figma 컴포넌트도 디자이너(소비자)가 속성 패널을 열었을 때 **실수 없이 직관적으로 조립할 수 있는 인체공학(API Ergonomics)**이 성패를 가릅니다.
+
+### 19.1 Component Properties 정렬·네이밍 5대 규약
+
+1. **속성 배치 순서 통일**: 모든 컴포넌트에서 속성 패널 순서를 ① `Variant / Appearance` → ② `Size / Density` → ③ `State` → ④ `Boolean Toggles (Show Icon, Has Helper)` → ⑤ `Text / Slot Swap` 순서로 통일해 디자이너의 학습 비용을 0으로 만듭니다.
+2. **Boolean Prop은 항상 긍정문(`Has...` / `Show...`)으로 명명**: `Hide Icon = False` 같은 이중 부정은 인지 혼란을 부르므로 `Show Leading Icon = True`, `Is Loading = False`로 표준화합니다.
+3. **Preferred Values (선호 값 제한) 필수 적용**: `Icon Slot` 인스턴스 스왑 속성을 열었을 때 전사 1,200개 일러스트와 국기 아이콘까지 다 뜨지 않도록 `Preferred Values`에 `16px/20px UI System Icons` 폴더만 등록해 선택 오류를 차단합니다.
+4. **Nested Instances 선택적 노출**: 카드 컴포넌트 안에 들어있는 `Avatar`나 `Badge`까지 무분별하게 최상단 패널에 노출하면 속성 창이 40줄로 길어져 마비됩니다. 제품 팀이 실제로 매번 바꿔 끼워야 하는 **핵심 하위 1~2개 인스턴스만 Expose** 합니다.
+
+### 19.2 복합 데이터 시각화와 모션 스펙 핸드오프 규칙
+
+| 컴포넌트 영역 | Figma 설계 & 스펙 계약 | 개발 전달 시 필수 메타데이터 |
+| :--- | :--- | :--- |
+| **Chart / Visualization** | 팔레트를 브랜드 색상이 아닌 **Categorical (색각 이상 구분 8색) & Sequential (단계형)** 전용 토큰으로 분리 | 각 시리즈 색상에 패턴/라벨 병행(WCAG `1.4.1`), 호버 툴팁 숫자 고정폭(`font-variant-numeric: tabular-nums`) 명시 |
+| **Loading Skeleton** | 실제 최종 콘텐츠의 **라인 수·아바타 원형·여백**과 동일한 Auto Layout 구조로 설계 | Cumulative Layout Shift (`CLS = 0`) 보장을 위한 고정 `min-height` 및 `prefers-reduced-motion` 시 펄스 정지 명세 |
+| **Overlay / Modal / Drawer** | 배경 딤드(`scrim`) 토큰, 최대 너비(`sm/md/lg`), 내부 스크롤 영역 vs 고정 푸터 분리 | `Escape` 키 닫힘 여부, 초기 포커스 타겟, 모바일 뷰포트(`375px`)에서의 하단 시트(Bottom Sheet) 전환 기준점 |
+
+### 19.3 디자인 QA를 위한 "Sticker Sheet & Stress Test" 프레임 운영
+
+라이브러리 컴포넌트 옆에는 항상 **Stress Test Frame**을 배치해 3가지 극단 상황을 상시 검증합니다.
+1. **Extreme Text Test**: 버튼·카드 제목에 `독일어 45자` 및 `한국어 1줄 vs 3줄`을 넣어 레이아웃이 깨지거나 인접 요소를 밀어내지 않는지 확인.
+2. **Dark + High-Contrast Side-by-Side**: 동일 컴포넌트 인스턴스 2개를 나란히 두고 우측 프레임에만 `Mode: Dark`를 걸어 모든 상태(`Hover/Disabled/Error`)의 가독성 동시 검수.
+3. **Interactive Focus Ring Check**: `:focus-visible` 상태 Variant가 인접 요소에 잘리지 않도록 컴포넌트 최외곽 프레임의 `Clip content` 체크 해제 여부 확인.
+---
+
+## 20. 반응형 타이포그래피 · 컨테이너 기반 변형 & Figma Slot 패턴 고급 실습
+
+단순 버튼이 아니라 대시보드 카드, 내비게이션 셸, 모달 다이얼로그 같은 **컨테이너(Container) 컴포넌트**를 Figma와 코드 양쪽에서 유지보수 가능하게 만드는 실전 설계 표준입니다.
+
+### 20.1 Figma Slot Pattern 3단 계층 구조 (`HeaderSlot` + `BodySlot` + `FooterSlot`)
+
+1. **왜 1개의 Slot이 아니라 구역별 Slot으로 나누는가?**: 모달이나 드로어에서 본문(`BodySlot`)은 콘텐츠가 길어지면 세로 스크롤되어야 하고, 상단(`HeaderSlot`)과 하단 액션바(`FooterSlot`)는 항상 고정(Sticky)되어야 합니다.
+2. **Figma 구현 규격**:
+   - `_PlaceholderSlot`이라는 점선 테두리 + 연한 보라색 배경의 로컬 컴포넌트를 만들고, 인스턴스 스왑(`Instance Swap`) Prop의 기본값으로 연결합니다.
+   - 제품 디자이너는 모달을 Detach하는 대신 자신이 만든 **로컬 콘텐츠 컴포넌트(`_OrderConfirmBody`)**를 만들고 `BodySlot`의 인스턴스 스왑 드롭다운에서 갈아 끼우기만 합니다.
+3. **고정 패딩 & 오버플로우 계약**: 모달 셸 컴포넌트가 외부 여백(`padding: 24px`)과 모서리 둥글기(`radius: 12px`), 그림자 토큰을 100% 소유하고, `BodySlot`은 항상 `Fill container` + `Hug contents`로 동작하므로 어떤 제품 콘텐츠가 들어와도 레이아웃 규격이 깨지지 않습니다.
+
+### 20.2 Breakpoint-Agnostic (뷰포트 비의존) 컴포넌트 레이아웃 규격
+
+사이드바가 열리거나 닫힐 때, 혹은 카드가 3열 그리드에 들어갈 때와 좁은 우측 패널에 들어갈 때 **전체 브라우저 화면 너비(`@media`)가 아니라 컴포넌트 자체 부모 너비(`@container`)**를 기준으로 레이아웃이 변해야 합니다.
+- Figma에서는 카드 변형을 `Layout=Horizontal` vs `Layout=Vertical`로 분리하되, 코드에서는 `@container (min-width: 420px)` 쿼리로 자동 전환되도록 스펙 테이블에 **Container Width Threshold (`420px`)**를 명시합니다.
+- **최소/최대 폭 가드(Min/Max Constraints)**: 모든 입력 컨트롤(`Input`, `Select`, `Button`)에는 최소 너비(`min-width: 80px` 등)와 텍스트 넘침 정책(`white-space: nowrap; text-overflow: ellipsis` vs `line-clamp: 2`)을 컴포넌트 단위 계약으로 고정해 한 줄이 두 줄로 무너지는 버그를 막습니다.
+---
+
+## 21. 디자인 시스템 모션 · 피드백 상태 & 복합 패턴 실전 트러블슈팅
+
+### 21.1 Figma Interactive Component 성능 · 상태 충돌 방지 3원칙
+
+1. **Nested Interactive Variant 중첩 최소화**: 부모 `DataTableRow` 안에 `Checkbox`, `Badge`, `DropdownTrigger`가 모두 Interactive Prototype 상태로 엮여 있을 때 한 화면에 30행을 복제하면 Figma 프로토타입 메모리 사용량이 기하급수적으로 증가합니다. 라이브러리에는 핵심 인터랙션 상태(Default/Hover/Selected)만 담고, 30행 대량 데이터 시연 시에는 **정적(Non-interactive) 행 스냅샷 변형**을 병행합니다.
+2. **State Layer(상태 오버레이) 아키텍처**: Material 3 및 현대 엔터프라이즈 시스템처럼 `Hover(+8% opacity)`, `Pressed(+12%)`, `Focused(+10%)`를 개별 색상 토큰 200개로 쪼개는 대신, 기반 배경 위에 투명 상태 레이어(`color.state.hover-overlay`)를 얹는 방식으로 토큰 조합 폭발을 70% 이상 줄입니다.
+3. **Skeleton ↔ Content 크기 일관성(Zero CLS)**: 스켈레톤 컴포넌트와 실제 데이터 카드 컴포넌트가 동일한 `Header(48px) + Body(auto) + Footer(40px)` 슬롯 높이를 공유해 로딩 완료 시 화면이 덜컹거리며 튀는(Cumulative Layout Shift) 현상을 원천 제거합니다.
+
+### 21.2 복합 컴포넌트 설계 자가 점검 5문항
+
+- **Text Overflow**: 다국어(독일어/러시아어)로 텍스트가 1.5배 길어졌을 때 버튼·탭·테이블 헤더가 인접 요소와 겹치지 않고 안전하게 줄바꿈 또는 말줄임(`ellipsis`) 처리되는가?
+- **Keyboard Focus Visibility**: 모든 인터랙티브 변형에 `:focus-visible` 링(3:1 이상 대비)이 디자인 시안으로 정의되어 있는가?
+- **Empty & Error States**: 정상 상태(Happy Path)뿐만 아니라 데이터 0건, 로딩 중, 403 권한 없음, 유효성 검증 실패 시안까지 함께 제공되는가?
+### 21.3 디자인 시스템 컴포넌트 핸드오프 전 최종 체크리스트 (Figma → Dev Mode)
+
+1. **토큰 바인딩 100% 검증**: 컴포넌트 내부의 모든 Fill, Stroke, Text Color, Spacing, Radius가 Raw Hex/픽셀 숫자가 아닌 **Semantic Variables**에 연결되어 있는가? (Figma Inspect 플러그인으로 Detach/Raw Value 0건 확인)
+2. **반응형 Resize 테스트 완료**: 컴포넌트 프레임을 가로 `280px`부터 `960px`까지 드래그했을 때 텍스트가 잘리거나 아이콘이 찌그러지지 않고 Auto Layout `Hug`/`Fill` 계약대로 동작하는가?
+3. **다크모드 & 고대비 경계 확인**: Surface 카드와 모달, 입력창에 그림자 외에 Semantic Border 변수가 지정되어 있어 다크모드 및 Windows High Contrast에서도 경계가 명확히 식별되는가?
+4. **접근성 주석(A11y Annotation) 부착**: 아이콘 전용 버튼의 `aria-label`, 헤딩 계층, 키보드 Focus Order 및 `:focus-visible` 상태 Variant가 포함되어 있는가?

@@ -401,3 +401,209 @@ describe("Button Component Contract", () => {
 ### 12.2 Design-Code Drift (디자인-코드 불일치) 상시 감시 루프
 - **Prop Parity Check**: Figma Variables/Component Properties API에서 추출한 Variant 이름(`Small`, `Medium`, `Large`)과 TypeScript `ButtonProps["size"]` (`"sm" | "md" | "lg"`) 및 `.figma.tsx` Code Connect 매핑 테이블을 야간 CI 스크립트로 대조해 누락된 옵션이 있으면 자동으로 이슈를 생성합니다.
 - **MCP 기반 구현 리뷰**: PR에서 Figma MCP로 생성된 UI 코드를 리뷰할 때, `style={{ color: "#..." }}` 인라인 하드코딩이나 시스템 외부 `<button>` 사용 여부를 ESLint와 함께 자동 체크하면 코드 품질 편차를 획기적으로 줄일 수 있습니다.
+---
+
+## 13. Headless UI & Compound Component 실전 완전 구현 Lab (React + TypeScript)
+
+접근성·키보드·상태 로직을 담당하는 **Headless Core**와 토큰 기반의 **Styled Layer**를 분리하는 것은 현대 디자인 시스템 엔지니어링의 표준 아키텍처입니다.
+
+### 13.1 `useControllableState` + `composeEventHandlers` + `Context` 완전 구현
+
+실무 컴포넌트는 부모가 `value`와 `onChange`를 직접 제어하는 **Controlled 모드**와 내부 상태만으로 동작하는 **Uncontrolled 모드(`defaultValue`)**를 모두 지원해야 합니다.
+
+```tsx
+import * as React from 'react';
+
+export function composeEventHandlers<E>(
+  originalHandler?: (event: E) => void,
+  ourHandler?: (event: E) => void,
+  { checkForDefaultPrevented = true } = {}
+) {
+  return function handleEvent(event: E & { defaultPrevented?: boolean }) {
+    originalHandler?.(event);
+    if (!checkForDefaultPrevented || !event.defaultPrevented) {
+      ourHandler?.(event);
+    }
+  };
+}
+
+export function useControllableState<T>({
+  prop,
+  defaultProp,
+  onChange = () => {},
+}: {
+  prop?: T;
+  defaultProp: T;
+  onChange?: (state: T) => void;
+}): [T, React.Dispatch<React.SetStateAction<T>>] {
+  const [uncontrolledProp, setUncontrolledProp] = React.useState<T>(defaultProp);
+  const isControlled = prop !== undefined;
+  const value = isControlled ? prop : uncontrolledProp;
+
+  const setValue: React.Dispatch<React.SetStateAction<T>> = React.useCallback(
+    (nextValue) => {
+      const resolved = typeof nextValue === 'function'
+        ? (nextValue as (prev: T) => T)(value)
+        : nextValue;
+      if (!isControlled) setUncontrolledProp(resolved);
+      if (resolved !== value) onChange(resolved);
+    },
+    [isControlled, value, onChange]
+  );
+
+  return [value, setValue];
+}
+```
+
+### 13.2 Framework-Agnostic Web Components (Lit + Shadow DOM + `::part()`) 아키텍처
+
+사내에 React, Vue, Angular, 레거시 JSP/Spring 팀이 공존할 때는 React 전용 디자인 시스템만으로는 전사 통일이 불가능합니다.
+- **표준 웹 컴포넌트 전략**: **Lit** 기반 Custom Elements(`<ds-button>`, `<ds-dialog>`)를 Core로 배포하고, `@lit/react` 래퍼를 함께 제공해 React 팀에는 네이티브 JSX 타입 경험을, 타 프레임워크 팀에는 표준 DOM API를 제공합니다.
+- **Shadow DOM 스타일 관통 2가지 통로**:
+  1. **CSS Custom Properties**: Shadow Boundary를 통과해 상속되므로 `--ds-color-bg-primary` 같은 디자인 토큰이 내부까지 자연스럽게 전파됩니다.
+  2. **`part="control"` + `::part(control)`**: 외부 소비자가 특정 내부 슬롯의 스타일만 예외적으로 미세 조정해야 할 때, 전체 내부 DOM을 열지 않고 명시적으로 허락한 파트만 스타일링을 허용하는 안전한 캡슐화 계약입니다.
+
+---
+
+## 14. Figma Code Connect 심화: `figma.enum` / `figma.instance` 매핑과 CI 배포
+
+Code Connect가 제대로 설정되지 않으면 Figma Dev Mode에 실제 코드가 아니라 무의미한 CSS 조각이 노출되어 개발자가 매번 코드를 새로 짜는 Drift가 발생합니다.
+
+### 14.1 복합 컴포넌트 `.figma.tsx` 실전 매핑 예제
+
+```tsx
+import figma from '@figma/code-connect';
+import { Button } from './Button';
+
+figma.connect(
+  Button,
+  'https://www.figma.com/design/FILE_KEY/DS-Core?node-id=102-450',
+  {
+    props: {
+      variant: figma.enum('Variant', {
+        Primary: 'primary',
+        Secondary: 'secondary',
+        Danger: 'danger',
+      }),
+      size: figma.enum('Size', { Small: 'sm', Medium: 'md', Large: 'lg' }),
+      isDisabled: figma.boolean('Disabled'),
+      label: figma.string('Label'),
+      leftIcon: figma.boolean('Has Left Icon', {
+        true: figma.instance('Left Icon'),
+        false: undefined,
+      }),
+    },
+    example: ({ variant, size, isDisabled, label, leftIcon }) => (
+      <Button variant={variant} size={size} disabled={isDisabled} leftIcon={leftIcon}>
+        {label}
+      </Button>
+    ),
+  }
+);
+```
+
+- **`documentUrlSubstitutions` 활용**: 스테이징/브랜치 Figma 파일과 메인 라이브러리 파일 URL을 `figma.config.json`에서 매핑해 두면, CI 파이프라인이 PR 머지 시 자동으로 `npx figma connect publish`를 실행해 항상 최신 코드 API와 Figma 노드를 동기화합니다.
+
+### 14.2 Figma MCP Server 기반 AI 에이전트 시스템 프롬프트 계약
+
+Figma MCP Server(`get_design_context`, `get_variable_defs`, `get_code_connect_map`)를 AI 코딩 에이전트와 연동할 때는 레포지토리 루트 `.cursorrules` 또는 `AGENTS.md`에 다음 3가지 불변 규칙을 박아두어야 환각 CSS 생성을 막을 수 있습니다.
+1. `get_code_connect_map`에 매핑된 디자인 시스템 컴포넌트가 존재하면 **절대 `<button>`이나 `<div>`로 재구현하지 말고 해당 패키지를 import**할 것.
+2. `get_variable_defs`에서 반환된 Semantic Token 이름(`--ds-bg-surface`)을 우선 사용하고, 임의의 Hex 값(`#1E293B`)이나 매직 넘버(`13px`)를 하드코딩하지 말 것.
+3. Figma 디자인에 명시되지 않은 Hover/Focus-Visible/Aria 속성은 반드시 사내 `@acme/ds-core` 접근성 규약을 따를 것.
+
+---
+
+## 15. CSS-in-JS 탈출 & Zero-Runtime 마이그레이션 실전 가이드
+
+Next.js App Router(React Server Components, RSC)와 스트리밍 SSR이 보편화되면서, 런타임에 JS로 `<style>` 태그를 주입하는 Emotion·Styled-Components는 **RSC 호환 불가(Client Boundary 강제 전염) + Hydration 지연 + TBT(Total Blocking Time) 악화**의 주범이 되었습니다.
+
+### 15.1 Zero-Runtime 전환 4단계 전략 (Vanilla Extract / Tailwind v4 / Panda CSS)
+
+1. **Token Contract 선행 구축**: Vanilla Extract의 `createThemeContract` 또는 Tailwind v4의 `@theme { --color-brand: var(--ds-color-brand); }`로 디자인 토큰을 순수 CSS Custom Properties 계약으로 추출합니다.
+2. **Variant Recipe 전환 (`cva` / `recipes`)**: 런타임 `props => css\`...\`` 문법을 빌드 타임 정적 클래스 매핑(`class-variance-authority` 또는 Vanilla Extract `recipe()`)으로 교체해 동적 Props 조합을 미리 추출된 CSS 클래스 조합으로 치환합니다.
+3. **CSS `@scope` & Anchor Positioning 도입**: 툴팁/팝오버 위치 계산을 위해 수십 KB의 JS 포지셔닝 라이브러리를 번들에 넣는 대신, 점진적으로 CSS Anchor Positioning(`anchor-name`, `position-anchor`, `position-try-fallbacks: flip-block`)을 적용하고 미지원 환경만 경량 폴백을 유지합니다.
+4. **Codemod + Dual-Export 병행 기간**: 기존 `@acme/ui-legacy`(Emotion)와 `@acme/ui`(Zero-Runtime)가 같은 `@layer ds-components` 위에서 충돌 없이 공존하도록 CSS Cascade Layer 순서를 고정합니다.
+
+---
+
+## 16. Storybook 8+ · Visual Regression · Bundle Size & A11y CI 게이트 완전 파이프라인
+
+디자인 시스템 PR이 머지되기 전 자동으로 품질을 증명하는 **5-Gate GitHub Actions 파이프라인** 표준입니다.
+
+```yaml
+name: Design System Quality Gate
+on: [pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - name: 1. Token Integrity & Typecheck
+        run: pnpm tokens:validate && pnpm turbo typecheck
+      - name: 2. Unit & Accessibility Contract Tests (Vitest + axe)
+        run: pnpm turbo test:a11y
+      - name: 3. Tree-Shaking & Bundle Budget Check
+        run: pnpm size-limit
+      - name: 4. Build Storybook & Visual Regression (Chromatic)
+        run: npx chromatic --project-token=${{ secrets.CHROMATIC_TOKEN }} --only-changed
+```
+
+### 16.1 파이프라인 4대 핵심 게이트의 실무 역할
+
+- **`size-limit` 번들 예산 게이트**: 누군가 Icon 팩 전체를 barrel file(`export * from './icons'`)로 잘못 re-export해 Button 하나만 불러와도 번들이 `180KB`로 폭발하는 사고(Tree-shaking 파괴)를 PR 단계에서 즉시 차단합니다(`Button <= 4.5 kB gzip`).
+- **`--only-changed` TurboSnap 최적화**: 150개 컴포넌트 중 `Input`만 고쳤는데 1,200개 스토리를 전부 캡처하면 Chromatic 스냅샷 비용과 CI 대기 시간이 10배 낭비됩니다. Git diff 기반 의존성 그래프로 **영향받은 스토리만 선별 캡처**해 비용을 75% 이상 절감합니다.
+
+---
+
+## 17. 모노레포(pnpm + Turborepo) 패키지 버전 전략 & Tree-Shaking 검증 Lab
+
+엔터프라이즈 디자인 시스템 모노레포에서 패키지 경계를 잘못 나누면 작은 패치 하나에도 모든 서비스가 불필요한 재빌드를 겪게 됩니다.
+
+1. **계층형 패키지 분리**:
+   - `@ds/tokens` (DTCG JSON → CSS, TS, iOS, Android 산출물 — 가장 안정적, 변경 빈도 낮음)
+   - `@ds/icons` (수백 개 SVG React/Web Component — 빈번히 추가되므로 반드시 코어 UI와 분리해 독립 배포!)
+   - `@ds/primitives` (Headless 접근성 로직)
+   - `@ds/react` (Styled 컴포넌트 라이브러리)
+2. **`package.json` Tree-Shaking 계약 3요소**:
+   - `"sideEffects": ["*.css"]` (JS 모듈은 부수 효과가 없음을 번들러에 선언하되, CSS 파일 임포트는 절대 Tree-shaking으로 날리지 않도록 예외 보호!)
+   - `"exports"` 맵에 서브패스 엔트리(`./button`, `./styles.css`)와 `"types"` 조건을 최상단에 정확히 선언해 TypeScript `moduleResolution: "bundler"` 호환 보장.
+---
+
+## 18. Design System MCP · AI 에이전트 실전 통합 & 장애 복구 패턴
+
+Figma Code Connect와 MCP 서버를 실제 프로덕션 리포지토리에 연결했을 때 자주 발생하는 **번역 손실·버전 불일치·빌드 장애**를 방어하는 실전 엔지니어링 패턴입니다.
+
+### 18.1 `asChild` + `forwardRef` / React 19 `ref` 합성 시 흔한 런타임 장애
+
+```tsx
+// Polymorphic Slot 구현 시 Ref 및 Style 병합 안전 패턴
+import * as React from 'react';
+
+export function mergeRefs<T>(...refs: Array<React.Ref<T> | undefined>) {
+  return (node: T | null) => {
+    for (const ref of refs) {
+      if (typeof ref === 'function') ref(node);
+      else if (ref && typeof ref === 'object') {
+        (ref as React.MutableRefObject<T | null>).current = node;
+      }
+    }
+  };
+}
+```
+
+- **장애 원인**: `<Tooltip.Trigger asChild><DSButton /></Tooltip.Trigger>`처럼 중첩될 때, `Tooltip`이 툴팁 좌표를 잡기 위해 넘긴 `ref`와 부모 컴포넌트가 포커스 제어를 위해 넘긴 `ref` 중 하나가 덮어써지면 툴팁 위치가 `(0, 0)` 좌상단에 뜹니다. 반드시 `mergeRefs`로 양쪽 `ref`를 모두 연결해야 합니다.
+
+### 18.2 Figma MCP + Storybook Docs를 활용한 AI Design-to-Code 정확도 극대화
+
+1. **컴포넌트 문서에 `Do / Don't`와 `Forbidden Patterns` 명시**: AI 에이전트는 긍정 예시만 있으면 경계를 넘나듭니다. `"Don't: <Button> 내부에 <a> 태그를 넣지 마세요. 링크 이동은 asChild를 사용하세요"`처럼 부정 계약을 명문화해야 합니다.
+2. **Design System Registry JSON (`registry.json`) 생성**: 사내 모든 컴포넌트의 `importPath`, `propsSchema`, `a11yNotes`, `figmaNodeUrl`을 1개의 기계 판독 가능 JSON으로 빌드 시 추출해 AI 코딩 에이전트의 시스템 컨텍스트에 주입하면, 할루시네이션(존재하지 않는 Prop 생성) 빈도가 80% 이상 감소합니다.
+### 18.3 컴포넌트 API 브레이킹 체인지 방어 & Headless Accessibility 검증 체크리스트
+
+1. **Spread Props (`...rest`) 통제**: 최상위 루트 DOM에 `...rest`를 무분별하게 넘기면 소비자가 넘긴 `className`이나 `style`이 디자인 시스템의 핵심 레이아웃(`display: flex`)을 덮어쓸 위험이 있습니다. CSS `@layer ds-components` 외부의 유틸리티가 의도치 않게 우선순위를 뺏지 않도록 허용된 `data-*`/`aria-*`와 슬롯별 `classNames={{ root, label }}` 패턴을 검토하세요.
+2. **Controlled/Uncontrolled 전환 경고**: React `useControllableState`에서 초기 렌더 시 `prop === undefined`였다가 중간에 `prop`에 문자열이 들어오면(Uncontrolled → Controlled 전환) React 표준 개발 경고를 띄워 소비자의 상태 관리 버그를 즉시 알려줍니다.
+### 18.4 디자인-코드 릴리즈 노트 자동화 & Breaking Change 사전 검증 루프
+
+- **API Diff Gate (TypeScript Public API Extractor)**: `@microsoft/api-extractor`나 커스텀 `.d.ts` 스냅샷 비교를 CI에 걸어두면, 누군가 `Minor` 변경이라고 표시한 PR에서 실수로 기존 Prop 타입을 좁히거나 삭제했을 때 자동으로 **"Breaking Change 감지됨 — Major 범프 또는 하위 호환 오버로드 유지 필요"** 경고를 띄웁니다.
+- **Figma ↔ npm 릴리즈 동기화**: Changesets로 `@ds/react@2.4.0`이 npm에 배포되는 즉시 GitHub Action이 Slack `#design-system-releases` 채널과 Figma 라이브러리 릴리즈 노트에 동일한 변경 내역과 Code Connect 링크를 동시 게시합니다.

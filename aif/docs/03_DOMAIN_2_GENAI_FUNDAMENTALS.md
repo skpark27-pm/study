@@ -269,3 +269,185 @@ aws bedrock list-inference-profiles --type-equals SYSTEM_DEFINED \
   --query "inferenceProfileSummaries[?contains(inferenceProfileId,'nova')].[inferenceProfileId,status]" \
   --output table
 ```
+
+---
+
+## 11. Context Window 물리학 (RoPE · Attention Sink · Lost-in-the-Middle) & Long-Context vs RAG 경제성
+
+최신 파운데이션 모델들이 128K~1M 이상의 초대형 Context Window를 지원하면서 "이제 RAG 없이 모든 문서를 프롬프트에 통째로 넣으면 되는 것 아닌가?"라는 질문이 자주 등장합니다. 하지만 물리적 연산 구조와 어텐션 역학을 이해하면 왜 **Long-Context와 RAG가 상호 보완 관계**인지 명확해집니다.
+
+### 11.1 Context Window 내부 메커니즘과 3대 물리적 한계
+
+1. **RoPE (Rotary Position Embedding) 외삽 한계**: 대부분의 현대 LLM(Llama, Nova, Qwen 등)은 토큰의 절대 좌표 대신 **상대적 거리(회전 각도)** 를 인코딩하는 RoPE를 사용합니다. 학습 시 보지 못한 길이까지 컨텍스트를 무리하게 확장하면 회전 주파수 위상이 겹쳐 원거리 토큰 간 구분 능력이 급격히 저하됩니다.
+2. **Attention Sink & U자형 회수 곡선 (`Lost-in-the-Middle`)**: Softmax 어텐션 합이 항상 1이 되어야 하는 구조적 특성 때문에, 모델은 초기 몇 개 토큰(System Prompt 시작부)에 불필요한 어텐션 확률을 버리는 **Attention Sink** 현상을 보입니다. 그 결과 프롬프트의 **맨 앞(Primacy)** 과 **맨 뒤(Recency)** 정보는 90%+ 정확도로 회수되지만, **중간(Middle 30%~70% 구간)** 에 삽입된 핵심 근거는 누락되는 **Lost-in-the-Middle** 현상이 발생합니다.
+3. **Context Rot (문맥 부패) & 2차 복잡도($O(N^2)$) 비용**: 입력 길이가 $N$ 배 증가하면 Prefill 단계의 Self-Attention 연산량은 $O(N^2)$ 에 가깝게 폭증하고 KV Cache VRAM 점유율도 선형 비례해 커집니다. 게다가 무관한 노이즈 문단이 많을수록 모델의 추론 정확도는 반비례해 떨어집니다.
+
+### 11.2 Long-Context 일괄 입력 vs RAG + Prompt Caching 경제성 비교
+
+| 아키텍처 기준 | Long-Context 통째 입력 (100K 토큰 매번 전송) | RAG (Top-5 청크 2,500 토큰 추출) | Long-Context + **Prompt Caching** |
+| :--- | :--- | :--- | :--- |
+| **토큰 비용 (월 100만 질의)** | 매우 높음 (매 질의마다 100K 입력 과금) | **매우 낮음** (약 2.5K 토큰만 입력 → ~97% 절감) | **중간~낮음** (캐시 히트 시 입력 토큰 단가 최대 90% 할인) |
+| **TTFT (첫 토큰 지연)** | 느림 (매번 100K Prefill 연산 수행) | **매우 빠름** (벡터 검색 수십ms + 2.5K Prefill) | **빠름** (캐시 적중 시 Prefill 연산 스킵) |
+| **최신 데이터 반영 & 권한(ACL)** | 새 문서 추가 시 프롬프트 재구성 필요 | **실시간 증분 동기화 + 메타데이터 ACL 필터링 최적** | 캐시 TTL(예: 5분) 내 고정 매뉴얼/코드베이스 분석에 최적 |
+| **최적 유스케이스** | 단일 계약서 1권 정밀 대조, 단일 코드 리포지토리 전체 리뷰 | 수만 건 사내 위키·정책·고객 FAQ 질의응답 | 고정된 대규모 시스템 지침/도구 정의/단일 대형 문서를 다수 사용자가 반복 질의 |
+
+> **아키텍트 설계 결론**: 수백~수천 개 문서 중 필요한 몇 개만 찾아야 하는 엔터프라이즈 지식 검색은 **RAG**, 단일 긴 문서의 전체 맥락을 한 번에 대조해야 할 때는 **Long-Context + Prompt Caching** 이 정석입니다.
+
+---
+
+## 12. Amazon Nova 전체 패밀리 & Bedrock Custom Model Import 아키텍처
+
+AWS는 자체 개발 파운데이션 모델군인 **Amazon Nova** 패밀리를 통해 텍스트·멀티모달 이해부터 이미지·비디오·실시간 음성 생성까지 단일 Bedrock 생태계 안에서 초저지연·초저비용으로 제공합니다.
+
+### 12.1 Amazon Nova 7대 모델 라인업 정밀 비교
+
+| 모델명 | 모달리티 (Input → Output) | 핵심 강점 및 설계 포지션 | 실무 최적 적용 사례 |
+| :--- | :--- | :--- | :--- |
+| **Amazon Nova Micro** | Text → Text | **초저지연·초저비용** 경량 모델 (128K 컨텍스트) | 의도 분류, 라우팅, 감정 태깅, 간단한 텍스트 추출 |
+| **Amazon Nova Lite** | Text, Image, Video → Text | 멀티모달 입력을 매우 낮은 단가로 고속 처리 (300K) | 영수증/차트 이미지 OCR 이해, 짧은 영상 내용 요약 |
+| **Amazon Nova Pro** | Text, Image, Video → Text | 정확도·속도·비용의 황금 균형 (복잡한 에이전트/RAG 최적) | 멀티스텝 Tool Use, RAG 종합 답변, 문서-이미지 복합 추론 |
+| **Amazon Nova Premier** | Text, Image, Video → Text | 최고 난이도 추론 및 **Model Distillation 교사(Teacher) 모델** | 복잡 코딩, 장문 계획 수립, Nova Micro/Lite 증류 데이터 생성 |
+| **Amazon Nova Canvas** | Text, Image → Image | 고해상도 이미지 생성, 인페인팅/아웃페인팅, 색상 가이드 | 마케팅 배너, 이커머스 상품 배경 합성 (비가시성 워터마크 내장) |
+| **Amazon Nova Reel** | Text, Image → Video | 카메라 모션 제어(줌/팬/트래킹)가 가능한 숏폼 비디오 생성 | SNS/제품 홍보 숏폼 영상 자동 제작 (워터마크 내장) |
+| **Amazon Nova Sonic** | Speech ↔ Speech (양방향 스트리밍) | STT→LLM→TTS 3단계 직렬 지연을 없앤 **네이티브 실시간 음성 모델** | AI 고객센터 실시간 음성 상담원 (말 끊기/Barge-in, 억양 인식) |
+
+### 12.2 Amazon Bedrock Custom Model Import (Safetensors S3 임포트) 실전 워크플로우
+
+기업이 오픈 웨이트 모델(Meta Llama, Mistral, Qwen 등)을 자체 GPU나 SageMaker Trainium2에서 파인튜닝한 뒤, 별도 추론 EC2 플릿을 운영하지 않고 **Bedrock의 서버리스 API·Guardrails·CloudWatch·Zero-Retention 보안**을 그대로 쓰고 싶을 때 **Custom Model Import** 를 사용합니다.
+
+```python
+import boto3
+
+bedrock = boto3.client("bedrock", region_name="us-east-1")
+
+# 1. S3에 저장된 파인튜닝 완료 가중치(.safetensors + config.json + tokenizer)를 Bedrock으로 임포트
+import_resp = bedrock.create_model_import_job(
+    jobName="import-kor-finance-llama3-8b",
+    importedModelName="kor-finance-llama3-8b-v1",
+    roleArn="arn:aws:iam::111122223333:role/BedrockModelImportRole",
+    modelDataSource={
+        "s3DataSource": {
+            "s3Uri": "s3://corp-custom-models/llama3-8b-sft-merged/"
+        }
+    },
+    importedModelKmsKeyId="arn:aws:kms:us-east-1:111122223333:key/abcd-1234",
+)
+print("Import Job ARN:", import_resp["jobArn"])
+```
+
+- **임포트 vs Bedrock 내장 파인튜닝 구분**:
+  - **Bedrock Custom Model Fine-Tuning**: S3에 **JSONL 학습 데이터**만 올리면 Bedrock이 호스팅 모델을 대신 학습해 줌(Provisioned Throughput 구매 필요).
+  - **Bedrock Custom Model Import**: 이미 외부/SageMaker에서 학습이 끝난 **완성된 가중치 파일(`.safetensors`)** 을 Bedrock 서버리스 런타임으로 가져와 온디맨드(CMU, Custom Model Unit) 단위로 호출함.
+
+---
+
+## 13. Bedrock TPM/RPM Throttling 대응 실전 Lab (CRIS + Exponential Backoff + Provisioned Throughput)
+
+프로덕션 GenAI 서비스가 대규모 트래픽을 만났을 때 가장 흔히 마주치는 장애는 **`ThrottlingException (HTTP 429)`** 입니다. Bedrock의 할당량 엔진(Token Bucket)을 이해하고 3단계 방어선을 코드로 구현해야 합니다.
+
+### 13.1 Bedrock Token Bucket & 스로틀링 3대 원인
+
+1. **RPM(Requests Per Minute) / TPM(Tokens Per Minute) 버킷 고갈**: Bedrock은 입력 토큰과 출력 토큰(일부 모델은 `max_tokens` 사전 예약치 포함)을 분당 버킷에서 차감합니다.
+2. **`max_tokens` 과다 설정의 함정**: 실제 응답이 300토큰이어도 요청에 `max_tokens=4096` 을 넣으면 스로틀링 계산기가 4,096토큰을 미리 예약해 동시 처리량이 1/10로 급감할 수 있습니다.
+3. **단일 리전 용량 피크**: 특정 시간대(예: 오전 9시 출근 시간)에 단일 리전의 온디맨드 풀이 포화됩니다.
+
+### 13.2 3단계 스로틀링 방어 코드 & Auto-Scaling 패턴
+
+```python
+import time
+import random
+import boto3
+from botocore.config import Config
+from botocore.exceptions import ClientError
+
+# 1단계: Botocore Adaptive Retry + Cross-Region Inference Profile (CRIS) 사용
+retry_config = Config(
+    retries={"max_attempts": 5, "mode": "adaptive"}  # 클라이언트 측 Token Bucket 기반 자동 재시도
+)
+brt = boto3.client("bedrock-runtime", region_name="ap-northeast-2", config=retry_config)
+
+def invoke_with_cris_and_fallback(prompt_text: str):
+    # apac.* Cross-Region Inference Profile ID 사용 시 서울/도쿄/싱가포르 등 리전 풀 자동 분산
+    primary_model = "apac.amazon.nova-pro-v1:0"
+    fallback_model = "apac.amazon.nova-lite-v1:0"
+
+    for model_id in [primary_model, fallback_model]:
+        for attempt in range(4):
+            try:
+                resp = brt.converse(
+                    modelId=model_id,
+                    messages=[{"role": "user", "content": [{"text": prompt_text}]}],
+                    inferenceConfig={
+                        "maxTokens": 800,       # 작업에 꼭 필요한 상한선으로 타이트하게 설정!
+                        "temperature": 0.2,
+                    },
+                )
+                return resp["output"]["message"]["content"][0]["text"]
+            except ClientError as e:
+                code = e.response["Error"]["Code"]
+                if code == "ThrottlingException":
+                    # 2단계: Full Jitter Exponential Backoff (Thundering Herd 방지)
+                    sleep_sec = min(16.0, (2 ** attempt)) * random.uniform(0.5, 1.0)
+                    time.sleep(sleep_sec)
+                else:
+                    raise
+    raise RuntimeError("Primary & Fallback Inference Profile 모두 일시적 용량 초과")
+```
+
+- **3단계: Provisioned Throughput + Application Auto Scaling (초대규모 예측 트래픽)**:
+  - 고정 SLA(예: 분당 50만 토큰 보장)나 커스텀 파인튜닝 모델 서빙이 필요하면 **Model Unit(MU)** 단위로 Provisioned Throughput을 예약합니다.
+  - 예측 가능한 트래픽 파동이 있다면 `No-Commitment`(약정 없음) 단기 예약이나 **Application Auto Scaling** 으로 낮 시간대 MU를 늘리고 야간에는 축소할 수 있습니다(약정 기간 내 최소 MU 하한 준수).
+
+---
+
+## 14. Domain 2 고난도 시나리오 드릴 & GenAI FinOps ROI 계산 워크숍
+
+### 14.1 실전 FinOps 비용 시뮬레이션 워크숍
+
+**시나리오**: 사내 고객센터 FAQ 봇이 하루 20만 건의 질의를 처리합니다.
+- 매 질의마다 **시스템 프롬프트 + 사내 정책 매뉴얼 요약본 = 4,000 입력 토큰**, **동적 사용자 질문 = 200 입력 토큰**, **평균 답변 = 300 출력 토큰**이 발생합니다.
+- 모델 A(고성능 플래그십, 입력 \$3.00 / 1M, 출력 \$15.00 / 1M)로 전부 처리할 때와, **의도 라우팅(Nova Micro) + Prompt Caching + 경량 모델(Nova Lite)** 조합의 월간 비용 차이를 계산합니다.
+
+1. **단일 플래그십 모델 직결 시 (월 600만 건 기준)**:
+   - 월 입력 토큰: `6,000,000 * 4,200 = 25,200M` → `25,200 * $3.00 = $75,600`
+   - 월 출력 토큰: `6,000,000 * 300 = 1,800M` → `1,800 * $15.00 = $27,000`
+   - **총 월간 비용: \$102,600 / 월**
+2. **FinOps 최적화 아키텍처 적용 시**:
+   - **Prompt Caching** 적용으로 정적 4,000 토큰 비용 최대 **90% 절감** (`$3.00 -> $0.30/1M` 수준).
+   - **Model Routing** 으로 전체 질의의 80%인 단순 FAQ를 **Nova Lite**(입력/출력 단가가 플래그십 대비 ~1/20 수준)로 라우팅하고, 20% 고난도 질의만 플래그십 모델로 전달.
+   - **최적화 후 월간 비용: 약 \$6,500 ~ \$9,000 / 월 (약 91% 이상의 TCO 절감 달성!)**
+
+### 14.2 Domain 2 고난도 시험 함정 5선
+
+6. **함정 6 — "KV Cache를 활성화하면 출력 품질(Perplexity)이 약간 떨어지지만 속도가 빨라진다"**:
+   - **오답**입니다. KV Cache는 수학적으로 동일한 Key·Value 행렬 재계산을 생략하는 무손실 캐싱이므로 **출력 품질 변화 없이 오직 속도(TPOT)만 향상**시킵니다(품질 트레이드오프가 발생하는 것은 **Quantization** 입니다).
+7. **함정 7 — "Temperature를 0으로 설정하면 동일 프롬프트에 대해 100% 수학적으로 결정론적(Bit-exact) 출력을 항상 보장한다"**:
+   - Greedy Decoding(`temperature=0`)은 거의 동일한 답을 내지만, GPU 부동소수점 병렬 연산 순서나 MoE 라우팅 미세 차이로 극소수 토큰 변동이 발생할 수 있습니다.
+8. **함정 8 — "Batch Inference는 실시간 사용자 채팅 화면의 TTFT 지연을 줄이기 위해 사용한다"**:
+   - **오답**입니다. Batch Inference는 S3 JSONL 파일을 비동기 일괄 처리해 **비용을 50% 절감**하는 오프라인 기능이며, 실시간 응답 지연 단축은 **Prompt Caching · Model Distillation · Nova Micro/Lite · Inferentia2** 가 담당합니다.
+9. **함정 9 — "Cross-Region Inference(CRIS)를 켜면 요청당 추가 라우팅 수수료가 20% 붙고 데이터가 글로벌 리전으로 복제 저장된다"**:
+   - **오답**입니다. CRIS는 **추가 비용 없이 소스 리전 단가**로 과금되며, 데이터는 지정된 지리적 경계(`us.*`, `eu.*`, `apac.*`) 내부에서 전송 중 암호화 처리될 뿐 **저장(Retention)되지 않습니다**.
+10. **함정 10 — "Bedrock에 이미 외부(SageMaker)에서 파인튜닝 완료한 Llama `.safetensors` 가중치를 배포할 때 Bedrock Fine-Tuning Job을 생성한다"**:
+    - 이미 학습된 가중치를 가져와 Bedrock 서버리스로 서빙하는 기능은 Fine-Tuning Job이 아니라 **Bedrock Custom Model Import** 입니다.
+
+### 14.3 Bedrock Application Inference Profile & Model Distillation 실전 CLI/아키텍처 패턴
+
+멀티 테넌트 또는 다수 사업부가 하나의 AWS 환경에서 Bedrock을 공유할 때, 부서별 비용 정산(Chargeback)과 경량 모델 증류(Distillation)를 적용하는 실전 운영 패턴입니다.
+
+- **Application Inference Profile**: 시스템 기본 CRIS(`apac.amazon.nova-pro-v1:0`)를 복사해 사업부별 태그(`CostCenter=Marketing`, `Env=Prod`)가 부착된 전용 Inference Profile ARN을 생성합니다. 이를 통해 AWS Cost Explorer에서 부서별 토큰 과금을 정확히 분리 추적할 수 있습니다.
+- **Amazon Bedrock Model Distillation (지식 증류)**: 고성능 교사 모델(**Nova Premier / Claude Sonnet**)의 프롬프트-응답 로그 또는 S3 입력 데이터를 바탕으로 소형 학생 모델(**Nova Micro / Nova Lite**)을 자동 파인튜닝해, 동급 작업 정확도를 유지하면서 **추론 지연 최대 5배 단축 + 비용 최대 75% 절감**을 달성합니다.
+
+```bash
+# 1. 부서별 비용 추적용 Application Inference Profile 생성 (CRIS 기반)
+aws bedrock create-inference-profile \
+  --inference-profile-name marketing-nova-pro-profile \
+  --model-source '{"copyFrom": "arn:aws:bedrock:ap-northeast-2:111122223333:inference-profile/apac.amazon.nova-pro-v1:0"}' \
+  --tags '[{"key":"CostCenter","value":"MKT-AI"},{"key":"Environment","value":"Production"}]'
+
+# 2. 생성된 Application Inference Profile 상태 및 태그 확인
+aws bedrock list-inference-profiles --type-equals APPLICATION \
+  --query "inferenceProfileSummaries[*].[inferenceProfileName,inferenceProfileArn,status]" \
+  --output table
+```
+
+> **Cross-Account Bedrock 접근 & FinOps 경보 팁**: 중앙 플랫폼 계정에 Provisioned Throughput이나 Application Inference Profile을 집중 배치할 때는 AWS RAM(Resource Access Manager) 또는 STS AssumeRole 기반 교차 계정 역할을 구성하고, CloudWatch Billing Alarm과 Bedrock `Invocations`/`InputTokenCount`/`OutputTokenCount` 메트릭 대시보드를 연결해 토큰 폭주 이상 징후를 분 단위로 감지하는 것이 엔터프라이즈 운영 표준입니다.

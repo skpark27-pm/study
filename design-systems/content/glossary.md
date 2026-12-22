@@ -403,3 +403,196 @@
 - **작동 원리/규칙**: W3C DTCG 토큰 파이프라인(SSoT), Figma Auto Layout ↔ Flexbox 정렬, Code Connect, Figma MCP Server, Visual Regression Testing의 결합으로 번역 손실을 0에 수렴시킵니다.
 - **실무 예시**: 디자이너는 시맨틱 토큰을 썼으나 개발자가 Dev Mode의 Hex 스포이드 값만 보고 하드코딩하여 다크모드에서 깨짐.
 - **흔한 함정**: 번역 손실을 줄이겠다고 매주 수동으로 50페이지짜리 PDF 핸드오프 문서를 작성하며 유지보수 불능 상태에 빠지는 것.
+## 6. 확장 멀티플랫폼 토큰 · 모던 CSS · Headless · 거버넌스 심화 용어 (65~96)
+
+### 65. W3C DTCG Resolver Module (컨텍스트별 토큰 해석 명세)
+- **핵심 정의**: W3C Design Tokens Format 위에 다중 브랜드(Brand), 테마(Light/Dark/High-Contrast), 밀도(Density) 등의 컨텍스트 조건에 따라 여러 토큰 파일(Sets & Modifiers)을 어떤 순서로 병합·해석할지 정의하는 표준 명세입니다.
+- **작동 원리/규칙**: `sets`, `modifiers`, `resolutionOrder` 구조를 선언해 빌드 엔진이 조건 조합별 최종 토큰 그래프를 결정론적으로 산출하게 합니다.
+- **실무 예시**: `brand=fintech`와 `theme=dark` 모디파이어를 순서대로 적용해 핀테크 다크모드 전용 CSS/Swift/Compose 파일 자동 생성.
+- **흔한 함정**: 브랜드×테마 조합마다 별도의 하드코딩 빌드 스크립트를 복제해 규칙 변경 시 일부 조합이 누락되는 것.
+
+### 66. Display-P3 & Wide Gamut Color Fallback (광색역 색상과 폴백)
+- **핵심 정의**: 기존 sRGB 색공간보다 약 25~50% 더 선명한 색을 표현할 수 있는 최신 디스플레이용 광색역(`oklch`, `color(display-p3 ...)`) 토큰을 제공하면서, 구형 모니터/브라우저를 위한 안전한 sRGB 대체값을 함께 제공하는 전략입니다.
+- **작동 원리/규칙**: CSS `@supports (color: oklch(0 0 0))` 또는 PostCSS 변환기를 이용해 구형 브라우저에서는 가장 가까운 sRGB 근사값으로 우아하게 저하(Graceful Degradation)시킵니다.
+- **실무 예시**: 기본 `background: #0066FF;` 선언 후 `@supports` 블록 내부에서 `background: oklch(0.56 0.25 262);`로 덮어쓰기.
+- **흔한 함정**: 폴백 없이 최신 P3 문법만 출력해 구형 사내 PC 브라우저에서 버튼 배경이 투명하게 렌더링되는 장애.
+
+### 67. Algorithmic Color Scale (알고리즘 기반 색상 단계 생성)
+- **핵심 정의**: 디자이너의 주관적 감각이 아니라 OKLCH·HSLuv 같은 지각 균일 색공간의 수학적 명도(Lightness)·채도(Chroma)·색상(Hue) 곡선을 이용해 50~950 단계 색상 팔레트를 자동 생성하는 방식입니다.
+- **작동 원리/규칙**: 모든 색상의 동일 스텝(예: `500`)이 동일한 체감 밝기와 예측 가능한 명도 대비(Magic Number)를 갖도록 제어합니다.
+- **실무 예시**: Brand Primary Hue만 바꾸어도 WCAG AA 대비 규칙을 100% 만족하는 11단계 화이트라벨 팔레트를 1초 만에 생성.
+- **흔한 함정**: 일반 HSL 색공간에서 Lightness만 등분해 Yellow 500과 Blue 500의 실제 상대 휘도가 4배 이상 차이나는 현상.
+
+### 68. Style Dictionary Transform & Format (커스텀 변환기 및 포맷터)
+- **핵심 정의**: Style Dictionary 빌드 파이프라인에서 개별 토큰의 이름·값을 플랫폼 문법에 맞게 가공하는 **Transform**(예: `px → rem`, `oklch → Swift UIColor`)과, 변환된 토큰 집합을 특정 파일 구조로 직렬화하는 **Format**(예: CSS variables, Kotlin Compose Object)입니다.
+- **작동 원리/규칙**: DTCG `$type`을 기준으로 적합한 Transform Group을 매칭하고, `preprocessors` 단계에서 `$extensions` 등 커스텀 메타데이터를 해석합니다.
+- **실무 예시**: `type === 'dimension'`인 토큰을 웹에서는 `value / 16 + 'rem'`으로, Android에서는 `value + '.dp'`로 변환하는 커스텀 Transform 작성.
+- **흔한 함정**: 모든 토큰을 문자열(String)로 취급하는 기본 포맷터에 의존해 모바일 네이티브 타입 안전성(Type Safety)을 잃는 것.
+
+### 69. Tokens Studio vs Native Figma Variables
+- **핵심 정의**: Figma의 내장 변수 시스템(**Native Variables**)과 서드파티 플러그인 생태계 표준(**Tokens Studio**) 간의 기능·거버넌스 보완 관계입니다.
+- **작동 원리/규칙**: Native Variables는 캔버스 실시간 모드 전환과 Figma REST API 통합에 강하고, Tokens Studio는 타이포그래피·그림자 복합 토큰, 수학적 수식(`{spacing.base} * 2`), Git 직접 푸시, 요금제별 Mode 수 제한 우회에 강점이 있습니다.
+- **실무 예시**: Git SSoT에서 Tokens Studio/DTCG JSON으로 복합 토큰을 관리하고, Figma 내에서는 Native Variables로 동기화해 디자이너가 캔버스에서 사용.
+- **흔한 함정**: 두 도구를 명확한 SSoT 단방향 규칙 없이 동시에 수동 편집해 토큰 값이 서로 덮어써지는 충돌.
+
+### 70. CSS Anchor Positioning (`position-anchor`, `anchor()`)
+- **핵심 정의**: 별도의 JavaScript 위치 계산 라이브러리(Popper.js, Floating UI) 없이 순수 CSS만으로 툴팁·팝오버·드롭다운 메뉴를 기준 버튼(Anchor)에 부착하고, 화면 경계에 부딪히면 자동으로 반대편으로 뒤집히게 하는 최신 CSS 표준 API입니다.
+- **작동 원리/규칙**: 기준 요소에 `anchor-name: --my-btn`을 주고, 뜰 요소에 `position-anchor: --my-btn`과 `position-try-fallbacks: flip-block`을 선언합니다.
+- **실무 예시**: HTML Popover API(`popover="auto"`)와 Anchor Positioning을 결합해 JS 0바이트로 완벽한 위치 추종 툴팁 구현.
+- **흔한 함정**: 구형 브라우저 지원 매트릭스 확인 없이 프로덕션에 단독 적용해 폴리필이나 `@supports` 폴백을 누락하는 것.
+
+### 71. CSS `@scope` (스코프 스타일 격리)
+- **핵심 정의**: CSS 선택자의 영향 범위를 특정 DOM 루트(`.ds-card`)부터 하위 경계(`.ds-card-slot` 이전)까지 정밀하게 가두는 네이티브 CSS 아키텍처 기능입니다.
+- **작동 원리/규칙**: `@scope (.card) to (.card-content)` 구문을 쓰면 카드 스타일이 Slot 내부에 끼워진 자식 컴포넌트의 스타일을 실수로 오염시키는 "도넛 스코프(Donut Scope)" 문제를 해결합니다.
+- **실무 예시**: 레거시 페이지 내부에 신형 디자인 시스템 위젯을 부분 삽입할 때 기존 전역 CSS와 충돌 없이 스타일 경계를 격리.
+- **흔한 함정**: 명시도(Specificity) 관리 없이 깊은 후손 선택자(`.card div p`)를 남발해 Slot 내부 콘텐츠까지 깨뜨리는 것.
+
+### 72. Shadow DOM & `::part()` (웹 컴포넌트 스타일 캡슐화)
+- **핵심 정의**: Web Components 표준에서 컴포넌트 내부의 HTML/CSS를 외부 페이지 스타일로부터 완벽히 격리하는 **Shadow DOM** 경계와, 외부에서 지정된 내부 요소만 안전하게 스타일링할 수 있게 열어주는 **`::part()`** 가상 요소 선택자입니다.
+- **작동 원리/규칙**: Shadow DOM 내부는 외부 전역 CSS가 뚫고 들어가지 못하지만 CSS Custom Properties(`--ds-*`)는 관통하며, `part="label"`이 지정된 요소는 외부에서 `ds-input::part(label) { ... }`로 커스터마이징 가능합니다.
+- **실무 예시**: React와 Vue가 혼재된 전사 환경에서 Lit 기반 `<ds-button>`을 배포하고 테마는 CSS 변수로 주입.
+- **흔한 함정**: 폼 요소(`<input>`)를 Shadow DOM 안에 가두고 `ElementInternals`를 구현하지 않아 바깥 `<form>` 제출이나 `<label for>` 연결이 끊어지는 것.
+
+### 73. `useControllableState` & `mergeProps` (제어/비제어 상태 및 프롭 병합)
+- **핵심 정의**: 디자인 시스템 컴포넌트가 부모의 상태 제어(**Controlled**: `value` + `onChange`)와 자체 내부 상태(**Uncontrolled**: `defaultValue`)를 동시에 지원하게 하는 훅(`useControllableState`)과, `asChild` 슬롯 병합 시 `className`·`style`·이벤트 핸들러를 손실 없이 합치는 유틸리티(`mergeProps`)입니다.
+- **작동 원리/규칙**: `prop !== undefined` 여부로 제어 모드를 판별하고, 이벤트 핸들러는 `composeEventHandlers`로 양쪽 콜백을 순차 실행합니다.
+- **실무 예시**: `<Tooltip.Trigger asChild><Button onClick={trackClick}>도움말</Button></Tooltip.Trigger>`에서 툴팁 열기 핸들러와 `trackClick`이 모두 실행되도록 병합.
+- **흔한 함정**: `...props` 스프레드로 단순 덮어쓰기를 구현해 부모가 넘긴 `onClick`이나 `className`이 내부 핸들러를 지워버리는 버그.
+
+### 74. Discriminated Union Props (판별 유니온 기반 타입 안전 API)
+- **핵심 정의**: TypeScript의 판별 유니온 타입을 이용해, 특정 모드나 Variant에서만 유효한 Prop 조합만 허용하고 논리적으로 모순되는 Prop 조합을 **컴파일 타임에 에러로 차단**하는 컴포넌트 API 설계 기법입니다.
+- **작동 원리/규칙**: 예컨대 `Button`에서 `as="a"`(링크)일 때는 `href`를 필수로 요구하고 `disabled`를 금지하며, `as="button"`일 때는 `type`과 `disabled`를 허용합니다.
+- **실무 예시**: `<IconButton aria-label="..." />` vs `<Button icon={...}>텍스트</Button>` — `iconOnly: true`일 때 TypeScript가 `aria-label` 미전달 시 빌드 에러 발생.
+- **흔한 함정**: 모든 속성을 선택적(`?`)으로 열어두어 `<Button loading disabled href="/pay" />` 같은 기형적 조합을 런타임까지 방치하는 것.
+
+### 75. CSS `light-dark()` Function (CSS 네이티브 다크모드 함수)
+- **핵심 정의**: `color-scheme: light dark` 선언과 함께 `color: light-dark(#0F172A, #F8FAFC)`처럼 단 한 줄로 라이트/다크모드 값을 동시에 매핑하는 모던 CSS 표준 함수입니다.
+- **작동 원리/규칙**: 시스템 설정(`prefers-color-scheme`)이나 특정 컨테이너의 `color-scheme: dark` 선언에 즉각 반응하여 별도의 `@media` 중복 블록을 대폭 줄여줍니다.
+- **실무 예시**: Semantic 토큰 레이어에서 `--ds-text-primary: light-dark(var(--slate-900), var(--slate-50));`로 간결하게 다크모드 정의.
+- **흔한 함정**: `color-scheme` CSS 속성을 `:root`나 컨테이너에 선언하지 않고 `light-dark()`만 호출해 항상 light 값만 나오는 실수.
+
+### 76. `size-limit` & Bundle Budget (번들 크기 예산 제어)
+- **핵심 정의**: CI 파이프라인에서 각 컴포넌트 서브패스나 전체 라이브러리의 **압축(gzip/brotli) 후 실제 번들 크기와 파싱 시간**이 사전 설정한 상한선(Budget)을 초과하면 PR 머지를 차단하는 자동화 도구입니다.
+- **작동 원리/규칙**: `import { Button } from '@ds/react'` 단일 임포트의 번들 결과를 실제 esbuild/webpack으로 측정해 Tree-shaking이 정상 작동하는지 검증합니다.
+- **실무 예시**: `.size-limit.json`에 `Button <= 4.5 kB` 예산을 걸어두어 누군가 무거운 날짜 라이브러리나 전체 아이콘 세트를 잘못 임포트하는 순간 즉시 차단.
+- **흔한 함정**: 개발 빌드 크기만 보고 안심하거나, `barrel export`로 인해 소비자 앱에 사용하지 않는 50개 컴포넌트가 함께 번들링되는 것을 방치하는 것.
+
+### 77. Changesets & Monorepo Release Pipeline
+- **핵심 정의**: 모노레포 환경에서 PR 작성자가 자신이 수정한 패키지(`@ds/react`, `@ds/tokens`)와 SemVer 변경 등급(`patch`/`minor`/`major`), 변경 요약을 마크다운 파일로 기록하면, CI가 이를 취합해 자동으로 버전을 올리고 CHANGELOG를 생성해 npm에 배포하는 워크플로우입니다.
+- **작동 원리/규칙**: 의존성 그래프(`@ds/tokens`가 Major 업데이트되면 이를 의존하는 `@ds/react` 버전도 연쇄 계산)를 자동으로 풀어냅니다.
+- **실무 예시**: PR 머지 시 Changesets GitHub Action이 `"Version Packages"` PR을 자동 오픈하고, 관리자가 이를 승인하면 npm 배포와 Git 태그가 원클릭 완료됨.
+- **흔한 함정**: 수동으로 `package.json` 버전을 수정하다가 모노레포 내부 워크스페이스 패키지 간 버전 불일치와 릴리즈 노트 누락을 일으키는 것.
+
+### 78. Subpath Exports (`package.json` `"exports"` 맵)
+- **핵심 정의**: 라이브러리의 공개 진입점(Public API)과 내부 비공개 구현 경로를 `package.json`의 `"exports"` 필드로 엄격히 통제하는 Node.js/번들러 표준 계약입니다.
+- **작동 원리/규칙**: `"exports"`에 명시되지 않은 내부 파일(`@ds/react/src/internal/utils`)에 소비자가 임의로 Deep Import하는 것을 차단하고, CSS 파일(`./styles.css`)이나 개별 컴포넌트(`./button`) 엔트리를 명확히 노출합니다.
+- **실무 예시**: `"./styles.css": "./dist/styles.css"`를 명시해 소비자가 패키지 내부 폴더 구조를 몰라도 안전하게 스타일을 임포트.
+- **흔한 함정**: `"exports"` 맵을 정의하면서 `"types"` 조건을 `"import"`/`"default"`보다 뒤에 두어 TypeScript가 타입 정의 파일을 찾지 못하는 오류.
+
+### 79. Chromatic & Visual Snapshot Flakiness (시각적 회귀 테스트 노이즈 통제)
+- **핵심 정의**: Storybook 기반 시각적 회귀 테스트(VRT)에서 실제 UI 버그가 아닌 **웹폰트 로딩 지연, CSS 애니메이션 중간 프레임, 안티앨리어싱/날짜 차이**로 인해 가짜 실패(Flaky Diff)가 발생하는 현상을 통제하는 엔지니어링 기법입니다.
+- **작동 원리/규칙**: 테스트 환경에서 `prefers-reduced-motion` 또는 애니메이션 일시정지 CSS 주입, `document.fonts.ready` 대기, 고정된 Mock 날짜(`MockDate`), 동적 아바타 이미지 고정 시드 사용이 필수입니다.
+- **실무 예시**: `DatePicker` 스토리에서 기준일을 오늘(`new Date()`)로 두지 않고 `2026-06-15`로 고정해 자정이 지날 때마다 스냅샷이 깨지는 현상 방지.
+- **흔한 함정**: False Positive가 너무 자주 떠서 개발자들이 VRT Diff 결과를 보지도 않고 습관적으로 `[Accept All]`을 눌러버리는(Alert Fatigue) 상태.
+
+### 80. `vitest-axe` & Automated A11y Contract Testing
+- **핵심 정의**: 단위/통합 테스트 환경(Vitest + React Testing Library)에서 렌더링된 컴포넌트 DOM을 `axe-core` 엔진으로 검사해, 접근성 위반(라벨 누락, 잘못된 ARIA 속성, 중복 ID)이 발견되면 테스트를 즉시 실패시키는 회귀 방지 게이트입니다.
+- **작동 원리/규칙**: `const { container } = render(<Dialog open />); expect(await axe(container)).toHaveNoViolations();` 단언을 모든 컴포넌트 테스트 스위트에 표준 포함합니다.
+- **실무 예시**: `IconButton` 스토리에서 `aria-label`을 실수로 빼먹고 PR을 올리자 `vitest-axe`가 `button-name` 위반으로 1초 만에 차단.
+- **흔한 함정**: `vitest-axe`가 통과했으니 접근성이 100% 완벽하다고 착각하는 것(실제 jsdom 환경에서는 CSS 명도 대비나 키보드 포커스 트랩 동작을 완벽히 검증할 수 없으므로 Playwright 실제 브라우저 테스트 병행 필수).
+
+### 81. Figma `documentUrlSubstitutions` (Code Connect 환경 치환)
+- **핵심 정의**: Figma Code Connect 설정(`figma.config.json`)에서 로컬/PR 스테이징 브랜치용 Figma 파일 URL과 운영 메인 라이브러리 파일 URL을 치환해 연결할 수 있게 해주는 매핑 설정입니다.
+- **작동 원리/규칙**: 프로덕션 파일을 건드리지 않고 Branch/Staging Figma 파일에서 새 `.figma.tsx` 스니펫을 검증한 뒤 메인 URL로 안전하게 승격할 수 있습니다.
+- **실무 예시**: PR 테스트 시 메인 라이브러리 키를 임시 복제본 키로 치환해 Code Connect 파싱 오류 사전 검증.
+- **흔한 함정**: 특정 디자이너의 개인 Draft 파일 URL을 `.figma.tsx`에 하드코딩해 다른 팀원이 Dev Mode에서 연결을 보지 못하는 것.
+
+### 82. Figma Library Analytics API (디자인 컴포넌트 채택/이탈 분석)
+- **핵심 정의**: Figma 조직/엔터프라이즈 환경에서 각 디자인 시스템 컴포넌트·스타일·변수가 팀별 디자인 파일에 얼마나 삽입(Insert), 업데이트(Update), 분리(Detach)되었는지 REST API로 수집하는 분석 기능입니다.
+- **작동 원리/규칙**: 컴포넌트별 **이탈률(Detachment Rate)**과 버전 업그레이드 지연 시간을 시계열 대시보드로 추적해 개선 우선순위를 결정합니다.
+- **실무 예시**: `DataTable` 컴포넌트의 Detach율이 28%로 급등한 것을 발견하고 디자이너 인터뷰 결과 커스텀 셀 슬롯 부재를 확인해 Slot 패턴으로 v2 개편.
+- **흔한 함정**: 총 삽입 횟수(Insertions)만 자랑하고 정작 삽입 후 5분 만에 Detach 되어 버리는 높은 이탈률을 무시하는 것.
+
+### 83. Accessibility Annotation Kit (디자인 단계 접근성 주석 키트)
+- **핵심 정의**: 디자이너가 Figma 캔버스 위에서 헤딩 레벨(`H1~H6`), 랜드마크(`main/nav`), 키보드 포커스 순서, 대체 텍스트, `aria-live` 공지 조건을 시각적 스티커/배지로 명시하는 표준 핸드오프 도구입니다.
+- **작동 원리/규칙**: 시각 디자인과 시맨틱 구조(Accessibility Tree) 간의 번역 손실을 막기 위해 개발 착수 전(Ready for Dev) 필수 검수 항목으로 운영합니다.
+- **실무 예시**: 모달 시안 우측에 A11y Annotation 프레임으로 `초기 포커스: 닫기 버튼(또는 제목)`, `Esc 닫기 후 포커스 복귀: '설정' 버튼`을 명시.
+- **흔한 함정**: 주석 키트를 수백 개 세부 속성까지 너무 복잡하게 만들어 디자이너가 귀찮아서 아예 안 쓰게 만드는 것(핵심 5종 위주로 경량화 필수).
+
+### 84. RTL Mirroring & Bidirectional Layout Rules (양방향 레이아웃 미러링)
+- **핵심 정의**: 아랍어·히브리어 등 우측에서 좌측으로 읽는 언어권(RTL) 지원을 위해 레이아웃 방향, 스크롤, 방향성 아이콘을 거울처럼 대칭 전환하고 비방향성 아이콘은 유지하는 설계 규칙입니다.
+- **작동 원리/규칙**: 코드에서는 물리적 방향(`left`/`right`) 대신 **CSS Logical Properties(`inline-start`/`inline-end`)**를 사용하고, 아이콘 메타데이터에 `flippable: true | false` 속성을 부여합니다.
+- **실무 예시**: `ArrowBack` 아이콘은 RTL에서 오른쪽(`→`)을 가리키도록 `scaleX(-1)` 반전하지만, `Checkmark(✓)`나 `Clock(🕒)`은 반전하지 않음.
+- **흔한 함정**: 모든 SVG 아이콘을 일괄 `scaleX(-1)`로 뒤집어 시계 숫자나 물음표, 체크표시까지 거꾸로 기형화시키는 것.
+
+### 85. Zombie Component & Deprecation Lifecycle (좀비 컴포넌트 퇴출 수명주기)
+- **핵심 정의**: 과거에 만들어졌으나 유지보수 주인이 사라지고 신규 채택도 0에 가까운데 여전히 번들과 문서에 남아 혼란을 주는 **좀비 컴포넌트**를 체계적으로 은퇴시키는 수명주기 프로세스입니다.
+- **작동 원리/규칙**: `1. Soft Deprecation (문서 경고 + ESLint warning)` → `2. Codemod 제공 & 마이그레이션 지원` → `3. Hard Removal (다음 Major 릴리즈에서 삭제)`의 최소 1~2분기 유예 절차를 거칩니다.
+- **실무 예시**: 구버전 `LegacyDropdown`을 `Combobox`로 통합하기 위해 6개월 공지 후 ESLint 오류 강도를 warning→error로 상향하고 Codemod로 일괄 치환.
+- **흔한 함정**: 사전 경고나 대체 경로 없이 Minor 버전에서 컴포넌트를 갑자기 삭제해 프로덕션 빌드를 깨뜨리는 것.
+
+### 86. Strangler Fig Pattern in UI Migration (교살자 무화과 점진적 마이그레이션)
+- **핵심 정의**: 거대한 레거시 프론트엔드 전체를 한 번에 갈아엎는 "Big Bang Rewrite" 대신, 기존 앱 껍데기 안에서 신규 디자인 시스템 토큰과 컴포넌트를 **핵심 화면·신규 모듈부터 하나씩 감싸 안으며 점진적으로 대체**하는 마이그레이션 전략입니다.
+- **작동 원리/규칙**: CSS Cascade Layers(`@layer`)와 네임스페이스 격리를 통해 구형 Bootstrap/Emotion UI와 신형 `@ds/react`가 동일 페이지 안에서 충돌 없이 공존할 수 있게 설계합니다.
+- **실무 예시**: 레거시 어드민의 `결제 설정` 페이지부터 신규 DS 컴포넌트로 교체하고, 6개월에 걸쳐 구 UI 비율을 100%→0%로 축소.
+- **흔한 함정**: 경영진에게 `"6개월간 기능 개발을 올스톱하고 전체 UI를 새로 짜겠습니다"`라고 제안했다가 비즈니스 우선순위에 밀려 프로젝트 자체가 취소되는 것.
+
+### 87. Team Topologies: Platform vs Enabling Team (디자인 시스템 팀 구조)
+- **핵심 정의**: Matthew Skelton과 Manuel Pais의 Team Topologies 이론을 디자인 시스템 조직에 적용하여, 코어 시스템을 상품처럼 제공하는 **Platform Team**과 제품팀의 채택·기여를 현장 코칭하는 **Enabling Team**의 역할과 상호작용 모드를 정의한 모델입니다.
+- **작동 원리/규칙**: 코어 팀이 제품팀을 "통제/감시하는 경찰"이 되면 병목과 우회가 생기므로, 셀프서비스 플랫폼(X-as-a-Service)과 촉진(Facilitating) 중심으로 운영해야 확장됩니다.
+- **실무 예시**: 코어 팀원 1명이 분기마다 신규 도입 스쿼드와 2주간 페어 프로그래밍(Enabling)을 진행해 초기 Snowflakes 남발을 방지.
+- **흔한 함정**: 코어 팀이 모든 제품 화면의 UI PR을 일일이 승인하는 중앙 집권(Centralized Gatekeeper) 병목을 만들어 제품 배포 속도를 마비시키는 것.
+
+### 88. Cross-Platform Parity vs Platform Idiom (플랫폼 일관성 vs 네이티브 관용)
+- **핵심 정의**: Web, iOS, Android 간에 **브랜드 정체성·토큰 어휘·컴포넌트 이름(Parity)**은 통일하되, **OS 고유의 인터랙션 문법(Idiom: iOS Action Sheet/Swipe Back vs Android Bottom Sheet/FAB)**은 존중하는 멀티플랫폼 균형 원칙입니다.
+- **작동 원리/규칙**: Tier 1~2 디자인 토큰 이름(`color.bg.danger`)과 컴포넌트 API 개념(`AlertDialog`)은 공유하되, 렌더링 방식과 제스처·모션 물리 법칙은 각 OS 네이티브 HIG/Material 관용을 따릅니다.
+- **실무 예시**: 확인 모달 호출 API 이름은 전 플랫폼 동일하지만, Web은 중앙 모달, iOS는 네이티브 하단 Action Sheet로 렌더링.
+- **흔한 함정**: 웹에서 만든 커스텀 드롭다운과 토글 스위치 디자인을 iOS/Android에 픽셀 단위로 강제 이식해 앱 사용자에게 "웹뷰 같다"는 이질감과 접근성 결함을 유발하는 것.
+
+### 89. `jscodeshift` AST Codemod (구문 트리 기반 자동 마이그레이션)
+- **핵심 정의**: 정규표현식(Regex) 치환의 한계를 넘어, JavaScript/TypeScript 코드를 **추상 구문 트리(AST)**로 파싱해 Major 버전 변경 시 깨지는 컴포넌트 이름·Prop·Value를 100% 정확하게 자동 변환해 주는 코드 변환 스크립트입니다.
+- **작동 원리/규칙**: `<Button type="primary" isDisabled />`를 찾아 `<Button variant="solid" disabled />`로 바꾸되, 주석이나 문자열 리터럴, 다른 라이브러리의 `<Button>`은 건드리지 않고 import 출처까지 확인해 변환합니다.
+- **실무 예시**: `@ds/codemods` CLI 패키지를 v3.0 릴리즈와 함께 배포해 제품 팀이 `npx @ds/codemods v2-to-v3 ./src` 명령 한 줄로 500개 파일을 10초 만에 업그레이드.
+- **흔한 함정**: Codemod 없이 20페이지짜리 마이그레이션 가이드 문서만 던져주고 제품 팀들이 수개월째 v1에 머물러 있다며 불평하는 것.
+
+### 90. Tailwind CSS v4 `@theme` Directive (CSS-first 디자인 토큰 통합)
+- **핵심 정의**: JavaScript 설정 파일(`tailwind.config.js`) 대신 순수 CSS 파일 내부의 `@theme { --color-primary: ...; }` 선언만으로 디자인 토큰을 Tailwind 유틸리티 클래스(`bg-primary`, `text-primary`)와 CSS 변수 양쪽으로 동시에 컴파일하는 Tailwind v4 아키텍처입니다.
+- **작동 원리/규칙**: Style Dictionary가 W3C DTCG JSON으로부터 `@theme` 블록 CSS 파일을 자동 생성하면, 디자인 토큰과 유틸리티 클래스 간의 SSoT 불일치가 원천 제거됩니다.
+- **실무 예시**: `@theme { --color-bg-brand: var(--ds-color-bg-brand); }` 선언 시 에디터 자동완성과 CSS 변수 런타임 테마 전환이 동시에 작동.
+- **흔한 함정**: `@theme` 토큰을 정의하지 않고 개발자가 임의 값(`bg-[#2563EB]`, `p-[13px]`)을 남발해 토큰 시스템이 무력화되는 것.
+
+### 91. Vanilla Extract & `createThemeContract` (타입 안전 Zero-Runtime 테마 계약)
+- **핵심 정의**: `.css.ts` 파일에 작성한 스타일을 빌드 타임에 정적 CSS로 추출하는 Zero-Runtime CSS-in-TS 도구(Vanilla Extract)에서, 테마가 반드시 채워야 할 CSS 변수 스키마를 타입으로 강제하는 `createThemeContract` API입니다.
+- **작동 원리/규칙**: `createTheme(vars, { ... })`로 라이트/다크/브랜드 테마를 구현할 때 토큰 키가 1개라도 빠지면 TypeScript 컴파일 에러가 발생해 테마 누락 버그를 사전 차단합니다.
+- **실무 예시**: 화이트라벨 브랜드 5종의 테마 파일이 모두 동일한 `themeVars` 계약을 만족하도록 컴파일 타임 검증.
+- **흔한 함정**: `.css.ts` 파일 안에서 런타임 React 상태(`props`)에 직접 접근하려다 정적 빌드 오류를 만나는 것(동적 변형은 `recipes` API 사용).
+
+### 92. Focus Ring Token & `outline-offset` Contract
+- **핵심 정의**: 키보드 포커스 시 표시되는 윤곽선(`outline`)의 색상, 두께(`2px`), 간격(`outline-offset: 2px`)을 개별 컴포넌트에 임의로 적지 않고 **글로벌 Focus Semantic Token**으로 표준화한 접근성 계약입니다.
+- **작동 원리/규칙**: 배경색이 어두운 버튼 위나 밝은 카드 위 어디서든 WCAG `2.4.11` / `1.4.11` 3:1 명도 대비를 만족하도록 이중 링(Inner white + Outer brand/dark) 또는 `outline-offset: 2px`를 강제합니다.
+- **실무 예시**: `--ds-focus-ring: 0 0 0 2px var(--ds-bg-canvas), 0 0 0 4px var(--ds-border-focus);` 토큰을 `:focus-visible`에 일괄 적용.
+- **흔한 함정**: `outline: none`만 글로벌 리셋 CSS에 넣고 컴포넌트별 Focus Token을 빠뜨려 키보드 사용자가 현재 포커스 위치를 전혀 못 보게 만드는 것.
+
+### 93. Elevation & Surface Luminance Stepping (다크모드 표면 밝기 단계화)
+- **핵심 정의**: 빛이 아래로 그림자를 드리우는 라이트모드와 달리, 어두운 배경에서는 그림자가 잘 보이지 않으므로 **높이(Elevation)가 올라갈수록 표면의 배경 명도(Luminance)를 단계적으로 밝게 만들고 미세한 상단/전체 테두리를 추가**해 깊이감을 표현하는 다크모드 계층 규칙입니다.
+- **작동 원리/규칙**: `Canvas (L=10%) < Card Surface (L=14%) < Modal/Popover (L=19%) < Tooltip (L=24%)` 순으로 명도가 높아집니다.
+- **실무 예시**: 라이트모드에서 `shadow-lg`로 구분하던 드롭다운 메뉴에 다크모드 시 `bg-elevated` 밝은 회색과 `border-subtle` 1px 테두리를 자동 부여.
+- **흔한 함정**: 다크모드에서 모달과 배경 모두 `#000000`에 검정 그림자(`rgba(0,0,0,0.4)`)를 써서 팝업이 배경에 완전히 파묻히는 것.
+
+### 94. Motion Token (`duration` + `easing` + `reduced-motion`)
+- **핵심 정의**: UI 애니메이션의 지속 시간(`duration.fast: 120ms`, `duration.moderate: 240ms`)과 가속 곡선(`easing.emphasized: cubic-bezier(0.2, 0, 0, 1)`)을 임의의 숫자 대신 시맨틱 토큰으로 표준화하고, 전정기관 민감 사용자를 위해 `@media (prefers-reduced-motion: reduce)` 시 자동으로 지속 시간을 `0ms`(또는 페이드 전용)로 전환하는 체계입니다.
+- **작동 원리/규칙**: W3C DTCG `$type: "duration"`과 `"cubicBezier"`를 조합해 웹·iOS·Android가 동일한 물리적 감각을 유지합니다.
+- **실무 예시**: 모션 토큰이 `prefers-reduced-motion` 미디어 쿼리 안에서 `--ds-duration-moderate: 0.01ms`로 일괄 오버라이드되어 모든 컴포넌트가 자동 대응.
+- **흔한 함정**: 모달 열기/닫기에 `500ms` 이상의 느린 애니메이션을 하드코딩해 Doherty Threshold(400ms)를 넘기며 앱이 굼떠 보이게 만드는 것.
+
+### 95. Design-Code Drift (디자인-코드 불일치 드리프트)
+- **핵심 정의**: 시간이 지나면서 Figma 라이브러리 컴포넌트의 모습·속성·토큰 이름과 실제 프로덕션 React/모바일 코드 구현이 서로 어긋나 **핸드오프 시마다 재확인 및 재작업이 발생하는 엔트로피 현상**입니다.
+- **작동 원리/규칙**: DTCG 토큰 CI 파이프라인, Figma Code Connect 매핑, Storybook-to-Figma 동기화, 주간 Drift Audit로 디자인과 코드가 동일한 궤도를 유지하도록 강제합니다.
+- **실무 예시**: 코드에서는 `Button`의 `size="xl"`이 이미 배포되었는데 Figma 라이브러리에는 `sm/md/lg`만 있어 디자이너가 매번 수동으로 프레임을 늘려 쓰는 상태.
+- **흔한 함정**: 디자인 시스템 런칭 1일 차에만 일치를 맞추고, 이후 코드 핫픽스나 피그마 급수정 시 양쪽 동기화 PR 규칙을 지키지 않아 6개월 만에 완전히 별개의 두 시스템이 되는 것.
+
+### 96. AI MCP Guardrails for Design Systems (AI 에이전트용 디자인 시스템 가드레일)
+- **핵심 정의**: AI 코딩 어시스턴트(MCP Client)가 UI 코드를 생성할 때, 임의의 Div/CSS나 하드코딩 색상을 쓰지 않고 **사내 디자인 시스템의 공식 컴포넌트·토큰·접근성 규약만 사용하도록 강제하는 프롬프트·스키마·린트 방어 체계**입니다.
+- **작동 원리/규칙**: `Figma MCP + Code Connect + llms.txt + Custom ESLint Rule` 4단 파이프라인으로 AI가 올바른 디자인 시스템 코드 외에는 생성하거나 머지할 수 없게 제약합니다.
+- **실무 예시**: AI 에이전트가 Figma 링크를 보고 코드를 짤 때 `get_code_connect_map`을 먼저 조회해 `@ds/react`의 `<DataTable>`을 즉시 임포트하고, 위반 시 ESLint가 수정 방향을 지시.
+- **흔한 함정**: AI 에이전트에게 디자인 시스템 문서를 제공하지 않고 스크린샷만 던져줘 매번 중복 Button/Input 코드가 수백 개씩 복제 생성되는 것.

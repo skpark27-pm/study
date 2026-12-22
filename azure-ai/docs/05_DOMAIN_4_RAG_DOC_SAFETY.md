@@ -281,3 +281,242 @@ if any(doc["attackDetected"] for doc in result["documentsAnalysis"]):
 3. **고정밀 Hybrid + Semantic Ranker L2 검색**: **BM25 키워드 + HNSW 벡터** 결과를 **RRF** 로 병합한 뒤 **Semantic Ranker (L2)** 로 상위 50개를 재정렬해 Semantic Captions와 최상위 5개 청크만 LLM에 전달합니다.
 4. **이중 프롬프트/콘텐츠 방어**: 입력 단계에서 **Prompt Shields (`userPrompt` UPIA + `documents[]` XPIA)** 를 통과시키고, 출력 단계에서 **Content Safety (4대 유해 필터 + Protected Material + Groundedness Detection `correction=true`)** 를 적용해 저작권 면책(CCC) 요건과 환각 제로를 달성합니다.
 5. **지속적 평가 & 관측성**: **Foundry Evaluation** 으로 주간 `Groundedness` / `Retrieval Score` / `ASR` 을 회귀 측정하고 **Purview DSPM for AI** 로 민감 라벨 유출 여부를 중앙 감사합니다.
+
+---
+
+## 12. Azure AI Search 심화 Python SDK Lab (`ko.microsoft` · Scoring Profiles · Synonym Maps · Agentic Retrieval)
+
+### 12.1 한국어 형태소 분석기(`ko.microsoft` vs `ko.lucene`) · Scoring Profile · Synonym Map 설계
+
+한국어 엔터프라이즈 RAG에서 단순 `standard.lucene` 분석기를 그대로 쓰면 `"클라우드에서"` 와 `"클라우드"` 가 다른 토큰으로 쪼개져 BM25 키워드 검색 재현율이 급락합니다. 따라서 본문 필드에는 한국어 형태소 분석기를, 사내 약어·동의어 확장은 **Synonym Map** 을, 최신 문서 우선순위 보정은 **Scoring Profile** 을 적용해야 합니다.
+
+| 구성 요소 | 핵심 옵션 / 설정 | 실무 적용 시 주의점 |
+| :--- | :--- | :--- |
+| **한국어 분석기 (`analyzerName`)** | `ko.microsoft` (MS NLP 형태소 분석, 복합명사 분해 우수) vs `ko.lucene` (Nori 기반) | 제품 코드·고유 ID 필드(`doc_code`)는 쪼개지지 않도록 **`keyword`** 분석기 지정 |
+| **Synonym Map (`solr` 포맷)** | 등가(`연차, 휴가, PTO`) 및 단방향(`K8s => Kubernetes, 쿠버네티스`) | 인덱스 재구축 없이 **런타임 즉시 업데이트** 가능 (필드당 1개 Synonym Map 연결) |
+| **Scoring Profile** | `freshness` (최근 개정일 부스트), `text.weights` (`title` 3.0배), `tag` 부스트 | L1(BM25/Hybrid) 점수에 적용됨; **Semantic Ranker(L2)** 활성화 시 최종 순위는 L2가 재정렬 |
+| **Shared Private Link** | Search 서비스 → 폐쇄형 Blob/OpenAI로 나가는 아웃바운드 Private Link | 인바운드 Private Endpoint만 열면 Indexer가 403 차단되므로 **양방향 Private Link** 필수 |
+
+```python
+# pip install azure-search-documents azure-identity
+import os
+from datetime import timedelta
+from azure.identity import DefaultAzureCredential
+from azure.search.documents.indexes import SearchIndexClient
+from azure.search.documents.indexes.models import (
+    SearchIndex, SearchField, SearchFieldDataType,
+    VectorSearch, HnswAlgorithmConfiguration, VectorSearchProfile,
+    ScalarQuantizationCompression,
+    SemanticConfiguration, SemanticSearch, SemanticPrioritizedFields, SemanticField,
+    ScoringProfile, TextWeights, FreshnessScoringFunction, FreshnessScoringParameters,
+    SynonymMap, LexicalAnalyzerName,
+)
+
+endpoint = os.environ["AZURE_SEARCH_ENDPOINT"]
+credential = DefaultAzureCredential()
+index_client = SearchIndexClient(endpoint=endpoint, credential=credential)
+
+# 1. 사내 동의어 사전(Synonym Map) 등록 — 인덱스 재구축 없이 즉시 반영
+synonym_map = SynonymMap(
+    name="corp-hr-synonyms",
+    synonyms=[
+        "연차, 유급휴가, 연가, PTO",
+        "AI, 인공지능, 생성형AI",
+        "재택근무, 원격근무, WFH",
+    ],
+)
+index_client.create_or_update_synonym_map(synonym_map)
+
+# 2. 한국어 분석기(ko.microsoft) + Scalar Quantization + Scoring Profile + Semantic Config 통합 인덱스
+fields = [
+    SearchField(name="chunk_id", type=SearchFieldDataType.String, key=True, filterable=True),
+    SearchField(name="doc_code", type=SearchFieldDataType.String, searchable=True, filterable=True, analyzer_name=LexicalAnalyzerName.KEYWORD),
+    SearchField(name="title", type=SearchFieldDataType.String, searchable=True, analyzer_name=LexicalAnalyzerName.KO_MICROSOFT, synonym_map_names=["corp-hr-synonyms"]),
+    SearchField(name="content", type=SearchFieldDataType.String, searchable=True, analyzer_name=LexicalAnalyzerName.KO_MICROSOFT, synonym_map_names=["corp-hr-synonyms"]),
+    SearchField(name="allowed_groups", type=SearchFieldDataType.Collection(SearchFieldDataType.String), filterable=True),
+    SearchField(name="last_updated", type=SearchFieldDataType.DateTimeOffset, filterable=True, sortable=True),
+    SearchField(
+        name="content_vector",
+        type=SearchFieldDataType.Collection(SearchFieldDataType.Single),
+        searchable=True,
+        vector_search_dimensions=1536,
+        vector_search_profile_name="hnsw-sq-profile",
+    ),
+]
+
+vector_search = VectorSearch(
+    algorithms=[HnswAlgorithmConfiguration(name="hnsw-algo")],
+    compressions=[ScalarQuantizationCompression(compression_name="sq-int8", default_oversampling=4.0)],
+    profiles=[VectorSearchProfile(name="hnsw-sq-profile", algorithm_configuration_name="hnsw-algo", compression_name="sq-int8")],
+)
+
+scoring_profiles = [
+    ScoringProfile(
+        name="boost-recent-title",
+        text_weights=TextWeights(weights={"title": 3.0, "content": 1.0}),
+        functions=[
+            FreshnessScoringFunction(
+                field_name="last_updated",
+                boost=2.5,
+                parameters=FreshnessScoringParameters(boosting_duration=timedelta(days=180)),
+            )
+        ],
+    )
+]
+
+semantic_search = SemanticSearch(
+    default_configuration_name="corp-semantic-cfg",
+    configurations=[
+        SemanticConfiguration(
+            name="corp-semantic-cfg",
+            prioritized_fields=SemanticPrioritizedFields(
+                title_field=SemanticField(field_name="title"),
+                content_fields=[SemanticField(field_name="content")],
+            ),
+        )
+    ],
+)
+
+index = SearchIndex(
+    name="corp-policy-kr-v2",
+    fields=fields,
+    vector_search=vector_search,
+    scoring_profiles=scoring_profiles,
+    default_scoring_profile="boost-recent-title",
+    semantic_search=semantic_search,
+)
+index_client.create_or_update_index(index)
+```
+
+### 12.2 Agentic Retrieval (Knowledge Base Query Planning) 동작 원리
+
+단일 1-hop Hybrid Search는 *"2025년 출장 규정과 2026년 개정안의 숙박비 한도 차이를 부서별로 비교해줘"* 같은 복합 질의에서 단일 청크에 모든 답이 없을 때 실패합니다. **Azure AI Search Agentic Retrieval** 은:
+1. LLM Query Planner가 복합 질의를 `["2025년 출장 숙박비 한도", "2026년 출장 숙박비 개정", "부서 직급별 출장비 등급"]` 3개 서브쿼리로 분해하고,
+2. 각 서브쿼리를 병렬 Hybrid + Semantic Ranker로 실행한 뒤,
+3. 중복 제거·교차 순위 통합(Cross-subquery Reranking)을 거쳐 원본 문서 출처 참조와 함께 LLM에 반환합니다.
+
+---
+
+## 13. Document Intelligence vs Content Understanding 스키마 추출 & B2B 자동화 Python Lab
+
+### 13.1 문서 추출 4대 모델 아키텍처 선택 매트릭스
+
+| 추출 요구사항 | 최적 모델 / 서비스 | 주요 파라미터 및 출력 특징 |
+| :--- | :--- | :--- |
+| **다단 PDF, 병합 표, 체크박스를 RAG용 Markdown으로 변환** | **Document Intelligence `prebuilt-layout`** | `outputContentFormat="markdown"`, 필요 시 `features=["barcodes", "formulas", "ocrHighResolution"]` |
+| **고정 양식(사내 출장정산서·전표) 5~10장 빠른 학습** | **Custom Template Model** | 좌표 기반 초고속 학습(수분 내 완료), 레이아웃 변동이 없는 스캔 양식에 최적 |
+| **공급사마다 양식이 제각각인 계약서·진단서 조항 추출** | **Custom Neural Model** | 문서 트랜스포머 기반 문맥 이해; **다중 페이지·가변 레이아웃** 에 압도적 정확도 |
+| **혼합 PDF 분할(Splitting) + 여러 커스텀 모델 자동 라우팅** | **Custom Classification + Composed Model** | `split="auto"` 로 페이지 경계 분리 후 Composed Model(최대 100개 모델 묶음)로 자동 추출 |
+| **문서+이미지+오디오+비디오를 통합 JSON 스키마 + 생성 요약으로 추출** | **Azure AI Content Understanding** | `fieldSchema` 에 `extract` / `generate` / `classify` 혼합 정의, 필드별 Confidence & Grounding 제공 |
+
+### 13.2 Python SDK Lab: Document Intelligence `prebuilt-invoice` + Markdown Layout 라우팅
+
+```python
+# pip install azure-ai-documentintelligence azure-identity
+import os
+from azure.identity import DefaultAzureCredential
+from azure.ai.documentintelligence import DocumentIntelligenceClient
+from azure.ai.documentintelligence.models import AnalyzeDocumentRequest, DocumentContentFormat
+
+doc_client = DocumentIntelligenceClient(
+    endpoint=os.environ["AZURE_DOC_INTELLIGENCE_ENDPOINT"],
+    credential=DefaultAzureCredential(),
+)
+
+# 1. B2B 송장 자동 정산: Prebuilt Invoice 모델로 공급자/합계/품목 라인 추출
+with open("samples/vendor_invoice.pdf", "rb") as f:
+    poller = doc_client.begin_analyze_document(
+        model_id="prebuilt-invoice",
+        body=f,
+        features=["barcodes"],  # QR/세금계산서 바코드 Add-on 동시 추출
+    )
+invoice_result = poller.result()
+for idx, inv in enumerate(invoice_result.documents or []):
+    vendor = inv.fields.get("VendorName")
+    total = inv.fields.get("InvoiceTotal")
+    # 신뢰도 < 0.85 인 필드는 자동 승인 보류(Human-in-the-Loop)로 분기
+    if total and total.confidence < 0.85:
+        print(f"[HITL 검토 필요] Invoice #{idx}: Total 신뢰도 낮음 ({total.confidence:.2f})")
+    else:
+        print(f"[자동 승인] 공급사={vendor.value_string if vendor else 'N/A'}, 합계={total.value_currency.amount if total else 0}")
+
+# 2. 엔터프라이즈 RAG 전처리: Layout 모델을 Markdown 포맷으로 호출해 표 구조 보존
+poller_md = doc_client.begin_analyze_document(
+    model_id="prebuilt-layout",
+    body=AnalyzeDocumentRequest(url_source="https://corpstorage.blob.core.windows.net/specs/manual.pdf"),
+    output_content_format=DocumentContentFormat.MARKDOWN,
+)
+md_content = poller_md.result().content  # Markdown 헤더(#, ##)와 표(| col1 | col2 |)가 완벽 보존됨
+```
+
+---
+
+## 14. Azure AI Content Safety 통합 방어 심화 (Groundedness Correction · Task Adherence · CCC)
+
+### 14.1 Content Safety 6대 방어 메커니즘 & 자동 환각 교정(Correction)
+
+1. **4대 유해 카테고리 (0~7 심각도 & Custom Threshold)**: Hate, Sexual, Violence, Self-Harm에 대해 `Low(2)`/`Medium(4)`/`High(6)` 임계치를 조절합니다.
+2. **Prompt Shields (UPIA + XPIA)**: 사용자 직접 탈옥(`userPrompt`)과 RAG/이메일/웹문서 내 숨겨진 간접 인젝션(`documents[]`)을 동시 탐지합니다.
+3. **Protected Material Detection (Text & Code)**: 출력 텍스트가 저작권 보호 가사/기사/서적 또는 공개 GitHub 라이선스 코드와 일치하는지 탐지합니다.
+4. **Groundedness Detection + Correction (`correction=true`)**: RAG 응답이 검색된 `groundingSources` 에 없는 내용을 지어냈을 때 `ungroundedDetected: true` 플래그와 함께 **근거 문서에 부합하도록 수정된 `suggestedText`** 를 반환해 환각을 자동 교정합니다.
+5. **Task Adherence (에이전트 작업 준수)**: 에이전트가 도구 호출(`send_email`, `delete_row`)을 실행하기 전, 해당 도구 호출이 원래 사용자 요청·시스템 정책과 부합하는지 검증해 XPIA 기반 권한 남용을 차단합니다.
+6. **Custom Categories & Blocklists**: 기업 고유의 금지어(Blocklist)와 소량 예시 기반 사내 윤리/규정 위반 기준(Custom Categories)을 추가 적용합니다.
+
+```python
+# Groundedness Detection (with Correction=True) REST 호출 패턴
+import os, requests
+from azure.identity import DefaultAzureCredential
+
+token = DefaultAzureCredential().get_token("https://cognitiveservices.azure.com/.default").token
+endpoint = os.environ["AZURE_CONTENT_SAFETY_ENDPOINT"].rstrip("/")
+url = f"{endpoint}/contentsafety/text:detectGroundedness?api-version=2024-09-15-preview"
+
+payload = {
+    "domain": "Generic",
+    "task": "QnA",
+    "qna": {"query": "국내 출장 숙박비 상한은 얼마인가요?"},
+    "text": "국내 출장 숙박비 상한은 1박당 30만 원이며 조식 비용이 별도로 전액 지원됩니다.",
+    "groundingSources": [
+        "사내 여비 규정 제4조: 국내 출장 숙박비는 1박당 최대 15만 원까지 실비 정산하며 조식은 숙박비 한도에 포함됩니다."
+    ],
+    "reasoning": True,
+    # correction=True 설정 시 환각 부분을 groundingSources에 맞게 자동 교정한 suggestedText 반환
+}
+
+resp = requests.post(url, headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"}, json=payload, timeout=15)
+print(resp.json())  # ungroundedDetected: True, ungroundedDetails: [...] 확인 가능
+```
+
+### 14.2 Microsoft Customer Copyright Commitment (CCC) 준수 감사 체크리스트
+
+- [ ] **Azure OpenAI / Foundry Guardrails 활성화 유지**: `Protected Material` 및 기본 4대 유해 콘텐츠 필터를 비활성화(Opt-out)하지 않고 프로덕션 배포에 바인딩했는가?
+- [ ] **RAG 출처 검증 및 Groundedness 적용**: 생성된 마케팅 문구/코드가 외부 저작물 복제 또는 허위 사실이 되지 않도록 `Groundedness Detection` 과 Prompt Shields를 거치는가?
+- [ ] **시스템 프롬프트 저작권 준수**: 프롬프트로 의도적으로 특정 작가 문체·저작권 캐릭터·상표 복제를 유도하지 않도록 입력 가드레일을 운영하고 있는가?
+
+---
+
+## 15. Domain 4 고난도 RAG · 문서 · 보안 트러블슈팅 & AI-103 / AI-900 시험 함정
+
+### 15.1 엔터프라이즈 RAG & Content Safety 장애 진단표
+
+| 장애 증상 | 근본 원인 | 확인 포인트 | 해결 조치 |
+| :--- | :--- | :--- | :--- |
+| **한글 키워드("클라우드 보안") 검색 시 조사("클라우드에서", "보안이") 때문에 검색 누락** | 인덱스 필드가 기본 `standard.lucene` 분석기를 사용해 한국어 교착어 어근 분리 실패 | Index JSON 스키마의 `analyzer` 필드 확인 | 본문/제목 필드에 **`ko.microsoft`** (또는 `ko.lucene`) 적용 후 인덱스 재구축 |
+| **Storage와 Search 모두 Private Endpoint로 잠갔더니 Indexer가 `403 AuthorizationFailure` 로 중단** | AI Search(관리형) → Storage(폐쇄형) 아웃바운드용 **Shared Private Link** 미생성 또는 미승인 | Search Portal → Networking → Shared Private Access 확인 | Search에 Storage/OpenAI 대상 **Shared Private Link** 생성 후 대상 리소스에서 승인(Approve) |
+| **Binary Quantization 적용 후 검색 결과의 상위 10개 정밀도가 급격히 떨어짐** | `discardOriginalVectors=true` 로 원본 벡터를 버렸거나 `rescoring` / `oversampling` 미설정 | Vector Compression 설정 확인 | `discardOriginalVectors=false` 유지 + **`oversampling: 4.0` + `rescoring`** 활성화 |
+| **RAG가 구버전 폐기 문서를 계속 인용해 잘못된 사내 규정을 답변함** | Indexer에 삭제 탐지 정책이 없어 Blob/DB 삭제분이 Search Index에 잔존 | Indexer Data Source의 `dataDeletionDetectionPolicy` 확인 | Blob 네이티브 삭제 추적 또는 DB **`SoftDeleteColumnDeletionDetectionPolicy`** 구성 |
+
+### 15.2 AI-103 / AI-900 Domain 4 고난도 실전 함정 (추가 6선)
+
+1. **함정 6 — "Azure AI Search에서 사내 신조어/동의어를 추가하기 위해 Synonym Map을 수정했으니 반드시 전체 인덱스를 삭제하고 다시 색인(Re-index)해야 한다"**:
+   - 필드 분석기(`analyzer`) 변경은 인덱스 재구축이 필요하지만, **Synonym Map** 은 검색 질의 시점에 동작하므로 인덱스 재구축 없이 즉시 반영됩니다.
+2. **함정 7 — "SharePoint와 Blob에서 추출한 AI Search Skillset 보강 결과(개체명·감성 점수·추출 이미지)를 Power BI 대시보드로 시각화하려고 Search Index 자체를 Power BI에 직접 연결한다"**:
+   - Search Index 데이터를 BI 테이블로 영구 적재·시각화할 때는 Skillset의 **`Knowledge Store (Table / Object / File Projections)`** 를 Azure Storage로 출력해 Power BI에 연결하는 것이 정석입니다.
+3. **함정 8 — "공급사마다 양식과 표 위치가 완전히 다른 수백 종의 외주 계약서를 Document Intelligence로 파싱할 때 5장만 라벨링해 `Custom Template` 모델을 학습시킨다"**:
+   - 레이아웃 위치가 문서마다 변하는 비정형/다중 페이지 계약서에 좌표 기반 `Custom Template` 을 쓰면 정확도가 급락합니다. 가변 레이아웃은 반드시 **`Custom Neural` 모델** 이 정답입니다.
+4. **함정 9 — "RAG 시스템에서 권한 없는 문서를 숨기기 위해 Search 쿼리 결과 상위 20개를 받아온 뒤 애플리케이션 Python 코드로 ACL 필터링(Post-filtering)한다"**:
+   - Post-filtering을 하면 상위 20개가 모두 권한 없는 문서일 때 최종 반환 결과가 **0건** 이 되는 심각한 Recall 누락이 발생합니다! 반드시 Search 쿼리 시점에 **`$filter` (Pre-filtering)** 로 ACL을 먼저 걸어야 합니다.
+5. **함정 10 — "에이전트 메일 요약기에서 외부 메일 본문의 악성 지시문 때문에 `delete_database` 도구가 실행되는 것을 막으려면 `UPIA(User Prompt)` 필터만 켜면 된다"**:
+   - 외부 문서·이메일·검색 결과 속에 숨어 있는 공격은 UPIA가 아니라 **XPIA (Indirect Prompt Injection)** 입니다. **`Prompt Shields (documents[])`** 와 도구 호출 직전 **`Task Adherence`** 를 함께 켜야 방어됩니다.
+6. **함정 11 — "수억 건의 문서 청크에서 100% 정확한 수학적 코사인 유사도를 얻으려면 대규모 프로덕션 인덱스에서도 벡터 알고리즘을 `Exhaustive KNN` 으로 유지해야 한다"**:
+   - 수백만~수억 건 규모에서 `Exhaustive KNN` 을 쓰면 매 질의마다 전수 계산으로 지연 시간과 CPU가 폭발합니다. 대규모 운영은 **`HNSW` + Quantization + Oversampling/Rescoring** 이 정답이며, `Exhaustive KNN` 은 수천 건 이하 소규모 검증용입니다.

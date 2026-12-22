@@ -206,3 +206,175 @@ NIST는 2024년 NIST AI RMF 1.0을 생성형 AI(LLM/멀티모달)에 맞게 확�
 
 - **경로 A — 내부 통제 기반 자가 적합성 평가 (Annex VI)**: Annex III의 일반 고위험 영역(채용, 신용평가, 교육 등 — 생체인식 제외)은 공급자가 QMS(품질관리시스템)와 Annex IV 기술문서를 완비해 자체 적합성 선언서(EU Declaration of Conformity) 및 CE 마킹을 부착할 수 있습니다.
 - **경로 B — 제3자 인증기관(Notified Body) 참여 평가 (Annex VII)**: 원격 생체인식 시스템이나 Annex I 제품 안전 법령(의료기기 MDR 등) 대상 고위험 AI는 반드시 지정된 외부 **Notified Body** 의 심사를 통과해야 시장 출시가 가능합니다.
+
+---
+
+## 12. EU AI Act 금지(Art. 5) · 고위험(Annex I/III) · 투명성(Art. 50) · 과징금 3단계 정밀 해부 및 자동 판정 Decision Tree
+
+EU AI Act를 실무와 시험에서 정확히 적용하려면 조항을 추상적으로 외우는 것이 아니라 **Art. 5(금지) → Art. 6(고위험 Annex I/III + Art. 6(3) 예외) → Art. 51~55(GPAI) → Art. 50(투명성) → Art. 99(과징금)** 순서로 판정하는 결정론적 의사결정 트리를 체화해야 합니다.
+
+### 12.1 EU AI Act 위험 등급 판정 Decision Tree & 법적 분기표
+
+```text
+[신규 AI 유스케이스 EU 시장 출시/운영 검토]
+  │
+  ├─ Q1. Art. 5 금지된 AI 관행 8가지에 해당하는가?
+  │      (사회적 신용평가 / 취약성·잠재의식 조작 / 프로파일링 단독 범죄예측 /
+  │       무차별 안면인식 스크래핑 / 직장·교육 감정인식[의료·안전 제외] /
+  │       민감특성 추론 생체범주화 / 실시간 원격 생체인식[엄격 예외 외])
+  │      └─ YES ──▶ [수용 불가 위험: 전면 출시 금지] (위반 시 최대 €35M 또는 전 세계 매출 7%)
+  │
+  ├─ Q2. Art. 6(1) Annex I(의료기기 MDR·차량·기계류 등 EU 제품안전 조화법령)의 안전 부품인가?
+  │      └─ YES ──▶ [고위험 AI — Annex I] (Notified Body 제3자 심사, 2027.08 적용)
+  │
+  ├─ Q3. Art. 6(2) Annex III 8대 고위험 영역(생체인식·핵심인프라·교육·고용·신용/보험·법집행·이민·사법)에 해당하는가?
+  │      ├─ NO ──▶ Q4로 이동
+  │      └─ YES ─▶ Art. 6(3) 예외 테스트:
+  │                 - 자연인 프로파일링(Profiling)을 수행하는가? ─▶ YES면 [무조건 고위험!]
+  │                 - 단순 절차 보조·기존 인간 판단 개선·패턴 탐지(중대 위험 없음)인가?
+  │                 └─ 예외 미충족 ──▶ [고위험 AI — Annex III] (Art. 9~15 + CE 마킹 + FRIA, 2026.08 적용)
+  │
+  ├─ Q4. 범용 AI 모델(GPAI) 자체를 공급하는가?
+  │      ├─ 학습 연산량 > 10^25 FLOPs? ─▶ [시스템적 위험 GPAI] (Art. 55 적대적 평가·사고보고·사이버보안)
+  │      └─ 일반 GPAI ─────────────────▶ [일반 GPAI] (Art. 53 기술문서·TDM Opt-Out 정책·학습데이터 요약)
+  │
+  └─ Q5. Art. 50 투명성 의무 대상인가? (챗봇 상호작용 / 딥페이크 / 합성 미디어 / 일반 감정·생체분류)
+         ├─ YES ──▶ [제한적 위험] (AI 상호작용 고지 + C2PA/비가시적 워터마크 표기)
+         └─ NO  ──▶ [최소 위험] (강제 의무 없음, Art. 4 AI 리터러시 및 자발적 행동강령 권장)
+```
+
+### 12.2 EU AI Act 행정 과징금 3단계(Art. 99) 및 중소기업(SME) 특례
+
+| 과징금 등급 | 위반 조항 및 내용 | 일반 대기업 상한 (둘 중 **더 높은 금액**) | SME / 스타트업 상한 (둘 중 **더 낮은 금액**) |
+| :--- | :--- | :---: | :---: |
+| **Tier 1 (최고)** | **Art. 5 금지 AI 관행** 위반 (직장 감정인식, 사회적 신용평가 등) | **€35,000,000** 또는 전 세계 매출 **7%** | €35M vs 매출 7% 중 **더 낮은 금액** |
+| **Tier 2 (중대)** | 고위험 AI 의무(Art. 9–15, 26–27 FRIA), GPAI 의무(Art. 53/55), **Art. 50 투명성 의무** 위반 | **€15,000,000** 또는 전 세계 매출 **3%** | €15M vs 매출 3% 중 **더 낮은 금액** |
+| **Tier 3 (정보)** | Notified Body 또는 국가 시장감시당국에 부정확·불완전·오도하는 정보 제공 | **€7,500,000** 또는 전 세계 매출 **1.5%** | €7.5M vs 매출 1.5% 중 **더 낮은 금액** |
+
+- **주의할 실무 포인트**: 연방/역내 **EU 공공기관(Union Institutions)** 에 대해서도 별도 과징금(최대 €1.5M / €750K)을 EDPS(유럽데이터보호감독관)가 부과할 수 있으며, **Art. 50(생성형 AI 워터마크·챗봇 고지)** 위반은 고위험이 아니더라도 Tier 2(3%) 과징금 구간에 속한다는 점이 시험에 자주 출제됩니다.
+
+---
+
+## 13. 미국 연방/주법 및 아시아(한국 · 일본 · 중국) 글로벌 규제 비교 매트릭스
+
+단일 국가 규제만 맞추면 다른 시장에서 불법이 되는 **다국적 규제 모자이크(Regulatory Patchwork)** 현상이 심화되고 있습니다. 아래 매트릭스는 AIGP Domain 2가 요구하는 **미국 연방·주법 및 아시아 주요국 규제** 의 핵심 차별점을 비교합니다.
+
+### 13.1 미국 연방 · 주법 AI 규제 정밀 비교표
+
+| 법령 / 지침 | 관할권 & 적용 대상 | 핵심 법적 의무 (Mandatory Obligations) | 제재 / 집행 특징 |
+| :--- | :--- | :--- | :--- |
+| **OMB Memo M-24-10 / M-25-21** | 미국 연방 행정기관 (및 연방 조달 벤더 간접 영향) | **CAIO(최고AI책임자)** 지정; 권리·안전 영향 AI에 대해 **AIA, 편향 테스트, 인간 감독, 공공 인벤토리 공개** 등 최소 위험관리 관행 미충족 시 사용 중단 | 연방 조달 계약(FAR)을 통해 GovTech 민간 기업에 사실상 강제 |
+| **NYC Local Law 144 (AEDT)** | 뉴욕시 거주자 채용·승진에 쓰이는 자동화 고용 도구 | **연간 독립 편향 감사(Independent Bias Audit)** 실시(성별·인종·교차집단 Impact Ratio), 감사 요약 웹사이트 공개, **10영업일 전** 지원자 고지 및 대안 경로 안내 | 위반 1일/건당 **$500~$1,500** 민사 제재금 (시행 중) |
+| **Colorado AI Act (SB 24-205)** | 콜로라도주 고위험 AI 개발자 & 배포자 | **합리적 주의 의무(Duty of Reasonable Care)**, 위험관리 프로그램, 연간 **영향평가**, 소비자 사전 고지 및 불리한 결정 시 **인간 검토 이의제기권** + 주 법무장관 보고(90일 내 차별 발견 시) | **콜로라도 법무장관(AG) 전속 집행** (개인 사적 소송권 Private Right of Action 없음) |
+| **California AB 2013 & SB 942** | 캘리포니아 공개 생성형 AI 개발자 (SB 942는 MAU 100만+) | **AB 2013**: 학습 데이터셋 출처·규모·유형·개인정보/저작권 데이터 여부 고수준 요약 웹사이트 공개; **SB 942**: 무료 AI 탐지 도구 + 비가시적/명시적 워터마크 제공 | 소비자 기만·불공정 경쟁법 집행 연계 (2026년 순차 시행) |
+| **Utah AI Policy Act** | 유타주 소비자 상대 생성형 AI 배포 기업 | 소비자 상호작용 시 AI 사용 고지; **"AI가 뱉은 말이라 회사 책임이 없다"는 항변 원천 봉쇄**; AI Learning Lab 규제 샌드박스 운영 | 소비자보호국(DCP) 행정 제재 및 민사 손해배상 |
+| **FTC / EEOC 기존법 집행** | 미국 전역 모든 기업 | 허위·과장 AI 마케팅(AI Washing) 금지, 편향/부당 AI 모델에 대해 **Algorithmic Disgorgement(모델·데이터 강제 폐기)** 명령, EEOC Title VII(80% 룰) 집행 | 연방 별도 AI법 없이도 가장 강력한 즉각적 법 집행 |
+
+### 13.2 아시아 주요국(한국 · 중국 · 일본) AI 규제 비교표
+
+| 국가 / 법령 | 규제 철학 & 모델 | 핵심 의무 및 특이사항 | 다국적 기업 실무 대응 포인트 |
+| :--- | :--- | :--- | :--- |
+| **한국 AI 기본법** *(고영향·생성형 AI)* | EU식 위험 기반 + 산업 진흥 균형 | **고영향 AI** 사전 고지·위험관리·이용자 보호 및 **생성형 AI** 결과물 표시(워터마크) 의무; 국내 대리인 지정; **PIPA 제37조의2** 와 결합해 자동화 결정 거부·설명 요구권 보장 | 한국어 LLM·채용/금융 AI 서비스 시 고영향 AI 해당 여부 판정 및 생성물 워터마크/고지 UI 필수 |
+| **중국 CAC 생성형 AI 잠행방법 & 알고리즘 규정** | **사전 등록·콘텐츠 통제형** | 대중 대상 생성형 AI 출시 전 **국가 알고리즘 등록(Filing)** 및 **보안평가** 통과 필수; 학습 데이터 적법성, 합성 콘텐츠 이중 워터마크, 이용자 실명 인증 | 중국 본토 B2C AI 출시 시 본사 모델 직결 불가 → 중국 현지 등록 모델/인프라 분리 운영 필수 |
+| **일본 AI 추진 전략 & AI 사업자 가이드라인** | **연성 규범·친혁신 자율 규제** | 총무성·경산성 통합 **AI 사업자 가이드라인** 으로 위험 관리·투명성 권고; 저작권법 제30조의4(폭넓은 TDM 예외, 단 저작권자 이익 부당 해침 예외) | OECD/히로시마 프로세스와 정합성 유지하되, EU/미국 진출 제품에는 일본 기준만으로 불충분함 유의 |
+
+---
+
+## 14. ISO/IEC 42001 (Annex A 38개 통제항목) × NIST AI RMF / 600-1 × SR 11-7 교차 매핑표 + Compliance-as-Code YAML 정책 Lab
+
+다국적 감사에 대응할 때 각 프레임워크를 따로 관리하면 비용이 3배로 듭니다. 아래 교차 매핑표는 **ISO/IEC 42001 AIMS 인증을 뼈대로 삼아 NIST AI RMF 1.0, NIST AI 600-1(GenAI), 금융 SR 11-7을 한 번에 충족하는 통합 아키텍처** 입니다.
+
+### 14.1 국제 표준 × 금융 MRM 교차 매핑 매트릭스
+
+| 통제 도메인 | ISO/IEC 42001 Annex A (주요 통제군) | NIST AI RMF 1.0 / AI 600-1 | 금융 SR 11-7 (MRM) | CI/CD 자동화 증적 (CCM Artifact) |
+| :--- | :--- | :--- | :--- | :--- |
+| **AI 정책·조직·책임** | **A.2 (Policies)** · **A.3 (Internal Org)** | **GOVERN 1–2** (역할·책임·리스크 문화) | 거버넌스 헌장 · 모델 인벤토리 | `registry_id`, 단일 `accountable_owner`, AUP 서명 로그 |
+| **자원·데이터 계보** | **A.4 (Resources)** · **A.7 (Data for AI)** | **MAP 2** · **AI 600-1 Data Privacy/IP** | 입력 데이터 품질·대표성 검증 | `Datasheet.json`, TDM Opt-Out 필터 로그, `AI-BOM` |
+| **영향평가·문서화** | **A.5 (Assessing Impacts)** · **A.8 (Transparency)** | **MAP 1, 3, 5** (맥락·혜택/피해 매핑) | 개념적 타당성(Conceptual Soundness) | `FRIA_DPIA.json`, `Model_Card.md`, Art. 50 고지 UI |
+| **수명주기·검증·보안** | **A.6 (AI System Life Cycle)** | **MEASURE 1–4** · **AI 600-1 CBRN/Confabulation** | **독립 유효성 검증(Effective Challenge)** | Fairness(AIR ≥ 0.80) 리포트, Red Team ASR=0%, Eval Harness |
+| **운영·모니터링·제3자** | **A.9 (Use of AI)** · **A.10 (Third-Party)** | **MANAGE 1–4** (모니터링·사고대응·벤더) | **Ongoing Monitoring** & 벤더 MRM 실사 | PSI/Concept Drift 경보, ZDR 계약서, `Kill-Switch` 드릴 로그 |
+
+### 14.2 Compliance-as-Code 다국적 규제 게이트 YAML 정책 Lab
+
+아래 선언적 정책(Policy-as-Code) 스키마는 배포 파이프라인(CI/CD)이 대상 관할권(`jurisdictions`)에 따라 EU AI Act, NYC LL 144, 한국 AI 기본법, ISO 42001 증적을 자동 검사해 미충족 시 빌드를 차단하는 실전 패턴입니다.
+
+```yaml
+# policy/aigov-multiregion-compliance.yaml
+apiVersion: aigovernance.enterprise/v1
+kind: MultiJurisdictionCompliancePolicy
+metadata:
+  policy_id: "POL-GLOBAL-2026-01"
+  aligned_standards: ["ISO/IEC 42001:2023", "EU AI Act 2024/1689", "NIST AI 600-1", "SR 11-7"]
+
+rules:
+  - id: "EU-ART5-PROHIBITED-BLOCK"
+    condition: "jurisdiction in ['EU', 'GLOBAL'] and use_case.category in ['social_scoring', 'workplace_emotion_recognition', 'untargeted_facial_scraping']"
+    action: "DENY_DEPLOYMENT"
+    severity: "CRITICAL"
+    citation: "EU AI Act Art. 5 (Fine up to 7% / €35M)"
+
+  - id: "EU-ANNEX-III-HIGH-RISK-GATES"
+    condition: "jurisdiction in ['EU', 'GLOBAL'] and use_case.domain in ['employment', 'credit_scoring', 'essential_public_services', 'biometric_id']"
+    require_artifacts:
+      - "annex_iv_technical_documentation"
+      - "fria_art27_signoff"
+      - "eu_conformity_declaration_ce"
+      - "event_logging_retention_min_6_months"
+      - "hitl_override_ui_verified"
+    action: "BLOCK_UNLESS_ALL_PRESENT"
+    citation: "EU AI Act Art. 6, 9-15, 27, 47-48"
+
+  - id: "US-NYC-LL144-AEDT-GATE"
+    condition: "jurisdiction in ['US-NYC', 'US-ALL'] and use_case.domain == 'employment'"
+    require_checks:
+      - "independent_bias_audit_age_days <= 365"
+      - "intersectional_impact_ratio >= 0.80"
+      - "public_audit_summary_url_live == true"
+      - "candidate_advance_notice_days >= 10"
+    action: "BLOCK_UNLESS_ALL_PASSED"
+    citation: "NYC Local Law 144 (AEDT)"
+
+  - id: "GENAI-TRANSPARENCY-AND-WATERMARK"
+    condition: "model.is_generative == true"
+    require_checks:
+      - "eu_art50_machine_readable_watermark == true"   # C2PA / SynthID
+      - "kr_ai_basic_act_disclosure_banner == true"
+      - "ca_ab2013_training_summary_published == true"
+      - "vendor_zdr_and_tdm_optout_verified == true"
+    action: "BLOCK_UNLESS_ALL_PASSED"
+    citation: "EU AI Act Art. 50/53, Korea AI Basic Act, CA AB 2013"
+```
+
+---
+
+## 15. 고난도 다국적 규제 충돌 사례 및 AIGP Domain 2 심층 시험 함정
+
+### 15.1 다국적 규제 충돌 트러블슈팅 사례 2선
+
+1. **사례 1 — EU 데이터 최소화(GDPR) vs 편향 감사용 민감정보 수집(EU AI Act Art. 10(5) & NYC LL 144)**:
+   - *충돌*: GDPR 제9조는 인종·민족 등 민감정보(Special Category Data) 처리를 원칙적으로 금지합니다. 그런데 NYC Local Law 144와 EU AI Act 고위험 AI 공정성 검증은 인종·성별별 편향 측정을 요구합니다.
+   - *해법*: EU AI Act **제10조 제5항(Art. 10(5))** 은 고위험 AI의 편향 탐지·시정에 엄격히 필요한 경우에 한해, **강력한 기술적·조직적 보호조치(가명화/암호화, 접근 통제, 편향 테스트 외 용도 재사용 금지, 감사 후 즉시 삭제)** 를 조건으로 민감정보 처리를 명시적으로 허용합니다. 단, 미국/유럽 모두 모델의 **입력 피처(Training Feature)로 직접 넣는 것이 아니라 사후 감사(Audit-only) 목적으로 분리 저장** 해야 합니다.
+2. **사례 2 — 미국 "AI의 말을 법적으로 책임지지 않겠다" 면책 약관 vs 소비자 보호법**:
+   - *충돌*: 북미 SaaS 스타트업이 AI 약관 요약 챗봇 이용약관에 *"AI 출력은 참고용이며 오류에 대해 회사는 책임을 지지 않음"* 이라고 적고 출시했으나, 유타주·캘리포니아·캐나다(Air Canada 판례)에서 소비자가 AI 챗봇의 잘못된 환불 안내를 믿고 손해를 입었습니다.
+   - *해법*: **Utah AI Policy Act** 및 일반 소비자 기만 방지법상, 기업이 고객 응대 인터페이스로 AI를 배포한 이상 면책 문구로 법적 책임을 피할 수 없습니다. 기술적으로는 RAG Groundedness 검증과 확정적 약관 링크 제공으로 오답률을 제어하고, 법적으로는 AI 출력에 대한 책임 범위와 인간 상담원 에스컬레이션을 명확히 설계해야 합니다.
+
+### 15.2 AIGP Domain 2 심층 시험 함정 (Red Flags vs Green Flags)
+
+| 시험 함정 (Red Flag — 오답 유도 패턴) | 실제 AIGP 정답 원리 (Green Flag) |
+| :--- | :--- |
+| *"미국 본사 서버에서 모델을 돌리므로 EU AI Act 역외 적용 대상이 아니다."* | **Art. 2(1)(c) 역외 적용**: 모델 위치가 미국이어도 **출력물(Output)이 EU 내 자연인에게 사용** 되면 EU AI Act가 전면 적용됩니다. |
+| *"오픈웨이트(Open-Weight) LLM을 가져다 자사 상표로 고위험 채용 서비스를 출시하면 원본 모델 개발자만 Provider다."* | **Art. 25 Provider 전환**: 고위험 용도 변경·상표 부착·중대 변경(Substantial Modification)을 한 기업이 **공급자(Provider)** 로 승격됩니다. |
+| *"NYC Local Law 144 편향 감사는 벤더 내부 데이터 사이언티스트 팀이 매년 수행해 공시하면 충분하다."* | **독립 감사인 필수**: 벤더·고용주와 이해관계가 없는 **제3자 독립 감사인(Independent Auditor)** 만 법적 요건을 충족합니다. |
+| *"EU AI Act Art. 50 생성형 AI 투명성 의무 위반은 고위험이 아니므로 과징금 대상이 아니다."* | **Art. 99 Tier 2 과징금**: Art. 50 투명성 의무 위반 역시 최대 **€15M 또는 전 세계 매출 3%** 과징금 구간에 해당합니다. |
+| *"Annex III 고위험 영역에 속하더라도 '단순 보조'라고 자체 판단하면 프로파일링 AI도 예외를 적용받는다."* | **Art. 6(3) 단서 조항**: **자연인 프로파일링(Profiling)** 을 수행하는 AI는 예외 없이 **항상 고위험** 으로 분류됩니다. |
+
+### 15.3 관할권별 사고·편향 보고 및 공개 의무 비교 치트시트 (Domain 2 Quick Reference)
+
+다국적 AI 서비스를 운영할 때 규제기관마다 요구하는 보고 기한과 공개 대상이 다르므로 아래 매트릭스를 법무/사고대응 매뉴얼에 내장해야 합니다.
+
+| 규제 체계 | 사전 공개 / 등록 의무 | 사후 사고 / 차별 보고 기한 | 미준수 시 핵심 리스크 |
+| :--- | :--- | :--- | :--- |
+| **EU AI Act** | 고위험 AI **EU Database 등록(Art. 49)** + CE 마킹 + FRIA 요약(공공/필수서비스) | 중대 사고 인지 후 **2일**(핵심인프라/광범위), **10일**(사망), **15일**(일반 중대사고) 내 시장감시당국 보고(Art. 73) | Tier 2 최대 **€15M / 3%**, Art. 5 금지 관행 최대 **€35M / 7%** |
+| **Colorado AI Act** | 웹사이트에 고위험 AI 유형·알고리즘 차별 관리 방식·소비자 이의제기 경로 공개 | 알고리즘 차별 발견 또는 타 주 통보 시 **90일 이내** 콜로라도 법무장관(AG) 및 영향받는 개발/배포자 통지 | 콜로라도 법무장관(AG) 전속 집행 (소비자보호법 연계) |
+| **NYC Local Law 144** | 최근 **1년 이내 독립 편향 감사 요약** 커리어 사이트 공개 + 지원자 **10영업일 전** 사전 고지 | 별도 사후 사고 보고 대신 미공개·미감사 도구 사용 시 일일/건당 적발 과태료 | 위반 1일/건당 **$500~$1,500** 민사 제재금 누적 |
+| **한국 AI 기본법 / PIPA** | 고영향 AI 사용 사실 및 생성형 AI 결과물 표시 사전 고지; PIPA 제37조의2 기준·절차 공개 | 개인정보 유출 인지 후 **72시간 내** 개보위 신고 및 정보주체 통지(PIPA 제34조) | 시정명령·과태료 및 개인정보위 전체 매출액 최대 3% 과징금 |

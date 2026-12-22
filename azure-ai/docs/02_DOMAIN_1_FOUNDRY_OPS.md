@@ -304,3 +304,376 @@ az monitor diagnostic-settings create \
 ```
 
 > **PTU 용량 산정 공식 팁**: 피크 분당 입력 토큰($T_{in}$), 출력 토큰($T_{out}$), 출력 토큰 가중치(모델별 Output-to-Input 배율)를 합산해 Microsoft Foundry Capacity Calculator로 최소 PTU를 산정한 뒤, **베이스라인(80%)만 PTU로 예약** 하고 나머지 20% 스파이크는 APIM Spillover로 넘기는 것이 가장 경제적입니다.
+
+---
+
+## 11. Azure API Management AI Gateway 심화 아키텍처 (Circuit Breaker · Redis 캐시 · Chargeback)
+
+실무 엔터프라이즈 Azure AI 플랫폼에서는 단순히 `<azure-openai-token-limit>` 정책 하나를 거는 수준을 넘어, **백엔드 풀(Backend Pool)의 자동 장애 격리(Circuit Breaker)**, **우선순위 기반 PTU→PayGo Spillover**, **Azure Managed Redis 시맨틱 캐싱**, 그리고 **부서별 차지백(FinOps Chargeback)** 을 결합한 다계층 게이트웨이를 설계합니다.
+
+### 11.1 APIM Backend Pool & Circuit Breaker Bicep 구성 (PTU → PayGo 자동 장애 조치)
+
+단일 OpenAI 리소스가 `429 Too Many Requests` 나 `503 Service Unavailable` 을 반환할 때 클라이언트 재시도에만 의존하면 P99 지연이 폭증합니다. APIM 리소스의 **Backend Pool + Circuit Breaker** 를 Bicep으로 선언하면, 특정 백엔드가 지정 시간 내에 임계치 이상의 `429`/`5xx` 를 낼 때 서킷을 열어(Open) 트래픽을 즉시 다음 Priority 백엔드(`Global Standard`)로 넘깁니다.
+
+```bicep
+// apim-ai-backends.bicep: PTU(Priority 1) + Multi-Region PayGo(Priority 2) Circuit Breaker 풀
+param apimName string
+param ptuEndpoint string
+param paygoEastUsEndpoint string
+param paygoSwedenEndpoint string
+
+resource apim 'Microsoft.ApiManagement/service@2023-09-01-preview' existing = {
+  name: apimName
+}
+
+// 1. Priority 1: 전용 PTU 백엔드 (Circuit Breaker 적용)
+resource backendPtu 'Microsoft.ApiManagement/service/backends@2023-09-01-preview' = {
+  parent: apim
+  name: 'aoai-ptu-kr-primary'
+  properties: {
+    url: '${ptuEndpoint}/openai'
+    protocol: 'http'
+    credentials: {
+      managedIdentity: {
+        resource: 'https://cognitiveservices.azure.com/'
+      }
+    }
+    circuitBreaker: {
+      rules: [
+        {
+          name: 'ptu-429-breaker'
+          failureCondition: {
+            count: 3
+            interval: 'PT10S'
+            statusCodeRanges: [
+              { min: 429, max: 429 }
+              { min: 500, max: 503 }
+            ]
+          }
+          tripDuration: 'PT30S'
+          acceptRetryAfter: true // Azure OpenAI Retry-After 헤더 시간만큼 자동 차단
+        }
+      ]
+    }
+  }
+}
+
+// 2. Priority 2: Global Standard / Multi-Region PayGo 백엔드
+resource backendPaygoA 'Microsoft.ApiManagement/service/backends@2023-09-01-preview' = {
+  parent: apim
+  name: 'aoai-paygo-eastus'
+  properties: {
+    url: '${paygoEastUsEndpoint}/openai'
+    protocol: 'http'
+    credentials: { managedIdentity: { resource: 'https://cognitiveservices.azure.com/' } }
+  }
+}
+
+resource backendPaygoB 'Microsoft.ApiManagement/service/backends@2023-09-01-preview' = {
+  parent: apim
+  name: 'aoai-paygo-sweden'
+  properties: {
+    url: '${paygoSwedenEndpoint}/openai'
+    protocol: 'http'
+    credentials: { managedIdentity: { resource: 'https://cognitiveservices.azure.com/' } }
+  }
+}
+
+// 3. Priority + Weighted Pool 통합
+resource aoaiPool 'Microsoft.ApiManagement/service/backends@2023-09-01-preview' = {
+  parent: apim
+  name: 'aoai-ptu-paygo-pool'
+  properties: {
+    type: 'Pool'
+    pool: {
+      services: [
+        { id: backendPtu.id, priority: 1, weight: 100 }
+        { id: backendPaygoA.id, priority: 2, weight: 50 }
+        { id: backendPaygoB.id, priority: 2, weight: 50 }
+      ]
+    }
+  }
+}
+```
+
+> **아키텍트 설계 포인트**: `acceptRetryAfter: true` 를 활성화하면 백엔드가 반환한 `Retry-After` 헤더 시간 동안 서킷이 열려 불필요한 재시도 폭주(Retry Storm)를 막습니다. 또한 `retry` 정책(`<retry condition="@(context.Response.StatusCode == 429 || context.Response.StatusCode >= 500)" count="2" interval="0" first-fast-retry="true">`)을 `<backend>` 섹션에 감싸야 첫 번째 PTU 실패 요청 자체가 사용자에게 에러로 가지 않고 같은 HTTP 트랜잭션 안에서 즉시 Priority 2 PayGo 백엔드로 재전송됩니다.
+
+### 11.2 APIM `<backend>` 재시도 + 시맨틱 캐시 파티션 격리 & FinOps Chargeback KQL
+
+멀티테넌트 환경에서는 **캐시 키 격리** 와 **토큰 메트릭 기반 부서별 차지백** 이 핵심입니다. 아래 패턴은 `X-Tenant-Tier` 에 따라 다른 TPM 한도를 부여하고, Redis 시맨틱 캐시 적중 여부(`cache-hit`)를 응답 헤더로 기록하며, Log Analytics에서 부서별 예상 비용을 산출하는 완성형 흐름입니다.
+
+```xml
+<!-- APIM Operation Policy: 테넌트 계층별 동적 TPM + Retry 기반 Spillover -->
+<policies>
+  <inbound>
+    <base />
+    <!-- Managed Identity로 백엔드 Azure OpenAI 인증 (API 키 헤더 제거) -->
+    <authentication-managed-identity resource="https://cognitiveservices.azure.com" />
+    <!-- 부서 구독 메타데이터에 따라 TPM 상한 동적 할당 -->
+    <set-variable name="deptTier" value="@(context.Request.Headers.GetValueOrDefault("X-Dept-Tier", "standard"))" />
+    <choose>
+      <when condition="@(context.Variables.GetValueOrDefault<string>("deptTier") == "vip")">
+        <azure-openai-token-limit counter-key="@(context.Subscription.Id)" tokens-per-minute="150000" estimate-prompt-tokens="true" remaining-tokens-header-name="x-ratelimit-remaining-tokens" tokens-consumed-header-name="x-ratelimit-consumed-tokens" />
+      </when>
+      <otherwise>
+        <azure-openai-token-limit counter-key="@(context.Subscription.Id)" tokens-per-minute="30000" estimate-prompt-tokens="true" remaining-tokens-header-name="x-ratelimit-remaining-tokens" />
+      </otherwise>
+    </choose>
+    <!-- 정적 FAQ 엔드포인트에 한해 시맨틱 캐시 조회 (개인화 쿼리는 바이패스) -->
+    <choose>
+      <when condition="@(context.Request.Headers.GetValueOrDefault("X-Cache-Scope", "none") == "public-faq")">
+        <azure-openai-semantic-cache-lookup score-threshold="0.93" embeddings-backend-id="aoai-embed-backend" embeddings-backend-auth="system-assigned" max-message-count="3" />
+      </when>
+    </choose>
+    <set-backend-service backend-id="aoai-ptu-paygo-pool" />
+  </inbound>
+  <backend>
+    <!-- 429/503 발생 시 Circuit Breaker가 열린 백엔드를 건너뛰고 Priority 2로 즉시 재시도 -->
+    <retry condition="@(context.Response.StatusCode == 429 || context.Response.StatusCode == 503)" count="2" interval="0" first-fast-retry="true">
+      <forward-request buffer-request-body="true" />
+    </retry>
+  </backend>
+  <outbound>
+    <base />
+    <choose>
+      <when condition="@(context.Request.Headers.GetValueOrDefault("X-Cache-Scope", "none") == "public-faq")">
+        <azure-openai-semantic-cache-store duration="7200" />
+      </when>
+    </choose>
+    <azure-openai-emit-token-metric namespace="ai-finops">
+      <dimension name="SubscriptionId" value="@(context.Subscription.Id)" />
+      <dimension name="DeptTier" value="@(context.Variables.GetValueOrDefault<string>("deptTier"))" />
+      <dimension name="DeploymentName" value="@(context.Request.MatchedParameters.GetValueOrDefault("deployment-id", "unknown"))" />
+    </azure-openai-emit-token-metric>
+  </outbound>
+</policies>
+```
+
+```kusto
+// Application Insights customMetrics 기반 부서별 Prompt / Completion 토큰 소비량 및 추정 비용 차지백
+customMetrics
+| where timestamp > ago(30d)
+| where name in ("TotalTokens", "PromptTokens", "CompletionTokens")
+| extend SubscriptionId = tostring(customDimensions["SubscriptionId"]),
+         Deployment = tostring(customDimensions["DeploymentName"])
+| summarize
+    PromptTokens = sumif(valueSum, name == "PromptTokens"),
+    CompletionTokens = sumif(valueSum, name == "CompletionTokens")
+  by SubscriptionId, Deployment
+| extend EstimatedCostUSD = round((PromptTokens / 1000000.0) * 2.5 + (CompletionTokens / 1000000.0) * 10.0, 2)
+| order by EstimatedCostUSD desc
+```
+
+---
+
+## 12. Microsoft Foundry RBAC · Azure Policy · `AIProjectClient` 엔터프라이즈 Bicep & Python Lab
+
+### 12.1 Foundry Resource · Private Link · CMK · Azure Policy 통합 Bicep 패턴
+
+엔터프라이즈 랜딩 존에서는 **Foundry Account(`Microsoft.CognitiveServices/accounts`, `kind: AIServices`)** 와 하위 **Foundry Project** 를 IaC로 배포할 때, `disableLocalAuth: true`, `publicNetworkAccess: 'Disabled'`, `networkAcls.defaultAction: 'Deny'`, Key Vault **CMK(Customer-Managed Keys)**, 그리고 **Private DNS Zone** 연결까지 한 번에 프로비저닝해야 합니다.
+
+```bicep
+// foundry-enterprise.bicep: Zero-Trust Microsoft Foundry + CMK + Private Endpoint
+param location string = 'koreacentral'
+param foundryName string = 'foundry-corp-prod'
+param subnetId string
+param keyVaultUri string
+param cmkKeyName string
+param uamiId string // CMK 접근용 User-Assigned Managed Identity
+
+resource foundry 'Microsoft.CognitiveServices/accounts@2025-04-01-preview' = {
+  name: foundryName
+  location: location
+  kind: 'AIServices'
+  sku: { name: 'S0' }
+  identity: {
+    type: 'SystemAssigned, UserAssigned'
+    userAssignedIdentities: { '${uamiId}': {} }
+  }
+  properties: {
+    customSubDomainName: foundryName
+    allowProjectManagement: true // Foundry Projects 생성 허용
+    disableLocalAuth: true       // API 키 인증 전면 차단
+    publicNetworkAccess: 'Disabled'
+    networkAcls: {
+      defaultAction: 'Deny'
+      bypass: 'AzureServices'
+    }
+    encryption: {
+      keySource: 'Microsoft.KeyVault'
+      keyVaultProperties: {
+        keyVaultUri: keyVaultUri
+        keyName: cmkKeyName
+        identityClientId: reference(uamiId, '2023-01-31').clientId
+      }
+    }
+  }
+}
+
+resource defaultProject 'Microsoft.CognitiveServices/accounts/projects@2025-04-01-preview' = {
+  parent: foundry
+  name: 'proj-finops-rag'
+  location: location
+  identity: { type: 'SystemAssigned' }
+  properties: {
+    displayName: 'Finance RAG Production Project'
+  }
+}
+
+resource privateEndpoint 'Microsoft.Network/privateEndpoints@2023-11-01' = {
+  name: 'pe-${foundryName}'
+  location: location
+  properties: {
+    subnet: { id: subnetId }
+    privateLinkServiceConnections: [
+      {
+        name: 'pl-${foundryName}'
+        properties: {
+          privateLinkServiceId: foundry.id
+          groupIds: [ 'account' ]
+        }
+      }
+    ]
+  }
+}
+```
+
+### 12.2 Built-in Azure Policy & Python `AIProjectClient` Connection Management Lab
+
+조직 거버넌스 팀은 구독 루트에 아래의 **Microsoft 공식 Built-in Azure Policy** 를 `Deny` 효과로 할당해 개발팀의 보안 우회 배포를 원천 차단합니다.
+
+| 통제 목적 | Built-in Azure Policy 이름 (요약) | 적용 효과 (Effect) | 검증 대상 속성 |
+| :--- | :--- | :---: | :--- |
+| **API 키 영구 금지** | `Cognitive Services accounts should have local authentication disabled` | `Deny` | `properties.disableLocalAuth == true` |
+| **공용 인터넷 차단** | `Cognitive Services accounts should disable public network access` | `Deny` | `properties.publicNetworkAccess == "Disabled"` |
+| **CMK 암호화 강제** | `Cognitive Services accounts should enable data encryption with a customer-managed key` | `Audit` / `Deny` | `properties.encryption.keySource == "Microsoft.KeyVault"` |
+| **Private Link 필수** | `Cognitive Services accounts should use private link` | `AuditIfNotExists` | `properties.privateEndpointConnections` 존재 여부 |
+
+```python
+# pip install azure-ai-projects azure-identity openai
+import os
+from azure.identity import DefaultAzureCredential
+from azure.ai.projects import AIProjectClient
+from azure.ai.projects.models import ConnectionType
+
+# 1. Keyless DefaultAzureCredential로 Foundry Project 연결
+project_client = AIProjectClient(
+    endpoint=os.environ["PROJECT_ENDPOINT"],  # https://<foundry>.services.ai.azure.com/api/projects/<project>
+    credential=DefaultAzureCredential(),
+)
+
+# 2. 프로젝트에 연결된 모든 Connection(OpenAI, AI Search, Storage) 열거 및 검증
+for conn in project_client.connections.list():
+    print(f"Connection: {conn.name} | Type: {conn.type} | Auth: {conn.authentication_type}")
+
+# 3. 하드코딩된 키/엔드포인트 없이 기본 Azure AI Search 연결 및 OpenAI 추론 클라이언트 획득
+search_conn = project_client.connections.get_default(ConnectionType.AZURE_AI_SEARCH)
+openai_client = project_client.get_openai_client(api_version="2024-10-21")
+
+response = openai_client.chat.completions.create(
+    model="gpt-4o-prod",
+    messages=[{"role": "user", "content": "Foundry Project RBAC 격리 원칙을 3줄로 요약해줘."}],
+    temperature=0.0,
+)
+print(response.choices[0].message.content)
+```
+
+---
+
+## 13. Azure AI Evaluation SDK CI/CD 게이트 · OpenTelemetry Tracing · Defender/Purview 보안 연동
+
+### 13.1 Foundry Evaluation SDK (`evaluate()`) + Custom Evaluator CI/CD 품질 게이트
+
+배포 자동화 파이프라인에서 모델 버전 업그레이드나 프롬프트 수정이 발생할 때마다 **정량 품질 게이트(Quality Gate)** 를 통과해야만 프로덕션 승격이 가능하도록 구성합니다.
+
+```python
+# eval_gate.py — CI/CD Quality Gate (azure-ai-evaluation)
+import os, sys
+from azure.identity import DefaultAzureCredential
+from azure.ai.evaluation import (
+    evaluate,
+    GroundednessEvaluator,
+    RelevanceEvaluator,
+    ToolCallAccuracyEvaluator,
+    IndirectAttackEvaluator,
+)
+
+# 1. Judge LLM 설정 (Keyless Entra ID 기반 AzureOpenAIModelConfiguration)
+model_config = {
+    "azure_endpoint": os.environ["AZURE_OPENAI_ENDPOINT"],
+    "azure_deployment": "gpt-4o-judge",
+    "api_version": "2024-10-21",
+}
+
+# 2. 코드 기반 Custom Evaluator 예시 (한국어 응답 길이 및 금지 문구 규칙)
+class PolicyComplianceEvaluator:
+    def __call__(self, *, response: str, **kwargs):
+        forbidden = ["확실히 보장", "무조건 수익"]
+        violated = any(word in response for word in forbidden)
+        return {"compliant": 0.0 if violated else 1.0, "violated_rule": violated}
+
+result = evaluate(
+    data="tests/golden_eval_dataset.jsonl",  # query, context, response, tool_calls 포함
+    evaluators={
+        "groundedness": GroundednessEvaluator(model_config=model_config),
+        "relevance": RelevanceEvaluator(model_config=model_config),
+        "xpia_safety": IndirectAttackEvaluator(
+            azure_ai_project=os.environ["PROJECT_ENDPOINT"],
+            credential=DefaultAzureCredential(),
+        ),
+        "policy": PolicyComplianceEvaluator(),
+    },
+    evaluator_config={
+        "groundedness": {"column_mapping": {"query": "${data.query}", "context": "${data.context}", "response": "${data.response}"}},
+        "relevance": {"column_mapping": {"query": "${data.query}", "response": "${data.response}"}},
+    },
+    azure_ai_project=os.environ["PROJECT_ENDPOINT"],
+)
+
+metrics = result["metrics"]
+print("Evaluation Metrics:", metrics)
+
+# 3. CI/CD 품질 임계치 미달 시 배포 중단 (Exit Code 1)
+if metrics.get("groundedness.groundedness", 0) < 4.2 or metrics.get("policy.compliant", 0) < 1.0:
+    print("❌ Quality Gate Failed: Groundedness 또는 Compliance 기준 미달")
+    sys.exit(1)
+```
+
+### 13.2 OpenTelemetry Tracing Span 스키마 & Defender for Cloud AI / Purview DSPM 연동
+
+1. **OpenTelemetry GenAI Span 구조**:
+   - 애플리케이션에 `azure-monitor-opentelemetry` 와 `azure-ai-inference[opentelemetry]` 를 설정하면 모든 추론 호출이 Application Insights `dependencies` / `traces` 테이블에 표준 `gen_ai.*` 속성으로 기록됩니다.
+   - 핵심 추적 필드: `gen_ai.system` (`az.ai.openai`), `gen_ai.request.model`, `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens`, `gen_ai.response.finish_reasons`.
+   - **보안 주의사항**: 프로덕션에서 `AZURE_TRACING_GEN_AI_CONTENT_RECORDING_ENABLED` 를 무조건 `true` 로 두면 고객 프롬프트의 PII까지 Log Analytics에 평문 저장될 수 있으므로, 개발/스테이징에서만 켜거나 PII 마스킹 후 기록해야 합니다.
+2. **Microsoft Defender for Cloud — AI Threat Protection**:
+   - Azure OpenAI 및 Foundry 런타임 트래픽과 Content Safety 시그널을 실시간 분석해 **Direct/Indirect Prompt Injection 시도**, **이상 대량 토큰 추출(Wallet Abuse / Data Exfiltration)**, **유해 콘텐츠 반복 프로빙** 을 탐지해 Microsoft Sentinel로 인시던트 경보를 전송합니다.
+3. **Microsoft Purview DSPM for AI**:
+   - 사내 사용자가 AI 앱이나 M365 Copilot에 **기밀(Confidential)** 또는 **신용카드/주민번호(SIT)** 민감 라벨이 붙은 데이터를 입력·생성하는 현황을 Activity Explorer로 감사하고, 비인가 프롬프트 유출을 DLP 정책과 연계해 통제합니다.
+
+---
+
+## 14. 고난도 엔터프라이즈 아키텍처 트레이드오프 & AI-103/AI-900 시험 함정 심화
+
+### 14.1 호스팅 및 컴퓨팅 아키텍처 결정 매트릭스 (Foundry vs Azure ML vs ACA/AKS GPU)
+
+| 비교 기준 | **Azure OpenAI (PayGo / PTU)** | **Foundry Serverless API (MaaS)** | **Foundry / Azure ML Managed Compute** | **ACA Serverless GPU / AKS GPU** |
+| :--- | :--- | :--- | :--- | :--- |
+| **적합 모델** | GPT-4o, o3, o4-mini, text-embedding-3 | Llama, Mistral, Cohere, DeepSeek (호스팅 API) | 오픈웨이트 커스텀 SFT/DPO 가중치, 비공개 모델 | 자체 컨테이너(vLLM, Triton, PyTorch) 최적화 추론 |
+| **과금 방식** | 토큰 종량제 또는 시간당 PTU 예약 | **토큰 종량제** (VM 유휴 비용 \$0) | **전용 GPU VM 시간당 과금** | ACA: 요청 시 **초당 GPU 과금**(0-scale) / AKS: 노드 VM |
+| **네트워크 격리** | Private Endpoint 완벽 지원 | 퍼블릭 API 기반 (호스팅 경계 주의) | **Managed VNet / Private Endpoint 완벽 격리** | 사내 VNet 완전 격리 (ACA Internal / AKS) |
+| **운영 부담** | Zero (완전 관리형) | Zero (완전 관리형) | 중 (VM SKU 선택, 인스턴스 스케일링) | 중~상 (컨테이너 이미지·GPU 드라이버/스케일러 관리) |
+
+### 14.2 AI-103 / AI-900 Domain 1 고난도 실전 함정 (추가 6선)
+
+1. **함정 6 — "APIM으로 부서별 토큰 소비량을 제한할 때 기존 `rate-limit-by-key` 정책을 적용한다"**:
+   - `rate-limit-by-key` 는 HTTP 요청 횟수(Calls/min)만 제한합니다. 프롬프트 길이별 **토큰(TPM) 할당량 제어 및 차지백** 은 반드시 **`azure-openai-token-limit`** 과 **`azure-openai-emit-token-metric`** 을 사용해야 합니다.
+2. **함정 7 — "개인화된 급여/연차 조회 API 앞단에 APIM 시맨틱 캐시(`azure-openai-semantic-cache-lookup`)를 전역으로 켠다"**:
+   - 시맨틱 캐시는 유사 질문에 대해 이전 응답을 재사용하므로, 사용자별 개인정보가 포함된 응답이 다른 사용자에게 반환되는 치명적 정보 유출 사고가 발생합니다. 시맨틱 캐시는 **공용 정적 지식/FAQ** 에만 적용하거나 캐시 파티션/조건부 바이패스를 둬야 합니다.
+3. **함정 8 — "APIM Backend Pool에 PTU와 PayGo를 넣었으니 429가 나면 자동으로 PayGo로 넘어간다"**:
+   - Backend Pool과 Circuit Breaker만 선언하고 `<backend>` 섹션에 **`<retry>` 정책** 을 두지 않으면, 첫 실패 요청은 그대로 클라이언트에게 429를 반환하고 *다음* 요청부터만 PayGo로 넘어갑니다. 단일 요청 내 즉시 우회를 원하면 **`<retry>` + Circuit Breaker** 를 함께 써야 합니다.
+4. **함정 9 — "Prompt Caching 비용 절감을 위해 시스템 프롬프트 맨 첫 줄에 현재 날짜와 사용자 이름을 넣는다"**:
+   - Azure OpenAI Prompt Caching은 **프롬프트 앞부분 1,024+ 토큰의 정확한 Prefix 일치** 를 요구합니다. 동적 값(날짜, 사용자 ID)은 반드시 프롬프트 맨 끝으로 내려야 캐시가 적중합니다.
+5. **함정 10 — "Customer-Managed Keys(CMK)로 암호화된 Foundry 리소스에서 Key Vault 키를 삭제(Revoke)해도 기존 모델 호출은 정상 동작한다"**:
+   - CMK 접근 권한을 회수하거나 키를 비활성화하면, 해당 Foundry/OpenAI 리소스의 저장 데이터·파인튜닝 모델 가중치 복호화가 즉시 중단되어 접근이 차단됩니다(컴플라이언스 요구사항인 Crypto-shredding 목적).
+6. **함정 11 — "Foundry Agent Evaluation에서 `Groundedness` 를 평가할 때 아무 설정 없이 `evaluate()` 를 돌리면 작동한다"**:
+   - `GroundednessEvaluator` 및 `RelevanceEvaluator` 는 AI-assisted 평가기이므로 반드시 유효한 **`model_config` (Judge LLM 배포)** 를 전달해야 실행됩니다. 규칙/결정론 기반 코드 평가기만 Judge LLM 없이 동작합니다.
