@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="960" height="460" role="img" aria-label="Elastic Stack (ELK): Ingestion, Indexing &amp; Search Architecture">
+  <defs>
+    <linearGradient id="hdr" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#0077cc"/></linearGradient>
+  </defs>
+  <rect x="0" y="0" width="960" height="460" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <rect x="0" y="0" width="960" height="74" rx="14" fill="url(#hdr)"/>
+  <rect x="0" y="54" width="960" height="20" fill="url(#hdr)"/>
+  <text x="28" y="34" font-family="Inter, Noto Sans KR, sans-serif" font-size="20" font-weight="800" fill="#ffffff">Elastic Stack (ELK): Ingestion, Indexing &amp; Search Architecture</text>
+  <text x="28" y="58" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="500" fill="#cbd5e1">D3 수집·파싱(Beats/Agent/Logstash/Ingest) → D1 코어 인덱싱(Lucene/Shard/Analyzer) → D2 검색·집계(DSL/ES|QL/kNN)</text>
+  <rect x="24.0" y="92" width="216.0" height="346" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="24.0" y="92" width="216.0" height="42" rx="12" fill="#f0f9ff"/>
+  <rect x="24.0" y="122" width="216.0" height="12" fill="#f0f9ff"/>
+  <text x="38.0" y="112" font-family="Inter, Noto Sans KR, sans-serif" font-size="10.5" font-weight="800" fill="#0077cc">BEATS · FLEET · AGENT</text>
+  <text x="38.0" y="128" font-family="Inter, Noto Sans KR, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">1. Collection &amp; Shippers</text>
+  <rect x="36.0" y="146.0" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="146.0" width="4" height="62.5" rx="2" fill="#0077cc"/>
+  <text x="48.0" y="168.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Filebeat &amp; Metricbeat</text>
+  <text x="48.0" y="187.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">경량 로그·메트릭 수집 · Backpressure</text>
+  <rect x="36.0" y="218.5" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="218.5" width="4" height="62.5" rx="2" fill="#0077cc"/>
+  <text x="48.0" y="240.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Elastic Agent &amp; Fleet</text>
+  <text x="48.0" y="259.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">중앙 정책 관리 · 단일 에이전트 통합</text>
+  <rect x="36.0" y="291.0" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="291.0" width="4" height="62.5" rx="2" fill="#0077cc"/>
+  <text x="48.0" y="313.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">ECS 표준 스키마</text>
+  <text x="48.0" y="332.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">필드명·타입 통일 · 상관관계 분석</text>
+  <rect x="36.0" y="363.5" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="363.5" width="4" height="62.5" rx="2" fill="#0077cc"/>
+  <text x="48.0" y="385.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Kafka / Redis Buffer</text>
+  <text x="48.0" y="404.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">스파이크 완충 · 내구성 메시지 큐</text>
+  <text x="243.0" y="265.0" font-family="Inter, sans-serif" font-size="16" font-weight="800" fill="#0077cc">→</text>
+  <rect x="256.0" y="92" width="216.0" height="346" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="256.0" y="92" width="216.0" height="42" rx="12" fill="#f0f9ff"/>
+  <rect x="256.0" y="122" width="216.0" height="12" fill="#f0f9ff"/>
+  <text x="270.0" y="112" font-family="Inter, Noto Sans KR, sans-serif" font-size="10.5" font-weight="800" fill="#0077cc">LOGSTASH · INGEST NODE</text>
+  <text x="270.0" y="128" font-family="Inter, Noto Sans KR, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">2. Transform &amp; Enrich</text>
+  <rect x="268.0" y="146.0" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="268.0" y="146.0" width="4" height="62.5" rx="2" fill="#0077cc"/>
+  <text x="280.0" y="168.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Logstash Grok / Dissect</text>
+  <text x="280.0" y="187.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">정규식 파싱 vs 구분자 고속 추출</text>
+  <rect x="268.0" y="218.5" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="268.0" y="218.5" width="4" height="62.5" rx="2" fill="#0077cc"/>
+  <text x="280.0" y="240.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Persistent Queue &amp; DLQ</text>
+  <text x="280.0" y="259.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">디스크 버퍼링 · 파싱 실패 격리</text>
+  <rect x="268.0" y="291.0" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="268.0" y="291.0" width="4" height="62.5" rx="2" fill="#0077cc"/>
+  <text x="280.0" y="313.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Ingest Node Pipeline</text>
+  <text x="280.0" y="332.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">노드 내 프로세서 · GeoIP/Enrich</text>
+  <rect x="268.0" y="363.5" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="268.0" y="363.5" width="4" height="62.5" rx="2" fill="#0077cc"/>
+  <text x="280.0" y="385.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Bulk API (_bulk)</text>
+  <text x="280.0" y="404.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">배치 색인 최적화 · 5~15MB 단위</text>
+  <text x="475.0" y="265.0" font-family="Inter, sans-serif" font-size="16" font-weight="800" fill="#0077cc">→</text>
+  <rect x="488.0" y="92" width="216.0" height="346" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="488.0" y="92" width="216.0" height="42" rx="12" fill="#f0f9ff"/>
+  <rect x="488.0" y="122" width="216.0" height="12" fill="#f0f9ff"/>
+  <text x="502.0" y="112" font-family="Inter, Noto Sans KR, sans-serif" font-size="10.5" font-weight="800" fill="#0077cc">ELASTICSEARCH · LUCENE</text>
+  <text x="502.0" y="128" font-family="Inter, Noto Sans KR, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">3. Core Storage &amp; Index</text>
+  <rect x="500.0" y="146.0" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="500.0" y="146.0" width="4" height="62.5" rx="2" fill="#0077cc"/>
+  <text x="512.0" y="168.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Inverted Index &amp; FST</text>
+  <text x="512.0" y="187.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">토큰-문서 역색인 · Doc Values 집계</text>
+  <rect x="500.0" y="218.5" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="500.0" y="218.5" width="4" height="62.5" rx="2" fill="#0077cc"/>
+  <text x="512.0" y="240.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Analyzer &amp; Nori 한국어</text>
+  <text x="512.0" y="259.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">CharFilter · Tokenizer · TokenFilter</text>
+  <rect x="500.0" y="291.0" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="500.0" y="291.0" width="4" height="62.5" rx="2" fill="#0077cc"/>
+  <text x="512.0" y="313.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Primary &amp; Replica Shard</text>
+  <text x="512.0" y="332.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">수평 분할 · 읽기 확장 · 장애 복구</text>
+  <rect x="500.0" y="363.5" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="500.0" y="363.5" width="4" height="62.5" rx="2" fill="#0077cc"/>
+  <text x="512.0" y="385.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Dynamic vs Explicit Map</text>
+  <text x="512.0" y="404.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">keyword vs text · 매핑 폭발 방지</text>
+  <text x="707.0" y="265.0" font-family="Inter, sans-serif" font-size="16" font-weight="800" fill="#0077cc">→</text>
+  <rect x="720.0" y="92" width="216.0" height="346" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="720.0" y="92" width="216.0" height="42" rx="12" fill="#f0f9ff"/>
+  <rect x="720.0" y="122" width="216.0" height="12" fill="#f0f9ff"/>
+  <text x="734.0" y="112" font-family="Inter, Noto Sans KR, sans-serif" font-size="10.5" font-weight="800" fill="#0077cc">QUERY DSL · ES|QL · KNN</text>
+  <text x="734.0" y="128" font-family="Inter, Noto Sans KR, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">4. Search &amp; Analytics</text>
+  <rect x="732.0" y="146.0" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="732.0" y="146.0" width="4" height="62.5" rx="2" fill="#0077cc"/>
+  <text x="744.0" y="168.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Query vs Filter Context</text>
+  <text x="744.0" y="187.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">BM25 스코어링 vs 비트셋 캐싱</text>
+  <rect x="732.0" y="218.5" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="732.0" y="218.5" width="4" height="62.5" rx="2" fill="#0077cc"/>
+  <text x="744.0" y="240.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Bucket &amp; Metric Aggs</text>
+  <text x="744.0" y="259.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">다차원 집계 · Pipeline 후처리</text>
+  <rect x="732.0" y="291.0" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="732.0" y="291.0" width="4" height="62.5" rx="2" fill="#0077cc"/>
+  <text x="744.0" y="313.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">ES|QL Piped Query</text>
+  <text x="744.0" y="332.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">FROM | WHERE | STATS 통합 파이프</text>
+  <rect x="732.0" y="363.5" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="732.0" y="363.5" width="4" height="62.5" rx="2" fill="#0077cc"/>
+  <text x="744.0" y="385.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Dense Vector &amp; Hybrid</text>
+  <text x="744.0" y="404.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">HNSW kNN 시맨틱 + RRF 하이브리드</text>
+</svg>

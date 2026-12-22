@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="960" height="460" role="img" aria-label="High-Scale Edge, Traffic Control, Caching &amp; Distributed Storage">
+  <defs>
+    <linearGradient id="hdr" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#6d28d9"/></linearGradient>
+  </defs>
+  <rect x="0" y="0" width="960" height="460" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <rect x="0" y="0" width="960" height="74" rx="14" fill="url(#hdr)"/>
+  <rect x="0" y="54" width="960" height="20" fill="url(#hdr)"/>
+  <text x="28" y="34" font-family="Inter, Noto Sans KR, sans-serif" font-size="20" font-weight="800" fill="#ffffff">High-Scale Edge, Traffic Control, Caching &amp; Distributed Storage</text>
+  <text x="28" y="58" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="500" fill="#cbd5e1">D1 글로벌 엣지·트래픽 제어·캐싱 · D2 분산 복제·샤딩·스토리지 엔진·합의 프로토콜 통합 흐름</text>
+  <rect x="24.0" y="92" width="216.0" height="346" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="24.0" y="92" width="216.0" height="42" rx="12" fill="#f5f3ff"/>
+  <rect x="24.0" y="122" width="216.0" height="12" fill="#f5f3ff"/>
+  <text x="38.0" y="112" font-family="Inter, Noto Sans KR, sans-serif" font-size="10.5" font-weight="800" fill="#6d28d9">DNS · ANYCAST · CDN</text>
+  <text x="38.0" y="128" font-family="Inter, Noto Sans KR, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">1. Global Edge (D1)</text>
+  <rect x="36.0" y="146.0" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="146.0" width="4" height="62.5" rx="2" fill="#6d28d9"/>
+  <text x="48.0" y="168.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Anycast + BGP PoP</text>
+  <text x="48.0" y="187.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">최단 엣지 PoP 자동 라우팅</text>
+  <rect x="36.0" y="218.5" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="218.5" width="4" height="62.5" rx="2" fill="#6d28d9"/>
+  <text x="48.0" y="240.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">CDN Push vs Pull</text>
+  <text x="48.0" y="259.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">정적·동적 캐시 · Origin Shield</text>
+  <rect x="36.0" y="291.0" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="291.0" width="4" height="62.5" rx="2" fill="#6d28d9"/>
+  <text x="48.0" y="313.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">L4 DSR vs L7 ALB</text>
+  <text x="48.0" y="332.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">패킷 포워딩 vs 경로/헤더 라우팅</text>
+  <rect x="36.0" y="363.5" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="363.5" width="4" height="62.5" rx="2" fill="#6d28d9"/>
+  <text x="48.0" y="385.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Consistent Hashing</text>
+  <text x="48.0" y="404.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">가상 노드로 리밸런싱 최소화</text>
+  <text x="243.0" y="265.0" font-family="Inter, sans-serif" font-size="16" font-weight="800" fill="#6d28d9">→</text>
+  <rect x="256.0" y="92" width="216.0" height="346" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="256.0" y="92" width="216.0" height="42" rx="12" fill="#f5f3ff"/>
+  <rect x="256.0" y="122" width="216.0" height="12" fill="#f5f3ff"/>
+  <text x="270.0" y="112" font-family="Inter, Noto Sans KR, sans-serif" font-size="10.5" font-weight="800" fill="#6d28d9">PROTECTION &amp; SPEED</text>
+  <text x="270.0" y="128" font-family="Inter, Noto Sans KR, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">2. Rate Limit &amp; Cache</text>
+  <rect x="268.0" y="146.0" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="268.0" y="146.0" width="4" height="62.5" rx="2" fill="#6d28d9"/>
+  <text x="280.0" y="168.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Token Bucket</text>
+  <text x="280.0" y="187.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">버스트 허용 · 평균 RPS 제어</text>
+  <rect x="268.0" y="218.5" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="268.0" y="218.5" width="4" height="62.5" rx="2" fill="#6d28d9"/>
+  <text x="280.0" y="240.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Sliding Window Log/Cnt</text>
+  <text x="280.0" y="259.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">경계 스파이크 없는 정밀 제한</text>
+  <rect x="268.0" y="291.0" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="268.0" y="291.0" width="4" height="62.5" rx="2" fill="#6d28d9"/>
+  <text x="280.0" y="313.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Cache-Aside / Write-Thru</text>
+  <text x="280.0" y="332.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">읽기 지연 적재 vs 쓰기 동기화</text>
+  <rect x="268.0" y="363.5" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="268.0" y="363.5" width="4" height="62.5" rx="2" fill="#6d28d9"/>
+  <text x="280.0" y="385.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Stampede / Penetration</text>
+  <text x="280.0" y="404.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">Singleflight · Bloom Filter 방어</text>
+  <text x="475.0" y="265.0" font-family="Inter, sans-serif" font-size="16" font-weight="800" fill="#6d28d9">→</text>
+  <rect x="488.0" y="92" width="216.0" height="346" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="488.0" y="92" width="216.0" height="42" rx="12" fill="#f5f3ff"/>
+  <rect x="488.0" y="122" width="216.0" height="12" fill="#f5f3ff"/>
+  <text x="502.0" y="112" font-family="Inter, Noto Sans KR, sans-serif" font-size="10.5" font-weight="800" fill="#6d28d9">SHARDING &amp; ENGINES</text>
+  <text x="502.0" y="128" font-family="Inter, Noto Sans KR, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">3. Partition &amp; Store (D2)</text>
+  <rect x="500.0" y="146.0" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="500.0" y="146.0" width="4" height="62.5" rx="2" fill="#6d28d9"/>
+  <text x="512.0" y="168.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">CAP &amp; PACELC</text>
+  <text x="512.0" y="187.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">분할 시 C/A · 평시 Latency/C</text>
+  <rect x="500.0" y="218.5" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="500.0" y="218.5" width="4" height="62.5" rx="2" fill="#6d28d9"/>
+  <text x="512.0" y="240.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Quorum (R + W &gt; N)</text>
+  <text x="512.0" y="259.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">Leaderless 정족수 읽기·쓰기</text>
+  <rect x="500.0" y="291.0" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="500.0" y="291.0" width="4" height="62.5" rx="2" fill="#6d28d9"/>
+  <text x="512.0" y="313.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Hash vs Range Shard</text>
+  <text x="512.0" y="332.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">균등 분산 vs 범위 스캔 · Hot Key</text>
+  <rect x="500.0" y="363.5" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="500.0" y="363.5" width="4" height="62.5" rx="2" fill="#6d28d9"/>
+  <text x="512.0" y="385.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">B-Tree vs LSM-Tree</text>
+  <text x="512.0" y="404.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">Read-heavy vs Write-heavy I/O</text>
+  <text x="707.0" y="265.0" font-family="Inter, sans-serif" font-size="16" font-weight="800" fill="#6d28d9">→</text>
+  <rect x="720.0" y="92" width="216.0" height="346" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="720.0" y="92" width="216.0" height="42" rx="12" fill="#f5f3ff"/>
+  <rect x="720.0" y="122" width="216.0" height="12" fill="#f5f3ff"/>
+  <text x="734.0" y="112" font-family="Inter, Noto Sans KR, sans-serif" font-size="10.5" font-weight="800" fill="#6d28d9">RAFT · FENCING TOKEN</text>
+  <text x="734.0" y="128" font-family="Inter, Noto Sans KR, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">4. Consensus &amp; Locks</text>
+  <rect x="732.0" y="146.0" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="732.0" y="146.0" width="4" height="62.5" rx="2" fill="#6d28d9"/>
+  <text x="744.0" y="168.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Raft Leader Election</text>
+  <text x="744.0" y="187.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">과반 투표를 통한 단일 리더 선출</text>
+  <rect x="732.0" y="218.5" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="732.0" y="218.5" width="4" height="62.5" rx="2" fill="#6d28d9"/>
+  <text x="744.0" y="240.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Log Replication Commit</text>
+  <text x="744.0" y="259.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">Majority 복제 후 상태 머신 반영</text>
+  <rect x="732.0" y="291.0" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="732.0" y="291.0" width="4" height="62.5" rx="2" fill="#6d28d9"/>
+  <text x="744.0" y="313.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Fencing Token</text>
+  <text x="744.0" y="332.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">GC Stop-the-World 구버전 쓰기 차단</text>
+  <rect x="732.0" y="363.5" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="732.0" y="363.5" width="4" height="62.5" rx="2" fill="#6d28d9"/>
+  <text x="744.0" y="385.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Split-Brain 방지</text>
+  <text x="744.0" y="404.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">Quorum 기반 리더·펜싱 스토리지</text>
+</svg>
