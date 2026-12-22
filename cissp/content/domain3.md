@@ -226,3 +226,152 @@ Kerberos 5는 신뢰할 수 없는 네트워크 상에서 대칭키 암호화(AE
 8. **SOC 2 vs SOC 3 & Bridge Letter**: 벤더의 지난 1년간 운영 실효성을 기술적으로 검토하려면 **SOC 2 Type II**가 필요하며, 보고서 기간 종료 후 현재까지의 공백 확인 문서는 **Bridge Letter**입니다.
 9. **SAST vs DAST**: 소스코드 없이 실행 중인 웹 애플리케이션의 인증·세션·서버 설정 오류를 테스트해야 한다면 SAST가 아니라 **DAST** 또는 **IAST**가 정답입니다.
 10. **Cyclomatic Complexity**: 소스코드의 **Cyclomatic Complexity(순환 복잡도) 수치가 비정상적으로 높은 모듈**은 유지보수가 어렵고 취약점이 존재할 확률이 가장 높으므로 우선적인 코드 리뷰·리팩터링 대상입니다.
+
+
+---
+
+## 11. OAuth 2.0 / OIDC / SAML 2.0 내부 토큰 흐름 & 공격 방어 심화 Lab (Domain 5)
+
+페더레이션(Federation) 프로토콜의 내부 메시지 흐름과 취약점을 이해하는 것은 Domain 5 고득점의 열쇠입니다.
+
+### 11.1 OAuth 2.0 Authorization Code + PKCE 흐름과 보안 파라미터
+
+```text
+[1. Client App] ──(code_challenge = SHA256(code_verifier) + state)──▶ [2. Authorization Server]
+                                                                               │ (사용자 로그인·동의)
+[4. Client App] ◀──(Authorization Code + state 반환)───────────────────────────┘
+       │
+       ├──(Authorization Code + 원본 code_verifier + client_secret 전송)──▶ [5. Token Endpoint]
+       ◀──(Access Token + ID Token(OIDC) + Refresh Token 발급)────────────────┘
+```
+
+* **시험 핵심 보안 장치**:
+  * **PKCE (Proof Key for Code Exchange)**: 모바일/SPA 앱에서 Authorization Code가 중간에 가로채이더라도(`Redirect URI` 하이재킹), 공격자는 원본 `code_verifier`를 모르므로 토큰 교환에 실패합니다. (OAuth 2.1에서는 모든 클라이언트에 PKCE 필수!)
+  * **`state` 파라미터**: OAuth 흐름 중 **CSRF(Cross-Site Request Forgery)** 공격을 방어하는 난수 토큰입니다.
+  * **OIDC `nonce` 파라미터**: ID Token 탈취 후 재사용하는 **Replay Attack**을 방어합니다.
+  * **Implicit Flow 폐기 이유**: Access Token이 URL Fragment(`#access_token=...`)에 노출되어 브라우저 히스토리·Referer·XSS에 탈취되기 쉽기 때문입니다.
+
+### 11.2 SAML 2.0 SP-Initiated vs IdP-Initiated & XML Signature Wrapping(XSW)
+
+* **SAML Assertion 구조**: `<Assertion>` 내부에 사용자 신원(`<Subject>`), 속성(`<AttributeStatement>`), 인증 시각, 그리고 **IdP의 개인키로 서명한 `<Signature>`** 가 포함됩니다.
+* **XML Signature Wrapping (XSW) 공격**: 공격자가 유효한 서명이 붙은 원본 `<Assertion>`을 그대로 둔 채 악의적 `<Assertion>`(예: `admin@corp.com`)을 XML 트리의 다른 위치에 삽입할 때, SAML 파서가 서명 검증 위치와 신원 추출 위치를 다르게 해석하면 권한 탈취가 발생합니다. **방어**: 엄격한 XML 스키마 검증 및 서명된 요소 참조(ID 기반 검증 + 단일 루트 강제).
+
+---
+
+## 12. Kerberos v5 티켓 교환 6단계 · Pass-the-Hash / Golden Ticket / Kerberoasting 공격 및 방어
+
+사내 Active Directory 환경에서 가장 빈번한 침해 경로인 Kerberos 아키텍처를 완벽히 숙지해야 합니다.
+
+### 12.1 Kerberos 티켓 교환 6단계 메커니즘
+
+1. **AS-REQ**: 사용자가 자신의 비밀번호 NTLM/AES 해시로 타임스탬프를 암호화해 **KDC의 AS(Authentication Service)** 에 TGT 요청 (사전 인증, Pre-Authentication).
+2. **AS-REP**: AS가 검증 후 **TGT(Ticket Granting Ticket, `krbtgt` 키로 암호화됨)** 와 TGS 세션 키를 발급.
+3. **TGS-REQ**: 사용자가 특정 서비스(예: SQL DB) 접근을 위해 **TGS(Ticket Granting Service)** 에 TGT + 서비스 SPN 전달.
+4. **TGS-REP**: TGS가 **Service Ticket(해당 서비스 계정의 키로 암호화됨)** 반환.
+5. **AP-REQ**: 사용자가 대상 서버에 Service Ticket 제출.
+6. **AP-REP** (상호 인증 시): 서버가 자신의 신원을 증명하고 서비스 제공.
+
+### 12.2 3대 Kerberos 공격과 CISSP 정답 방어 대책
+
+| 공격 기법 | 악용 원리 | 근본 방어 및 사고 대응 |
+| :--- | :--- | :--- |
+| **Kerberoasting** | 일반 도메인 사용자가 `TGS-REQ`로 서비스 계정(SPN)의 Service Ticket을 정상 발급받은 뒤, 오프라인에서 약한 서비스 계정 비밀번호를 크래킹 | 서비스 계정에 **25자 이상 복잡 비밀번호** 적용, **gMSA(Group Managed Service Accounts)** 자동 로테이션 사용, RC4 대신 **AES-256** 강제 |
+| **Golden Ticket** | 공격자가 도메인 컨트롤러에서 **`krbtgt` 계정 해시**를 탈취해 임의의 관리자 권한 TGT를 무한 위조 | `krbtgt` 계정의 비밀번호를 **최소 10시간 이상 간격으로 2회 연속 변경(Double Reset)** (1회만 바꾸면 직전 키 N-1 히스토리가 남아 기존 위조 티켓 유효!) |
+| **Pass-the-Hash (PtH)** | 평문 비밀번호 없이 메모리(LSASS)에서 추출한 NTLM 해시만으로 다른 서버에 NTLM 인증 통과 | **Credential Guard (VBS)** 로 LSASS 격리, **Protected Users 보안 그룹** 등록(NTLM 차단 및 Kerberos만 허용), 로컬 관리자 계정 비밀번호 **LAPS** 무작위화 |
+
+---
+
+## 13. Zero Trust Policy Engine · 생체인증 공격 · 물리적 접근통제(Mantrap)
+
+### 13.1 생체 인식(Biometrics) 공격과 Type I/II 오류 트레이드오프
+
+* **FRR (False Rejection Rate, Type I Error)**: 정당한 본인인데 거부당하는 오류 (사용자 편의성 저하, 너무 높은 민감도 설정 시 증가).
+* **FAR (False Acceptance Rate, Type II Error)**: **비인가 타인이 본인으로 잘못 승인되는 오류 (보안상 가장 치명적!)**.
+* **CER / EER (Crossover Error Rate)**: `FAR == FRR`이 교차하는 지점의 오류율. **CER이 낮을수록 전반적으로 더 정확한 생체 인식 시스템**입니다.
+* **Presentation Attack (위조 스푸핑 방어)**: 실리콘 지문이나 고해상도 사진/딥페이크 영상으로 생체 센서를 속이는 공격을 막으려면 체온·맥박·3D 깊이·눈 깜빡임을 검사하는 **Liveness Detection(생체 활성 탐지)** 이 필수입니다.
+
+### 13.2 물리적 접근통제 심화: Tailgating vs Piggybacking & Mantrap
+
+* **Tailgating**: 출입 권한자가 문을 열고 들어갈 때 **모르는 사이(무단으로)** 뒤따라 들어오는 것.
+* **Piggybacking**: 출입 권한자가 친절함이나 사회공학에 속아 **인지하면서(동의 하에)** 문을 잡아주어 비인가자가 함께 들어오는 것.
+* **최고의 물리적 방어**: **Mantrap (이중 출입문 통제실)** + 무게 센서/단일 인원 감지(1인 통과 후 앞문 닫혀야 뒷문 개방) + 보안 교육.
+
+---
+
+## 14. 보안 평가 및 테스트(Domain 6) 심화 Lab: Fuzzing · Mutation Testing · CVSS v4.0 · SOC 2 TSC
+
+### 14.1 소프트웨어·시스템 심화 테스트 기법 비교
+
+| 테스트 기법 | 동작 원리 | 탐지 목적 및 시험 포인트 |
+| :--- | :--- | :--- |
+| **Dumb (Mutation) Fuzzing** | 기존 정상 입력 데이터에 무작위 비트 변조·경계값(Null, 초장문)을 대량 주입 | 입력값 검증 누락으로 인한 크래시, 메모리 손상(Buffer Overflow), DoS 취약점 조기 발견 |
+| **Smart (Generational) Fuzzing** | 파일 포맷이나 프로토콜 문법(Grammar)을 이해한 상태에서 유효 구조 기반 비정상 입력 생성 | 파서 깊숙한 로직(깊은 상태 머신)까지 도달해 더 많은 코드 커버리지 확보 |
+| **Mutation Testing (변이 테스트)** | 소스코드에 의도적으로 작은 버그(Mutant, 예: `>` 를 `>=`로 변경)를 심고 기존 단위 테스트가 실패하는지 측정 | 애플리케이션 코드가 아니라 **테스트 스위트(Test Suite) 자체의 결함 탐지 품질** 평가 |
+| **Synthetic Monitoring vs RUM** | **Synthetic**: 스크립트가 주기적으로 가상 트랜잭션 실행(가용성/SLA 검증)<br>**RUM**: 실제 사용자 브라우저 트래픽의 성능·오류 측정 | 장애를 사용자가 겪기 전 선제 탐지하려면 **Synthetic Monitoring** |
+| **Breach & Attack Simulation (BAS)** | 실제 공격자 TTP(MITRE ATT&CK)를 자동 에이전트로 지속 재현 | 보안 통제(EDR, SIEM, 방화벽)가 현재도 정상 탐지·차단하는지 **지속적 검증** |
+
+### 14.2 CVSS v4.0 & SOC 2 Trust Services Criteria (TSC) 5원칙
+
+* **CVSS v4.0 4대 메트릭 그룹**:
+  1. **Base**: 취약점 자체의 고유 특성(Attack Vector, Complexity, Privileges Required, User Interaction + Vulnerable/Subsequent System CIA 영향).
+  2. **Threat** (구 Temporal): 실제 악용 코드/익스플로잇 공개 여부(Active Exploitation 시 점수 상향).
+  3. **Environmental**: 조직 내 실제 자산 중요도와 보상 통제 적용 여부 반영(패치 우선순위 최종 결정 기준!).
+  4. **Supplemental**: 안전(Safety), 자동화 가능성(Automatable), 복구(Recovery) 등 추가 맥락 정보(점수 계산에는 미반영).
+* **SOC 2 TSC 5가지 신뢰 서비스 기준**: **Security (공통 필수)** + Availability, Processing Integrity, Confidentiality, Privacy (조직 목적에 따라 선택).
+
+
+---
+
+## 15. IAM · 접근통제 · 보안 평가/감사 통합 의사결정 매트릭스 (Domain 5 & 6 총정리)
+
+Domain 5(신원 및 접근 관리)와 Domain 6(보안 평가 및 테스트)은 **기업 환경에서 "누가 무엇에 접근할 수 있는가"를 통제하고, 그 통제가 실제로 작동함을 "어떻게 객관적으로 입증하는가"** 를 다룹니다.
+
+### 15.1 접근통제 모델 5종 & 인증 프로토콜 비교표
+
+| 모델 / 프로토콜 | 제어 주체 및 핵심 기준 | 최적 적용 환경 및 시험 포인트 |
+| :--- | :--- | :--- |
+| **DAC (Discretionary)** | **데이터 소유자(Owner)** 가 ACL을 통해 임의 권한 부여 | 일반 OS 파일시스템(Windows NTFS, Linux `chmod`) — **트로이 목마나 권한 전파 통제 취약** |
+| **MAC (Mandatory)** | **중앙 시스템/관리자**가 주체(Clearance)와 객체(Label) 보안 등급 비교 강제 | 국방/정보기관(BLP 기반), SELinux/AppArmor — 사용자가 소유한 파일도 임의 공유 불가 |
+| **RBAC (Role-Based)** | 사용자의 **직무 역할(Role)** 에 권한 할당 | 인사 이동·신규 입사가 잦은 일반 기업 환경 — Role Explosion(역할 폭발) 관리 주의 |
+| **ABAC (Attribute-Based)** | 주체·자원·환경(시간, 위치, 단말 신뢰도) **속성 조합 정책(XACML/Cedar)** | 클라우드, Zero Trust, 세분화된 동적 접근 제어(예: "근무시간 내 사내 IP에서 부서 일치 시만 허용") |
+| **Rule-Based (RuBAC)** | 관리자가 설정한 **명시적 규칙 목록**(방화벽 ACL, 시간대 차단) | 네트워크 방화벽, 라우터 ACL |
+| **RADIUS vs TACACS+** | **RADIUS**: UDP 1812/1813, **비밀번호만 암호화**, 인증+인가 통합 | **TACACS+**: TCP 49, **패킷 페이로드 전체 암호화**, AAA 완전 분리(네트워크 장비 관리자 명령어 단위 통제) |
+
+### 15.2 보안 평가 · 모의해킹 · 감사 시나리오별 정답 매칭표
+
+1. **취약점 스캔(Vulnerability Assessment) vs 모의해킹(Penetration Testing)**:
+   * **취약점 스캔**: 알려진 CVE·설정 오류 목록을 자동 도구(Nessus, Qualys)로 넓고 빠르게 탐지(실제 악용은 안 함, False Positive 포함 가능).
+   * **모의해킹**: 허용된 범위(Rules of Engagement) 내에서 실제 공격자처럼 **취약점을 연쇄 악용(Exploitation)해 어디까지 침투 가능한지** 비즈니스 영향을 증명.
+2. **모의해킹 전 필수 선행 조건**:
+   * **서면 허가(Written Authorization / Get-Out-of-Jail Card)** 및 **Rules of Engagement (RoE)** — 대상 IP, 제외 시스템, 테스트 시간, 비상 연락망, 파괴적 테스트 허용 여부를 사전에 서명 확정해야 합니다!
+3. **Black Box vs White Box (Crystal Box) vs Gray Box**:
+   * 외부 해커 관점의 탐지 대응력 테스트(비용/시간 소모 큼) → **Black Box**; 내부 소스코드·아키텍처 문서를 모두 받아 짧은 시간에 가장 깊이 취약점을 찾는 테스트 → **White Box**; 일반 로그인 사용자나 협력사 권한 수준만 주고 내부 권한 상승을 시험 → **Gray Box**.
+4. **코드 커버리지와 보안 테스트 한계**:
+   * `100% Statement Coverage`를 달성했더라도 `if (A && B)` 같은 분기 조건의 모든 참/거짓 경로가 검증되지 않으므로 **`Branch/Condition Coverage`** 가 더 엄격하며, 정적 분석(SAST) 도구는 실행 중 비즈니스 로직 결함이나 인증 우회를 못 잡으므로 **DAST/수동 코드 리뷰**를 병행해야 합니다.
+5. **제3자 감사 보고서 선택**:
+   * 급여/회계 아웃소싱 업체(재무 보고 내부 통제) → **SOC 1 Type II** (일반 공개 불가).
+   * 클라우드 SaaS 업체의 보안·가용성·기밀성 운영 검증(NDA 체결 고객/감사인용) → **SOC 2 Type II**.
+   * 웹사이트 배지처럼 대외 마케팅용 공개 요약본 → **SOC 3** (세부 통제 목록과 예외 사항 미포함).
+   * 감사 대상 기간(예: 1~9월) 이후 연말 결산 시점(10~12월)까지의 공백 메우기 → **Bridge Letter (Gap Letter)** 요청.
+
+
+---
+
+## 16. 자격 증명 생명주기(IGA) · PAM/Break-Glass & 제로 트러스트 실전 디버깅 Lab (Domain 5 & 6)
+
+### 16.1 ID 거버넌스 및 관리(IGA) 5단계 통제 & Break-Glass 계정 설계
+
+* **Joiner → Mover → Leaver 자동화**:
+  * **Joiner (신규 입사)**: HR 시스템(Workday 등) 입사 이벤트 트리거로 직무 역할(RBAC)에 맞는 최소 권한 계정 자동 프로비저닝.
+  * **Mover (부서 이동/승진)**: **가장 흔한 Privilege Creep(권한 누적) 발생 지점!** 부서 이동 시 기존 부서 권한을 자동 회수(Revoke)한 뒤 새 부서 권한만 부여해야 합니다.
+  * **Leaver (퇴사)**: HR 퇴사 일시 기준으로 모든 SSO/VPN/API Token 즉시 정지(`Disable`) 및 소유 데이터 이관.
+* **Emergency Access (Break-Glass) 계정 보안 4원칙**:
+  1. IdP/SSO 장애 시에도 로그인 가능하도록 외부 IdP와 분리된 **로컬/네이티브 비상 계정**으로 유지 (일반 일상 업무에 절대 사용 금지).
+  2. 물리적 하드웨어 MFA 토큰(FIDO2 보안 키) 또는 분할 비밀번호(Split Knowledge)를 금고에 봉인 보관.
+  3. Break-Glass 계정 로그인 이벤트 발생 시 **SIEM/SOC로 P1 최고 우선순위 경보 즉시 발송** 및 사후 감사 보고서 작성.
+  4. 분기별 1회 이상 비밀번호 회전 및 접속 테스트 수행.
+
+### 16.2 API / 웹 보안 자동화 스캔 시 False Positive vs False Negative 관리
+
+* **False Negative (미탐 — 실제 취약점이 있는데 통과시킴)**: 보안상 가장 위험합니다. DAST가 로그인 세션 만료나 Multi-step 폼을 통과하지 못해 내부 페이지를 전혀 스캔하지 못할 때 대량 발생하므로, **인증된 스캔(Authenticated Scan)** 과 비즈니스 로직 수동 모의해킹으로 보완해야 합니다.
+* **False Positive (오탐 — 정상 코드를 취약점으로 잘못 경보)**: 개발팀의 경보 피로(Alert Fatigue)를 유발해 보안 도구를 무시하게 만듭니다. SAST 규칙 튜닝과 컨텍스트(Sanitizer 함수 인식) 반영으로 오탐률을 낮추는 것이 DevSecOps 정착의 핵심입니다.

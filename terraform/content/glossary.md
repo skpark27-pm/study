@@ -355,3 +355,180 @@
 
 ### `Cloud-Agnostic` vs `Provider-Specific` IaC
 - **핵심 정의**: Terraform은 단일 워크플로우(HCL)로 AWS·GCP·Azure·Kubernetes·SaaS를 통합 제어(**Multi-Cloud Workflow**)하지만, 각 클라우드의 리소스 스키마(`aws_vpc` vs `google_compute_network`)는 의도적으로 추상화하지 않고 프로바이더별로 명시해 클라우드 고유 기능을 100% 활용할 수 있게 설계되었습니다.
+---
+
+## 7. Terraform 004 실전 CLI · HCL · State · HCP 심화 용어 30선
+
+### 7.1 `terraform graph` & DOT Dependency Visualization
+- **핵심 정의**: HCL 코드 또는 실행 계획(`.tfplan`) 내부의 방향성 비순환 그래프(DAG)를 Graphviz DOT 포맷으로 출력해 리소스 간 암시적·명시적 의존성을 시각화하는 명령어입니다.
+- **동작 원리 / 핵심 규칙**: `terraform graph -type=plan | dot -Tsvg > graph.svg` 형태로 파이프라인에서 의존성 병목이나 순환 참조 원인을 진단합니다.
+- **시험 / 실무 함정**: `terraform graph`는 그래프 텍스트를 출력할 뿐 클라우드 리소스를 조회·변경하지 않습니다.
+
+### 7.2 `terraform show -json <planfile>`
+- **핵심 정의**: 바이너리 형태의 `.tfplan` 파일이나 현재 State를 기계 판독 가능한 표준 JSON 포맷으로 직렬화해 출력하는 명령어입니다.
+- **동작 원리 / 핵심 규칙**: OPA(`conftest`), Sentinel, 또는 `jq` 기반 커스텀 CI 보안 검사 스크립트가 `.resource_changes[]` 배열을 파싱해 변경 유형과 속성 값을 검증할 때 필수입니다.
+- **시험 / 실무 함정**: JSON 출력에는 민감 속성(`sensitive = true` 일반 변수/속성)이 포함될 수 있으므로 CI 로그에 전체 JSON을 그대로 출력하면 안 됩니다.
+
+### 7.3 `terraform state pull` & `terraform state push`
+- **핵심 정의**: 원격 백엔드에서 현재 State JSON 전체를 표준 출력(stdout)으로 내려받거나(`pull`), 로컬에서 복구한 State를 원격 백엔드에 업로드(`push`)하는 저수준 명령어입니다.
+- **동작 원리 / 핵심 규칙**: `push` 시 원격 백엔드의 `serial` 번호가 로컬보다 크거나 `lineage` UUID가 다르면 안전을 위해 거부됩니다.
+- **시험 / 실무 함정**: `terraform state pull > backup.tfstate`로 백업하는 것은 안전하지만, `push -force`는 최후의 비상 복구 수단으로만 써야 합니다.
+
+### 7.4 `terraform state mv` vs `moved` Block
+- **핵심 정의**: 리소스 주소 변경(이름 변경, 모듈 이동, `count` → `for_each`) 시 파괴/재생성 없이 State 주소만 이전하는 명령형 CLI(`state mv`)와 선언적 HCL 블록(`moved`)입니다.
+- **동작 원리 / 핵심 규칙**: `moved` 블록은 Git PR 리뷰와 `terraform plan` 사전 검증이 가능하고 팀원/CI 환경에서도 자동 적용되므로 현대적 표준입니다.
+- **시험 / 실무 함정**: `moved` 블록은 실행이 끝난 뒤에도 코드에 잠시 남겨두었다가 모든 환경(dev/stage/prod) 적용이 완료된 후 정리할 수 있습니다.
+
+### 7.5 `terraform state rm` vs `removed` Block
+- **핵심 정의**: 실제 클라우드 인프라는 삭제하지 않고 Terraform State 추적 목록에서만 리소스를 분리하는 명령형 CLI(`state rm`)와 선언적 HCL 블록(`removed`, v1.7+)입니다.
+- **동작 원리 / 핵심 규칙**: `removed` 블록 내에 `lifecycle { destroy = false }`를 선언하면 코드에서 리소스 블록을 지워도 실제 클라우드 리소스를 파괴하지 않습니다.
+- **시험 / 실무 함정**: `removed` 블록을 추가할 때는 반드시 기존 `resource` 블록을 코드에서 삭제해야 하며, `destroy = true`로 두면 일반 삭제와 동일하게 파괴됩니다.
+
+### 7.6 `terraform state replace-provider`
+- **핵심 정의**: State 파일 내부에 기록된 프로바이더 소스 주소(예: 레거시 `-/aws` → `registry.terraform.io/hashicorp/aws` 또는 사내 미러 도메인)를 일괄 치환하는 명령어입니다.
+- **동작 원리 / 핵심 규칙**: 리소스를 건드리지 않고 State 메타데이터의 `provider` 경로만 재매핑합니다.
+- **시험 / 실무 함정**: 사내 Private Registry로 프로바이더 미러를 이전하거나 오래된 Terraform v0.12 State를 업그레이드할 때 필수입니다.
+
+### 7.7 `terraform providers lock`
+- **핵심 정의**: 현재 작업 디렉터리가 사용하는 모든 프로바이더의 다중 OS/아키텍처(`linux_amd64`, `darwin_arm64` 등) 암호화 해시를 `.terraform.lock.hcl`에 미리 기록하는 명령어입니다.
+- **동작 원리 / 핵심 규칙**: macOS에서 작업한 개발자가 Linux CI/CD 러너용 `zh:`/`h1:` 해시까지 Lock 파일에 포함해 커밋할 수 있게 해 줍니다.
+- **시험 / 실무 함정**: `-platform` 플래그 없이 기본 `init`만 돌리면 현재 실행 중인 OS 아키텍처 해시만 저장되어 타 OS CI에서 `init`이 실패할 수 있습니다.
+
+### 7.8 `terraform providers mirror <dir>`
+- **핵심 정의**: 구성에 필요한 프로바이더 바이너리와 메타데이터 JSON을 로컬 파일시스템 디렉터리로 내려받아 폐쇄망(Air-Gapped) 배포 번들을 만드는 명령어입니다.
+- **동작 원리 / 핵심 규칙**: 생성된 미러 디렉터리를 폐쇄망 러너로 복사한 뒤 `~/.terraformrc`의 `filesystem_mirror` 설정으로 연결합니다.
+- **시험 / 실무 함정**: 미러링 시에도 타겟 서버의 OS에 맞게 `-platform=linux_amd64` 옵션을 정확히 지정해야 합니다.
+
+### 7.9 `TF_CLI_ARGS` & `TF_CLI_ARGS_<subcommand>`
+- **핵심 정의**: Terraform CLI 실행 시 사용자가 직접 타이핑하지 않아도 모든 명령 또는 특정 하위 명령에 기본 플래그를 자동 주입하는 환경변수입니다.
+- **동작 원리 / 핵심 규칙**: `TF_CLI_ARGS_apply="-lock-timeout=3m"` 설정 시 `terraform apply` 실행 시마다 해당 플래그가 앞쪽에 자동 추가됩니다.
+- **시험 / 실무 함정**: 사용자가 커맨드라인에 직접 입력한 플래그가 `TF_CLI_ARGS`보다 우선합니다.
+
+### 7.10 `TF_PLUGIN_CACHE_DIR` (Shared Plugin Cache)
+- **핵심 정의**: 여러 Terraform 프로젝트가 매번 수백 MB의 프로바이더 바이너리를 중복 다운로드하지 않도록 로컬 공통 캐시 폴더를 지정하는 환경변수입니다.
+- **동작 원리 / 핵심 규칙**: 이미 캐시에 동일 버전이 있으면 `.terraform/providers/`로 심볼릭 링크(Symlink)를 연결해 초기화 속도를 비약적으로 높입니다.
+- **시험 / 실무 함정**: 동일 머신에서 여러 CI 잡이 동시에 `terraform init`을 실행하며 같은 캐시 폴더에 쓰기를 시도하면 파일 손상 경합이 발생할 수 있습니다.
+
+### 7.11 `-parallelism=n`
+- **핵심 정의**: `plan` 또는 `apply` 단계에서 DAG 그래프의 독립 노드를 동시에 처리하는 최대 고루틴(동시 워커) 수를 제어하는 플래그입니다.
+- **동작 원리 / 핵심 규칙**: 기본값은 `10`이며, API 스로틀링(`429 Too Many Requests`)이 심한 사내 API나 방화벽 장비 대상 배포 시 `-parallelism=1~3`으로 낮춰 안정성을 확보합니다.
+- **시험 / 실무 함정**: 의존성이 직렬로 연결된 리소스(`depends_on` 체인)는 `-parallelism`을 100으로 올려도 순차 실행됩니다.
+
+### 7.12 `-lock=false` & `-lock-timeout=<duration>`
+- **핵심 정의**: Remote Backend State 잠금 대기 시간(`-lock-timeout=5m`)을 설정하거나 긴급 읽기 시 잠금을 건너뛰는(`-lock=false`) 플래그입니다.
+- **동작 원리 / 핵심 규칙**: CI/CD 파이프라인에서 선행 배포가 끝나기를 기다렸다가 실행하려면 `-lock-timeout=5m`을 반드시 설정해야 즉시 실패하지 않습니다.
+- **시험 / 실무 함정**: `apply`에서 `-lock=false`를 습관적으로 켜면 두 사람이 동시에 State를 수정해 인프라 State가 파손(Corruption)됩니다.
+
+### 7.13 `ephemeral` Block Lifecycle (`Open`, `Renew`, `Close`)
+- **핵심 정의**: Terraform v1.10+에서 `ephemeral` 리소스가 State/Plan에 저장되지 않고 실행 시간 동안만 임시 자격증명을 유지하는 3단계 프로토콜입니다.
+- **동작 원리 / 핵심 규칙**: 실행 시작 시 `Open`으로 임시 시크릿/토큰을 열고, 장시간 Apply 중 만료 방지 시 `Renew`하며, 작업 종료 시 `Close`로 리스를 즉시 폐기합니다.
+- **시험 / 실무 함정**: 일반 `resource`나 일반 `output` 블록에서는 `ephemeral` 값을 절대 참조할 수 없으며, 오직 `*_wo` 인자나 다른 `ephemeral` 컨텍스트만 허용됩니다.
+
+### 7.14 `*_wo` & `*_wo_version` (Write-Only Pattern)
+- **핵심 정의**: 프로바이더 스키마에서 값은 클라우드 API로 전송하지만 State와 Plan에는 전혀 저장하지 않는 Write-Only 인자(`password_wo`)와 변경 감지용 버전 트리거(`password_wo_version`) 쌍입니다.
+- **동작 원리 / 핵심 규칙**: Terraform이 이전 비밀번호를 State에 저장하지 않기 때문에, 비밀번호를 바꾸고 싶을 때는 `*_wo_version` 정수/문자열을 증가시켜야 Update가 트리거됩니다.
+- **시험 / 실무 함정**: `password_wo` 값만 바꾸고 `password_wo_version`을 그대로 두면 Terraform은 변경 사항을 감지하지 못하고 `No changes`를 출력합니다!
+
+### 7.15 `terraform test` (`run`, `assert`, `expect_failures`)
+- **핵심 정의**: 외부 테스트 프레임워크 없이 `.tftest.hcl` 파일로 Plan/Apply 단위·통합 검증을 수행하는 Terraform 내장 테스트 엔진(v1.6+)입니다.
+- **동작 원리 / 핵심 규칙**: 각 `run` 블록은 `command = plan` 또는 `command = apply`를 선택하며 `assert` 조건 실패 시 테스트를 실패 처리하고, 생성된 리소스는 자동 정리(`destroy`)됩니다.
+- **시험 / 실무 함정**: 잘못된 변수 입력이 정상적으로 차단되는지 검증하는 네거티브 테스트에는 `expect_failures = [var.env]`를 선언합니다.
+
+### 7.16 `mock_provider` & `override_resource` (in `.tftest.hcl`)
+- **핵심 정의**: 실제 클라우드 계정 인증이나 과금 없이 `terraform test`가 가짜(Mock) 리소스 속성 값을 합성해 단위 테스트를 실행할 수 있게 해 주는 기능(v1.7+)입니다.
+- **동작 원리 / 핵심 규칙**: `mock_provider "aws" {}` 선언 시 계산된 속성(`id`, `arn`)에 더미 값을 채워 주며, 특정 ARN 포맷이 필요하면 `override_resource`로 원하는 값을 지정합니다.
+- **시험 / 실무 함정**: `mock_provider`는 `command = apply` 모드에서도 실제 클라우드 API를 호출하지 않고 빠르게 HCL 로직·출력·조건식을 검증합니다.
+
+### 7.17 `try()` & `can()` Error-Safe Functions
+- **핵심 정의**: 표현식 평가 중 발생하는 오류(존재하지 않는 키, 타입 변환 실패 등)를 예외 중단 대신 안전하게 처리하는 HCL 내장 함수입니다.
+- **동작 원리 / 핵심 규칙**: `try(a, b, c)`는 왼쪽부터 에러 없이 평가되는 첫 값을 반환하고, `can(expr)`은 에러 없이 평가 가능하면 `true`, 에러 시 `false`를 반환합니다.
+- **시험 / 실무 함정**: `variable`의 `validation` 블록 `condition` 작성 시 `can(regex(...))` 패턴이 정규식 불일치 에러를 `false`로 바꾸는 표준 공식입니다.
+
+### 7.18 `flatten()`, `merge()`, `zipmap()` Collection Functions
+- **핵심 정의**: 중첩 리스트/맵 구조를 `for_each`가 요구하는 평탄한 단일 레벨 맵/집합으로 가공할 때 가장 많이 쓰이는 3대 컬렉션 함수입니다.
+- **동작 원리 / 핵심 규칙**: `flatten()`으로 다중 루프 결과(`[[a,b],[c]]`)를 1차원 리스트로 펴고, `for` 표현식으로 `{ for item in local.flat : item.key => item }` 맵을 만들어 `for_each`에 넘깁니다.
+- **시험 / 실무 함정**: `merge(map1, map2)`에서 동일한 키가 양쪽에 모두 존재하면 **가장 뒤에 전달된 `map2`의 값이 승리**합니다.
+
+### 7.19 `cidrsubnet()` & `cidrsubnets()` Network Math
+- **핵심 정의**: VPC 기본 CIDR 대역으로부터 서브넷 CIDR 블록을 프로그래밍 방식으로 자동 분할 계산하는 네트워크 함수입니다.
+- **동작 원리 / 핵심 규칙**: `cidrsubnet(prefix, newbits, netnum)`은 기존 마스크에 `newbits`를 더한 뒤 `netnum`번째 블록을 반환하며, `cidrsubnets(prefix, newbits...)`는 크기가 다른 여러 서브넷을 겹치지 않게 연속 분할합니다.
+- **시험 / 실무 함정**: 두 번째 인자 `newbits`는 최종 서브넷 마스크(예: 24)가 아니라 **기존 마스크(예: 16)에 더할 비트 수(예: 8)** 임을 절대 혼동하지 마세요!
+
+### 7.20 `jsonencode()` & `yamlencode()` vs Heredoc
+- **핵심 정의**: HCL 맵/객체 구조를 유효한 JSON 또는 YAML 문자열로 안전하게 직렬화하는 인코딩 함수입니다.
+- **동작 원리 / 핵심 규칙**: Heredoc(`<<EOF`)에 문자열 보간을 직접 쓰는 방식과 달리 쉼표 누락, 따옴표 이스케이프 오류를 컴파일 타임에 원천 차단합니다.
+- **시험 / 실무 함정**: AWS IAM 정책은 `jsonencode()` 또는 `data "aws_iam_policy_document"` 사용이 공식 모범 사례입니다.
+
+### 7.21 `plantimestamp()` vs `timestamp()`
+- **핵심 정의**: 실행 시점의 UTC 타임스탬프를 반환하지만, 매번 `plan`마다 값이 달라져 불필요한 리소스 변경 Diff를 유발하는 `timestamp()`를 대체하기 위해 Plan 시점에 값을 고정하는 `plantimestamp()`(v1.5+)입니다.
+- **동작 원리 / 핵심 규칙**: `timestamp()`는 Plan 단계에서는 알 수 없는 값(`known after apply`)으로 처리되어 매 Apply마다 태그나 설정을 계속 수정하지만, `plantimestamp()`는 Plan 단계에서 타임스탬프가 확정됩니다.
+- **시험 / 실무 함정**: 리소스 태그에 `CreatedAt = timestamp()`를 넣으면 실행할 때마다 매번 업데이트되는 영구 드리프트 함정에 빠집니다.
+
+### 7.22 `import` Block with `-generate-config-out`
+- **핵심 정의**: 클라우드 콘솔에 이미 존재하는 수동 리소스의 ID를 `import {}` 블록에 적고 `terraform plan -generate-config-out=generated.tf`를 실행해 HCL 코드까지 자동 생성하는 기능(v1.5+)입니다.
+- **동작 원리 / 핵심 규칙**: 생성된 `.tf` 코드를 검토·정제한 뒤 `terraform apply`를 실행하면 실제 인프라 변경 없이 State로 편입됩니다.
+- **시험 / 실무 함정**: `import {}` 블록은 Terraform v1.7+부터 `for_each`도 지원해 수십 개 리소스를 한꺼번에 선언적으로 Import할 수 있습니다.
+
+### 7.23 `check` Block vs `precondition` / `postcondition`
+- **핵심 정의**: 인프라 배포를 중단시키는 하드 검증(`precondition`/`postcondition`)과, 배포를 막지 않고 지속적 경고(Warning)만 출력하는 비차단 검증(`check` 블록, v1.5+)의 구분입니다.
+- **동작 원리 / 핵심 규칙**: `check` 블록 내부에 `data "http"` 등 `scoped` 데이터 소스를 두어 배포 직후 실제 웹사이트 HTTP 200 응답 여부를 무중단 검증할 수 있습니다.
+- **시험 / 실무 함정**: `check` 블록의 `assert`가 실패해도 Exit Code는 0(Apply 성공)이며, HCP Terraform Health Assessments가 이를 주기적으로 재평가합니다.
+
+### 7.24 `terraform_data` vs `null_resource`
+- **핵심 정의**: 외부 `hashicorp/null` 프로바이더 설치 없이 Terraform Core에 내장된 범용 트리거·상태 저장 리소스(`terraform_data`, v1.4+)입니다.
+- **동작 원리 / 핵심 규칙**: `triggers_replace` 속성에 입력한 값이 바뀌면 교체를 트리거하고, `input` 값을 `output`으로 보존해 `replace_triggered_by`와 결합합니다.
+- **시험 / 실무 함정**: `null_resource`는 별도 프로바이더 다운로드가 필요하지만 `terraform_data`는 내장(`terraform.io/builtin/terraform`)이므로 `init`이 필요 없습니다.
+
+### 7.25 `provider` `default_tags` & `ignore_tags`
+- **핵심 정의**: AWS 프로바이더 레벨에서 모든 관리형 리소스에 공통 태그를 자동 부여(`default_tags`)하고, 외부 시스템이 동적으로 추가한 태그 변경은 Plan Diff에서 무시(`ignore_tags`)하는 설정입니다.
+- **동작 원리 / 핵심 규칙**: 리소스 개별 `tags` 블록과 자동 병합되며, 동일 키 충돌 시 리소스 레벨 `tags`가 우선합니다.
+- **시험 / 실무 함정**: 일부 리소스(예: `aws_autoscaling_group`의 `tag` 블록)는 프로바이더 `default_tags`를 자동 상속하지 않아 별도 확인이 필요합니다.
+
+### 7.26 HCP Terraform Execution Modes (`Remote` · `Local` · `Agent`)
+- **핵심 정의**: HCP Terraform 워크스페이스에서 `plan`/`apply` 연산이 실제로 어느 컴퓨팅 환경에서 실행되는지 결정하는 3가지 실행 모드입니다.
+- **동작 원리 / 핵심 규칙**: `Remote`는 HCP 클라우드 러너, `Local`은 사용자/기존 CI 머신(HCP는 State만 저장), `Agent`는 프라이빗 사내망의 `tfc-agent` 컨테이너가 실행합니다.
+- **시험 / 실무 함정**: 방화벽 뒤 프라이빗 네트워크의 DB/온프레미스 서버를 HCP Terraform으로 관리하려면 `Local`이 아니라 **`Agent` 모드**가 표준 해법입니다.
+
+### 7.27 HCP Terraform `tfe_outputs` Data Source
+- **핵심 정의**: HCP Terraform 워크스페이스 간 출력(`output`) 값을 공유할 때 전체 State 파일 접근 권한 없이 비민감 Output만 안전하게 읽어오는 전용 데이터 소스입니다.
+- **동작 원리 / 핵심 규칙**: `terraform_remote_state` 데이터 소스는 대상 워크스페이스의 전체 State JSON 접근을 요구해 시크릿 노출 위험이 있으나, `tfe_outputs`는 Remote State Sharing 설정과 함께 최소 권한 원칙을 지킵니다.
+- **시험 / 실무 함정**: HCP Terraform 환경에서 워크스페이스 간 의존성 데이터 전달 시 `tfe_outputs`가 최신 권장 패턴입니다.
+
+### 7.28 HCP Terraform Run Tasks (`pre_plan` · `post_plan` · `pre_apply` · `post_apply`)
+- **핵심 정의**: HCP Terraform 실행 파이프라인의 4개 시점에 외부 서드파티 보안·비용·티켓팅 도구(Snyk, Wiz, Datadog, ServiceNow 등)를 Webhook으로 통합하는 확장 게이트입니다.
+- **동작 원리 / 핵심 규칙**: 각 Run Task는 워크스페이스별로 `Advisory`(경고 후 진행) 또는 `Mandatory`(통과 시까지 차단) 수준을 선택할 수 있습니다.
+- **시험 / 실무 함정**: Plan 결과를 기반으로 실제 인프라 보안 취약점을 평가하는 도구(Wiz, Prisma Cloud)는 **`post_plan` 단계**에 연결해야 변경 후 리소스 속성을 검사할 수 있습니다.
+
+### 7.29 HCP Terraform No-Code Ready Modules
+- **핵심 정의**: 플랫폼 팀이 Private Registry에 배포한 표준 모듈을 비전문가(앱 개발자)가 HCL 코드 작성 없이 HCP UI 폼 입력만으로 셀프서비스 배포할 수 있게 해 주는 기능입니다.
+- **동작 원리 / 핵심 규칙**: 모듈 설계 시 변수 타입, 기본값, 설명을 명확히 정의하고 No-Code 호환 옵션을 활성화하면 클릭 몇 번으로 전용 워크스페이스와 인프라가 생성됩니다.
+- **시험 / 실무 함정**: No-Code 배포된 인프라도 HCP Terraform 내부에서는 일반 워크스페이스와 동일하게 State 관리, Drift 탐지, Policy-as-Code 검사를 모두 받습니다.
+
+### 7.30 Terraform Stacks (`.tfcomponent.hcl` & `.tfdeploy.hcl`)
+- **핵심 정의**: 상호 의존적인 다수의 인프라 계층(네트워크+클러스터+애드온)과 다중 리전/다중 환경(dev/stage/prod) 배포를 단일 선언적 단위로 묶어 오케스트레이션하는 차세대 HCP Terraform 기능입니다.
+- **동작 원리 / 핵심 규칙**: 컴포넌트 간 의존성이 있는 상태에서 아직 값이 확정되지 않은 경우 **Deferred Changes(지연 변경)** 로 두 단계에 걸쳐 자동 수렴(Converge)하며, `orchestrate` 규칙으로 조건 충족 시 자동 승인(`auto_approve`)합니다.
+- **시험 / 실무 함정**: 기존 단일 Workspace는 리전·환경마다 State와 Run Trigger를 수동 복제해야 했으나, Stacks는 컴포넌트 선언과 배포 대상(`deployment`)을 분리해 대규모 복제 반복을 제거합니다.
+### 7.31 `one()` Built-in Function
+- **핵심 정의**: 0개 또는 1개의 요소를 가진 리스트/집합/튜플에서 단일 값(또는 0개일 때 `null`)을 안전하게 꺼내며, 2개 이상이면 즉시 에러를 발생시키는 HCL 내장 함수입니다.
+- **동작 원리 / 핵심 규칙**: `count = var.create_eip ? 1 : 0` 패턴의 리소스 속성을 참조할 때 `aws_eip.this[0].public_ip`(생성 안 됐을 때 인덱스 에러 발생) 대신 `one(aws_eip.this[*].public_ip)`를 쓰면 안전합니다.
+- **시험 / 실무 함정**: `for_each`로 생성한 맵 리소스에 직접 `one()`을 쓸 수 없으므로 `values(aws_eip.this)[*].public_ip`처럼 리스트로 먼저 변환해야 합니다.
+
+### 7.32 Ellipsis (`...`) Grouping Operator in `for` Expressions
+- **핵심 정의**: 맵을 생성하는 `for` 표현식의 값(Value) 뒤에 `...`를 붙여, 동일한 키로 매핑되는 여러 항목을 에러 대신 리스트로 자동 그룹화하는 연산자입니다.
+- **동작 원리 / 핵심 규칙**: `{ for u in var.users : u.team => u.name... }` 실행 시 `{"platform" = ["alice", "bob"], "data" = ["carol"]}` 형태의 `map(list(string))`을 생성합니다.
+- **시험 / 실무 함정**: `...` 없이 중복 키가 발생하면 Terraform은 `Duplicate object key` 에러를 내고 중단합니다.
+
+### 7.33 `-detailed-exitcode` Flag
+- **핵심 정의**: `terraform plan` 실행 결과를 단순 성공/실패(0/1)가 아니라 `0`(변경 없음), `1`(에러), `2`(변경 사항 존재)로 세분화해 반환하는 CI/CD 자동화 플래그입니다.
+- **동작 원리 / 핵심 규칙**: 야간 Drift 탐지 스케줄 잡에서 `terraform plan -refresh-only -detailed-exitcode`를 실행해 Exit Code `2`일 때만 경보를 울리는 패턴이 표준입니다.
+- **시험 / 실무 함정**: Bash 스크립트에 `set -e`가 켜져 있으면 Exit Code `2`를 에러로 간주해 스크립트가 중단되므로 `set +e`로 감싸서 코드 값을 분기 처리해야 합니다.
+
+### 7.34 `TF_IN_AUTOMATION` Environment Variable
+- **핵심 정의**: Terraform이 사람이 보는 터미널이 아니라 CI/CD 파이프라인에서 실행 중임을 CLI에 알리는 환경변수(`true` 설정)입니다.
+- **동작 원리 / 핵심 규칙**: `plan` 완료 후 *"To perform exactly these actions, run the following command..."* 같은 대화형 후속 명령 안내 문구를 생략해 CI 로그를 깔끔하게 유지합니다.
+- **시험 / 실무 함정**: `-input=false`나 `-auto-approve` 플래그를 자동으로 활성화해 주지는 않으므로 CI에서는 플래그를 별도로 명시해야 합니다.
+
+### 7.35 Sentinel `tfplan/v2` vs `tfconfig/v2` vs `tfrun`
+- **핵심 정의**: HCP Terraform의 Sentinel Policy-as-Code가 실행 컨텍스트 데이터를 참조하기 위해 임포트하는 3대 핵심 데이터 소스입니다.
+- **동작 원리 / 핵심 규칙**: `tfplan/v2`는 Plan 결과(계산된 리소스 변경점), `tfconfig/v2`는 정적 HCL 코드 구조(프로바이더/모듈 선언), `tfrun`은 워크스페이스 이름·비용 추산(`tfrun.cost_estimate`)·커밋 정보를 제공합니다.
+- **시험 / 실무 함정**: 모듈 내부 리소스나 동적 변수가 적용된 실제 배포 예정 속성을 검사하려면 `tfconfig/v2`가 아니라 **`tfplan/v2`** 를 사용해야 합니다.

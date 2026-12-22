@@ -405,3 +405,220 @@
 - **동작 원리**: **FIDO2/WebAuthn**은 하드웨어 보안 키 또는 패스키가 접속 도메인(Origin)과 TLS 채널을 암호학적으로 바인딩해 가짜 피싱 도메인에서는 서명 자체를 거부합니다.
 - **실무 예시**: Okta Push 승인 알림을 수십 번 보내 실수로 누르게 하는 MFA Fatigue 공격 방어를 위해 FIDO2 하드웨어 키 + Number Matching 전환.
 - **시험 함정**: SMS OTP와 일반 Push 알림은 AiTM 프록시나 SIM Swapping에 뚫릴 수 있어 "Phishing-Resistant MFA"로 인정받지 못합니다(FIDO2/WebAuthn 또는 Smart Card PKI만 해당).
+
+
+---
+
+## 9. 프로토콜 · 애플리케이션 보안 & 메모리 방어
+
+### 63. OAuth 2.1 & PKCE (Proof Key for Code Exchange)
+- **핵심 정의**: Authorization Code 탈취 공격을 차단하기 위해 OAuth 2.1에서 모든 클라이언트에 의무화된 동적 비밀 검증 확장 표준.
+- **동작 원리**: 클라이언트가 요청마다 난수 `code_verifier`를 생성해 SHA-256 해시(`code_challenge`)만 인가 서버에 먼저 전달하고, 최종 토큰 교환 시 원본 `code_verifier`를 제출해 인가 코드 탈취자의 토큰 발급을 차단합니다.
+- **실무 예시**: 모바일 앱과 SPA(Single Page Application)에서 취약한 Implicit Flow를 제거하고 `Authorization Code + PKCE(S256)` 적용.
+- **시험 함정**: OAuth 2.1은 클라이언트 시크릿을 안전하게 보관할 수 없는 퍼블릭 클라이언트(모바일/SPA)에서도 PKCE를 통해 **Implicit Flow 없이** 안전한 토큰 교환을 가능하게 합니다.
+
+### 64. JWT (JSON Web Token) & 서명 변조 공격
+- **핵심 정의**: Header·Payload·Signature 세 부분을 Base64URL로 인코딩해 점(`.`)으로 연결한 무상태(Stateless) 인증/인가 토큰.
+- **동작 원리**: 서명부 검증 시 서버가 허용 알고리즘을 엄격히 고정하지 않으면 공격자가 `"alg": "none"`으로 바꾸어 서명 검증을 우회하거나, 비대칭키 공개키를 대칭키 HMAC(`HS256`) 비밀키로 혼동시키는 **Key Confusion** 공격을 수행합니다.
+- **실무 예시**: API 게이트웨이에서 JWT 검증 시 `algorithms=["RS256"]` 화이트리스트와 `exp`/`iss`/`aud` 클레임을 함께 검증.
+- **시험 함정**: JWT의 Payload는 암호화된 것이 아니라 단순 **Base64URL 인코딩**이므로 누구나 디코딩해 읽을 수 있습니다(기밀 데이터 저장 시 **JWE** 사용 필수).
+
+### 65. IKEv2 & IPsec Tunnel vs Transport Mode
+- **핵심 정의**: IPsec VPN 세션의 암호화 키·보안 매개변수를 협상하는 제어 프로토콜(IKEv2)과 패킷 캡슐화 모드 2종.
+- **동작 원리**: IKEv2(UDP 500, NAT 통과 시 UDP 4500)가 Phase 1(IKE SA)과 Phase 2(IPsec SA)를 협상한 뒤, **Transport Mode**는 페이로드만 암호화하고 **Tunnel Mode**는 원본 IP 헤더까지 통째로 암호화해 새 외부 IP 헤더를 씌웁니다.
+- **실무 예시**: 본사-지사 방화벽 간 사설 IP 대역을 연결하는 Site-to-Site VPN에 **IKEv2 + ESP Tunnel Mode** 적용.
+- **시험 함정**: 두 종단 호스트(Host-to-Host) 간 직접 통신이나 GRE 오버 IPsec에는 **Transport Mode**를 쓰고, 게이트웨이 간 사설망 연결은 항상 **Tunnel Mode**입니다.
+
+### 66. SPF · DKIM · DMARC (이메일 인증 3종 세트)
+- **핵심 정의**: 발신자 IP 검증(SPF), 본문 전자서명(DKIM), 도메인 정렬 및 차단 정책(DMARC)을 결합한 이메일 스푸핑·BEC 방어 표준.
+- **동작 원리**: **SPF**는 DNS TXT 레코드로 허용된 발신 서버 IP를 확인하고, **DKIM**은 발신 서버 개인키로 서명한 헤더·본문을 DNS 공개키로 검증하며, **DMARC**는 사용자에게 보이는 `Header From:` 도메인과 SPF/DKIM 도메인의 일치(Alignment)를 확인 후 `p=reject` 정책으로 위조 메일을 차단합니다.
+- **실무 예시**: DNS에 `v=DMARC1; p=reject; rua=mailto:sec@corp.com` 설정을 적용해 사칭 임원 메일 차단 및 리포트 수신.
+- **시험 함정**: 메일이 중간 서버를 거쳐 포워딩(Forwarding)되면 출발지 IP가 바뀌어 **SPF는 깨질 수 있지만**, 본문이 수정되지 않았다면 **DKIM 서명은 계속 유효**하게 통과합니다.
+
+### 67. BOLA (Broken Object Level Authorization / IDOR)
+- **핵심 정의**: API 엔드포인트가 요청 URL/파라미터의 객체 ID(`/orders/1002`)에 대해 현재 로그인한 사용자의 소유 권한을 검증하지 않아 타인 데이터가 노출되는 취약점(OWASP API Top 10 1위).
+- **동작 원리**: 공격자가 인증 토큰은 정상 사용자 `A`의 것을 유지한 채 요청 파라미터만 `user_id=1001`에서 `1002`로 변경해 다른 고객의 명세서를 열람·수정합니다.
+- **실무 예시**: `/api/v1/invoices/{id}` 핸들러에 `WHERE id = ? AND owner_id = current_user.id` 소유권 검증 로직 강제 및 예측 불가 UUID 사용.
+- **시험 함정**: 인증(Authentication) 여부만 확인하고 **인가(Authorization: 해당 객체 접근 권한)** 를 빠뜨린 것이 원인이므로 단순 로그인 필수 설정이나 WAF만으로는 막을 수 없습니다.
+
+### 68. Insecure Deserialization & XXE (XML External Entity)
+- **핵심 정의**: 신뢰할 수 없는 직렬화 데이터나 XML 외부 엔터티를 파싱할 때 원격 코드 실행(RCE)이나 로컬 파일 유출이 발생하는 애플리케이션 취약점.
+- **동작 원리**: **Insecure Deserialization**은 Java/Python `pickle` 객체 복원 시 악성 가젯 체인이 실행되고, **XXE**는 XML 문서 내 `<!ENTITY xxe SYSTEM "file:///etc/passwd">` 선언을 파서가 해석해 내부 파일이나 SSRF 요청을 반환합니다.
+- **실무 예시**: XML 파서 설정에서 `disallow-doctype-decl`로 DTD를 완전히 비활성화하고, 객체 직렬화 대신 JSON 스키마 검증 사용.
+- **시험 함정**: 직렬화 데이터의 단순 Base64 인코딩이나 압축은 보안 대책이 아니며, **HMAC 서명 검증** 없이는 역직렬화를 수행하면 안 됩니다.
+
+### 69. Race Condition (TOCTOU — Time-of-Check to Time-of-Use)
+- **핵심 정의**: 자원의 상태를 검사(Check)하는 시점과 실제로 사용하는(Use) 시점 사이의 미세한 시간 간격에 동시 요청을 끼워 넣어 보안 검증을 우회하는 취약점.
+- **동작 원리**: 쿠폰 사용 여부나 계좌 잔액을 확인한 뒤 차감하기 직전 찰나에 다수의 병렬 스레드/HTTP 요청을 전송해 1회용 쿠폰을 여러 번 중복 사용하거나 잔액 이상을 인출합니다.
+- **실무 예시**: DB 트랜잭션 격리 수준 강화(`SELECT ... FOR UPDATE` 행 잠금), 원자적 연산(Atomic CAS), API Idempotency Key(멱등성 키) 도입.
+- **시험 함정**: 입력값 검증이나 SQL Prepared Statement만으로는 동시성 경쟁 상태(TOCTOU)를 해결할 수 없으며 반드시 **락(Lock) 또는 원자적 트랜잭션**이 필요합니다.
+
+### 70. Memory Safety (`ASLR` · `DEP/NX` · `Stack Canary`)
+- **핵심 정의**: 버퍼 오버플로우 및 Use-After-Free(UAF) 같은 메모리 오염 공격이 코드 실행으로 이어지지 못하도록 막는 OS·컴파일러 보안 기법.
+- **동작 원리**: **DEP/NX**는 스택·힙 영역의 코드 실행을 금지하고, **ASLR**은 프로세스 실행마다 메모리 주소를 무작위화하며, **Stack Canary**는 복귀 주소 앞에 감시 값을 두어 버퍼 넘침 시 즉시 프로세스를 중단합니다.
+- **실무 예시**: GCC/Clang 빌드 파이프라인에서 `-fstack-protector-strong -D_FORTIFY_SOURCE=2 -pie -fPIE` 플래그를 강제 적용.
+- **시험 함정**: 메모리 안전 언어(Rust/Go) 전환이 근본 해결책이며, 기존 C/C++ 바이너리에서는 ASLR과 DEP가 **함께** 켜져 있어야 ROP 우회 난이도가 높아집니다.
+
+### 71. Secure Boot vs Measured Boot (PCR Attestation)
+- **핵심 정의**: UEFI 부팅 체인에서 악성 부트로더/루트킷 실행을 막는 서명 검증(Secure Boot)과 부팅 상태를 TPM에 해시 기록하는 증명 체계(Measured Boot).
+- **동작 원리**: **Secure Boot**는 UEFI 등록 키로 서명되지 않은 OS/드라이버의 실행을 즉시 차단(Preventive)하고, **Measured Boot**는 각 단계 해시를 TPM **PCR(0/2/4/7)** 에 누적 기록(Extend)해 변조 시 BitLocker 키 해제와 원격 증명(Attestation)을 거부합니다.
+- **실무 예시**: Intune/Zero Trust 정책 엔진이 단말의 TPM PCR 증명 상태를 확인한 뒤 사내 VPN 접속을 허용.
+- **시험 함정**: 부트로더가 변조되었을 때 실행 자체를 막는 것은 **Secure Boot**, 부팅 후 변조 사실을 암호학적으로 증명·탐지해 키 해제를 막는 것은 **Measured Boot** 입니다.
+
+### 72. SLSA (Supply-chain Levels for Software Artifacts) & SBOM / VEX
+- **핵심 정의**: 소프트웨어 빌드 파이프라인 변조를 막는 성숙도 프레임워크(SLSA)와 구성 요소 목록(SBOM) 및 실제 악용 가능성 명세(VEX).
+- **동작 원리**: **SLSA**는 격리된 일회성 CI 빌드 환경에서 서명된 빌드 출처(Provenance)를 생성(L1~L3)하고, **SBOM**(SPDX/CycloneDX)이 포함된 라이브러리 버전을 나열하면 **VEX**가 특정 CVE의 실제 코드 도달 여부를 판정해 오탐 경보를 제거합니다.
+- **실무 예시**: GitHub Actions에서 Cosign(Sigstore)으로 컨테이너 이미지 서명 및 CycloneDX SBOM 첨부 배포.
+- **시험 함정**: SBOM만으로는 해당 취약 라이브러리 함수가 실제로 호출되는지(Exploitable) 알 수 없으며, 이를 보완하는 문서가 **VEX** 입니다.
+
+### 73. Side-Channel Attack (`Spectre` · `Meltdown` · `Rowhammer` · `DPA`)
+- **핵심 정의**: 암호 알고리즘의 수학적 약점이 아니라 실행 시간, 전력 소비, CPU 캐시, DRAM 물리 간섭 같은 **물리적·부수적 채널**을 관찰해 비밀 정보를 탈취하는 공격.
+- **동작 원리**: **Spectre/Meltdown**은 CPU 투기적 실행과 캐시 타이밍 차이로 메모리를 읽고, **Rowhammer**는 인접 DRAM 셀 반복 접근으로 비트를 반전시키며, **DPA**는 소비 전력 파형을 통계 분석해 스마트카드/HSM 키를 추출합니다.
+- **실무 예시**: 클라우드 호스트 CPU 마이크로코드 업데이트 + KPTI 적용 및 Constant-Time 암호 라이브러리 사용.
+- **시험 함정**: 암호키 길이를 AES-256으로 늘려도 구현 코드가 비밀값에 따라 실행 시간이 달라지면 **타이밍 사이드 채널 공격**에 뚫릴 수 있습니다.
+
+### 74. STRIDE & PASTA (위협 모델링 프레임워크)
+- **핵심 정의**: 시스템 설계 단계에서 보안 위협을 체계적으로 식별하고 우선순위를 정하는 대표적 위협 모델링(Threat Modeling) 방법론.
+- **동작 원리**: **STRIDE**는 DFD(데이터 흐름도) 요소별로 위장·변조·부인·정보노출·DoS·권한상승 6대 위협을 도출하는 개발자 중심 기법이고, **PASTA**는 비즈니스 영향과 공격 시뮬레이션을 연결하는 7단계 위험 중심 기법입니다.
+- **실무 예시**: 신규 결제 마이크로서비스 설계 리뷰 시 DFD의 신뢰 경계(Trust Boundary)마다 STRIDE 체크리스트 적용.
+- **시험 함정**: 코딩이 끝난 뒤 자동 스캐너를 돌리는 것은 SAST/DAST이며, **설계(Design) 아키텍처 단계**에서 Shift-Left 보안을 구현하는 활동이 **위협 모델링**입니다.
+
+---
+
+## 10. 클라우드 격리 · 엔드포인트 포렌식 & SOC 탐지 심화
+
+### 75. Pass-the-Hash (PtH) vs Pass-the-Ticket (PtT) & Golden Ticket
+- **핵심 정의**: 평문 비밀번호 없이 탈취한 NTLM 해시나 Kerberos 티켓을 직접 재사용해 Active Directory 내부를 측면 이동하는 공격 기법.
+- **동작 원리**: **PtH**는 LSASS 메모리에서 추출한 NTLM 해시로 SMB/WinRM 인증을 통과하고, **PtT**는 메모리의 TGT/TGS 티켓을 주입합니다. **Golden Ticket**은 도메인 컨트롤러의 `krbtgt` 계정 해시를 탈취해 임의의 관리자 TGT를 무한 위조하며, **Silver Ticket**은 특정 서비스 계정 해시로 해당 서비스 TGS만 위조합니다.
+- **실무 예시**: Windows Credential Guard 활성화(LSASS 격리) 및 Golden Ticket 무효화를 위한 **`krbtgt` 비밀번호 연속 2회 교체**.
+- **시험 함정**: Golden Ticket이 발생해 `krbtgt` 비밀번호를 바꿀 때 Kerberos가 이전 키 1개를 캐싱하므로 **반드시 10시간 이상 간격(또는 2회 연속)으로 2번 변경**해야 기존 위조 티켓이 완전 무효화됩니다.
+
+### 76. DCSync & BloodHound (Active Directory 공격 경로 분석)
+- **핵심 정의**: 도메인 컨트롤러(DC) 복제 권한을 악용해 전체 계정 해시를 덤프하는 공격(DCSync)과 AD 권한 그래프를 시각화해 최단 도메인 장악 경로를 찾는 도구(BloodHound).
+- **동작 원리**: **DCSync**는 공격자가 정상 DC인 것처럼 `DRSUAPI(GetNCChanges)` 복제 요청을 보내 `krbtgt` 포함 모든 해시를 원격 추출(디스크 실행 없이 가능)하며, **BloodHound**는 AD 객체·그룹·ACL·세션 관계를 그래프 DB(Neo4j)로 매핑합니다.
+- **실무 예시**: 비-DC 계정에서 발생하는 `Event ID 4662` (`DS-Replication-Get-Changes-All`) 경보 설정 및 Tier-0 권한 최소화.
+- **시험 함정**: DCSync는 공격자가 DC 서버에 직접 로그인하거나 악성코드를 심지 않고도 **복제 권한만 있으면 원격에서 전체 해시를 훔칠 수 있다**는 점이 핵심입니다.
+
+### 77. Password Spraying vs Credential Stuffing vs Brute Force
+- **핵심 정의**: 인증 엔드포인트에 비밀번호를 대입해 탈취하는 3가지 대표 공격 패턴의 구분.
+- **동작 원리**: **Brute Force**는 한 계정에 수많은 비밀번호를 시도(계정 잠금 유발), **Password Spraying**은 계정 잠금을 피하기 위해 수천 개 계정에 흔한 비밀번호 1~2개(`Winter2026!`)만 수평 대입, **Credential Stuffing**은 타 사이트 유출 DB의 `ID/PW 쌍`을 그대로 자동 재사용합니다.
+- **실무 예시**: 동일 IP에서 1분간 서로 다른 500개 계정에 로그인 실패(`4625`)가 1회씩 찍히면 **Password Spraying** 탐지.
+- **시험 함정**: 전통적 계정 잠금(Account Lockout: 5회 실패 시 잠금) 정책만으로는 **Password Spraying** 을 막을 수 없으며, **MFA + 이상 IP/행위 탐지(Smart Lockout)** 가 필수입니다.
+
+### 78. Windows Event IDs (`4624` · `4625` · `4688` · `4769` · `1102`) & Sysmon
+- **핵심 정의**: Windows 호스트 및 Active Directory 침해 사고 조사 시 반드시 판독해야 하는 핵심 감사 로그 이벤트 번호 체계.
+- **동작 원리**: `4624`(로그인 성공 — Type `3` 네트워크/`10` RDP), `4625`(로그인 실패), `4688`(프로세스 생성 및 명령행), `4769`(TGS 요청 — `0x17` RC4 시 Kerberoasting), `1102`(감사 로그 삭제), `7045`(신규 서비스 설치), 그리고 **Sysmon `ID 1/3/10/22`** 가 프로세스·네트워크·LSASS 접근·DNS 질의를 정밀 기록합니다.
+- **실무 예시**: SIEM에서 `Event ID 1102` 또는 `4688`의 `vssadmin delete shadows` 명령행 탐지 시 즉시 P1 사고 경보 격상.
+- **시험 함정**: 기본 Windows Security 로그는 프로세스 생성 시 명령행 인자와 DNS 질의를 남기지 않으므로, GPO에서 **Command Line Process Auditing** 활성화와 **Sysmon** 배포가 실무 표준입니다.
+
+### 79. Volatility 3 & Live Memory Forensics (RAM 덤프 분석)
+- **핵심 정의**: 휘발성 순서(Order of Volatility)에 따라 확보한 물리 메모리(RAM) 이미지에서 파일리스 악성코드, 프로세스 트리, 네트워크 소켓, 복호화 키를 추출하는 오픈소스 포렌식 프레임워크.
+- **동작 원리**: `windows.pslist`/`pstree`로 비정상 부모-자식 프로세스를 찾고, `windows.cmdline`으로 난독화된 명령을 확인하며, `windows.malfind`로 메모리 인젝션(RWX + MZ 헤더)을 탐지하고, `windows.netscan`으로 C2 소켓을 식별합니다.
+- **실무 예시**: 디스크에서 실행 파일이 삭제(`(deleted)`)되었거나 메모리 전용 코발트 스트라이크 비콘이 의심될 때 Volatility 3로 분석.
+- **시험 함정**: 시스템 전원을 끄거나 재부팅하면 RAM의 휘발성 증거가 100% 증발하므로 **반드시 라이브 상태에서 메모리 덤프 먼저 수행**해야 합니다.
+
+### 80. Application Allowlisting (`AppLocker` · `WDAC`) vs Blocklisting
+- **핵심 정의**: 알려진 악성 파일만 막는 블랙리스트(Blocklisting) 대신, 사전에 디지털 서명·해시·경로로 승인된 프로그램만 실행을 허용하는 강력한 엔드포인트 통제.
+- **동작 원리**: **AppLocker** 또는 **WDAC(Windows Defender Application Control)** 는 실행 파일(`.exe`, `.dll`, `.ps1`, `.msi`) 로드 시 커널/사용자 모드에서 신뢰 목록과 대조해 미등록 스크립트나 제로데이 랜섬웨어 실행을 원천 차단합니다.
+- **실무 예시**: 일반 사용자 워크스테이션에서 `C:\Users\*\Downloads\` 및 `%TEMP%` 경로의 모든 실행 파일·스크립트 실행 차단.
+- **시험 함정**: 시그니처가 없는 **신규 제로데이 악성코드나 미승인 도구(Shadow IT)** 를 가장 확실하게 막는 엔드포인트 기법은 안티바이러스(블랙리스트)가 아니라 **Application Allowlisting** 입니다.
+
+### 81. Cloud IAM Roles & STS (Security Token Service) Temporary Credentials
+- **핵심 정의**: 클라우드 컴퓨팅 인스턴스나 CI/CD 파이프라인에 영구 Access Key를 저장하지 않고, 단기 유효 임시 토큰을 동적으로 발급해 사용하는 클라우드 신원 보안 모델.
+- **동작 원리**: EC2/컨테이너가 `sts:AssumeRole` 또는 인스턴스 메타데이터(**IMDSv2**)를 통해 만료 시간(예: 15분~1시간)이 있는 임시 `AccessKeyId`, `SecretAccessKey`, `SessionToken`을 발급받아 API를 호출합니다.
+- **실무 예시**: GitHub Actions에서 AWS 장기 시크릿 키를 삭제하고 **OIDC Federation + IAM Role** 로 단기 자격증명 전환.
+- **시험 함정**: 유출된 IAM Access Key를 삭제/비활성화하더라도 이미 발급된 STS 세션 토큰은 만료 전까지 살아있으므로 **`aws:TokenIssueTime` 조건 기반 명시적 Deny 정책**으로 기존 세션까지 무효화해야 합니다.
+
+### 82. Security Group (Stateful) vs Network ACL (Stateless) & PrivateLink
+- **핵심 정의**: 퍼블릭 클라우드(VPC) 내부의 2계층 방화벽 통제(SG vs NACL)와 프라이빗 백본 서비스 연결(PrivateLink) 아키텍처.
+- **동작 원리**: **Security Group**은 인스턴스(ENI) 단위의 **Stateful** 방화벽으로 **Allow 규칙만** 존재하며(반환 트래픽 자동 허용), **NACL**은 서브넷 단위의 **Stateless** 방화벽으로 Allow와 **Explicit Deny** 를 모두 지원합니다(임시 포트 `1024-65535` 아웃바운드 허용 필수). **PrivateLink**는 인터넷 게이트웨이 없이 프라이빗 IP로 S3/KMS/SaaS에 접속합니다.
+- **실무 예시**: 악성 스캐닝 IP 대역을 서브넷 입구에서 명시적으로 차단하려면 **NACL Deny 규칙**을 사용.
+- **시험 함정**: "특정 IP를 명시적으로 차단(Explicit Deny)해야 한다"는 요구사항에는 **Security Group이 아니라 Network ACL(NACL)** 을 선택해야 합니다.
+
+### 83. Out-of-Band Management (`iLO` · `iDRAC` · `IPMI`) 격리
+- **핵심 정의**: 물리 서버의 OS와 독립적으로 전원 제어, BIOS/UEFI 설정, 원격 콘솔(KVM over IP)을 제공하는 대역 외 관리 인터페이스(BMC) 보안 아키텍처.
+- **동작 원리**: OOB 포트는 OS 방화벽·EDR의 보호를 받지 않으므로 사내 일반 LAN이나 인터넷에 직접 노출하면 원격 펌웨어 장악과 디스크 삭제가 가능합니다. 따라서 **전용 격리 관리 VLAN** 과 **Jump Host(Bastion) + MFA** 뒤로 분리해야 합니다.
+- **실무 예시**: 데이터센터 서버의 iDRAC/iLO 포트를 전용 Management Switch에 연결하고 평문 취약점이 있는 IPMI v2.0 RAKP 대신 HTTPS/Redfish만 허용.
+- **시험 함정**: iLO/iDRAC 인터페이스를 프로덕션 웹 서버와 같은 서브넷에 두거나 인터넷에 퍼블릭 IP로 노출하는 것은 치명적인 아키텍처 결함입니다.
+
+### 84. MDM / UEM / MAM & 단말 소유 모델 (`BYOD` · `COPE` · `CYOD`)
+- **핵심 정의**: 모바일·노트북 단말을 중앙 통제하는 플랫폼(MDM/UEM/MAM)과 기업 단말 소유·관리 정책 3모델.
+- **동작 원리**: **MDM/UEM**은 기기 전체 암호화·패스코드·원격 초기화(Full Wipe)를 제어하고, **MAM**은 개인 폰의 업무 앱 컨테이너만 분리해 **선택적 초기화(Selective Wipe)** 를 수행합니다. 소유 모델은 **BYOD**(개인 소유), **COPE**(회사 소유·개인 사용 일부 허용), **CYOD**(회사가 지정한 목록 중 직원이 선택 구매/관리)로 나뉩니다.
+- **실무 예시**: BYOD 직원이 퇴사할 때 개인 사진·문자는 남기고 사내 메일·문서 컨테이너만 삭제하는 **MAM Selective Wipe** 실행.
+- **시험 함정**: 개인 사생활 침해(개인 앱/사진 삭제 우려)를 최소화하면서 BYOD 보안을 유지하는 최선의 통제는 전체 기기 초기화가 아니라 **Containerization + MAM(Selective Wipe)** 입니다.
+
+### 85. Purdue Model (OT/ICS/SCADA 보안 계층 & Data Diode)
+- **핵심 정의**: 제조·에너지 산업 제어 시스템(ICS/SCADA)을 물리 공정(Level 0~2)부터 기업 IT망(Level 4~5)까지 계층화하고 **Level 3.5 DMZ** 로 격리하는 표준 아키텍처.
+- **동작 원리**: 현장 PLC/센서(Level 0~2)는 가용성과 물리적 안전(**Safety & Availability**)이 최우선이므로 기업 IT망과 직접 통신하지 않고, Level 3.5 DMZ의 Jump Host나 물리적 단방향 통신 장치인 **Data Diode(데이터 다이오드)** 를 통해서만 텔레메트리를 외부로 보냅니다.
+- **실무 예시**: 발전소 제어망에서 ERP로 생산량 로그만 전송하되 외부에서 PLC로 역방향 패킷이 들어갈 수 없도록 광학식 **Data Diode** 배치.
+- **시험 함정**: OT/ICS 환경의 레거시 PLC에 대해 무작정 **능동 취약점 스캔(Active Scan)이나 자동 재부팅 패치**를 돌리면 설비 오작동 및 인명 사고를 유발하므로 반드시 **수동 모니터링(Passive)과 가상 패칭**을 사용해야 합니다.
+
+### 86. MTTD · MTTR (Respond) · Dwell Time (SOC 운영 지표)
+- **핵심 정의**: 보안 관제 센터(SOC)의 탐지 속도와 대응 민첩성, 공격자 잠복 기간을 측정하는 핵심 KPI.
+- **동작 원리**: **Dwell Time**은 공격자가 초기 침투한 시점부터 최종 탐지·제거될 때까지 내부에 머문 전체 기간이며, 이는 **MTTD**(침투 후 탐지까지 평균 시간)와 **MTTR**(탐지 후 봉쇄·복구까지 평균 시간)의 합으로 단축 관리됩니다.
+- **실무 예시**: XDR 텔레메트리 통합과 위협 헌팅으로 MTTD를 줄이고, SOAR 자동 격리 플레이북으로 MTTR을 수시간에서 수분으로 단축.
+- **시험 함정**: 가용성 지표의 `MTTR(Mean Time To Repair)`과 SOC 지표의 `MTTR(Mean Time To Respond/Contain)`은 문맥(인프라 복구 vs 보안 사고 봉쇄)에 맞게 해석하되 모두 **낮을수록 우수**합니다.
+
+---
+
+## 11. 고급 거버넌스 · 컴플라이언스 & 리스크 엔지니어링
+
+### 87. ISO/IEC 27001:2022 & Statement of Applicability (SoA)
+- **핵심 정의**: 조직의 정보보호경영시스템(ISMS) 구축·운영·지속적 개선(PDCA)을 위한 국제 표준 및 핵심 통제 적용 명세서.
+- **동작 원리**: 2022 개정판은 Annex A의 93개 통제를 **조직(37)·인적(8)·물리(14)·기술(34)** 4대 테마로 재편했으며, 조직은 위험 평가 결과를 바탕으로 93개 통제 각각의 적용 여부와 제외 사유를 **SoA (Statement of Applicability)** 에 공식 문서화합니다.
+- **실무 예시**: 클라우드 네이티브 스타트업이 물리적 데이터센터 통제 항목을 "CSP(AWS) 위탁 및 SoA 제외 사유 명시"로 문서화해 인증 취득.
+- **시험 함정**: ISO 27001 심사에서 특정 Annex A 통제를 적용하지 않더라도 임의로 누락할 수 없으며, 반드시 **SoA에 제외 사유를 정당화해 기록**해야 합니다.
+
+### 88. PCI DSS v4.0 & Cardholder Data Environment (CDE) 스코핑
+- **핵심 정의**: 신용카드·체크카드 회원 데이터(PAN, 민감 인증 데이터 SAD)를 저장·처리·전송하는 모든 조직이 준수해야 하는 결제 카드 산업 보안 표준.
+- **동작 원리**: 카드 데이터에 접근하거나 연결된 모든 시스템·네트워크를 **CDE** 로 정의해 12대 보안 통제, 분기별 외부 **ASV** 스캔, 연 1회 침투 테스트를 적용합니다. **Tokenization** 과 **Network Segmentation** 으로 CDE 범위를 최소화하는 것이 핵심입니다.
+- **실무 예시**: 결제 모듈을 별도 격리 VLAN/마이크로서비스로 분리하고 DB에는 토큰만 저장해 일반 ERP 서버를 PCI 감사 대상(Out-of-Scope)에서 제외.
+- **시험 함정**: 카드 뒷면 보안코드(**CVV/CVC**) 등 민감 인증 데이터(SAD)는 암호화하더라도 **승인 완료 후 절대 DB에 저장해서는 안 됩니다**.
+
+### 89. HIPAA (BAA / ePHI) · GDPR (72시간 통지) · DORA / NIS2
+- **핵심 정의**: 의료(HIPAA), 개인정보(GDPR), EU 금융 디지털 복원력(DORA) 및 핵심 인프라(NIS2)를 규율하는 주요 글로벌 컴플라이언스 법규.
+- **동작 원리**: **HIPAA**는 의료기관(Covered Entity)과 IT 수탁업체(Business Associate) 간 **BAA 계약** 체결을 강제하고, **GDPR**은 침해 인지 후 **72시간 이내** 감독기관 보고를 요구하며, **DORA/NIS2**는 금융·핵심 기반시설의 ICT 사고 조기 경보(24h) 및 복원력 테스트를 의무화합니다.
+- **실무 예시**: 병원이 환자 진료 기록(ePHI)을 클라우드에 저장하기 전 클라우드 벤더와 **BAA** 서명 및 전송·저장 암호화 적용.
+- **시험 함정**: GDPR에서 데이터 주체(이용자)가 요청 시 개인정보를 지워야 하는 **잊힐 권리(Right to Erasure)** 는 법적 보존 의무(세법·소송 Legal Hold)가 우선할 경우 예외가 적용될 수 있습니다.
+
+### 90. NIST CSF 2.0 (Govern 포함 6대 기능) & NIST AI RMF
+- **핵심 정의**: 사이버보안 프로그램을 관리하는 NIST CSF 2.0과 생성형 AI/ML 시스템의 신뢰성과 위험을 관리하는 NIST AI Risk Management Framework.
+- **동작 원리**: **CSF 2.0**은 전사 거버넌스 책임을 총괄하는 **`Govern`** 기능을 최상위에 추가해 `Govern - Identify - Protect - Detect - Respond - Recover` 6대 기능을 구성하며, **AI RMF**는 **`Govern - Map - Measure - Manage`** 4단계로 AI 편향성·환각·프롬프트 인젝션을 관리합니다.
+- **실무 예시**: 이사회 보고용 사이버보안 성숙도 대시보드를 NIST CSF 2.0 6대 기능 기준으로 구조화.
+- **시험 함정**: NIST CSF 1.1은 5대 기능(`Identify~Recover`)이었으나 **CSF 2.0에서는 `Govern` 이 6번째 핵심 기능으로 신설**되었습니다.
+
+### 91. FAIR Risk Model (`TEF` · `LEF` · `Vulnerability` · `LM`)
+- **핵심 정의**: 정보 보안 리스크를 위협 시도 빈도, 통제 저항력, 1·2차 손실 크기로 계층 분해해 확률 분포로 정량화하는 표준 프레임워크.
+- **동작 원리**: **LEF**(연간 손실 발생 빈도) = **TEF**(위협 시도 빈도) × **Vulnerability**(공격 역량 `TCap` 대비 통제 강도 `CS`의 한계로 뚫릴 확률)로 산출하고, **LM**(손실 규모 = Primary 직접 손실 + Secondary 벌금/평판 손실)과 결합해 연간 리스크 기댓값을 계산합니다.
+- **실무 예시**: ALE 단순 추정치 대신 몬테카를로 시뮬레이션 기반 FAIR 모델로 "최악의 랜섬웨어 시나리오 연 손실 90% 신뢰구간"을 CFO에게 보고.
+- **시험 함정**: `TEF`는 공격자가 **시도**하는 횟수이고 `LEF`는 방어를 뚫고 **실제 손실로 이어진** 횟수이므로 항상 `LEF <= TEF` 입니다.
+
+### 92. ISA · BPA · OLA (연동·파트너·내부 운영 합의서)
+- **핵심 정의**: 외부 연동 기술 보안(ISA), 비즈니스 파트너십(BPA), 내부 부서 간 서비스 수준(OLA)을 규정하는 목적별 합의 문서.
+- **동작 원리**: **ISA (Interconnection Security Agreement)** 는 두 조직 네트워크 직접 연결 시 암호화·포트·사고 통보 등 기술 보안을 명세하고, **BPA**는 공동 사업 조건을 정의하며, **OLA (Operational Level Agreement)** 는 고객이 아닌 **내부 IT/보안 팀 간** 응답·지원 책임을 합의합니다.
+- **실무 예시**: 외부 고객에게 약속한 SLA(장애 1시간 내 복구)를 지키기 위해 내부 네트워크팀과 DB팀 간 15분 내 에스컬레이션을 약속한 **OLA** 체결.
+- **시험 함정**: 외부 벤더와의 서비스 수준 계약은 **SLA**, 동일 회사 내부 팀 간 지원 협약은 **OLA**, 타사 시스템과의 직접 네트워크 연동 보안 협약은 **ISA** 입니다.
+
+### 93. Privacy-Enhancing Technologies (`Differential Privacy` · `Homomorphic Encryption` · `ZKP`)
+- **핵심 정의**: 원본 개인정보나 비밀 값을 노출하지 않고도 데이터 분석, 연산, 신원 증명을 수행할 수 있게 하는 차세대 프라이버시 공학 기술.
+- **동작 원리**: **Differential Privacy**는 쿼리 결과에 통계적 노이즈를 섞어 개인 역추적을 막고, **Homomorphic Encryption(동형 암호)** 은 데이터를 복호화하지 않고 암호문 상태에서 직접 덧셈·곱셈 연산을 수행하며, **ZKP(영지식 증명)** 는 비밀 정보(예: 성인 여부/비밀번호) 자체를 공개하지 않고 "내가 그 사실을 알고 있음"만 수학적으로 증명합니다.
+- **실무 예시**: 의료 AI 학습 데이터셋에 Differential Privacy를 적용해 특정 환자 포함 여부를 추론하는 Membership Inference 공격 차단.
+- **시험 함정**: 완전 동형 암호(FHE)는 이론적으로 **Data in Use** 암호화를 완벽히 달성하지만 연산 오버헤드가 매우 커서 실무 대규모 처리에는 하드웨어 **TEE(Confidential Computing)** 가 널리 쓰입니다.
+
+### 94. Cyber Insurance · Residual Risk & Risk Appetite vs Tolerance
+- **핵심 정의**: 통제 적용 후 남는 잔여 위험(Residual Risk), 조직의 위험 감수 성향(Appetite/Tolerance), 그리고 재무적 위험 전가 수단인 사이버 보험.
+- **동작 원리**: 고유 위험(Inherent Risk)에서 보안 통제를 빼면 **Residual Risk**가 남으며, 이 값이 **Risk Appetite**(전사적 허용 성향) 및 **Risk Tolerance**(세부 허용 편차 한계) 이하일 때 수용(Accept)합니다. 사이버 보험은 재무 손실을 전가하지만 MFA·EDR·불변 백업 미비 시 보상이 거절될 수 있습니다.
+- **실무 예시**: 이사회가 설정한 Risk Appetite를 초과하는 고위험 시스템에 대해 MFA와 WAF를 도입해 Residual Risk를 허용선 아래로 낮춤.
+- **시험 함정**: 사이버 보험에 가입해도 **법적·규제적 책임과 브랜드 평판 손실은 보험사로 전가되지 않으며**, 잔여 위험을 완전히 0으로 만들 수도 없습니다.
+
+### 95. DR / IR 훈련 유형 (`Tabletop` · `Walkthrough` · `Simulation` · `Parallel` · `Full-Interruption`)
+- **핵심 정의**: 재해 복구(DR) 및 사고 대응(IR) 계획의 실효성을 비용·운영 중단 위험 수준에 따라 검증하는 5단계 훈련 스펙트럼.
+- **동작 원리**: **Tabletop**은 회의실에서 시나리오 기반 토론으로 의사결정 병목을 찾고, **Walkthrough/Simulation**은 절차를 모의 검증하며, **Parallel Test**는 운영 시스템을 유지한 채 보조 DR 사이트를 실제로 가동합니다. **Full-Interruption**은 주 사이트를 실제로 내리고 DR 사이트로 전면 전환합니다.
+- **실무 예시**: 분기마다 CISO·법무·홍보·SOC가 참여하는 랜섬웨어 **Tabletop Exercise** 로 대외 공지 및 에스컬레이션 절차 점검.
+- **시험 함정**: 운영 서비스 중단 위험 없이 보조 DR 사이트가 실제 트래픽을 처리할 수 있는지 확인하는 가장 현실적 테스트는 **Parallel Test** 입니다.
+
+### 96. Legal Hold (법적 보존) & eDiscovery
+- **핵심 정의**: 소송, 규제 조사, 내부 감사 가능성이 발생했을 때 관련 전자 기록의 자동 삭제·변조를 즉시 동결하는 법적 절차(Legal Hold)와 전자 증거 개시(eDiscovery).
+- **동작 원리**: 법무팀이 Legal Hold 명령을 발동하면 IT/보안 팀은 이메일·메신저·로그의 일반 보존 주기(Retention Policy)에 따른 자동 파기(Purging/Clearing)를 즉시 중단하고, 해당 데이터를 WORM 불변 스토리지에 복제·봉인해 eDiscovery 제출에 대비합니다.
+- **실무 예시**: 퇴사 직원의 영업비밀 유출 소송 제기 시 해당 직원의 M365 메일함과 노트북 디스크에 즉시 **Litigation / Legal Hold** 적용.
+- **시험 함정**: 데이터 최소화 원칙에 따라 보존 기간이 지난 로그를 자동 삭제하는 것이 평소 모범 사례이지만, **Legal Hold가 걸린 상태에서의 삭제는 법적 증거 인멸(Spoliation)** 로 엄중 처벌받습니다.

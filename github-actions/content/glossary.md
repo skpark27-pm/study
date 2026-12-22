@@ -422,3 +422,213 @@
 - **동작 원리**: Azure Virtual Network에 NIC를 주입(Azure Private Networking)하거나 Enterprise Larger Runners에 전용 고정 IP 대역을 할당해 사내 리소스 접근을 허용합니다.
 - **실전 예시**: 클라우드 인프라 팀 인력 없이 GitHub-Hosted 러너에서 사내 Private EKS/RDS 엔드포인트로 안전하게 마이그레이션 실행.
 - **실전/시험 함정**: 고정 IP 및 VNet 주입 기능은 무료 기본 2-core 러너가 아니라 **Enterprise Cloud / Larger Runners** 환경에서 제공됩니다.
+
+---
+
+## 8. 실행 제어 · 모노레포 & 액션 내부 아키텍처
+
+### `$GITHUB_OUTPUT` vs `::set-output::` (Deprecated) & Delimiter Injection
+- **핵심 정의**: Step 간 및 Job 간 출력값을 전달하기 위한 공식 파일 커맨드(`$GITHUB_OUTPUT`)와, 보안 취약점(Command Injection)으로 인해 폐기된 구형 stdout 커맨드(`::set-output::`)의 대비 개념입니다.
+- **동작 원리**: 러너가 Step마다 생성한 임시 파일 경로(`$GITHUB_OUTPUT`)에 `key=value` 또는 `key<<DELIM` 멀티라인 블록을 기록하면 후속 Step에서 `steps.<id>.outputs.<key>` 로 참조합니다.
+- **실전 예시**: 신뢰할 수 없는 PR 본문을 저장할 때는 `DELIM="EOF_$(openssl rand -hex 16)"` 처럼 매번 예측 불가능한 구분자를 생성해 Heredoc으로 기록합니다.
+- **실전/시험 함정**: 고정 문자열 `<<EOF` 를 쓰면 입력값에 포함된 `\nEOF\nKEY=evil` 에 의해 **Delimiter Injection** 이 발생하며, 구형 `::set-output::` 은 최신 러너에서 경고를 내거나 비활성화됩니다.
+
+### `actions/checkout` Sparse Checkout (`sparse-checkout` & `ref` Override)
+- **핵심 정의**: 거대한 모노레포 전체를 내려받지 않고 지정된 디렉토리만 부분 체크아웃(`sparse-checkout`)하거나, 현재 이벤트와 다른 특정 브랜치/커밋(`ref:`)을 체크아웃하는 옵션입니다.
+- **동작 원리**: Git의 sparse-checkout cone 모드를 활성화해 `.github` 나 특정 서비스 폴더만 워킹트리에 전개하여 클론 시간과 디스크 I/O를 획기적으로 줄입니다.
+- **실전 예시**: `with: { sparse-checkout: "services/billing\npackages/common", sparse-checkout-cone-mode: true }`.
+- **실전/시험 함정**: `workflow_run` 또는 `repository_dispatch` 에서 `ref:` 를 명시하지 않으면 항상 기본 브랜치(`main`)가 체크아웃되므로, 선행 PR 코드를 받으려면 `ref: ${{ github.event.workflow_run.head_sha }}` 를 지정해야 합니다.
+
+### `workflow_run` Privilege Isolation & Artifact Poisoning Defense
+- **핵심 정의**: 권한 없는 포크 PR 워크플로우(`pull_request`)가 생성한 아티팩트를 권한 있는 후속 워크플로우(`workflow_run`)가 소비할 때 발생하는 아티팩트 변조(Artifact Poisoning) 공격과 방어 패턴입니다.
+- **동작 원리**: 포크 PR이 아티팩트 안에 악성 `.github/` 파일이나 스크립트를 숨겨 업로드할 수 있으므로, 후속 `workflow_run` 은 반드시 격리된 하위 디렉토리(`path: ./untrusted`)에 내려받고 데이터(JSON 수치)만 파싱합니다.
+- **실전 예시**: `actions/download-artifact@v4` 에 `run-id: ${{ github.event.workflow_run.id }}` 와 `path: ./pr-meta` 를 지정한 뒤 `jq` 로 숫자 필드만 추출해 PR 코멘트 작성.
+- **실전/시험 함정**: `path:` 없이 작업 루트에 바로 다운로드하면 기존 체크아웃 파일이 덮어써지거나 Zip-Slip 경로 탐색 공격을 당할 수 있습니다.
+
+### Required Status Checks & Skipped Job Deadlock
+- **핵심 정의**: 리포지토리 Branch Protection 또는 Ruleset 에서 필수로 지정한 상태 체크 Job이 `paths:` 필터 등으로 아예 트리거되지 않아 PR 병합이 영구 차단되는 교착 상태입니다.
+- **동작 원리**: 워크플로우 레벨 `on.pull_request.paths` 로 실행 자체가 막히면 GitHub에 체크 결과가 보고되지 않아 `Expected — Waiting for status to be reported` 상태로 멈춥니다. 반면 워크플로우를 실행하고 내부 Job을 `if:` 로 건너뛰면 상태가 `skipped` 로 보고되어 Required Check를 통과합니다.
+- **실전 예시**: `dorny/paths-filter` 로 변경 여부를 판별하고 항상 실행되는 단일 `ci-gate` Job만 Required Status Check 로 등록.
+- **실전/시험 함정**: 시험에서 "특정 폴더 미변경 시 PR 병합이 안 된다"는 문제가 나오면 1순위로 `paths:` 스킵으로 인한 Required Check 미보고를 의심해야 합니다.
+
+### `dorny/paths-filter` vs Native `paths:` Filter
+- **핵심 정의**: GitHub 기본 워크플로우 트리거 필터(`on.push.paths`)와 워크플로우 내부 Step에서 변경 파일 목록을 동적 출력(`true`/`false`)으로 계산하는 서드파티 액션의 비교입니다.
+- **동작 원리**: 네이티브 `paths:` 는 YAML 트리거 시점에 워크플로우 실행 여부를 결정하지만, `dorny/paths-filter` 는 체크아웃된 Git diff(또는 GitHub API)를 분석해 서비스별 불리언/배열 아웃풋을 생성해 개별 Job의 `if:` 와 동적 매트릭스를 제어합니다.
+- **실전 예시**: 공유 라이브러리 `packages/ui/**` 변경 시 `frontend` 와 `storybook` Job 두 개를 동시에 활성화하고 `backend` Job은 `skipped` 처리.
+- **실전/시험 함정**: `dorny/paths-filter` 를 `pull_request` 에서 사용할 때 기본 설정은 GitHub API로 변경 파일을 조회하므로 `fetch-depth: 0` 이 꼭 필요하지 않지만, `push` 나 `merge_group` 에서는 히스토리 비교를 위해 주의가 필요합니다.
+
+### Custom Action `pre` / `main` / `post` Lifecycle & `post-if`
+- **핵심 정의**: JavaScript 및 Docker 커스텀 액션의 `action.yml` 에서 본 작업(`main`) 전후의 초기화(`pre`)와 리소스 정리(`post`) 단계를 분리 선언하는 라이프사이클 훅입니다.
+- **동작 원리**: Job 시작 시 `pre` 들이 정순으로 실행되고, 모든 메인 스텝이 끝난 뒤 `post` 들이 **역순(LIFO)** 으로 실행됩니다. `post-if: always()` 를 지정하면 메인 Job이 실패·취소되어도 정리 로직이 보장됩니다.
+- **실전 예시**: `actions/checkout` 이 `post` 단계에서 `.git/config` 의 임시 인증 토큰을 삭제하고, `actions/cache` 가 `post` 단계에서 캐시를 업로드함.
+- **실전/시험 함정**: **Composite Action (`using: 'composite'`)은 자체 `pre:` / `post:` 훅을 지원하지 않는다**는 점이 단골 시험 포인트입니다.
+
+### `@actions/core` & `@actions/github` Toolkit (`octokit.paginate`)
+- **핵심 정의**: Node.js 커스텀 액션 개발 시 러너와 상호작용하고 GitHub REST/GraphQL API를 호출하기 위한 공식 TypeScript/JS 라이브러리 모음입니다.
+- **동작 원리**: `@actions/core` 는 입력 파싱(`getInput`), 출력(`setOutput`), 마스킹(`setSecret`), 요약 작성(`summary`)을 담당하고, `@actions/github` 는 `github.context` 객체와 인증된 Octokit 클라이언트(`getOctokit`)를 제공합니다.
+- **실전 예시**: 150개 파일이 수정된 PR 목록을 조회할 때 `await octokit.paginate(octokit.rest.pulls.listFiles, ...)` 로 전체 페이지를 안전하게 순회.
+- **실전/시험 함정**: 러너는 커스텀 JS 액션 실행 시 `npm install` 을 수행하지 않으므로 반드시 `@vercel/ncc` 나 `esbuild` 로 단일 번들(`dist/index.js`)을 만들어 리포지토리에 커밋해야 합니다.
+
+### Problem Matchers (`::add-matcher::` & `::remove-matcher::`)
+- **핵심 정의**: 빌드 도구나 린터의 stdout 에러 로그를 정규식으로 파싱해 GitHub PR의 *Files changed* 탭 코드 라인에 인라인 주석(Annotation)으로 띄워주는 워크플로우 커맨드입니다.
+- **동작 원리**: 정규식 캡처 그룹(`file`, `line`, `column`, `severity`, `message`)이 정의된 JSON 매처 파일을 `echo "::add-matcher::matcher.json"` 으로 등록하면 이후 스텝 로그가 실시간 파싱됩니다.
+- **실전 예시**: 사내 커스텀 컴파일러 또는 Terraform Lint 에러를 PR 코드 리뷰 화면의 정확한 줄 번호에 표시.
+- **실전/시험 함정**: 여러 매처가 중복 동작해 오탐 어노테이션이 달리는 것을 막으려면 스텝 종료 후 `if: always()` 와 함께 `::remove-matcher owner=<id>::` 로 해제해야 합니다.
+
+### Docker Action `ENTRYPOINT` vs `args` & `/github/workspace` UID Trap
+- **핵심 정의**: Docker 컨테이너 기반 커스텀 액션에서 인자 전달 구조(`ENTRYPOINT` + `args`)와 호스트 워크스페이스 마운트 시 발생하는 파일 소유권(`UID 0`) 충돌 문제입니다.
+- **동작 원리**: 러너는 호스트 `$GITHUB_WORKSPACE` 를 컨테이너 내 `/github/workspace` 로 바인드 마운트하고 `action.yml` 의 `args` 를 `Dockerfile` 의 `ENTRYPOINT` 인자로 넘깁니다.
+- **실전 예시**: 컨테이너가 `root(UID 0)` 로 `/github/workspace/build` 파일을 생성한 경우 종료 전 호스트 UID(`stat -c '%u:%g' /github/workspace`)로 `chown` 을 실행해 후속 `runner(UID 1001)` 스텝의 권한 오류를 방지.
+- **실전/시험 함정**: `Dockerfile` 에 `ENTRYPOINT` 대신 `CMD` 만 선언하면 `action.yml` 의 `args:` 가 의도대로 전달되지 않습니다.
+
+### `shell:` Platform Execution Flags (`bash -eo pipefail` vs `sh` vs `pwsh`)
+- **핵심 정의**: `run:` 스텝에서 지정한 `shell:` 값에 따라 러너가 내부적으로 적용하는 에러 감지 및 파이프 실패 전파 플래그 차이입니다.
+- **동작 원리**: Linux/macOS 기본 `bash` 는 `-eo pipefail` 이 자동 적용되지만 `sh` 는 `-e` 만 적용되어 파이프(`|`) 중간 실패를 놓칩니다. Windows 기본 `pwsh` 는 `$ErrorActionPreference = 'stop'` 을 넣지만 중간 네이티브 바이너리의 `$LASTEXITCODE` 는 자동 중단되지 않을 수 있습니다.
+- **실전 예시**: `cmd_fail | tee build.log` 를 `sh` 셸에서 돌리면 `tee` 성공 때문에 Step이 초록불로 통과하므로 반드시 `shell: bash` 를 명시.
+- **실전/시험 함정**: `bash` 기본 실행은 `--noprofile --norc` 이므로 러너 계정의 `~/.bashrc` 환경변수는 자동으로 읽히지 않습니다.
+
+### `[skip ci]` / `[no ci]` Commit Directives & `paths:` Exclusion (`!`)
+- **핵심 정의**: 특정 커밋에 대해 CI 워크플로우 트리거를 건너뛰게 하는 커밋 메시지 지시어와, `paths:` 필터 내부에서 특정 경로만 제외하는 부정(`!`) 패턴 문법입니다.
+- **동작 원리**: 커밋 메시지에 `[skip ci]`, `[ci skip]`, `[no ci]` 등이 포함되면 `push` 및 `pull_request` 이벤트 트리거가 생략됩니다. 또한 동일 이벤트에 `paths:` 와 `paths-ignore:` 를 같이 쓸 수 없어 `paths: ['src/**', '!src/**/*.md']` 처럼 부정 패턴을 조합합니다.
+- **실전 예시**: 문서 오타만 수정한 커밋 끝에 `[skip ci]` 를 추가해 불필요한 30분짜리 E2E 테스트 실행을 생략.
+- **실전/시험 함정**: `paths:` 와 `paths-ignore:` 를 같은 이벤트 아래 나란히 적으면 워크플로우 YAML 파싱 에러로 실행 자체가 실패합니다.
+
+---
+
+## 9. 테스트 최적화 · 캐싱 & 고급 공급망 보안
+
+### Test Sharding & Blob Report Merging (`merge-multiple: true`)
+- **핵심 정의**: 장시간 소요되는 테스트 스위트를 매트릭스(`shard: [1, 2, 3, 4]`)로 병렬 분할 실행한 뒤, 각 샤드가 생성한 부분 결과(Blob)를 단일 HTML/JUnit 리포트로 통합하는 패턴입니다.
+- **동작 원리**: 각 샤드 Job이 고유한 이름(`blob-report-${{ matrix.shard }}`)으로 `upload-artifact@v4` 를 수행하고, `needs:` 로 묶인 후속 `merge-reports` Job이 `pattern: blob-report-*` 및 `merge-multiple: true` 로 내려받아 병합합니다.
+- **실전 예시**: 40분 걸리던 Playwright E2E 스위트를 4개 샤드로 10분 만에 끝내고 `playwright merge-reports` 로 통합 리포트 1개 생성.
+- **실전/시험 함정**: Artifact v4에서는 모든 샤드가 같은 이름으로 업로드하면 `409 Conflict` 가 발생하므로 반드시 샤드 번호를 이름에 포함해야 합니다.
+
+### Docker Buildx `type=gha` Cache (`mode=min` vs `mode=max` & `scope=`)
+- **핵심 정의**: `docker/build-push-action` 이 외부 컨테이너 레지스트리 없이 GitHub Actions Cache API 백엔드에 OCI 빌드 레이어를 직접 저장·복원하는 캐싱 옵션입니다.
+- **동작 원리**: `mode=min` 은 최종 타깃 스테이지 레이어만 저장하고, `mode=max` 는 멀티 스테이지 빌드의 모든 중간 Builder 레이어까지 저장합니다. `scope=<name>` 은 같은 리포지토리 내 여러 이미지 빌드가 서로의 캐시를 덮어쓰지 않도록 키 공간을 분리합니다.
+- **실전 예시**: `cache-from: type=gha,scope=api-amd64` 및 `cache-to: type=gha,mode=max,scope=api-amd64`.
+- **실전/시험 함정**: `scope=` 없이 여러 마이크로서비스에 `mode=max` 를 쓰면 동일 기본 캐시 키가 계속 덮어써지고 10GB 한도를 금방 소진합니다.
+
+### Cache Key Prefix, 10GB LRU Eviction & Branch Scoping
+- **핵심 정의**: `actions/cache` 의 리포지토리당 총 10GB 용량 제한, 7일 미사용 자동 만료, LRU(Least Recently Used) 삭제 및 브랜치 간 캐시 접근 격리 정책입니다.
+- **동작 원리**: 캐시 탐색 시 현재 브랜치 → 기본 브랜치(`main`) 순으로 정확한 `key` 와 `restore-keys` 접두사를 조회합니다. Feature 브랜치 간에는 캐시가 격리되어 타인의 PR 캐시를 읽거나 `main` 캐시를 덮어쓸 수 없습니다.
+- **실전 예시**: `pull_request: types: [closed]` 트리거 시 해당 PR 브랜치 전용 캐시를 `gh cache delete` 로 즉시 삭제해 10GB LRU Thrashing 예방.
+- **실전/시험 함정**: Exact `key` 가 히트하면 Post-step에서 재업로드를 건너뛰지만, `restore-keys` 로 부분 히트하면 빌드 종료 시 새 `key` 로 다시 업로드합니다.
+
+### `$RUNNER_TOOL_CACHE` & `actions/setup-*` Built-in Caching
+- **핵심 정의**: 러너 로컬 디스크에 사전 설치된 언어 런타임 저장소(`$RUNNER_TOOL_CACHE`, `/opt/hostedtoolcache`)와 공식 `setup-*` 액션의 내장 패키지 매니저 캐싱(`cache: 'npm'|'pip'|'gradle'`)입니다.
+- **동작 원리**: `setup-node` 등은 먼저 `$RUNNER_TOOL_CACHE` 에서 요청된 버전을 찾고, 없을 때만 GitHub Releases 에서 다운로드합니다. `cache:` 옵션을 켜면 내부적으로 `actions/cache` 를 자동 호출해 락파일 해시 기반으로 패키지 디렉토리를 캐싱합니다.
+- **실전 예시**: `uses: actions/setup-python@v5` 에 `python-version: '3.12'` 와 `cache: 'pip'` 설정.
+- **실전/시험 함정**: `setup-*` 의 `cache:` 파라미터는 패키지 의존성(`~/.cache/pip`)만 캐싱하며, Self-Hosted 러너에서 런타임 바이너리 자체의 다운로드를 없애려면 `$RUNNER_TOOL_CACHE` 에 미리 베이크해 두어야 합니다.
+
+### OIDC Custom Subject Claim (`sub`) Template API
+- **핵심 정의**: GitHub OIDC 토큰의 기본 `sub` 클레임(`repo:org/repo:ref:...`) 구성을 조직 또는 리포지토리 단위로 커스터마이징하는 REST API 기능입니다.
+- **동작 원리**: `PUT /orgs/{org}/actions/oidc/customization/sub` 로 `include_claim_keys` 배열에 `repository_owner_id`, `repository_id`, `job_workflow_ref`, `environment` 등을 지정해 불변 ID 및 호출 워크플로우 경로를 `sub` 문자열에 포함시킵니다.
+- **실전 예시**: AWS Cognito 등 `sub` 단일 문자열만 검증 가능한 OIDC 소비자에게 `repository_owner_id` 와 `job_workflow_ref` 를 함께 강제.
+- **실전/시험 함정**: 조직 템플릿을 변경하면 기존 클라우드 IAM 신뢰 정책의 `sub` 패턴이 즉시 불일치하므로 전환 전 양쪽 패턴을 동시에 허용해야 합니다.
+
+### `job_workflow_ref` Claim & Reusable Workflow Trust Boundary
+- **핵심 정의**: GitHub OIDC JWT 토큰 내에서 "실제로 이 Job을 정의한 워크플로우 파일과 버전(Ref)"을 나타내는 핵심 클레임입니다.
+- **동작 원리**: 일반 `workflow_ref` 가 이벤트를 시작한 호출자(Caller) 워크플로우를 가리키는 반면, `job_workflow_ref` 는 호출된 **Reusable Workflow(`workflow_call`)** 의 경로를 가리킵니다.
+- **실전 예시**: AWS IAM Trust Policy 조건에 `token.actions.githubusercontent.com:job_workflow_ref` 를 중앙 보안팀의 `org/sec-workflows/.github/workflows/deploy.yml@refs/tags/v2.0` 으로 고정.
+- **실전/시험 함정**: `workflow_ref` 만 검증하고 `job_workflow_ref` 를 검증하지 않으면, 개별 서비스 리포지토리가 검증된 중앙 배포 워크플로우를 거치지 않고 자체 작성한 배포 YAML로 동일 IAM Role을 탈취할 수 있습니다.
+
+### Trusted Publishing (NPM / PyPI OIDC Provenance)
+- **핵심 정의**: 장기 저장 API 토큰(`NPM_TOKEN`, `PYPI_API_TOKEN`) 대신 GitHub Actions OIDC 토큰(`id-token: write`)으로 PyPI 및 npmjs 레지스트리에 패키지를 안전하게 게시하는 표준 방식입니다.
+- **동작 원리**: 패키지 레지스트리에 신뢰할 GitHub 리포지토리·워크플로우·Environment를 사전 등록해 두면, 게시 액션(`pypa/gh-action-pypi-publish`, `npm publish --provenance`)이 단기 OIDC 토큰을 교환해 업로드하고 Sigstore 출처 증명까지 자동 부착합니다.
+- **실전 예시**: `permissions: id-token: write` 와 `environment: release` 만으로 Secrets 0개 상태에서 PyPI 패키지 자동 배포.
+- **실전/시험 함정**: OIDC Trusted Publisher 등록 시 입력한 워크플로우 파일명(`release.yml`) 또는 Environment 이름의 대소문자·철자가 1글자라도 다르면 `403 Forbidden` 으로 게시가 거부됩니다.
+
+### Dependabot PR `GITHUB_TOKEN` Downgrade & `dependabot-secrets`
+- **핵심 정의**: Dependabot이 자동 생성한 PR에서 트리거되는 `pull_request` 워크플로우의 권한 축소 및 전용 시크릿 격리 보안 모델입니다.
+- **동작 원리**: Dependabot PR은 포크 PR과 동일하게 간주되어 `GITHUB_TOKEN` 이 `read-only` 로 강등되고 일반 리포지토리 `secrets.*` 접근이 차단되며, 대신 *Settings → Secrets → Dependabot* 에 등록된 `dependabot-secrets` 만 전달됩니다.
+- **실전 예시**: 사설 npm 레지스트리에서 의존성 테스트를 돌려야 하는 경우 `NPM_REGISTRY_TOKEN` 을 Dependabot Secrets에 별도 등록.
+- **실전/시험 함정**: Dependabot PR 자동 승인을 위해 `pull_request_target` 을 사용할 때는 반드시 `github.actor == 'dependabot[bot]'` 과 `dependabot/fetch-metadata` 를 검증하고 절대 PR 코드를 체크아웃/실행하지 마세요.
+
+### CodeQL Build Modes (`none` / `autobuild` / `manual`)
+- **핵심 정의**: `github/codeql-action/init` 실행 시 언어별로 소스코드 정적 분석 데이터베이스(CodeQL DB)를 생성하는 3가지 빌드 전략입니다.
+- **동작 원리**: `none` 은 컴파일 없이 소스 구문과 의존성만 직접 추출(JS/TS, Python, Go, Java, C# 등 지원), `autobuild` 는 프로젝트 빌드 파일을 감지해 자동 빌드, `manual` 은 사용자가 `init` 과 `analyze` 사이에 직접 빌드 명령을 실행합니다.
+- **실전 예시**: 사설 Maven 서버 인증이나 복잡한 C++ CMake 플래그가 필요한 프로젝트는 `build-mode: manual` 로 커스텀 빌드 후 분석.
+- **실전/시험 함정**: `build-mode: none` 을 지원하지 않는 컴파일 언어(C/C++, Swift 등)에 `none` 을 지정하거나 `manual` 모드에서 실제 컴파일 명령을 누락하면 DB 생성 실패로 CodeQL이 중단됩니다.
+
+### SARIF `category:` Collision & Alert Lifecycle
+- **핵심 정의**: 다중 언어 또는 모노레포 다중 서비스에서 `codeql-action/analyze` 또는 `upload-sarif` 를 여러 번 호출할 때 결과 식별자(`category:`) 충돌로 기존 보안 경고가 사라지는 현상입니다.
+- **동작 원리**: GitHub Code Scanning 은 동일한 `(branch, tool, category)` 로 새 SARIF가 들어오면 이전 스캔의 Alert 목록을 최신 결과로 대체하여, 누락된 Alert를 자동 `Fixed` 처리합니다.
+- **실전 예시**: 매트릭스 빌드마다 `category: "/service:${{ matrix.service }}/lang:${{ matrix.lang }}"` 처럼 고유 카테고리를 부여해 Alert가 서로 덮어쓰이지 않도록 격리.
+- **실전/시험 함정**: 모노레포에서 `service-a` 와 `service-b` 의 Trivy SARIF를 같은 기본 `category` 로 업로드하면 나중에 끝난 서비스 결과만 Security 탭에 남습니다.
+
+### Secret Scanning Delegated Bypass & Custom Regex Patterns
+- **핵심 정의**: GHAS Secret Scanning Push Protection 차단 시 보안 담당자에게 우회 승인 권한을 위임하는 Delegated Bypass 정책과, 사내 전용 비밀 키 형식을 탐지하는 사용자 정의 정규식 패턴입니다.
+- **동작 원리**: Custom Pattern 등록 시 정규식 외에 앞뒤 문맥(*Before/After secret*)을 설정하고 **Dry Run** 으로 오탐률을 먼저 검증합니다. Push Protection이 동작하면 개발자가 우회 사유를 제출하고 지정된 보안 팀(Reviewers)이 승인해야 푸시가 완료됩니다.
+- **실전 예시**: 사내 결제 키 접두사 `PAY_SECRET_[0-9a-zA-Z]{40}` 를 조직 Custom Pattern 으로 게시하고 Security Team에 Delegated Bypass 할당.
+- **실전/시험 함정**: Custom Pattern 생성 직후 바로 Push Protection까지 켜면 과거 코드나 테스트 더미 문자열로 인해 모든 개발자 푸시가 막힐 수 있으므로 반드시 Dry Run 검증 후 활성화해야 합니다.
+
+---
+
+## 10. ARC v2 · 엔터프라이즈 운영 & 텔레메트리
+
+### Deployment Branch Policies & Environment Wait Timer
+- **핵심 정의**: GitHub Environment 에 설정하는 보호 규칙 중 배포를 허용할 브랜치/태그 패턴 제한과 승인 전 강제 대기 시간(Wait Timer) 설정입니다.
+- **동작 원리**: *Deployment branches and tags* 에서 `Selected branches and tags` (예: `main`, `v*`)를 지정하면 Feature 브랜치 워크플로우가 `environment: production` 시크릿에 접근하는 것을 원천 차단합니다. Wait Timer(0~43,200분, 최대 30일)는 Job 진입 후 지정된 시간 동안 대기한 뒤 다음 단계로 넘깁니다.
+- **실전 예시**: `production` 환경에 `main` 브랜치 및 `v*` 태그만 배포 허용 + 스테이징 소크 테스트용 `15분 Wait Timer` + `2인 Required Reviewers` 조합.
+- **실전/시험 함정**: `environment:` 보호 규칙 검사는 해당 Job이 시작되기 **직전**에 수행되므로, 대기(`Waiting`) 중인 상태에서는 러너 실행 시간(Minutes)이 과금되지 않습니다.
+
+### ARC Listener (`AutoscalingListener`) & Long-Polling Architecture
+- **핵심 정의**: ARC v2(`gha-runner-scale-set`)에서 ScaleSet 당 1개씩 생성되어 GitHub API와 통신하며 Ephemeral 러너 수를 실시간 조절하는 핵심 제어 Pod입니다.
+- **동작 원리**: 과거 v1의 Webhook 수신 서버 없이 GitHub Actions Scale Set API로 **아웃바운드 HTTPS Long-Polling** 을 유지해 대기 Job 수에 맞춰 `EphemeralRunnerSet` 레플리카를 즉시 증감합니다.
+- **실전 예시**: 인바운드 포트가 전부 닫힌 사내 EKS 클러스터에서 아웃바운드 `443` 프록시만으로 수초 내 자동 스케일링 구현.
+- **실전/시험 함정**: 하나의 ScaleSet 이름(`installationName`)을 여러 K8s 클러스터에 동일하게 배포하면 Listener 세션 충돌로 Job 할당 오류가 발생하므로 클러스터마다 고유한 `runnerScaleSetName` 을 부여해야 합니다.
+
+### ARC `containerMode` (`dind` vs `kubernetes` vs `kubernetes-novolume`)
+- **핵심 정의**: ARC v2 러너 Pod가 워크플로우의 Docker 빌드 및 `container:` / `services:` 스텝을 실행하는 3가지 런타임 백엔드 모드입니다.
+- **동작 원리**: `dind` 는 특권(`privileged: true`) Docker-in-Docker 사이드카를 사용하고, `kubernetes` 는 Job 컨테이너를 형제 Pod로 띄우며 `/_work` 공유를 위해 `ReadWriteMany(RWX)` PV를 요구합니다. `kubernetes-novolume` 은 특권 모드와 RWX 볼륨이 모두 없는 경량 모드입니다.
+- **실전 예시**: `privileged` 컨테이너가 금지된 금융권 클러스터에서는 `kubernetes` 모드 + EFS RWX 스토리지 + Kaniko rootless 빌드 조합을 채택.
+- **실전/시험 함정**: `kubernetes-novolume` 모드에서 워크플로우 YAML에 `container:` 나 `services:` 를 선언하면 볼륨 마운트 불가로 Job이 즉시 실패합니다.
+
+### Self-Hosted `_diag` Logs (`Runner_*.log` / `Worker_*.log`) & `runsvc.sh`
+- **핵심 정의**: Self-Hosted 러너 호스트 내부에 기록되는 이원화된 진단 로그 파일과 systemd 데몬 래퍼 스크립트입니다.
+- **동작 원리**: `Runner_*.log` 는 러너 등록, 롱폴링 연결, 자동 업데이트 상태를 기록하고, `Worker_*.log` 는 개별 Job Step 실행과 컨테이너 오류를 기록합니다. `svc.sh` 로 서비스를 설치하면 `runsvc.sh` 가 러너 종료 코드(`exit 2` = 업데이트 재시작)를 감지해 자동 재기동합니다.
+- **실전 예시**: 러너가 GitHub UI에서 `Offline` 일 때는 `_diag/Runner_*.log` 에서 TLS 인증서·프록시 오류를 확인하고, 특정 Job만 죽을 때는 `_diag/Worker_*.log` 를 점검.
+- **실전/시험 함정**: 비-Ephemeral 장기 VM 러너에서 `--disableupdate` 옵션을 켠 채 이미지 패치를 장기간 방치하면 최소 지원 러너 버전 미달로 Job 수신이 중단됩니다.
+
+### Registration Token vs Removal Token vs JIT Config
+- **핵심 정의**: Self-Hosted 러너를 GitHub 조직/리포지토리에 등록·해제하거나 일회용 Ephemeral 러너를 즉시 바인딩할 때 사용하는 3가지 API 토큰 방식입니다.
+- **동작 원리**: 구형 Registration/Removal Token은 발급 후 1시간 동안 유효하며 만료 전 다회 재사용이 가능하지만, **JIT Config (`generate-jitconfig`)** 는 단일 Ephemeral 러너를 1회성으로 즉시 인증·기동하는 인코딩 설정 페이로드입니다.
+- **실전 예시**: AWS Lambda가 `workflow_job` Webhook을 받아 `generate-jitconfig` API를 호출한 뒤 Spot EC2 유저데이터로 `./run.sh --jitconfig ...` 전달.
+- **실전/시험 함정**: 장기 실행 VM 스크립트에 구형 Registration Token 생성 PAT를 박아두면 탈취 시 비인가 악성 러너가 조직 풀에 조용히 등록될 위험이 있습니다.
+
+### Enterprise Runner Visibility & `Allow public repositories` Risk
+- **핵심 정의**: 엔터프라이즈 또는 조직 Runner Group에서 어떤 리포지토리가 특정 Self-Hosted 러너 풀을 사용할 수 있는지 통제하는 접근 경계 정책입니다.
+- **동작 원리**: *Selected repositories* 로 허가된 프라이빗/인터널 리포지토리에만 러너 그룹을 매핑하고, *Allow public repositories* 옵션은 반드시 비활성화(OFF)하여 외부 PR 코드가 사내 러너에 도달하지 못하게 차단합니다.
+- **실전 예시**: 프로덕션 VPC 접근 권한이 있는 `prod-runners` 그룹은 오직 `infra-gitops` 리포지토리와 `main` 브랜치 워크플로우(`Selected workflows`)에만 허용.
+- **실전/시험 함정**: 퍼블릭 리포지토리에 Self-Hosted 러너를 열어두면 공격자가 포크 PR을 열어 러너 호스트의 클라우드 메타데이터(`169.254.169.254`)와 사내 네트워크를 탈취할 수 있습니다.
+
+### Larger Runners (Auto-Scaling, Static IP & GPU/ARM64)
+- **핵심 정의**: GitHub가 완전 관리형으로 제공하는 고사양(최대 64 vCPU), GPU/ARM64 아키텍처, 자동 스케일링 및 고정 퍼블릭 IP/Azure VNet 연결을 지원하는 유료 Hosted 러너입니다.
+- **동작 원리**: 조직/엔터프라이즈 설정에서 OS 이미지, 사양, `Max concurrency`, 고정 IP 여부를 정의하고 `runs-on: <runner-label>` 로 호출하면 수요에 따라 유휴 대기 없이 자동 확장됩니다.
+- **실전 예시**: AI 모델 추론 테스트용 GPU 러너와 네이티브 `arm64` Docker 빌드를 자체 K8s 관리 없이 즉시 운영.
+- **실전/시험 함정**: Larger Runners는 기본 월간 포함 무료 분(Included Minutes)에서 차감되지 않고 **사용 즉시 종량제 과금**되므로 Spending Limit 및 `Max concurrency` 상한 설정이 필수입니다.
+
+### Fine-Grained PAT vs Classic PAT vs GitHub App Installation Token
+- **핵심 정의**: 기본 `GITHUB_TOKEN` 의 단일 리포지토리 한계를 넘어 교차 리포지토리 작업이나 조직 자동화를 수행할 때 사용하는 3가지 인증 자격증명 비교입니다.
+- **동작 원리**: Classic PAT는 광범위한 스코프와 소유자 퇴사 시 중단 위험이 있어 비권장됩니다. Fine-grained PAT는 특정 리포·만료일·세분화 권한을 제한할 수 있고, GitHub App은 특정 개인 계정에 종속되지 않는 비인격적 1시간 단기 Installation Token을 발급합니다.
+- **실전 예시**: 중앙 CI 봇이 여러 서비스 리포의 GitOps Manifest PR을 생성할 때 `actions/create-github-app-token` 으로 단기 토큰 발급.
+- **실전/시험 함정**: **Personal Access Token(Classic/Fine-grained)** 으로 푸시한 커밋이나 생성한 PR은 `GITHUB_TOKEN` 과 달리 **후속 워크플로우를 재귀 트리거**할 수 있으므로 무한 루프 방지에 유의해야 합니다.
+
+### Actions Usage Metrics & OpenTelemetry (OTLP) Performance Telemetry
+- **핵심 정의**: 조직의 CI/CD 실행 시간, 실패율, 러너 큐 대기 시간(Queue Time)과 분당 과금 소진량을 분석하고 Step 단위 트레이스로 시각화하는 관측성 체계입니다.
+- **동작 원리**: GitHub Actions Performance/Usage Metrics API로 러너 병목(`queued` → `in_progress` 지연)을 집계하거나, `workflow_job` / `workflow_run` Webhook을 OpenTelemetry Collector로 수집해 Job/Step별 Span Waterfall을 생성합니다.
+- **실전 예시**: 월말 Billing API 알림과 Datadog CI Visibility 트레이스로 "테스트 샤딩 누락으로 큐 대기 시간이 12분 증가"한 원인을 규명.
+- **실전/시험 함정**: GitHub-Hosted 러너에서 실행 시간(Execution Time)은 과금되지만, 러너 할당을 기다리는 큐 대기 시간(Queue Time)은 과금되지 않습니다.
+
+### GHEC Data Residency (`*.ghe.com`) vs GHES vs Standard GHEC
+- **핵심 정의**: 기업의 법적 데이터 주권(GDPR 등) 및 물리적 격리 요구사항에 따른 GitHub Enterprise 3대 배포 모델 비교입니다.
+- **동작 원리**: Standard GHEC는 글로벌 미국 중심 SaaS이고, GHEC Data Residency는 지정된 리전(EU/AU/JP/US 등)의 전용 서브도메인(`*.ghe.com`) 내에 코드·Actions 로그·아티팩트를 고정 저장합니다. GHES는 고객사 데이터센터/프라이빗 VPC에 직접 구축합니다.
+- **실전 예시**: 유럽 금융 규제 준수를 위해 서버 패치 부담은 피하면서 Actions 아티팩트를 EU 내에 저장해야 할 때 `GHEC with Data Residency` 선택.
+- **실전/시험 함정**: 완전한 Air-gapped 폐쇄망 환경에서는 SaaS형 Data Residency가 아니라 온프레미스 **GHES + Self-Hosted/ARC 러너**를 구축해야 합니다.
+
+### Immutable Releases & Artifact Retention Governance
+- **핵심 정의**: 게시(`published`) 완료된 GitHub Release의 Git 태그와 첨부 바이너리 에셋을 사후 변조·삭제할 수 없도록 잠그는 무결성 보호 기능과 아티팩트·로그 보관 주기 관리입니다.
+- **동작 원리**: Immutable Releases 활성화 시 릴리스 확정 후 태그 이동(`git push -f`)이나 에셋 교체가 차단되어 재현 가능한 배포를 보장합니다. 또한 Actions 로그와 아티팩트 기본 보관 기간(90일)을 용도별로 단축(`retention-days: 1~7`)하거나 규정 준수용으로 연장(최대 400일)합니다.
+- **실전 예시**: `upload-artifact@v4` 중간 빌드 산출물은 `retention-days: 1` 로 스토리지 과금을 줄이고, 최종 Release 에셋은 Immutable Release + Attestation으로 영구 보호.
+- **실전/시험 함정**: 리포지토리 설정의 Artifact/Log 최대 보관일수보다 워크플로우 `retention-days:` 에 더 큰 값을 지정하면 워크플로우 파싱 또는 업로드 단계에서 에러가 발생합니다.

@@ -342,3 +342,95 @@ gcloud compute security-policies rules create 3000 \
 | **온프렘에서 `db.gcp.internal` DNS 해석 불가** | **Cloud DNS Query Logs** | VPC에 **Inbound Server Policy** 미적용 또는 온프렘 DNS 포워더 타겟 IP 오입력 → Inbound Forwarder IP 확인 |
 | **Load Balancer 백엔드 전부 `UNHEALTHY`** | **VPC Firewall Rules Logging** | Google Health Check 소스 대역(`35.191.0.0/16`, `130.211.0.0/22`) Ingress 차단 또는 백엔드 앱 리슨 주소가 `127.0.0.1`(`0.0.0.0` 필요) |
 | **Shared VPC Service Project VM이 생성 불가** | **Cloud Audit Logs** | Host Project가 Service Project에 특정 **Subnet 레벨 IAM(`roles/compute.networkUser`)** 을 부여하지 않음 |
+---
+
+## 13. Cloud Service Mesh · Cross-Region Internal ALB · Cloud NGFW Enterprise 심화
+
+엔터프라이즈 멀티 리전 및 제로 트러스트 네트워크 환경에서는 단순한 VPC 방화벽과 단일 리전 Load Balancer를 넘어 L7 서비스 메시, 리전 간 내부 트래픽 장애 조치, 그리고 L7 IPS 기반 차세대 방화벽(Cloud NGFW)을 결합해야 합니다.
+
+### 13.1 Cloud Service Mesh & Cross-Region Internal Application Load Balancer
+
+| 기술 컴포넌트 | 아키텍처 역할 | 핵심 설계 포인트 및 시험 키워드 |
+| :--- | :--- | :--- |
+| **Cloud Service Mesh (구 Traffic Director)** | GKE 및 GCE 워크로드 간 Envoy 기반 **mTLS 자동 암호화**, 카나리 트래픽 분할, 서킷 브레이킹, 근접성 기반 라우팅 | 컨트롤 플레인을 Google이 완전 관리. 사내 다중 클러스터 간 Zero-Trust 서비스 간 인증(SPIFFE ID) 표준 |
+| **Cross-Region Internal ALB** | 서로 다른 리전(예: `asia-northeast3` 서울 + `asia-northeast1` 도쿄)의 프라이빗 백엔드를 **단일 내부 Anycast VIP**로 통합 | 내부 마이크로서비스가 한 리전의 장애 시 클라이언트 코드 수정 없이 자동으로 타 리전 백엔드로 페일오버! |
+| **Cloud NGFW Enterprise** | Hierarchical Firewall Policy + Palo Alto Networks 기반 **L7 IPS(침입 방지) & TLS 복호화 검사** | 보안 규정상 VPC 내부 동서(East-West)·남북(North-South) 트래픽의 페이로드 IPS 스캔이 필수일 때 별도 방화벽 VM 없이 통합 적용 |
+
+### 13.2 GCP VPC IPv6 Dual-Stack & Hierarchical Firewall Policies Lab
+
+```bash
+# 1. 조직(Organization) 또는 폴더 레벨에 계층형 방화벽 정책(Hierarchical Firewall Policy) 생성
+#    → 하위 프로젝트 Owner가 방화벽을 임의로 열어도 상위 보안팀의 Goto-next/Deny 규칙이 최우선 평가됨!
+gcloud compute firewall-policies create \
+  --short-name=org-baseline-security \
+  --organization=123456789012
+
+# 2. 외부 SSH(22) 및 RDP(3389) 직접 접속을 조직 전체에서 차단하고 IAP 대역(35.235.240.0/20)만 허용
+gcloud compute firewall-policies rules create 100 \
+  --firewall-policy=org-baseline-security \
+  --organization=123456789012 \
+  --action=allow \
+  --direction=INGRESS \
+  --src-ip-ranges=35.235.240.0/20 \
+  --layer4-configs=tcp:22,tcp:3389
+
+gcloud compute firewall-policies rules create 200 \
+  --firewall-policy=org-baseline-security \
+  --organization=123456789012 \
+  --action=deny \
+  --direction=INGRESS \
+  --src-ip-ranges=0.0.0.0/0 \
+  --layer4-configs=tcp:22,tcp:3389
+```
+
+* **방화벽 평가 우선순위 핵심 규칙**: `Hierarchical Firewall Policies (Org → Folder)` → `Global Network Firewall Policies` → `VPC Firewall Rules`. 상위 정책에서 `allow` 또는 `deny`가 결정되면 즉시 평가가 종료되며, 하위 VPC 규칙으로 위임하고 싶을 때만 **`goto_next`** 액션을 사용합니다!
+
+---
+
+## 14. 엔터프라이즈 랜딩존 자동화 청사진 & Domain 1 고난도 시험 함정 10선
+
+### 14.1 Google Cloud Landing Zone 5계층 표준 청사진
+
+1. **Bootstrap & Org Hierarchy**: `Organization` → `fldr-common` (`prj-c-logging`, `prj-c-kms`, `prj-c-net-hub`), `fldr-prod`, `fldr-nonprod`, `fldr-sandbox`.
+2. **Networking Hub**: `prj-c-net-hub`에서 **Shared VPC Host Project** + **Network Connectivity Center (NCC)** 로 Dedicated Interconnect / HA VPN 및 DNS Hub 통합.
+3. **Zero-Trust Identity**: Google Cloud Directory Sync(GCDS) / Workforce Identity Federation(Okta/Entra ID) 연동 + **Workload Identity Federation**으로 JSON 키 발급 전면 금지(`constraints/iam.disableServiceAccountKeyCreation`).
+4. **Central Logging & Security**: Organization-level **Aggregated Log Sink**로 모든 감사 로그를 `prj-c-logging`의 CMEK 암호화 BigQuery/Cloud Storage 버킷(Bucket Lock 적용)에 영구 보관.
+5. **Perimeter Protection**: 프로덕션 데이터 프로젝트들을 **VPC Service Controls** 경계로 묶고, 외부 웹 노출은 Global External ALB + **Cloud Armor**만 허용.
+
+### 14.2 Domain 1 시험 최다 출제 함정 10선
+
+| 시험 문제 상황 | 흔한 오답 | 정확한 GCP PCA 정답 |
+| :--- | :--- | :--- |
+| **3개 부서 VPC A-B, B-C가 VPC Peering인데 A에서 C로 통신이 안 됨** | 방화벽 규칙 추가 | VPC Peering은 **비전이적(Non-transitive)**! **Shared VPC** 또는 **NCC**로 재설계 |
+| **Private Google Access를 켰는데 GKE Pod가 `storage.googleapis.com` 접속 실패** | NAT Gateway 추가 | DNS가 `private.googleapis.com` (`199.36.153.8/30`) 또는 `restricted.googleapis.com`으로 해석되는지 확인 |
+| **VPC-SC 경계 내부의 서비스가 다른 외부 GCP 프로젝트로 `bq extract` 시 차단됨** | 정상 동작(방화벽 열기) | **VPC-SC의 본래 목적(데이터 반출 차단)**! 합법적 예외라면 **Egress Rule** 또는 **Access Level** 명시 |
+| **Cloud NAT를 연결했는데 VM이 외부에서 들어오는 TCP 443 요청을 못 받음** | Cloud NAT 포트 수 증가 | Cloud NAT는 **아웃바운드 전용**! 인바운드 수신은 반드시 **External Load Balancer** 사용 |
+| **Shared VPC에서 Service Project 개발자가 서브넷 IP를 쓸 수 없음** | 프로젝트 Owner 부여 | Host Project 관리자가 해당 **특정 Subnet에 `roles/compute.networkUser`** 부여 필요 |
+| **HA VPN을 구성했는데 SLA가 99.99%가 아니라 99.9%만 필요하거나 단일 터널만 만듦** | Classic VPN 권장 | Classic VPN은 Deprecated 방향! 반드시 2개 인터페이스를 가진 **HA VPN** 사용 |
+| **온프렘 DNS가 GCP 사설 영역(`corp.internal`) 이름을 해석하지 못함** | Outbound Forwarding Policy | 온프렘 → GCP 질의는 VPC에 **Inbound Server Policy** 적용 후 169.254.x.x가 아닌 **Inbound Entrypoint IP**로 포워딩 |
+| **Global External ALB 백엔드 헬스체크가 전부 `UNHEALTHY`로 뜸** | VM 외부 IP 부여 | Google Health Check 전용 대역(`35.191.0.0/16`, `130.211.0.0/22`) 인그레스 방화벽 허용 필수 |
+| **인터넷에 공개된 정적 SPA 웹사이트 + API 앞단 L7 SQLi/DDoS 방어** | Cloud IDS 또는 IAP | **Global External ALB + Cloud Armor** (IAP는 사내 인증 직원용!) |
+| **동일한 IP 대역(`10.0.0.0/16`)을 쓰는 M&A 자회사 VPC와 SaaS 서비스 연동** | VPC Network Peering | IP 충돌 시 Peering 불가! **Private Service Connect (PSC)** 로 NAT 기반 단방향 사설 엔드포인트 연결 |
+---
+
+## 15. Network Intelligence Center · Packet Mirroring · Cloud IDS 심층 보안 관제 Lab
+
+네트워크 규모가 수십 개 VPC와 하이브리드 회선으로 커지면 단순 핑(Ping)이나 방화벽 로그만으로는 패킷 드롭 지점과 내부 침입을 진단하기 어렵습니다.
+
+### 15.1 Network Intelligence Center 4대 진단 모듈 & Packet Mirroring
+
+| 도구 | 핵심 역할 | 실전 장애 진단 활용 사례 |
+| :--- | :--- | :--- |
+| **Connectivity Tests** | 실제 패킷을 보내지 않고 라우팅 테이블·방화벽·Shared VPC·Cloud NAT·PSC 구성을 정적 시뮬레이션 | *"GKE Pod → 온프렘 DB(10.50.1.10:5432) 연결이 왜 끊기는지" 10초 내 정확히 어느 방화벽 규칙에서 막히는지 특정!* |
+| **Network Topology** | 전 세계 리전 간 VPC·GKE·로드밸런서·하이브리드 트래픽 및 패킷 손실/지연 히트맵 시각화 | 리전 간 우회 트래픽 병목 및 비정상 Cross-Region 송신 비용 원인 파악 |
+| **Packet Mirroring + Cloud IDS** | 지정 서브넷의 전체 L2~L7 패킷(페이로드 포함)을 복사해 Palo Alto 기반 **Cloud IDS**로 전송 | 규제 컴플라이언스상 VPC 내부 침입·멀웨어·횡적 이동(Lateral Movement) 심층 패킷 검사(DPI) |
+| **VPC Flow Logs** | VM/GKE 파드 NIC 통과 5-tuple 메타데이터 샘플링 기록 (페이로드 미포함) | 방화벽 허용/거부 트래픽 감사 및 비정상 대용량 아웃바운드 Egress 발신지 색출 |
+
+```bash
+# Connectivity Test 실행: Shared VPC Service Project의 GKE 노드에서 온프렘 DB 포트로의 경로 정적 검증
+gcloud network-management connectivity-tests create test-gke-to-onprem-db \
+  --source-instance=projects/app-prod/zones/asia-northeast3-a/instances/gke-node-01 \
+  --destination-ip-address=10.50.1.10 \
+  --destination-port=5432 \
+  --protocol=TCP
+```

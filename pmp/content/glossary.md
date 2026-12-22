@@ -440,3 +440,88 @@
 - **동작 메커니즘/핵심 공식**: `Lessons Learned`는 프로젝트 종료 시 한 번만 쓰는 문서가 아니라 **전 수명주기 동안 수시로 업데이트**하는 살아있는 문서이며, 회고 액션 아이템은 다음 Sprint Backlog에 1~2개씩 즉시 반영해 실행 여부를 추적합니다.
 - **실전 예시**: QA 환경 장애로 배포가 지연된 사건을 스프린트 회고에서 자동화 체크리스트 개선 액션 아이템으로 즉시 실행하고, 동시에 타 프로젝트도 참고하도록 `Lessons Learned Register`에 기록합니다.
 - **시험 함정**: "교훈(Lessons Learned)은 프로젝트 종료(Closing) 단계에서만 수집한다"는 보기는 전형적인 오답 함정입니다!
+
+
+---
+
+## 7. 심화 실무 · 2026 ECO · 정량/품질/윤리 확장 용어 16선 (103개 완결판)
+
+### Critical Chain Method (CCM) & Buffers
+- **핵심 정의**: 자원 제약을 반영한 최장 경로(Critical Chain)를 도출하고, 개별 작업의 숨겨진 안전 여유(Padding)를 제거한 뒤 경로 말미에 **집중 버퍼(Buffer)** 를 배치해 납기를 보호하는 일정 관리 기법입니다.
+- **동작 원리**: `Project Buffer`(전체 완료일 보호), `Feeding Buffer`(비핵심 경로 합류 지점 보호), `Resource Buffer`(희소 자원 투입 사전 경보)의 3종 버퍼 소진율을 추적합니다.
+- **실전/시험 함정**: Student Syndrome(마감 직전 착수)과 Parkinson's Law(주어진 시간만큼 작업 팽창)를 막기 위해 개별 작업에 여유를 두지 않고 **집중 버퍼로 통합 관리**하는 것이 핵심입니다.
+
+### Definition of Ready (DoR) vs Definition of Done (DoD)
+- **핵심 정의**: `DoR`은 팀이 스프린트 계획에서 백로그 항목을 착수하기 위한 최소 명확성 체크리스트이고, `DoD`는 제품 증분(Increment)이 출시 가능한 품질 기준을 충족했는지 판정하는 **협상 불가 품질 기준**입니다.
+- **동작 원리**: DoR은 협업을 돕는 가이드라인이지만, DoD(단위 테스트·보안 스캔·코드 리뷰·문서화 포함)는 미충족 시 해당 스토리를 `Done`으로 인정하거나 Velocity에 합산할 수 없습니다.
+- **실전/시험 함정**: 일정이 부족하다고 DoD 항목(회귀 테스트 등)을 생략하는 것은 오답이며, **DoD를 엄격히 유지한 채 범위(Scope)를 축소**해야 합니다.
+
+### ROAM Board (Risk Management in SAFe)
+- **핵심 정의**: 대규모 애자일(PI Planning)에서 다수 팀이 공유하는 리스크와 의존성을 4가지 상태(**R**esolved, **O**wned, **A**ccepted, **M**itigated)로 분류·해결하는 시각화 기법입니다.
+- **동작 원리**: `Resolved`(계획 조정으로 이미 해소), `Owned`(담당자 지정 후 추적), `Accepted`(통제 불가로 수용), `Mitigated`(영향/확률 완화 계획 수립)로 팀 간 합의를 도출합니다.
+- **실전/시험 함정**: 단순 목록 나열에 그치지 않고 PI Planning 현장에서 모든 팀이 참여해 **실시간으로 소유자(`Owned`)와 완화책(`Mitigated`)을 확정**하는 것이 핵심입니다.
+
+### SPIDR (User Story Splitting Technique)
+- **핵심 정의**: 한 스프린트 안에 완료하기 어려운 거대 User Story를 **S**pikes, **P**aths, **I**nterfaces, **D**ata, **R**ules의 5가지 관점으로 독립 분할하는 기법입니다.
+- **동작 원리**: 프론트엔드·백엔드·DB처럼 기술 계층별(Horizontal)로 자르지 않고, 사용자에게 최소 가치를 전달하는 수직적 조각(Vertical Slice)으로 나눕니다.
+- **실전/시험 함정**: "DB 작업 스토리 1개, UI 작업 스토리 1개"로 분할하면 **INVEST 기준 중 Independent & Valuable을 위반**하게 됩니다.
+
+### Goodhart's Law in Agile Metrics
+- **핵심 정의**: "측정 지표 자체가 목표(인사평가·보상 기준)가 되는 순간, 그 지표는 원래의 측정 목적을 상실하고 왜곡된다"는 법칙입니다.
+- **동작 원리**: 경영진이 Velocity나 코드 라인 수로 팀 순위를 매기면 팀은 Story Point를 부풀리거나(Inflation) 협업·리팩토링을 중단합니다.
+- **실전/시험 함정**: Velocity는 팀 내부의 용량 예측용 지표일 뿐 **팀 간 비교나 개인 성과 평가 지표로 절대 사용해서는 안 됩니다.**
+
+### Earned Schedule (ES) & SV(t) / SPI(t)
+- **핵심 정의**: 전통적 EVM의 `SV`와 `SPI`가 프로젝트 후반에 무조건 `0`과 `1.0`으로 수렴해 일정 왜곡을 숨기는 한계를 극복하기 위해 **화폐($) 대신 시간(t) 단위**로 일정을 측정하는 기법입니다.
+- **핵심 공식**: $SV(t) = ES - AT$(실제 경과 시간), $SPI(t) = ES / AT$, 예상 총 기간 $EAC(t) = PD / SPI(t)$ (`PD`: 계획 기간).
+- **실전/시험 함정**: 프로젝트 막바지에 모든 작업이 거의 끝나가는데 실제로는 2개월 지연된 상황에서도 전통적 `SPI`는 1.0에 근접하는 착시를 일으키지만, **`SPI(t)`는 종료 시점까지 정확한 일정 효율을 반영**합니다.
+
+### Process Capability Index (Cp / Cpk) & Six Sigma
+- **핵심 정의**: 공정의 산포가 고객 규격 한계(USL~LSL) 안에 얼마나 여유 있게 들어오는지 나타내는 지표(`Cp`)와 평균 치우침까지 반영한 실제 공정능력(`Cpk`)입니다.
+- **동작 원리**: $C_p = (USL - LSL) / 6\sigma$이며, Six Sigma는 $3.4\text{ DPMO}$(백만 기회당 3.4개 결함) 수준의 품질 목표와 `DMAIC`(Define-Measure-Analyze-Improve-Control) 개선 방법론을 사용합니다.
+- **실전/시험 함정**: `Control Limit`(공정의 목소리, $\pm 3\sigma$)과 `Specification Limit`(고객의 목소리, 계약 기준)을 혼동하면 안 되며, 규격 내에 있더라도 관리 한계를 벗어나거나 `Rule of 7`이 발생하면 원인을 조사해야 합니다.
+
+### Affinity Diagram & Interrelationship Digraph
+- **핵심 정의**: 신 7대 품질 도구 중 브레인스토밍 아이디어를 유사성 기준으로 묶는 **친화도법(Affinity Diagram)** 과, 복합 문제 간 인과 화살표를 그려 근본 원인을 찾는 **연관도법(Interrelationship Digraph)** 입니다.
+- **동작 원리**: Affinity Diagram으로 비정형 아이디어를 구조화한 뒤, Interrelationship Digraph로 나가는 화살표(영향력)가 가장 많은 핵심 동인(Driver)을 우선 해결합니다.
+- **실전/시험 함정**: 숫자 결함 빈도를 내림차순 막대로 그리는 것은 **Pareto Chart**이고, 정성적 의견·이슈의 구조화와 인과망 분석은 Affinity/Interrelationship 도구입니다.
+
+### Hofstede Cultural Dimensions & High/Low-Context Communication
+- **핵심 정의**: 글로벌 가상 팀 관리 시 권력 거리(Power Distance), 개인주의/집단주의, 불확실성 회피 및 고맥락(행간 중심)/저맥락(명시적 언어 중심) 소통 차이를 이해하고 조율하는 프레임워크입니다.
+- **동작 원리**: 고맥락·높은 권력 거리 팀원이 공개 회의에서 침묵할 때 비동기 익명 수렴, 사전 아젠다 공유, 1:1 대화를 결합해 심리적 안전감을 보장합니다.
+- **실전/시험 함정**: 비원어민이나 다른 문화권 팀원이 회의 중 발언하지 않는다고 "동의했다"거나 "관심이 없다"고 단정하면 오답입니다.
+
+### Organizational Project Management (OPM)
+- **핵심 정의**: 조직의 전략 목표를 달성하기 위해 **포트폴리오(Portfolio) · 프로그램(Program) · 프로젝트(Project)** 관리를 체계적으로 정렬(Alignment)하는 전사적 프레임워크입니다.
+- **동작 원리**: Portfolio는 "옳은 일 선택(Doing the Right Things)", Program은 "상호 의존적 프로젝트의 시너지 극대화", Project는 "올바른 실행(Doing Things Right)"을 담당합니다.
+- **실전/시험 함정**: 개별 프로젝트가 예산·일정 내 완벽히 성공했더라도 조직 전략 방향과 어긋나면 포트폴리오 관점에서는 실패한 투자입니다.
+
+### Phase Gate (Stage-Gate / Kill Point)
+- **핵심 정의**: 프로젝트 단계(Phase) 말미에 완료 산출물과 비즈니스 타당성을 재검증해 다음 단계 진행(`Go`), 수정(`Modify`), 보류(`Hold`), 중단(`Kill`)을 결정하는 거버넌스 관문입니다.
+- **동작 원리**: 업데이트된 `Business Case`, 잔여 리스크, 예측 원가(`EAC`)를 검토하며, 특히 **매몰 비용(Sunk Cost)** 을 배제한 미래 순편익(`NPV`) 기준으로 판단합니다.
+- **실전/시험 함정**: 프로젝트가 이미 70% 진행되었더라도 비즈니스 가치가 소멸했다면 Phase Gate에서 과감히 중단(`Kill`)하고 `Close Project or Phase` 절차를 밟아야 합니다.
+
+### Hypercare & Operational Readiness Review (ORR)
+- **핵심 정의**: 시스템/제품을 운영 부서로 이관(Handover)하기 직전 운영 준비도를 최종 점검하는 **ORR**과, Go-Live 직후 일정 기간 프로젝트 팀이 집중 안정화를 지원하는 **Hypercare**입니다.
+- **동작 원리**: 운영 런북, 모니터링 알람, 지원 인력 교육, 롤백 절차를 ORR로 검증한 뒤 출시하고, Hypercare 종료 후 공식 운영 조직으로 완전 이관합니다.
+- **실전/시험 함정**: 배포 완료(Deployment)가 곧 프로젝트 종료를 의미하지 않으며, 운영팀의 인수 확인(`Transition`)과 편익 측정 승계가 동반되어야 합니다.
+
+### Conflict of Interest (이해충돌) & Mandatory vs Aspirational Ethics
+- **핵심 정의**: 개인적·금전적 이해관계가 프로젝트의 공정한 의사결정에 영향을 주거나 줄 수 있는 상태(**이해충돌**)와, PMI 윤리 강령의 **강제 기준(Mandatory) vs 지향 기준(Aspirational)** 구분입니다.
+- **동작 원리**: 이해충돌은 실제 편파적 행동을 했는지와 무관하게 **외관상 의심(Appearance)만으로도 즉시 관련 이해관계자에게 투명하게 공개(Disclose)하고 의사결정에서 배제(Recuse)** 되어야 합니다.
+- **실전/시험 함정**: "친척 회사가 가장 저렴하고 실력이 좋아서 공정하게 뽑았으니 알릴 필요가 없다"는 보기는 명백한 **PMI 윤리 강령(Fairness/Honesty Mandatory 기준) 위반**입니다.
+
+### Earned Value in Agile (Agile EVM)
+- **핵심 정의**: 애자일 릴리즈의 완료된 Story Points 비율을 `EV`로 환산하여 전통적 거버넌스가 요구하는 `CPI`, `SPI`, `EAC` 지표를 산출하는 하이브리드 성과 측정 기법입니다.
+- **핵심 공식**: $PV = BAC \times (\text{경과 스프린트 / 전체 계획 스프린트})$, $EV = BAC \times (\text{완료 SP / 전체 백로그 SP})$, $SPI = EV/PV$, $CPI = EV/AC$.
+- **실전/시험 함정**: 아키텍처 문서나 진행 중인(`In-Progress`) 스토리에는 부분 점수를 주지 않고, **`DoD`를 100% 통과해 `Done`이 된 스토리 포인트만 `EV`에 반영**합니다.
+
+### Value Stream Funding & Lean Budget Guardrails
+- **핵심 정의**: 단기 프로젝트마다 예산을 편성하고 팀을 해체하는 대신, 지속적으로 가치를 전달하는 **가치 흐름(Value Stream)과 고정 팀(ART)에 예산을 배분**하는 린-애자일 거버넌스 모델입니다.
+- **동작 원리**: 투자 지평별 비율 배분, 대규모 Epic 승인 임계치 설정, Business Owner의 분기별 성과 점검 등 **가드레일(Guardrails)** 로 재무 통제를 유지합니다.
+- **실전/시험 함정**: 전통적 예산 편성처럼 연초에 결정된 상세 기능 목록을 연말까지 강제하지 않고, **가드레일 안에서 가장 가치가 높은 Epic으로 자원을 민첩하게 재배분**합니다.
+
+### Close Project or Phase vs Close Procurements
+- **핵심 정의**: 외부 벤더와의 계약을 정산·종료하는 **계약 종결(`Close Procurements` / `Control Procurements` 마감)** 과 전체 프로젝트/단계를 행정적으로 마무리하는 **프로젝트 종결(`Close Project or Phase`)** 의 관계입니다.
+- **동작 원리**: 모든 계약상의 대금 지급, 인도물 검수, 클레임·분쟁 합의(`ADR`), 보증 조건 확정이 끝난 뒤에야 프로젝트 전체를 공식 종결하고 최종 보고서 작성 및 팀 해제를 진행합니다.
+- **실전/시험 함정**: 프로젝트가 조기 취소(Early Termination)된 경우에도 두 절차 모두 생략할 수 없으며, **계약 종결 → 최종 인수/보고 → 교훈 등록 → 팀 자원 해제** 순서를 지켜야 합니다.

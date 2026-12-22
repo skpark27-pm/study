@@ -302,3 +302,181 @@ WHERE EXISTS (
 5. **서브쿼리 내 `ORDER BY` 제한**: 일반 중첩 서브쿼리(`WHERE id IN (SELECT id FROM t ORDER BY sal DESC)`) 내부에서는 `ORDER BY` 를 쓸 수 없으며, 오직 **`FROM` 절 인라인 뷰(Top-N 정렬 목적)나 `SELECT` 절** 등 결과 순서가 의미를 가지는 경우에만 허용됩니다.
 6. **묵시적 `COMMIT` 과 `AUTOCOMMIT` 함정**: SQL Server는 기본적으로 매 DML 문장마다 자동 커밋(`AUTOCOMMIT = ON`)되지만 `BEGIN TRAN` 으로 명시적 트랜잭션을 시작하면 `COMMIT/ROLLBACK` 전까지 보류됩니다. 반면 Oracle은 `BEGIN` 없이도 첫 DML 시 트랜잭션이 시작되나, 중간에 `CREATE TABLE` 이나 `TRUNCATE` 같은 **DDL 또는 정상 `EXIT` 를 만나면 이전 DML이 즉시 자동 `COMMIT`** 됩니다!
 7. **차집합(`MINUS` / `EXCEPT`)과 `NOT EXISTS` 등가성**: `SELECT col FROM A MINUS SELECT col FROM B` 는 결과에서 중복을 자동 제거하고 정렬까지 수행합니다. 중복을 유지한 채 `B` 에 없는 `A` 의 모든 행을 성능 좋게 찾으려면 `NOT EXISTS` 를 쓰는 것이 정석입니다.
+
+---
+
+## 13. Oracle vs SQL Server (T-SQL) 핵심 문법 방언(Dialect) 완전 대조 매트릭스
+
+SQLD 2과목은 ANSI 표준 SQL을 기본으로 하되, **Oracle** 과 **SQL Server(T-SQL)** 의 문법 및 동작 차이를 대조해 빈칸이나 결과값을 묻는 문제가 매 회차 3~5문항 이상 출제됩니다.
+
+### 13.1 NULL · 조건 분기 · 문자열 · 날짜 · 형변환 함수 대조표
+
+| 기능 범주 | Oracle 문법 | SQL Server (T-SQL) 문법 | ANSI 표준 / 시험 핵심 함정 |
+| :--- | :--- | :--- | :--- |
+| **NULL 치환** | `NVL(expr1, expr2)` / `NVL2(e1, e2, e3)` | `ISNULL(expr1, expr2)` | 표준은 `COALESCE(e1, e2, ...)` (`ISNULL` 은 인자 2개만 허용, `NVL2` 는 SQL Server에 없음) |
+| **동등 분기** | `DECODE(col, v1, r1, v2, r2, def)` | 지원 안 함 (`CASE` 사용) | `DECODE` 는 내부적으로 `NULL = NULL` 을 **참(일치)** 으로 취급하지만, Simple `CASE col WHEN NULL` 은 **거짓(UNKNOWN)** 처리! |
+| **문자열 결합** | `col1 \|\| col2` 또는 `CONCAT(a, b)` (2인자만!) | `col1 + col2` 또는 `CONCAT(a, b, c)` | Oracle `CONCAT` 은 인자 **2개 제한**(`CONCAT(a,b,c)` 에러!), SQL Server `+` 는 한쪽이 `NULL` 이면 전체가 `NULL` (단, `CONCAT()` 은 `NULL` 을 빈문자열로 무시) |
+| **문자열 길이** | `LENGTH(str)` (문자 수), `LENGTHB(str)` (바이트) | `LEN(str)` (뒤 공백 제외!), `DATALENGTH(str)` | SQL Server `LEN('ABC  ')` 는 뒤쪽 공백을 무시하고 `3` 을 반환하지만, Oracle `LENGTH('ABC  ')` 는 `5` 를 반환! |
+| **부분 문자열** | `SUBSTR(str, start, len)` | `SUBSTRING(str, start, len)` (3인자 필수!) | Oracle `SUBSTR(s, 3)` 은 3번째 인자 생략 가능하나 SQL Server `SUBSTRING` 은 길이 생략 불가. 음수 시작 위치(`SUBSTR('ABCD', -2)`)는 Oracle만 지원 |
+| **문자 위치** | `INSTR(str, sub, [pos], [nth])` | `CHARINDEX(sub, str, [start])` | **인자 순서가 정반대!** (`INSTR(대상, 찾을문자)` vs `CHARINDEX(찾을문자, 대상)`) |
+| **현재 시각** | `SYSDATE`, `SYSTIMESTAMP` | `GETDATE()`, `CURRENT_TIMESTAMP` | Oracle `SYSDATE + 1` 은 **1일 후**, `SYSDATE + 1/24` 는 **1시간 후**. SQL Server는 `DATEADD(day, 1, GETDATE())` 사용 |
+| **형변환** | `TO_CHAR()`, `TO_NUMBER()`, `TO_DATE()` | `CONVERT(type, expr, [style])`, `CAST()` | 표준은 `CAST(expr AS type)` |
+| **올림 / 내림** | `CEIL(n)`, `FLOOR(n)`, `TRUNC(n, m)` | `CEILING(n)`, `FLOOR(n)` (`TRUNC` 없음) | Oracle `CEIL` vs SQL Server `CEILING` 철자 차이 주의! |
+
+### 13.2 Top-N 제한 · 외부 조인(`(+)`) · 차집합 연산자 대조
+
+1. **Top-N 행 수 제한**:
+   - **Oracle (구형)**: `WHERE ROWNUM <= 5` (반드시 정렬된 인라인 뷰 바깥에서 잘라야 하며 `ROWNUM = 2` 또는 `ROWNUM > 3` 은 항상 0건 반환!).
+   - **SQL Server**: `SELECT TOP(5) [PERCENT] [WITH TIES] col ... ORDER BY sal DESC` (`ORDER BY` 와 함께 쓰면 정렬 후 상위 N건 추출, `WITH TIES` 는 마지막 순위 동점자 포함!).
+   - **ANSI 표준 (Oracle 12c+ / SQL Server 2012+)**: `ORDER BY sal DESC FETCH FIRST 5 ROWS ONLY` (또는 `WITH TIES`).
+2. **Oracle 전용 외부 조인 기호 `(+)` 의 4대 제약 (시험 단골!)**:
+   - `WHERE e.deptno(+) = d.deptno` 처럼 **데이터가 부족해 NULL로 채워져야 하는 쪽**에 `(+)` 를 붙입니다 (위 식은 `d RIGHT OUTER JOIN e` 가 아니라 **`d LEFT OUTER JOIN e`** 와 동일!).
+   - 양쪽 테이블 모두에 동시에 `(+)` 를 붙일 수 없습니다(FULL OUTER JOIN 불가 → ANSI `FULL OUTER JOIN` 사용).
+   - `(+)` 가 붙은 조건절에 **`OR` 나 `IN` 연산자**를 함께 쓰면 `ORA-01719` 에러가 발생합니다 (단, `IN` 안에 단일 값 1개만 있으면 동작하는 예외 존재).
+   - `(+)` 조인 테이블의 다른 일반 조건에도 `(+)` 를 빠뜨리면(예: `e.job(+) = 'CLERK'` 대신 `e.job = 'CLERK'`) Outer Join이 **자동으로 Inner Join으로 변질**됩니다!
+3. **차집합 연산자**: Oracle은 **`MINUS`**, SQL Server 및 ANSI SQL 표준은 **`EXCEPT`** 를 사용합니다. 두 연산자 모두 중복 제거 + 정렬 결과를 반환합니다.
+
+### 13.3 빈 문자열 `''` 의 `NULL` 취급 결정적 차이
+
+```sql
+-- Oracle vs SQL Server에서 아래 INSERT와 SELECT의 결과는 완전히 다릅니다!
+CREATE TABLE T_STR (id NUMBER, txt VARCHAR2(10)); -- SQL Server는 INT, VARCHAR(10)
+INSERT INTO T_STR VALUES (1, '');
+INSERT INTO T_STR VALUES (2, NULL);
+
+-- [Oracle 실행 결과]
+SELECT COUNT(*), COUNT(txt) FROM T_STR;          --> 2, 0   (Oracle은 '' 을 NULL로 저장!)
+SELECT * FROM T_STR WHERE txt IS NULL;           --> 1번, 2번 행 모두 조회!
+SELECT * FROM T_STR WHERE txt = '';              --> 0행! ('' = NULL 비교이므로 UNKNOWN)
+
+-- [SQL Server 실행 결과]
+SELECT COUNT(*), COUNT(txt) FROM T_STR;          --> 2, 1   (SQL Server는 '' 을 길이 0 문자열로 취급!)
+SELECT * FROM T_STR WHERE txt IS NULL;           --> 2번 행만 조회!
+SELECT * FROM T_STR WHERE txt = '';              --> 1번 행 조회!
+```
+
+---
+
+## 14. NULL · 공집합 집계 · GROUP BY / HAVING / ORDER BY 엣지 케이스 심화 Lab
+
+### 14.1 빈 테이블(0행) vs 전체 NULL 테이블 집계 함수 결과 Trace
+
+집계 함수(`COUNT`, `SUM`, `AVG`, `MIN`, `MAX`)는 `NULL` 을 제외하고 연산하지만, **대상 집합이 0건(공집합)일 때**와 **`GROUP BY` 절 유무**에 따라 출력 행 수 자체가 달라집니다! 이 표는 SQLD 시험에서 가장 높은 오답률을 기록하는 핵심 영역입니다.
+
+| 입력 테이블 상태 | 쿼리 형태 | `COUNT(*)` | `COUNT(col)` | `SUM(col)` / `AVG(col)` / `MAX(col)` | 반환 행 수 |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| **빈 테이블 (0행)** | `SELECT COUNT(*), COUNT(col), SUM(col) FROM T;` (`GROUP BY` 없음) | **`0`** | **`0`** | **`NULL`** | **1행!** |
+| **빈 테이블 (0행)** | `SELECT dept, COUNT(*), SUM(col) FROM T GROUP BY dept;` (`GROUP BY` 있음) | *(출력 안 됨)* | *(출력 안 됨)* | *(출력 안 됨)* | **0행 (Empty)**! |
+| **전체 행의 `col` 이 `NULL` (3행)** | `SELECT COUNT(*), COUNT(col), SUM(col) FROM T;` | **`3`** | **`0`** | **`NULL`** | **1행** |
+| **`WHERE 1 = 0` 으로 0행 필터링** | `SELECT NVL(MAX(sal), 0) FROM emp WHERE 1 = 0;` | - | - | `MAX(sal)` 이 `NULL` 1행이므로 `NVL` 이 **`0`** 반환! | **1행 (`0`)** |
+| **`WHERE 1 = 0` + `GROUP BY`** | `SELECT NVL(MAX(sal), 0) FROM emp WHERE 1 = 0 GROUP BY deptno;` | - | - | `GROUP BY` 결과 자체가 **0행**이므로 `NVL` 도 실행되지 않음! | **0행 (Empty)**! |
+
+> **[핵심 암기 공식]** `GROUP BY` 가 없는 전체 집계 쿼리는 `WHERE` 조건을 만족하는 행이 **단 1건도 없어도 무조건 1행을 반환**하며(`COUNT`는 `0`, 나머지는 `NULL`), 반대로 `GROUP BY` 가 있는 쿼리는 그룹화할 행이 없으면 **0행(No Data Found)** 을 반환하므로 바깥에 `NVL` 을 씌워도 `0` 이 나오지 않습니다!
+
+### 14.2 `ORDER BY` 별칭 · 컬럼 순번 · `NULL` 정렬 방향 (`NULLS FIRST / LAST`)
+
+1. **`ORDER BY` 실행 순서 특권**: 논리적 실행 순서(`FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY`)상 `ORDER BY` 는 `SELECT` 이후에 실행되므로, `SELECT` 절에 정의한 **별칭(Alias)** 과 **출력 컬럼 순번(1, 2, ...)** 을 모두 사용할 수 있습니다.
+   - 단, `SELECT` 에 `DISTINCT` 가 있으면 `ORDER BY` 에는 반드시 `SELECT` 목록에 포함된 컬럼이나 표현식만 지정할 수 있습니다.
+   - `GROUP BY` 가 사용된 쿼리에서 `ORDER BY` 는 `GROUP BY` 컬럼 또는 집계 함수(`ORDER BY SUM(sal) DESC`)만 참조할 수 있으며, 그룹화되지 않은 일반 컬럼(`ORDER BY empno`)은 에러입니다.
+2. **DBMS별 `NULL` 정렬 기본값 정반대 함정**:
+   - **Oracle**: `NULL` 을 **가장 큰 값**으로 취급합니다. 따라서 `ORDER BY sal ASC` 는 `NULL` 이 **맨 마지막(`NULLS LAST`)**, `ORDER BY sal DESC` 는 `NULL` 이 **맨 처음(`NULLS FIRST`)** 에 출력됩니다.
+   - **SQL Server / MySQL**: `NULL` 을 **가장 작은 값**으로 취급합니다. 따라서 `ORDER BY sal ASC` 는 `NULL` 이 **맨 앞**, `ORDER BY sal DESC` 는 `NULL` 이 **맨 뒤**에 출력됩니다.
+   - **명시적 제어 (Oracle / PostgreSQL / ANSI)**: `ORDER BY sal DESC NULLS LAST` 처럼 `NULLS FIRST` / `NULLS LAST` 옵션을 붙이면 DBMS와 무관하게 `NULL` 위치를 고정할 수 있습니다.
+
+### 14.3 `CASE` 표현식: Simple CASE vs Searched CASE & `NULL` 함정
+
+```sql
+-- [Case A: Simple CASE의 치명적 NULL 함정]
+SELECT ename,
+       CASE comm
+            WHEN NULL THEN 0         -- 내부적으로 comm = NULL 평가 -> 항상 UNKNOWN(거짓)!
+            ELSE comm
+       END AS fixed_comm_wrong
+FROM emp;
+-- 결과: comm이 NULL인 사원은 WHEN NULL에 매칭되지 못하고 ELSE로 빠져 그대로 NULL 출력!
+
+-- [Case B: Searched CASE로 올바르게 작성]
+SELECT ename,
+       CASE WHEN comm IS NULL THEN 0 -- IS NULL 연산자를 직접 쓸 수 있는 Searched CASE 필수!
+            ELSE comm
+       END AS fixed_comm_ok
+FROM emp;
+
+-- [Case C: ELSE 생략 시 기본 반환값]
+SELECT CASE WHEN 1 = 2 THEN 'A' END AS result FROM DUAL;
+-- 결과: 조건을 만족하는 WHEN이 없고 ELSE를 생략하면 에러가 아니라 NULL을 반환!
+```
+
+---
+
+## 15. MERGE · 다중 테이블 INSERT · 트랜잭션 동시성 & ANSI 조인 함정 심화
+
+### 15.1 Oracle `MERGE` & 다중 테이블 `INSERT ALL / INSERT FIRST` 정밀 해부
+
+1. **`MERGE` 문 핵심 동작 규칙**:
+   ```sql
+   MERGE INTO emp_target t
+   USING emp_source s
+      ON (t.empno = s.empno)
+    WHEN MATCHED THEN
+         UPDATE SET t.sal = s.sal, t.deptno = s.deptno
+         DELETE WHERE t.sal = 0          -- UPDATE 된 결과 행 중 조건에 맞는 행만 삭제!
+    WHEN NOT MATCHED THEN
+         INSERT (t.empno, t.ename, t.sal) VALUES (s.empno, s.ename, s.sal)
+         WHERE s.sal > 0;                -- 조건부 INSERT 가능
+   ```
+   - **함정 1 (`ORA-38104`)**: `ON (t.empno = s.empno)` 절에 사용된 조인 키 컬럼(`t.empno`)은 `WHEN MATCHED THEN UPDATE SET t.empno = ...` 로 **수정할 수 없습니다**.
+   - **함정 2 (`ORA-30926`)**: `USING` 소스 테이블(`s`)에서 동일한 조인 키 행이 **2건 이상 중복**되어 타겟 1행과 1:M 매칭되면 한 행을 여러 번 갱신하려다 에러가 발생합니다.
+   - **함정 3 (`DELETE WHERE` 순서)**: `WHEN MATCHED` 내부의 `DELETE WHERE` 는 **`UPDATE` 가 먼저 반영된 이후의 값**을 기준으로 평가하며, 원래 타겟에만 있던 미매칭 행이나 `WHEN NOT MATCHED` 로 새로 `INSERT` 된 행에는 적용되지 않습니다.
+
+2. **다중 테이블 `INSERT ALL` vs `INSERT FIRST`**:
+   - **`INSERT ALL`**: `WHEN 조건1 THEN INTO T1 ... WHEN 조건2 THEN INTO T2 ...` 에서 각 `WHEN` 절을 **모두 독립적으로 평가**하여 조건에 맞는 모든 테이블에 전부 삽입합니다.
+   - **`INSERT FIRST`**: 위에서부터 차례로 평가해 **가장 먼저 참이 되는 첫 번째 `THEN INTO` 테이블 1곳에만 삽입**하고, 나머지 아래 조건은 아예 평가하지 않습니다(실행 중단). `ELSE INTO T_ETC` 는 앞선 모든 `WHEN` 이 거짓일 때 실행됩니다.
+
+### 15.2 Oracle 자동 커밋 DDL vs SQL Server 트랜잭션 DDL & 문장 수준 롤백
+
+| 비교 항목 | Oracle 동작 방식 | SQL Server 동작 방식 |
+| :--- | :--- | :--- |
+| **기본 DML 커밋** | 수동 커밋 (첫 DML 시 자동 트랜잭션 시작, 명시적 `COMMIT` 필요) | 기본 `AUTOCOMMIT = ON` (단, `BEGIN TRAN` 선언 시 수동 커밋 전환) |
+| **DDL(`CREATE`, `ALTER`, `TRUNCATE`) 실행 시** | **DDL 실행 직전·직후에 암시적 `COMMIT` 발생!** 즉, 이전의 모든 미확정 `INSERT/UPDATE` 도 함께 영구 반영되며 DDL 자체도 롤백 불가 | `BEGIN TRAN` 내부에서 `CREATE TABLE`, `TRUNCATE TABLE` 등 DDL을 실행해도 **`ROLLBACK TRAN` 으로 DDL까지 원상 복구 가능!** (단, 일부 DB/파일 변경 구문 제외) |
+| **세션 정상/비정상 종료** | SQL*Plus 정상 `EXIT` 시 자동 `COMMIT`, 강제 비정상 종료 시 자동 `ROLLBACK` | 연결 끊김/비정상 종료 시 미완료 트랜잭션 자동 `ROLLBACK` |
+| **문장 수준 롤백 (Statement-Level Rollback)** | 3개 문장 실행 중 3번째 `INSERT` (100행 중 50번째 행 PK 중복 에러) 실패 시 → **3번째 문장 전체만 자동 롤백**되고, 앞선 1·2번째 성공 문장은 트랜잭션에 그대로 남아 있음! | 동일(기본 설정 기준 3번째 문장 실패 시 해당 문장만 취소). 단, `SET XACT_ABORT ON` 설정 시 에러 즉시 전체 트랜잭션 일괄 롤백 |
+
+### 15.3 `CROSS JOIN` · `SELF JOIN` · `NATURAL JOIN` & `USING` 식별자 제약 Trace
+
+```sql
+-- [1] NATURAL JOIN: 양쪽 테이블에서 이름과 타입이 같은 '모든' 컬럼을 자동 동등 조인
+SELECT deptno, empno, ename, dname
+FROM emp NATURAL JOIN dept;
+-- 주의: SELECT e.deptno FROM emp e NATURAL JOIN dept d;  --> ORA-25155 에러!
+-- 조인 기준 컬럼(deptno)에는 절대 테이블 별칭(e. / d.)을 붙일 수 없으며, ON 절도 쓸 수 없음!
+
+-- [2] JOIN ... USING (컬럼명): 공통 컬럼이 여러 개일 때 특정 컬럼만 골라 동등 조인
+SELECT deptno, e.ename, d.dname
+FROM emp e JOIN dept d USING (deptno);
+-- 주의: USING(deptno) 역시 조인 컬럼 deptno에는 테이블 별칭(e.deptno) 금지!
+-- (그러나 조인에 쓰이지 않은 나머지 컬럼 e.ename, d.dname에는 별칭 사용 가능)
+
+-- [3] CROSS JOIN (Cartesian Product): ON 절 없이 M * N 모든 행 조합 생성
+SELECT e.ename, d.dname
+FROM emp e CROSS JOIN dept d;
+-- emp 14행, dept 4행 -> 14 * 4 = 56행 생성 (구형 문법 FROM emp, dept WHERE 절 누락과 동일)
+```
+
+- **최종 점검**: 만약 `emp` 와 `dept` 테이블에 `deptno` 외에 `created_at` 이라는 공통 컬럼이 우연히 하나 더 들어있다면, `NATURAL JOIN` 은 **`deptno` 와 `created_at` 두 개를 모두 `AND` 조건으로 조인**해버려 원하는 결과가 전혀 나오지 않는 실무 장애를 유발합니다. 따라서 실무와 시험 풀이에서는 공통 컬럼을 명시할 수 있는 `JOIN ... ON` 또는 `JOIN ... USING` 과 `NATURAL JOIN` 의 결과 행 수 차이를 반드시 구별해야 합니다!
+
+### 15.4 SQLD 2과목 실전 함정 Trace 미니 Lab 5선
+
+1. **`AVG(col)` vs `AVG(NVL(col, 0))` 분모 함정**:
+   - 4명의 커미션이 `[100, 200, NULL, NULL]` 일 때 `AVG(comm)` 은 `NULL` 2건을 분모에서 제외해 `(100 + 200) / 2 = 150` 을 반환합니다. 반면 `AVG(NVL(comm, 0))` 은 4명 전체 평균인 `(100 + 200 + 0 + 0) / 4 = 75` 를 반환합니다! `SUM(comm) / COUNT(*)` 도 역시 `75` 입니다.
+2. **`LEFT OUTER JOIN` 후 `WHERE` 절 우측 컬럼 필터링의 역설**:
+   - `FROM dept d LEFT OUTER JOIN emp e ON d.deptno = e.deptno WHERE e.sal >= 3000;` 을 실행하면, 사원이 없어 `e.sal` 이 `NULL` 인 부서(40번 부서)는 `WHERE NULL >= 3000` 에서 `UNKNOWN` 으로 탈락하여 결과적으로 **INNER JOIN 과 똑같은 결과**가 됩니다! 사원이 없는 부서도 살리려면 반드시 `ON d.deptno = e.deptno AND e.sal >= 3000` 처럼 **`ON` 절 내부에 조건을 넣어야** 합니다.
+3. **비상관 `IN` vs `NOT IN` 내 `NULL` 포함 3치 논리 전개**:
+   - `WHERE deptno IN (10, NULL)` 은 `(deptno = 10) OR (deptno = NULL)` 이므로 `deptno = 10` 인 행은 `TRUE OR UNKNOWN → TRUE` 가 되어 **정상 출력**됩니다!
+   - 반대로 `WHERE deptno NOT IN (10, NULL)` 은 `(deptno <> 10) AND (deptno <> NULL)` 이므로 `deptno = 20` 인 행도 `TRUE AND UNKNOWN → UNKNOWN` 이 되어 **단 1건도 출력되지 않습니다**!
+4. **Oracle `TRUNCATE` 후 `ROLLBACK` 시도**:
+   - `INSERT INTO T VALUES (1);` → `COMMIT;` → `DELETE FROM T;` → `ROLLBACK;` 은 데이터가 다시 복구됩니다. 그러나 `TRUNCATE TABLE T;` 를 실행한 직후 `ROLLBACK;` 을 해도 `TRUNCATE` 는 DDL이므로 **즉시 자동 커밋되어 데이터가 영구 삭제**됩니다(단, 테이블 구조와 인덱스·제약조건 정의는 살아남고, `DROP TABLE T` 만 구조까지 삭제).
+5. **단일 행 연산자(`=`, `>`)에 다중 행 서브쿼리 사용 & 스칼라 서브쿼리 `NULL` 반환**:
+   - `WHERE sal = (SELECT sal FROM emp WHERE deptno = 10)` 에서 10번 부서 사원이 2명 이상이면 `ORA-01427` 에러가 발생합니다. 반면 `SELECT 절` 에 쓰는 **스칼라 서브쿼리**가 조건에 맞는 행을 0건 찾았을 때는 에러가 아니라 **`NULL` 을 반환**하며, 2건 이상 찾으면 동일하게 단일행 초과 에러를 발생시킵니다!
+6. **ANSI `ON` vs `USING` vs `WHERE` 3단 조인 필터링 실무 공식**:
+   - `INNER JOIN` 에서는 조건을 `ON` 에 적으나 `WHERE` 에 적으나 결과 행이 완전히 동일하지만, **`OUTER JOIN(LEFT/RIGHT/FULL)`** 에서는 **기준 테이블 외의 부가 테이블 필터 조건을 반드시 `ON` 절에 넣어야** 기준 테이블의 미매칭 행(`NULL` 패딩 행)이 유지됩니다. `WHERE` 절에 `e.job = 'MANAGER'` 를 쓰면 `NULL = 'MANAGER'` 가 `UNKNOWN` 이 되어 기준 테이블 행까지 통째로 날아갑니다!

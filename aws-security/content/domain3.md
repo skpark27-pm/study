@@ -280,3 +280,151 @@ EKS 클러스터 보안을 강화할 때는 Control Plane API 엔드포인트를
 > **EKS Pod Identity vs IRSA 비교**: 기존 **IRSA**는 클러스터마다 IAM OIDC Provider를 등록해야 해 멀티 클러스터 운영이 번거로웠으나, **EKS Pod Identity**는 `pods.eks.amazonaws.com` 주체에 `sts:AssumeRole`과 `sts:TagSession`을 허용하는 단일 Trust Policy만으로 여러 클러스터에 동일 Role을 재사용할 수 있습니다.
 
 
+
+
+---
+
+## 11. AWS Network Firewall Suricata IPS 규칙 작성 & Stateful/Stateless 평가 순서 Lab
+
+중앙 Inspection VPC에 AWS Network Firewall을 배치할 때, **Stateless 규칙 엔진**과 **Stateful 규칙 엔진(Suricata 호환)** 의 동작 차이를 정확히 이해해야 패킷 드롭 장애나 보안 우회를 막을 수 있습니다.
+
+### 11.1 Stateless vs Stateful Rule Group 평가 아키텍처
+
+```text
+[패킷 진입]
+   │
+   ▼
+[Stateless Rule Engine] ──(우선순위 숫자 오름차순 평가)──▶ Pass / Drop / Forward to Stateful
+   │ (기본 동작: aws:forward_to_sfe 설정 시 Stateful로 전달)
+   ▼
+[Stateful Rule Engine (Suricata)]
+   ├── Evaluation Order 1: Default Action Order (Pass → Drop → Alert 순, 우선순위 지정 불가)
+   └── Evaluation Order 2: Strict Ordering (규칙 작성 순서/Priority 그대로 평가, 권장!)
+```
+
+* **실전 Suricata Stateful 규칙 예시 (특정 도메인 외 모든 아웃바운드 TLS SNI 차단 + 메타데이터 로깅)**:
+
+```text
+# 허용된 패키지 저장소(pypi.org, github.com) TLS SNI 접속만 Pass하고 Alert 기록
+pass tls $HOME_NET any -> $EXTERNAL_NET any (tls.sni; dotprefix; content:".github.com"; endswith; msg:"Allow GitHub TLS"; sid:100001; rev:1;)
+pass tls $HOME_NET any -> $EXTERNAL_NET any (tls.sni; dotprefix; content:".pypi.org"; endswith; msg:"Allow PyPI TLS"; sid:100002; rev:1;)
+
+# 나머지 모든 외부 HTTPS 통신은 TCP Reset 없이 즉시 Drop 및 경고 로그 생성
+drop tls $HOME_NET any -> $EXTERNAL_NET any (msg:"Drop unauthorized outbound TLS"; sid:100009; rev:1;)
+```
+
+* **시험 핵심 함정**:
+  1. Stateless 규칙에서 `Pass`를 주면 **Stateful 엔진을 완전히 건너뛰고 즉시 통과**합니다. 따라서 L7 도메인 필터링(`tls.sni`, `http.host`)을 적용하려면 Stateless의 기본 동작을 반드시 **`aws:forward_to_sfe` (Forward to Stateful Engine)** 로 설정해야 합니다.
+  2. 비대칭 라우팅(Asymmetric Routing) 발생 시 Stateful 방화벽이 SYN만 보고 SYN-ACK를 못 보아 정상 세션을 Drop합니다. Transit Gateway 환경에서는 반드시 **Appliance Mode (`--options ApplianceModeSupport=enable`)** 를 켜서 동일 AZ의 GWLB/Network Firewall 엔드포인트로 왕복 트래픽을 고정해야 합니다.
+
+---
+
+## 12. AWS VPC Lattice 서비스 네트워크 보안 · Auth Policy & TLS Passthrough 아키텍처
+
+전통적인 VPC Peering, Transit Gateway, PrivateLink 조합은 수십 개 마이크로서비스가 다중 VPC·다중 계정(EKS, ECS, Lambda, EC2 혼합)에 흩어져 있을 때 라우팅 테이블·CIDR 충돌·SG 관리가 폭발합니다. **VPC Lattice**는 L7 애플리케이션 계층에서 네트워크 연결성과 **IAM 기반 서비스 간 인증/인가**를 통합 제공합니다.
+
+### 12.1 VPC Lattice Auth Policy JSON (Zero-Trust 서비스 간 인증)
+
+```json
+// 결제 서비스(Payment Service)에 부착하는 VPC Lattice Auth Policy
+// 같은 AWS 조직(o-1234567890) 소속의 'OrderServiceRole'이 SigV4 서명해 호출한 POST /v1/charge 만 허용
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AllowSignedOrderServiceOnly",
+      "Effect": "Allow",
+      "Principal": "*",
+      "Action": "vpc-lattice-svcs:Invoke",
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "aws:PrincipalOrgID": "o-1234567890",
+          "vpc-lattice-svcs:RequestMethod": "POST",
+          "vpc-lattice-svcs:ServiceNetworkArn": "arn:aws:vpc-lattice:ap-northeast-2:111122223333:servicenetwork/sn-0abc123"
+        },
+        "ArnLike": {
+          "aws:PrincipalArn": "arn:aws:iam::*:role/OrderServiceRole"
+        },
+        "StringLike": {
+          "vpc-lattice-svcs:RequestPath": "/v1/charge*"
+        }
+      }
+    }
+  ]
+}
+```
+
+* **시험 비교 포인트 (PrivateLink vs VPC Lattice)**:
+  * **PrivateLink (NLB + Endpoint Service)**: L4 TCP/TLS 패스스루, 고정 NLB 필요, CIDR 겹침 해결, L7 HTTP 경로/메서드 기반 IAM Auth Policy는 지원하지 않음.
+  * **VPC Lattice**: L7 HTTP/HTTPS/gRPC, CIDR 겹쳐도 통신 가능, **Service Network 수준과 Service 수준 양쪽에서 IAM Auth Policy**로 세밀한 메서드·경로·IAM 주체 검증 가능(호출자는 요청에 **SigV4 서명** 포함).
+
+---
+
+## 13. AWS Verified Access · Client VPN mTLS & EC2/EBS/AMI 계정 수준 하드닝
+
+### 13.1 VPN 없는 제로 트러스트 원격 접근: AWS Verified Access vs Client VPN
+
+| 비교 항목 | AWS Verified Access | AWS Client VPN |
+| :--- | :--- | :--- |
+| **작동 모델** | **VPN 클라이언트 불필요** — 브라우저 기반 HTTP/HTTPS 사내 웹 앱에 리버스 프록시로 연결 | OpenVPN 기반 터널링 — TCP/UDP 임의 포트(SSH, RDP, DB 등) 전체 접근 |
+| **정책 평가** | **Cedar 정책 언어**로 매 HTTP 요청마다 IdP 사용자 그룹 + 단말 보안 상태(CrowdStrike, Jamf 등 Device Trust) 실시간 검증 | 연결 시점의 SAML/AD/인증서 검증 + Security Group/Authorization Rule |
+| **적합 시나리오** | 사내 어드민 웹 콘솔, GitLab, Jira 등 웹 앱의 제로 트러스트 접근 | 사내 DB 직접 접속, SSH/RDP 등 비(非)HTTP 프로토콜 접근 |
+
+### 13.2 계정 수준 EC2/EBS/AMI 퍼블릭 노출 차단 CLI 하드닝 세트
+
+```bash
+# 1. 리전 내 모든 신규 EBS 볼륨 및 스냅샷 자동 암호화 강제
+aws ec2 enable-ebs-encryption-by-default --region ap-northeast-2
+
+# 2. EBS 스냅샷의 실수로 인한 퍼블릭 공유(Block Public Sharing) 계정 단위 전면 차단
+aws ec2 enable-snapshot-block-public-access \
+  --state block-all-sharing --region ap-northeast-2
+
+# 3. AMI의 실수로 인한 퍼블릭 공개(Block Public Access) 계정 단위 차단
+aws ec2 enable-image-block-public-access \
+  --image-block-public-access-state block-new-sharing --region ap-northeast-2
+
+# 4. IMDSv2 강제 및 컨테이너 환경(Docker/EKS)에서 SSRF 차단용 Hop Limit = 1 설정
+aws ec2 modify-instance-metadata-options \
+  --instance-id i-0123456789abcdef0 \
+  --http-tokens required \
+  --http-put-response-hop-limit 1
+```
+
+---
+
+## 14. Domain 3 네트워크·엣지·컴퓨팅 보안 실전 트랩 8선
+
+1. **EC2 Hop Limit = 1 vs 2 함정**: EC2 호스트 자체에서 IMDSv2를 쓸 때는 `HttpPutResponseHopLimit = 1`이 가장 안전합니다. 하지만 **Docker 컨테이너(Bridge 네트워크)** 나 **EKS Pod**가 호스트의 IMDSv2를 거쳐야만 하는 레거시 구성이라면 `HopLimit = 1`일 때 타임아웃이 나므로 `2`로 올려야 합니다(단, 모범 사례는 IMDSv2를 막고 **IRSA / EKS Pod Identity**를 사용하는 것입니다!).
+2. **NACL Ephemeral Port(임시 포트) 누락 장애**: Inbound만 허용하고 Outbound에 `1024-65535` 임시 포트를 열지 않으면 Stateless 특성 때문에 응답 패킷이 차단됩니다. 특히 **AWS Lambda(NAT 경유), ALB, Linux 커널**마다 임시 포트 대역이 다르므로(`1024-65535` 전체 허용 권장) 주의해야 합니다.
+3. **Security Group 자기 자신 참조 vs NACL**: Security Group은 다른 SG ID(`sg-xxx`)를 소스로 지정할 수 있지만, **NACL은 반드시 CIDR IP 대역**만 지정 가능합니다.
+4. **CloudFront OAC vs OAI**: 구형 OAI(Origin Access Identity)는 **SSE-KMS 암호화된 S3 객체 복호화와 일부 신규 리전, PUT 업로드**를 지원하지 않습니다. 시험에서 "CloudFront + S3 + SSE-KMS"가 나오면 반드시 **OAC (Origin Access Control)** 와 S3 Bucket Policy의 `cloudfront.amazonaws.com` + `aws:SourceArn` 조합, 그리고 **KMS Key Policy에도 CloudFront 서비스 프린시펄 허용**이 정답입니다!
+5. **WAF Rate-Based Rule의 최소 임계치 및 집계 단위**: WAFv2 Rate-Based Rule은 5분(또는 설정 가능 윈도우) 기준 IP당 요청 수(기본 최소 100건, 최신 설정 최저 10건)를 초과할 때만 차단합니다. 봇이 수천 개 IP로 분산 공격할 때는 Rate-Based Rule만으로는 부족하며 **AWS WAF Bot Control** 또는 **Shield Advanced**가 필요합니다.
+6. **VPC Traffic Mirroring 대상 조건**: Traffic Mirroring은 **Nitro 기반 EC2 인스턴스**의 ENI에서만 미러링 소스를 지원하며(구형 Xen 기반 T2/M4 등은 미지원), 미러링 대상(Target)은 ENI, NLB, GWLB만 가능합니다. Security Group이 미러링 트래픽(UDP 4789 VXLAN)을 차단하지 않도록 확인해야 합니다.
+7. **Route 53 Resolver DNS Firewall 우선순위와 Fail-Open**: DNS Firewall Rule Group은 우선순위(Priority) 숫자가 낮은 것부터 평가하며, DNS Firewall 장애 시 쿼리를 막을지(`FAIL_CLOSED`) 통과시킬지(`FAIL_OPEN`) 설정할 수 있습니다.
+8. **SSM Session Manager 로깅 무결성**: SSM Session Manager의 모든 터미널 입출력 로그는 CloudWatch Logs 또는 S3로 전송할 때 **KMS CMK 암호화를 적용**하고, 사용자가 인스턴스 내부에서 bash history를 지워도 이미 SSM Agent가 스트리밍으로 전송했기 때문에 감사 추적이 완벽히 보존됩니다.
+
+
+---
+
+## 15. 멀티 VPC Transit Gateway Inspection · WAF/Shield/CloudFront 통합 트래픽 디버깅 Lab
+
+### 15.1 아키텍처 계층별 DDoS & 침입 트래픽 차단 위치 매핑
+
+실전 보안 아키텍처에서는 모든 공격을 한 곳에서 막지 않고 **비용과 성능 최적화를 위해 공격 유형별로 가장 앞단(Edge)에서 걸러내는 다층 방어(Defense-in-Depth)** 를 구성합니다.
+
+| 공격 유형 | 방어 계층 및 서비스 | 핵심 동작 및 시험 오답 함정 |
+| :--- | :--- | :--- |
+| **L3/L4 볼류메트릭 SYN/UDP Flood** | **AWS Shield Standard / Advanced** + CloudFront / Global Accelerator / NLB | VPC 내부 Security Group이나 EC2 `iptables`로 DDoS를 막으려 하면 이미 회선·ENI가 포화됨 → **반드시 엣지(CloudFront/Global Accelerator)에서 흡수** |
+| **L7 HTTP GET/POST Flood · SQLi/XSS** | **AWS WAFv2** (ALB / CloudFront / API Gateway / AppSync 연결) | NACL/Security Group은 L7 HTTP URI·헤더·본문을 볼 수 없음 → **WAF Managed Rules + Rate-Based Rule** 적용 |
+| **우회 직접 공격 (Bypassing CloudFront → ALB 직접 호출)** | **ALB Security Group** (`com.amazonaws.global.cloudfront.origin-facing` Managed Prefix List만 인바운드 허용) + **CloudFront Custom Secret Header (`X-Origin-Verify`)** | ALB를 퍼블릭 서브넷에 두면서 `0.0.0.0/0`을 열어두면 공격자가 CloudFront/WAF를 건너뛰고 ALB IP로 직접 공격함! |
+| **VPC 내부 동서(East-West) 횡적 이동 & 악성 도메인 C2 콜백** | **Route 53 Resolver DNS Firewall** (도메인 차단) + **AWS Network Firewall** (Inspection VPC 경유 Suricata IPS) | DNS Firewall은 도메인 질의를 차단하고, **IP 직접 하드코딩 C2 통신**은 DNS를 안 거치므로 Network Firewall/Security Group Egress 제어로 차단 |
+
+### 15.2 Transit Gateway Inspection VPC 비대칭 라우팅 장애 디버깅
+
+* **증상**: Spoke VPC A에서 Spoke VPC B로 통신 시, 첫 SYN 패킷은 가는데 응답 패킷이 중간에 드롭되어 연결 타임아웃 발생.
+* **원인 체크리스트**:
+  1. Transit Gateway Attachment 설정에서 **`ApplianceModeSupport = enable`** 이 꺼져 있어, 요청은 AZ-a의 방화벽 ENI로 가고 응답은 AZ-b의 방화벽 ENI로 돌아와 Stateful 상태 테이블 불일치로 드롭됨.
+  2. Inspection VPC 내 방화벽 서브넷 라우팅 테이블이 GWLB Endpoint(`vpce-...`)를 가리키지 않고 직접 TGW로 빠지도록 잘못 설정됨.
+  3. Spoke VPC 서브넷 라우팅 테이블의 `0.0.0.0/0` 또는 사설 대역이 TGW를 향하고, TGW의 Spoke Route Table이 Inspection VPC Attachment를 기본 경로로 가리키는지 확인 필요.

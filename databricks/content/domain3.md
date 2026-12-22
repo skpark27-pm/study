@@ -333,3 +333,240 @@ def test_silver_order_filter(spark):
 2. **예상 실행 시간 임계치 & Health Rules**: 모든 프로덕션 Job에는 `timeout_seconds` (예: 3600초)와 `health.rules` (`RUN_DURATION_SECONDS`) 를 설정해, 무한 루프나 외부 API 행으로 클러스터가 24시간 동안 과금되는 사고를 방지하고 Slack/PagerDuty/Webhook으로 즉시 경보를 전송합니다.
 3. **dbt Core / SQL Warehouse 태스크 통합**: Lakeflow Jobs는 Python/Notebook/Pipeline 태스크 외에 **`dbt` 태스크**(`dbt run`, `dbt test`)와 **`SQL` 태스크**(SQL Warehouse에서 `.sql` 쿼리 및 알림 실행)를 단일 DAG 안에 결합해 end-to-end 오케스트레이션을 제공합니다.
 4. **DABs 변수 오버라이드(`--var`)**: `databricks bundle deploy -t prod --var="git_sha=$GITHUB_SHA"` 처럼 CI 실행 시점의 동적 메타데이터를 번들 변수로 주입해 감사 추적성을 확보할 수 있습니다.
+
+---
+
+## 11. Lakeflow Spark Declarative Pipelines (DLT/SDP) 내부 시맨틱 & AUTO CDC 심화
+
+### 11.1 Streaming Table vs Materialized View vs Temporary View 증분 규칙 매트릭스
+
+Lakeflow Declarative Pipelines 설계 시 어떤 객체를 선택하느냐에 따라 증분 처리 가능 여부, 스토리지 비용, 다운스트림 재계산 방식이 완전히 달라집니다.
+
+| 파이프라인 객체 | 물리 저장 여부 | 원천 변경(`UPDATE`/`DELETE`) 지원 | 핵심 동작 및 증분 규칙 |
+| :--- | :--- | :--- | :--- |
+| **Streaming Table** (`@dp.table` + `read_stream` / `CREATE STREAMING TABLE`) | **Delta 테이블로 물리 저장** | 기본 불가 (Append-Only 원천 전용, 변경 시 `skipChangeCommits` 또는 `AUTO CDC` 필요) | 체크포인트를 유지하며 **신규 도착 행만 정확히 1회(Exactly-Once)** 처리. 원천 파일이 삭제되어도 이미 적재된 테이블 데이터는 보존됨 |
+| **Materialized View** (`@dp.table` + `read` / `CREATE MATERIALIZED VIEW`) | **Delta 테이블로 물리 저장** | **완벽 지원** (원천 테이블의 `UPDATE`/`DELETE`/`MERGE` 반영) | Enzyme 엔진이 쿼리(`JOIN`, `GROUP BY`, `WINDOW`)를 분석해 **변경된 파티션/행만 증분 갱신**하거나, 비결정적 함수 포함 시 Full Refresh 수행 |
+| **Temporary View** (`@dp.view` / `CREATE TEMPORARY LIVE VIEW`) | **물리 저장 안 함** (파이프라인 내 논리 뷰) | 원천 따라감 (스트림/배치 모두 가능) | 중간 변환 단계를 디스크에 쓰지 않아 스토리지 비용과 I/O를 절감. 단, 파이프라인 외부 SQL이나 카탈로그에서는 직접 조회 불가 |
+
+> [!IMPORTANT]
+> **Enzyme 증분 갱신 실패(Full Recompute 폴백) 유발 요인**: Materialized View 쿼리 내부에 `CURRENT_TIMESTAMP()`, `CURRENT_DATE()`, `RAND()`, `UUID()` 같은 **비결정적(Non-deterministic) 함수**를 사용하면, Enzyme 엔진이 변경분만 계산할 수 없어 매 파이프라인 실행마다 전체 테이블을 재계산하게 됩니다.
+
+### 11.2 `dp.read_stream` (`dlt.read_stream`) vs `spark.readStream` vs `dp.read` (`dlt.read`) 구분
+
+파이프라인 코드(`pyspark.pipelines` as `dp` 또는 레거시 `dlt`) 내에서 데이터를 읽을 때 사용하는 3가지 함수의 정확한 차이를 구분해야 합니다.
+
+1. **`dp.read_stream("bronze_orders")` / `STREAM(bronze_orders)` (SQL)**:
+   - **동일 파이프라인 내부에 정의된** 업스트림 Streaming Table을 스트리밍으로 읽으며, Lakeflow **DAG 의존성 그래프(Lineage)에 자동 연결**됩니다.
+   - 만약 외부 Unity Catalog 테이블(파이프라인 밖에서 만들어진 테이블)을 읽으려면 **`spark.readStream.table("prod.external.raw_events")`** (또는 SQL `STREAM(prod.external.raw_events)`)를 사용합니다.
+2. **`dp.read("silver_dim_users")` / `LIVE.silver_dim_users` (또는 Direct UC 테이블명)**:
+   - 파이프라인 내부 테이블을 **배치/스냅샷(Static 또는 MV 입력)** 으로 읽습니다. Stream-Static 조인에서 스트림 측에는 `dp.read_stream("fact_stream")`, 정적 차원 테이블 측에는 `dp.read("dim_users")` 를 결합하면 최신 차원 스냅샷을 참조하면서 DAG 실행 순서(차원 테이블 완료 후 Fact 조인)가 자동으로 보장됩니다.
+3. **레거시 `LIVE.` 접두사 vs Unity Catalog Direct Publishing**:
+   - 구형 Hive Metastore 기반 DLT에서는 같은 파이프라인 내 테이블을 참조할 때 `SELECT * FROM LIVE.bronze_orders` 처럼 `LIVE.` 스키마를 명시했으나, 최신 Unity Catalog **Direct Publishing Mode** 에서는 `LIVE.` 없이 **`SELECT * FROM STREAM(bronze_orders)`** 또는 풀 네임스페이스(`prod.bronze.orders`)로 직접 참조하는 것이 표준입니다.
+
+### 11.3 `AUTO CDC` (`APPLY CHANGES INTO`) 고급 옵션: 타이브레이킹 · 삭제 처리 · SCD Type 2 이력
+
+실무 CDC(Change Data Capture) 스트림에는 동일한 키(`customer_id`)에 대해 같은 타임스탬프를 가진 여러 변경 이벤트가 동시에 도착하거나, 삭제(`DELETE`) 및 데이터 보정(`TRUNCATE`) 이벤트가 섞여 들어옵니다.
+
+```sql
+-- [SQL] Lakeflow Declarative Pipelines: AUTO CDC (구 APPLY CHANGES) SCD Type 2 고급 패턴
+CREATE OR REFRESH STREAMING TABLE prod.silver.customers_scd2;
+
+CREATE FLOW customers_cdc_flow AS
+AUTO CDC INTO prod.silver.customers_scd2
+FROM STREAM(prod.bronze.customers_cdc_raw)
+KEYS (customer_id)
+-- 1. 삭제 조건 지정: 이 조건이 TRUE인 행은 타겟에서 논리 삭제(SCD 2에서는 __END_AT 마감)
+APPLY AS DELETE WHEN op_type = 'D'
+-- 2. 타이브레이킹(Tie-breaking): 동일 타임스탬프 충돌 시 복합 STRUCT로 LSN/시퀀스 번호까지 비교해 순서 결정!
+SEQUENCE BY STRUCT(updated_at, lsn_seq)
+-- 3. 파이프라인 메타데이터 컬럼 제외 (op_type, _rescued_data 등은 타겟 컬럼에서 배제)
+COLUMNS * EXCEPT (op_type, lsn_seq, _rescued_data)
+STORED AS SCD TYPE 2
+-- 4. 선택적 이력 추적: email 이나 tier 가 바뀔 때만 새 버전 행 생성, last_login_ip 변경 시엔 현재 행만 제자리 업데이트!
+TRACK HISTORY ON (email, membership_tier);
+```
+
+```python
+# [Python] pyspark.pipelines (dp) 동일 로직 구현 (구 dlt.apply_changes 대응)
+from pyspark import pipelines as dp
+from pyspark.sql.functions import col, expr, struct
+
+dp.create_streaming_table("prod.silver.customers_scd2")
+
+dp.create_auto_cdc_flow(
+    target="prod.silver.customers_scd2",
+    source="prod.bronze.customers_cdc_raw",
+    keys=["customer_id"],
+    sequence_by=struct(col("updated_at"), col("lsn_seq")),
+    apply_as_deletes=expr("op_type = 'D'"),
+    except_column_list=["op_type", "lsn_seq", "_rescued_data"],
+    stored_as_scd_type=2,
+    track_history_column_list=["email", "membership_tier"]
+)
+```
+
+> [!TIP]
+> **SCD Type 2 시험 핵심 포인트**: `STORED AS SCD TYPE 2` 로 생성된 테이블에는 시스템이 **`__START_AT`** 과 **`__END_AT`** 두 개의 컬럼을 자동 생성합니다. 현재 시점의 유효한 최신 스냅샷만 조회하려면 항상 **`WHERE __END_AT IS NULL`** 조건을 걸어야 하며, 특정 과거 시점(`2026-05-01`)의 상태를 재현하려면 `WHERE '2026-05-01' >= __START_AT AND ('2026-05-01' < __END_AT OR __END_AT IS NULL)` 로 조회합니다.
+
+---
+
+## 12. Lakeflow Jobs 고급 제어 흐름 · 트리거 · Task Values 엔지니어링
+
+### 12.1 동적 제어 흐름: `For Each` · `If/else` 조건 분기 · `Run Job` 모듈화
+
+복잡한 엔터프라이즈 DAG는 단일 선형 구조가 아니라 데이터 상태에 따라 동적으로 분기하거나 공통 서브 잡(Sub-job)을 호출해야 합니다.
+
+1. **`If/else condition` 태스크**:
+   - 선행 태스크가 `taskValues` 로 넘긴 건수(`{{tasks.check_data.values.row_count}} > 0`)나 Job 파라미터(`{{job.parameters.env}} == 'prod'`)를 평가해 `True` 경로(Gold 집계 및 알림) 또는 `False` 경로(조기 종료 또는 경고 Slack 발송)로 분기합니다.
+2. **`For Each` 태스크**:
+   - 입력 배열(예: `["region_kr", "region_us", "region_jp"]` 또는 선행 태스크 출력 `{{tasks.get_tenants.values.tenant_list}}`)을 순회하며 내부의 단일 태스크(Notebook/SQL/Python)를 동적으로 실행합니다.
+   - **`concurrency` 옵션**을 지정해 최대 몇 개의 반복 태스크를 병렬 실행할지 제어할 수 있습니다(예: `concurrency: 5` 설정 시 20개 지역을 5개씩 병렬 처리해 클러스터/API 과부하 방지). 내부 태스크에서는 **`{{input}}`** 참조 문법으로 현재 요소 값을 받습니다.
+3. **`Run Job` 태스크 (모듈화 & 재사용)**:
+   - 여러 워크플로우에서 공통으로 쓰는 "데이터 품질 검증 Job"이나 "PII 마스킹 Job"을 별도 Job으로 분리해 두고, 상위 마스터 Job에서 **`Run Job` 태스크**로 호출해 마이크로서비스처럼 DAG를 모듈화합니다.
+
+### 12.2 이벤트 기반 트리거: `File Arrival` vs `Table Update` vs `Continuous`
+
+시간 기반 Cron 스케줄(`0 2 * * *`)은 원천 파일이 늦게 도착하면 빈 배치가 돌고, 일찍 도착해도 다음 날까지 대기하는 낭비가 발생합니다. Lakeflow Jobs는 3가지 비시간(Event-driven) 트리거를 지원합니다.
+
+| 트리거 유형 | 감시 대상 | 핵심 설정 옵션 및 주의사항 |
+| :--- | :--- | :--- |
+| **`File Arrival` Trigger** | Unity Catalog **External Location** 또는 **Volume** 경로 | `url` 에 감시 경로 지정. **`min_time_between_triggers_seconds`** (쿨다운, 최소 대기 간격)와 **`wait_after_last_change_seconds`** (여러 파일이 한꺼번에 올라올 때 마지막 파일 도착 후 대기해 묶어 실행)로 불필요한 폭주 방지 |
+| **`Table Update` Trigger** | Unity Catalog 내 **1개 이상의 Delta 테이블** 커밋 | 업스트림 테이블(`prod.silver.orders`, `prod.silver.payments`)에 새 커밋이 발생하면 다운스트림 Gold Job을 즉시 자동 기동! `condition: ALL_UPDATED` (모두 갱신 시) vs `ANY_UPDATED` (하나라도 갱신 시) 선택 가능 |
+| **`Continuous` Trigger** | 상시 실행 스트리밍 Job | 1개의 Run이 종료되면 즉시 다음 Run을 시작하며, 실패 시 지수 백오프(Exponential Backoff)로 자동 재시도. `max_concurrent_runs = 1` 고정 |
+
+### 12.3 `Repair Run` 부분 재실행 & `dbutils.jobs.taskValues` 파라미터 전달 Lab
+
+```python
+# [Task 1: extract_partitions.py] - 처리할 날짜 목록과 건수를 후속 태스크로 전달
+partitions_to_process = ["2026-10-14", "2026-10-15"]
+record_count = spark.table("prod.bronze.events").filter("dt IN ('2026-10-14', '2026-10-15')").count()
+
+# JSON 직렬화 기준 최대 48 KiB 까지만 저장 가능 (대용량 데이터 전달 절대 금지!)
+dbutils.jobs.taskValues.set(key="target_dates", value=partitions_to_process)
+dbutils.jobs.taskValues.set(key="record_count", value=record_count)
+```
+
+```python
+# [Task 2: transform_silver.py] - Task 1의 출력값 수신 (노트북 단독 디버깅 시 debugValue 폴백 필수!)
+target_dates = dbutils.jobs.taskValues.get(
+    taskKey="extract_partitions",
+    key="target_dates",
+    debugValue=["2026-10-15"]  # Jobs 컨텍스트가 아닌 대화형 노트북에서 실행할 때 반환할 기본값!
+)
+print(f"Processing dates: {target_dates}")
+```
+
+> [!CAUTION]
+> **시험 빈출 함정**: `dbutils.jobs.taskValues.get(..., debugValue=...)` 에서 **`debugValue`** 를 생략한 채 대화형 노트북에서 코드를 테스트하면 `TypeError` 또는 컨텍스트 오류가 발생합니다. 또한 `Repair Run` 으로 실패한 Task 2만 재실행하더라도, 이전 실행에서 성공했던 **Task 1이 저장한 `taskValues` 는 그대로 보존되어 Task 2로 정상 전달**됩니다!
+
+---
+
+## 13. Databricks Asset Bundles (DABs) 멀티 환경 배포 실전 Lab
+
+### 13.1 `databricks.yml` 엔터프라이즈 구조 (`variables` · `targets` · `presets`)
+
+Databricks Asset Bundles(DABs)는 코드, Lakeflow Jobs, Lakeflow Pipelines, 권한, 클러스터 사양을 단일 선언적 프로젝트로 묶어 환경별(`dev` → `staging` → `prod`) 차이를 `targets` 블록으로 완벽히 격리합니다.
+
+```yaml
+# databricks.yml - 엔터프라이즈 멀티 환경(dev / staging / prod) 구성 예시
+bundle:
+  name: retail_lakehouse_etl
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog_name:
+    description: "Target Unity Catalog name per environment"
+    default: "dev_catalog"
+  warehouse_id:
+    description: "SQL Warehouse ID for downstream KPI alerts"
+    default: "dev_wh_1234"
+  git_sha:
+    description: "Injected by CI/CD via --var"
+    default: "local"
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: https://adb-dev.azuredatabricks.net
+    presets:
+      name_prefix: "[dev ${workspace.current_user.short_name}] "
+      pipelines_development: true      # DLT/Lakeflow 개발 모드(클러스터 재사용 및 중단 없는 빠른 디버깅)
+      trigger_pause_status: PAUSED     # dev 배포 시 실수로 스케줄이 돌지 않도록 자동 일시정지
+
+  staging:
+    mode: production
+    workspace:
+      host: https://adb-stg.azuredatabricks.net
+    variables:
+      catalog_name: "stg_catalog"
+      warehouse_id: "stg_wh_5678"
+    run_as:
+      service_principal_name: "sp-etl-staging"
+
+  prod:
+    mode: production
+    workspace:
+      host: https://adb-prod.azuredatabricks.net
+    variables:
+      catalog_name: "prod_catalog"
+      warehouse_id: "prod_wh_9999"
+    run_as:
+      service_principal_name: "sp-etl-prod"
+    permissions:
+      - group_name: "data-engineers"
+        level: CAN_VIEW                # 프로덕션 Job은 일반 엔지니어가 UI에서 수동 수정 못 하도록 읽기 전용 잠금!
+      - service_principal_name: "sp-etl-prod"
+        level: IS_OWNER
+```
+
+### 13.2 `databricks bundle` CLI 표준 라이프사이클 & 트러블슈팅
+
+| CLI 명령어 | 실행 시점 & 역할 | 실무 주의사항 |
+| :--- | :--- | :--- |
+| **`databricks bundle validate -t prod`** | 배포 전 `databricks.yml` 문법, 변수 치환, `run_as` Service Principal 존재 여부, 스키마 검증 | PR(Pull Request) 체크 단계에서 실행해 설정 오류를 병합 전에 차단 |
+| **`databricks bundle deploy -t prod`** | 로컬/CI의 소스 파일(.py, .sql)을 워크스페이스 `.bundle/` 경로에 업로드하고 Jobs/Pipelines 리소스를 생성·갱신 (Idempotent) | `mode: production` 배포 시 누군가 UI에서 임의로 고친 설정을 YAML 기준으로 덮어써 구성 드리프트(Configuration Drift) 제거 |
+| **`databricks bundle run -t prod <job_key>`** | 배포된 Job 또는 Lakeflow Pipeline을 즉시 원격 실행하고 완료/실패 상태를 CLI로 스트리밍 모니터링 | 파이프라인 검증 시 `--full-refresh` 플래그를 추가해 전체 재구축 테스트 가능 |
+| **`databricks bundle destroy -t dev`** | `dev` 타겟으로 배포했던 임시 Job, Pipeline, 아티팩트를 깔끔히 일괄 삭제 | Feature 브랜치 종료 시 CI 정리(Cleanup) 훅으로 실행 (`prod` 에서는 실수 방지를 위해 권한 제한) |
+
+---
+
+## 14. Lakeflow Event Log SQL 감사 & 고급 클러스터 정책(Cluster Policies) 거버넌스
+
+### 14.1 Event Log SQL 쿼리로 Expectations 실패율 · 계보 · 런타임 병목 자동 추출
+
+Lakeflow Spark Declarative Pipelines의 모든 실행 이력, Expectations 통과/탈락 건수, 오토스케일링 이벤트는 파이프라인의 **Event Log** 에 Delta 테이블 형태로 저장됩니다. 파이프라인 설정에서 `event_log` 타겟 테이블을 Unity Catalog에 게시해 두면 SQL만으로 사내 데이터 품질 SLA 대시보드를 즉시 구축할 수 있습니다.
+
+```sql
+-- Unity Catalog에 게시된 파이프라인 Event Log 테이블에서 최근 실행의 Expectations 품질 지표 추출
+SELECT
+  timestamp,
+  details:flow_progress.metrics.num_output_rows AS output_rows,
+  exp.name AS expectation_name,
+  exp.dataset AS target_table,
+  exp.passed_records,
+  exp.failed_records,
+  ROUND(exp.failed_records * 100.0 / NULLIF(exp.passed_records + exp.failed_records, 0), 2) AS failure_rate_pct
+FROM prod.monitoring.retail_pipeline_event_log,
+LATERAL VIEW explode(
+  from_json(
+    details:flow_progress.data_quality.expectations,
+    'ARRAY<STRUCT<name: STRING, dataset: STRING, passed_records: BIGINT, failed_records: BIGINT>>'
+  )
+) t AS exp
+WHERE event_type = 'flow_progress'
+  AND details:flow_progress.data_quality.expectations IS NOT NULL
+ORDER BY timestamp DESC;
+```
+
+### 14.2 Cluster Policies · Job Task Retries & 실패 복구 정책 설계
+
+1. **Cluster Policies (클러스터 정책)로 비용 폭주 원천 차단**:
+   - 개발자가 실수로 GPU 대형 노드 32대짜리 All-Purpose 클러스터를 띄우고 `Auto Termination` 을 끄는 사고를 막으려면 Workspace Admin이 JSON 기반 **Cluster Policy** 를 강제합니다.
+   - 예: `"autotermination_minutes": { "type": "range", "minValue": 10, "maxValue": 60, "defaultValue": 20 }`, `"cluster_type": { "type": "fixed", "value": "job" }`, `"spark_conf.spark.databricks.cluster.profile": { "type": "fixed", "value": "singleNode" }`.
+2. **Task Retry Policy (태스크 재시도 정책) vs Job Timeout**:
+   - 외부 SaaS API나 클라우드 스팟 인스턴스 회수로 인한 일시적 네트워크 오류(Transient Error)에는 태스크 레벨에서 **`max_retries: 3`**, **`min_retry_interval_millis: 60000`** 을 설정해 자동 복구되도록 설계합니다.
+   - 반대로 코드 문법 오류나 `ON VIOLATION FAIL UPDATE` 같은 결정적 데이터 오류에는 무의미한 재시도로 DBU를 낭비하지 않도록 재시도 횟수를 제한하거나 `retry_on_timeout: false` 를 명시해 즉시 알림을 보내고 `Repair Run` 으로 대응합니다.

@@ -271,3 +271,194 @@ spec:
         - protocol: TCP
           port: 5432
 ```
+
+
+---
+
+## 12. 네트워크 심층 방어: BGP RPKI · DNSSEC 체인 · IKEv2/IPsec 패킷 해부
+
+### 12.1 BGP Hijacking vs Route Leak & RPKI(ROA/ROV) 검증 플로우
+
+인터넷 백본 라우팅 프로토콜인 **BGP(Border Gateway Protocol)** 는 기본적으로 자율시스템(AS) 간의 신뢰를 가정하고 설계되어 경로 검증 기능이 없습니다.
+
+1. **BGP Hijacking vs Route Leak**:
+   - **BGP Hijacking**: 악의적인 AS(또는 오설정된 라우터)가 타사 소유의 IP 프리픽스(예: `198.51.100.0/24`)를 자신이 소유한 것처럼 광고하거나, 더 구체적인 서브넷(`/24` 대신 `/25` 광고 — Longest Prefix Match 악용)을 광고해 전 세계 트래픽을 자기 네트워크로 가로채는 공격입니다.
+   - **Route Leak**: 한 AS가 다수의 상위/피어 ISP로부터 받은 경로를 허용된 범위를 넘어 제3의 ISP로 재광고하여 의도치 않게 대규모 우회 트래픽 병목과 마비를 일으키는 현상입니다.
+2. **RPKI (Resource Public Key Infrastructure) 방어 메커니즘**:
+   - **ROA (Route Origin Authorization)**: IP 주소 대역의 실제 소유자가 RIR(ARIN/APNIC 등) 포털에서 `"특정 ASN(예: AS64500)만이 내 IP 프리픽스(예: 198.51.100.0/24, 최대 길이 /24)를 광고할 수 있다"`고 **전자서명한 인증 객체**를 발행합니다.
+   - **ROV (Route Origin Validation)**: 경계 라우터가 로컬 RPKI Validator(`Routinator` 등)로부터 검증된 ROA 캐시를 받아 BGP 경로를 세 가지 상태로 판정합니다: **Valid**(일치), **Invalid**(ASN 불일치 또는 프리픽스 길이 초과 → **자동 Drop**), **Unknown**(ROA 미등록).
+   - *한계 및 보완*: RPKI는 **발원(Origin) AS**의 진위만 검증하며 중간 경유 경로(AS-PATH) 위조까지는 막지 못하므로, 경로 전체를 서명하는 **BGPsec** 또는 경로 필터(IRR)와 병행합니다.
+
+### 12.2 DNSSEC 신뢰 체인(`DNSKEY` · `RRSIG` · `DS`)과 `NSEC3`
+
+DNSSEC은 DNS 응답의 위변조(Cache Poisoning)를 방지하기 위해 최상위 루트(`.`)부터 개별 도메인까지 **계층적 공개키 전자서명 체인(Chain of Trust)** 을 구성합니다.
+
+- **핵심 DNSSEC 레코드 4총사**:
+  1. **RRSIG (Resource Record Signature)**: `A`, `AAAA`, `MX` 등 실제 DNS 레코드 세트(RRset)를 영역 서명 키(**ZSK**, Zone Signing Key)로 서명한 값.
+  2. **DNSKEY**: 해당 존(Zone)의 공개키(`ZSK`와 키 서명 키인 `KSK`가 저장됨). 리졸버는 이 공개키로 `RRSIG`를 검증합니다.
+  3. **DS (Delegation Signer)**: **상위 도메인**(예: `.com` TLD)에 등록되는 하위 도메인(`example.com`)의 `KSK` 공개키 해시값입니다. 상위 존이 하위 존의 키를 보증하는 연결 고리 역할을 합니다.
+  4. **NSEC / NSEC3**: 존재하지 않는 도메인(NXDOMAIN) 응답도 위조되지 않았음을 증명하는 레코드입니다. 일반 `NSEC`은 다음 알파벳 순 도메인 이름을 평문으로 노출해 공격자가 전체 서브도메인 목록을 긁어가는 **Zone Walking(존 열거)** 취약점이 있으므로, 도메인 이름을 솔트 해싱해 가리는 **`NSEC3`** 를 사용해야 합니다.
+
+> **🎯 실전/시험 함정**: DNSSEC은 응답이 변조되지 않았음(무결성·인증)을 검증할 뿐, **DNS 쿼리 내용 자체를 암호화(기밀성)하지는 않습니다.** 도청 방지가 필요하면 **DoH(TCP 443)** 또는 **DoT(TCP 853)** 를 사용해야 하며, 반대로 기업 보안 관제팀이 악성 C2 도메인 질의를 탐지·차단(DNS Sinkholing)해야 하는 사내망에서는 브라우저의 외부 DoH 우회를 차단하고 사내 인가 DNS 리졸버만 강제해야 합니다.
+
+### 12.3 IPsec IKEv2 SA 협상 및 ESP Tunnel vs Transport 패킷 구조
+
+| 단계 / 모드 | 세부 프로토콜 / 구조 | 핵심 동작 및 패킷 레이아웃 |
+| :--- | :--- | :--- |
+| **Phase 1 (`IKE_SA_INIT` + `IKE_AUTH`)** | **IKEv2** (UDP **500**, NAT-T 시 UDP **4500**) | 양측 VPN 게이트웨이가 Diffie-Hellman 키 교환으로 제어 채널 암호화 후 인증서(PKI) 또는 PSK로 상호 인증해 **IKE SA** 수립 |
+| **Phase 2 (`CREATE_CHILD_SA`)** | **IPsec SA** (단방향이므로 송수신 한 쌍 생성) | 실제 데이터 트래픽을 보호할 암호화 알고리즘(`AES-256-GCM`), PFS 설정, 수명(Lifetime) 합의 |
+| **ESP Transport Mode** | `[원본 IP 헤더] [ESP 헤더] [암호화된 TCP/UDP + 페이로드] [ESP 트레일러/ICV]` | **원본 IP 헤더를 유지**하고 페이로드만 암호화 → 호스트-투-호스트(Host-to-Host) 또는 GRE 오버 IPsec에 사용 |
+| **ESP Tunnel Mode** | `[새 외부 IP 헤더] [ESP 헤더] [암호화된(원본 IP 헤더 + TCP + 페이로드)] [ICV]` | **원본 IP 헤더까지 통째로 암호화**하고 게이트웨이의 새 외부 IP 헤더를 씌움 → 사설 IP 대역을 감추는 **Site-to-Site VPN 표준** |
+
+- **NAT Traversal (NAT-T, UDP 4500)**: 일반 ESP(IP 프로토콜 번호 50)는 TCP/UDP 포트 번호가 없어 중간 NAT 장비(공유기)를 통과할 때 PAT 매핑이 불가능합니다. 따라서 NAT 환경이 탐지되면 ESP 패킷을 **UDP 4500** 으로 한 번 더 감싸(UDP Encapsulation) 전송합니다.
+
+---
+
+## 13. 클라우드 네이티브 런타임 격리, eBPF/Cilium L7 정책 & SASE/ZTNA 아키텍처
+
+### 13.1 SASE / ZTNA 브로커 vs 레거시 VPN 아키텍처 비교
+
+과거 원격 접속 VPN은 한 번 인증되면 내부 네트워크 대역 전체에 L3 IP 라우팅 접근을 허용하고, 클라우드 SaaS 트래픽까지 본사 데이터센터로 우회시키는 **VPN 헤어피닝(Hairpinning)** 문제를 일으켰습니다.
+
+- **ZTNA (Zero Trust Network Access)**: 네트워크 위치가 아닌 **사용자 신원 + 단말 태세(EDR/디스크 암호화/OS 패치)** 를 기반으로 **특정 애플리케이션/포트 단위**로만 L7 마이크로 터널을 엽니다.
+  - *Out-bound Only Connector*: 사내 서버(ERP/DB)의 인바운드 방화벽 포트를 외부에 단 하나도 열지 않고(Dark Infrastructure), 내부 커넥터가 클라우드 ZTNA 브로커로 아웃바운드 TLS 연결을 유지해 외부 스캐닝(`Shodan` 등)으로부터 공격 표면을 완전히 은닉합니다.
+- **Full-Tunnel vs Split-Tunnel VPN 판단 기준**:
+  - **Full-Tunnel**: 원격 단말의 **모든** 트래픽(인터넷 웹 서핑 포함)을 기업 VPN/SSE 경유 → DLP·악성 URL 필터링·보안 감시 극대화(단, 대역폭 부하 증가).
+  - **Split-Tunnel**: 사내망 트래픽만 VPN으로 보내고 일반 인터넷/SaaS 트래픽은 로컬 ISP로 직접 전송 → 속도·대역폭은 좋으나 직원의 비인가 SaaS/피싱 접속에 대한 **가시성과 DLP 통제 상실**(고보안 환경에서는 금지 또는 SSE/CASB 연동 필수).
+
+### 13.2 eBPF 기반 Cilium L3/L4/L7 Kubernetes 정책 및 런타임 통제 Lab
+
+전통적인 `iptables` 기반 Kubernetes NetworkPolicy는 IP 주소와 포트(L3/L4)만 제어할 수 있어, 같은 `443` 포트를 통해 들어오는 `GET /api/v1/products` 는 허용하되 `DELETE /api/v1/users` 는 막는 L7 세밀한 제어가 불가능했습니다. **eBPF (Extended Berkeley Packet Filter)** 는 리눅스 커널 내부의 샌드박스 바이트코드로 동작해 패킷 파싱과 시스템 콜(Syscall)을 커널 레벨에서 초고속으로 필터링합니다.
+
+```yaml
+# Cilium eBPF 기반 L3/L4 + L7 HTTP/API 메서드 단위 마이크로세그멘테이션 정책 예시
+apiVersion: "cilium.io/v2"
+kind: CiliumNetworkPolicy
+metadata:
+  name: "checkout-to-inventory-l7"
+  namespace: "prod-commerce"
+spec:
+  endpointSelector:
+    matchLabels:
+      app: inventory-service
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app: checkout-api
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+          rules:
+            http:
+              - method: "GET"
+                path: "/v1/stock/.*"
+              - method: "POST"
+                path: "/v1/stock/reserve"
+```
+
+- **런타임 시스콜 모니터링 (Falco / Tetragon)**: 컨테이너 내부에서 공격자가 웹셸이나 RCE를 통해 `/bin/sh` 를 실행하거나 `/etc/shadow` 를 읽고 `ptrace` 로 호스트 탈출을 시도할 때, eBPF 센서가 커널 `execve`/`openat` 이벤트를 실시간 탐지해 즉시 Pod를 종료(SIGKILL)하거나 격리합니다.
+
+---
+
+## 14. 하드웨어·가상화·스토리지 격리 및 Out-of-Band(OOB) 관리 보안
+
+### 14.1 Confidential Computing (AMD SEV-SNP · Intel TDX · AWS Nitro Enclaves)
+
+클라우드 IaaS 환경에서 고객이 EBS 볼륨과 TLS를 암호화하더라도, 호스트 서버의 하이퍼바이저나 호스트 OS 관리자가 물리 RAM 덤프를 뜨면 처리 중인 데이터(**Data in Use**)가 평문으로 노출될 수 있습니다.
+
+- **TEE (Trusted Execution Environment) 3대 메커니즘**:
+  1. **메모리 하드웨어 암호화**: CPU 메모리 컨트롤러에 내장된 전용 키로 VM이나 Enclave의 메모리 페이지를 실시간 암호화해, 하이퍼바이저나 악성 물리 DMA 장치(PCIe 스니핑)가 RAM을 읽어도 암호문만 보입니다.
+  2. **무결성 보호 (SEV-SNP / TDX)**: 하이퍼바이저가 게스트 VM의 메모리 페이지를 임의로 재매핑하거나 변조(Replay/Remapping Attack)하지 못하도록 하드웨어 수준에서 페이지 소유권을 검증합니다.
+  3. **Remote Attestation (원격 증명)**: 클라우드 KMS가 Enclave 내부 코드의 암호화 해시 측정값(Measurement)이 정품 서명과 일치함을 하드웨어(CPU 제조사 루트 인증서)로부터 증명받은 뒤에야 복호화 키를 발급합니다.
+
+### 14.2 하이퍼바이저 보안, 스토리지 격리 & Out-of-Band (OOB) 관리망
+
+- **가상화 3대 위협과 방어**:
+  - **VM Escape (가상머신 탈출)**: 게스트 VM의 취약한 가상 장치 드라이버(vGPU, 공유 폴더)를 악용해 호스트 하이퍼바이저의 루트 권한을 탈취 → 불필요한 Host-Guest 공유 기능 비활성화, 하이퍼바이저 펌웨어 즉시 패치.
+  - **VM Sprawl (VM 난립)**: 승인 없이 복제된 미관리 VM이 패치 누락 상태로 방치됨 → 자동화된 VM 수명주기 관리(TTL 태깅) 및 CMDB 자산 대조.
+- **Out-of-Band Management (iLO · iDRAC · IPMI · BMC) 격리**:
+  - 서버의 전원 제어, BIOS 설정, 가상 콘솔(KVM over IP)을 제공하는 **BMC(Baseboard Management Controller)** 는 OS가 죽어도 동작하므로, 침해 당하면 공격자가 펌웨어 루트킷을 심거나 전체 디스크를 포맷할 수 있습니다.
+  - **필수 아키텍처**: OOB 인터페이스를 일반 업무/프로덕션 VLAN에 절대 연결하지 않고 **전용 관리 VLAN(Dedicated Management Network)** 으로 물리·논리 분리하며, MFA가 적용된 **Bastion / Jump Host** 를 통해서만 접근을 허용합니다. 또한 평문 비밀번호 해시 노출 취약점(`IPMI v2.0 RAKP` 오프라인 크래킹) 방어를 위해 IPMI over LAN 대신 TLS 기반 **Redfish API / HTTPS** 만 활성화합니다.
+
+---
+
+## 15. 다중 리전 재해 복구(DR) 아키텍처 비교 및 복원력 트러블슈팅 Lab
+
+### 15.1 클라우드 재해 복구 4대 전략 비교 (비용 vs RTO/RPO)
+
+| DR 전략 | 리전 B(보조) 준비 상태 | RTO | RPO | 월간 유지 비용 | 시험 / 아키텍처 선택 기준 |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| **Backup & Restore** | S3/Object Lock에 백업만 저장 (컴퓨트 0) | 수시간 ~ 수일 | 수시간 (백업 주기) | **최저** | 비핵심 아카이브·내부 배치 시스템(RPO/RTO 완화 가능) |
+| **Pilot Light** | **핵심 DB만 실시간 복제 가동**, 앱 서버는 꺼둠(AMI/IaC만 준비) | 수십 분 | 수초 ~ 수분 | 낮음 | 비용을 아끼면서 데이터 유실(RPO)은 최소화해야 하는 핵심 업무 |
+| **Warm Standby** | DB 복제 + **축소된 규모(Scale-down)의 앱 서버 상시 가동** | 수분 | 수초 ~ 수분 | 중간 | 장애 시 Auto Scaling으로 즉시 확장해 빠른 서비스 전환 필요 |
+| **Multi-Site Active-Active** | 양쪽 리전 모두 **100% 풀 스케일 동시 트래픽 처리** | **거의 0 (초 단위)** | **거의 0** | **최고** | 글로벌 금융 결제·항공 예약 등 다운타임 불허(Zero Downtime) 시스템 |
+
+### 15.2 고가용성 클러스터 장애: Split-Brain과 Quorum / Fencing
+
+Active-Active 또는 HA 클러스터에서 두 노드 간의 **하트비트(Heartbeat) 네트워크 링크만 단절**되면, 양쪽 노드 모두 "상대방이 죽었다"고 오판하여 동시에 자신이 Primary(Master)라고 선언하고 동일 스토리지에 쓰기를 시도하는 **Split-Brain(스플릿 브레인)** 이 발생해 데이터가 영구 손상됩니다.
+
+- **해결 아키텍처**:
+  1. **Quorum (정족수 — 홀수 노드/Witness)**: 과반수(`N/2 + 1`) 투표를 얻은 파티션만 쓰기 권한을 유지하도록 3대 이상 홀수 노드 또는 클라우드 **Quorum Witness** 를 배치합니다.
+  2. **STONITH / Fencing (강제 격리)**: 정족수를 잃은 노드의 전원을 PDU/BMC API로 즉시 강제 차단(Shoot The Other Node In The Head)해 데이터 쓰기 충돌을 원천 봉쇄합니다.
+
+### 15.3 실전 아키텍처 점검 CLI & Domain 3 시험 함정 총정리
+
+```bash
+# 1. BGP RPKI 상태 및 DNSSEC 서명 체인 검증 (dig +dnssec)
+dig +dnssec +multi cloudflare.com A @1.1.1.1 | grep -E "flags:|RRSIG|DNSKEY"
+
+# 2. AWS KMS CMK 자동 키 교체(Annual Key Rotation) 활성화 여부 감사
+aws kms get-key-rotation-status --key-id alias/prod-pii-cmk
+
+# 3. Kubernetes 네임스페이스 내 Default-Deny 정책 누락 여부 빠른 확인
+kubectl get networkpolicy -A -o custom-columns="NAMESPACE:.metadata.namespace,NAME:.metadata.name,PODS:.spec.podSelector"
+```
+
+> **🎯 Domain 3 최종 시험 함정**:
+> 1. "클라우드 S3 버킷 데이터를 암호화하되, 클라우드 제공자(CSP)조차 복호화 키를 절대 보유하지 못하게 하고 싶다" → **HYOK (Hold Your Own Key / External Key Store)** 또는 **Client-Side Encryption** (SSE-S3나 일반 SSE-KMS는 CSP 내부에서 KMS 복호화가 일어남).
+> 2. "AWS Security Group에서 특정 공격자 IP `203.0.113.5` 하나만 차단(Explicit Deny)하고 싶다" → Security Group은 Allow 규칙만 지원하므로 불가하며, 서브넷 경계의 **Network ACL (NACL — Explicit Deny 지원)** 또는 앞단 **WAF / Network Firewall** 에 차단 규칙을 넣어야 합니다.
+> 3. "지사-본사 VPN에서 트래픽이 정상 통신하다가 대용량 파일 전송만 먹통이 된다" → IPsec/GRE 터널 헤더 추가에 따른 **MTU 초과 및 ICMP Fragmentation Needed 차단(PMTUD 블랙홀)** 문제이므로 터널 인터페이스의 **MTU 축소(예: 1400) 및 TCP MSS Clamping** 을 적용해야 합니다.
+
+
+---
+
+## 16. 무선 PKI 검증 · Service Mesh 신원(`SPIFFE`) 및 SD-WAN 아키텍처 심화
+
+### 16.1 WPA3-Enterprise (`192-bit CNSA`) 및 EAP-TLS vs PEAP 인증서 검증 함정
+
+기업 무선랜(802.1X) 구축 시 단순히 암호화 방식만 WPA2에서 WPA3로 올리는 것으로는 부족하며, **단말(Supplicant)이 RADIUS 서버의 진위 여부를 검증하는 설정**이 빠지면 공격자의 가짜 AP(**Evil Twin + Rogue RADIUS**)에 자격증명이 그대로 탈취됩니다.
+
+- **PEAP/MSCHAPv2 환경의 Evil Twin 탈취 원리**: 단말 OS 설정에서 **"서버 인증서 유효성 검사(Validate Server Certificate)"** 및 **신뢰할 수 있는 루트 CA / RADIUS 서버 SAN 고정(Pinning)** 을 누락하면, 공격자가 동일 SSID의 Evil Twin AP를 띄워 자체 서명 인증서로 TLS 터널을 맺고 내부 MSCHAPv2 챌린지-응답을 가로채 오프라인 크래킹합니다.
+- **최고 보안 해법 (`WPA3-Enterprise 192-bit` + `EAP-TLS`)**:
+  - `EAP-TLS` 는 **클라이언트 단말과 RADIUS 서버 양쪽이 모두 사내 PKI 인증서로 상호 인증**하므로 비밀번호 자체가 네트워크를 흐르지 않아 Evil Twin 피싱이 원천 불가능합니다.
+  - **WPA3-Enterprise 192-bit 모드**는 국방·금융용 CNSA Suite 수준인 **AES-256-GCM**, **HMAC-SHA-384**, **ECDSA/ECDH P-384** 를 강제합니다.
+
+### 16.2 Zero Trust 워크로드 신원(`SPIFFE / SPIRE`) & SD-WAN 오버레이 보안
+
+클라우드와 Kubernetes 환경에서는 Pod의 IP 주소가 수시로 바뀌므로 IP 기반 방화벽 규칙이 금방 무력화됩니다. 이를 해결하기 위해 **IP가 아닌 암호학적 워크로드 ID** 를 부여하는 표준이 **SPIFFE (Secure Production Identity Framework for Everyone)** 입니다.
+
+1. **SPIFFE ID & SVID**: 각 마이크로서비스 Pod는 `spiffe://prod.corp.internal/ns/payments/sa/checkout` 형식의 고유 URI와 수명이 짧은 X.509 인증서(**SVID**)를 자동 발급받아 Service Mesh(Istio/Envoy)에서 **mTLS** 상호 인증에 사용합니다.
+2. **SD-WAN Underlay vs Overlay 분리**: 다수 지사를 연결할 때 공용 인터넷(Broadband/5G)과 MPLS 같은 물리 회선(**Underlay**) 위에, 중앙 SD-WAN 컨트롤러가 관리하는 암호화된 IPsec/DTLS 터널(**Overlay**)을 얹어 애플리케이션 중요도별로 경로를 동적 제어하고 SASE/SSE 클라우드 엣지로 트래픽을 직접 보냅니다.
+
+```yaml
+# Istio Service Mesh L7 AuthorizationPolicy: SPIFFE 워크로드 ID 기반 mTLS 접근 통제
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: ledger-strict-mtls
+  namespace: prod-finance
+spec:
+  selector:
+    matchLabels:
+      app: ledger-core
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals: ["cluster.local/ns/prod-payments/sa/checkout-api"]
+      to:
+        - operation:
+            methods: ["POST"]
+            paths: ["/v1/ledger/commit"]
+```

@@ -319,3 +319,178 @@ silver_df = (
 - **SQL 중심 팀 & 선언적 Lakeflow 파이프라인**: `CREATE OR REFRESH STREAMING TABLE bronze_events AS SELECT * FROM STREAM read_files('/Volumes/prod/raw/events/', format => 'json', schemaEvolutionMode => 'addNewColumns');` 구문을 사용하면 Python 코드 한 줄 없이도 내부적으로 Auto Loader(`cloudFiles`) 엔진과 동일한 체크포인트·스키마 진화 기능을 SQL로 실행할 수 있습니다.
 - **배치 애드혹 탐색**: `STREAM` 키워드 없이 `SELECT * FROM read_files(...)` 를 실행하면 Unity Catalog Volume이나 External Location의 원천 파일을 테이블 생성 전에 즉시 SQL로 미리보기(Schema Inspection)할 수 있습니다.
 - **Streaming Watermark + State Timeout 주의**: `flatMapGroupsWithState` 또는 `applyInPandasWithState` 같은 임의 상태 연산(Arbitrary Stateful Operations)에서는 반드시 `GroupStateTimeout.EventTimeTimeout` 과 `withWatermark` 를 함께 설정해, 더 이상 이벤트가 오지 않는 비활성 세션 키가 영구적으로 메모리를 점유하지 않도록 타임아웃 정리를 구현해야 합니다.
+
+---
+
+## 11. Databricks 플랫폼 아키텍처 & 컴퓨트 내부 구조 심화
+
+### 11.1 Control Plane vs Classic Compute Plane vs Serverless Compute Plane
+
+Databricks Lakehouse Platform은 **관리 계층(Control Plane)** 과 **연산 계층(Compute Plane)** 을 명확히 분리해 데이터 주권과 보안을 보장합니다.
+
+| 구분 | **Control Plane** | **Classic Compute Plane** | **Serverless Compute Plane** |
+| :--- | :--- | :--- | :--- |
+| **호스팅 위치** | Databricks 관리 클라우드 계정 | 고객(Customer) AWS VPC / Azure VNet / GCP VPC | Databricks 관리 격리 클라우드 계정 (고객별 테넌트 격리) |
+| **주요 구성 요소** | 웹 UI, 노트북 메타데이터, Jobs 스케줄러, Unity Catalog 서비스, 클러스터 매니저 | Driver / Worker VM(EC2/Azure VM), 고객 Root/Catalog 스토리지 직접 통신 | 즉시 할당되는 사전 웜업(Pre-warmed) 컨테이너 풀, Photon 기본 탑재 |
+| **데이터 저장 여부** | 테이블 원천 데이터는 저장하지 않음(메타데이터·쿼리 텍스트 일부만 암호화 보관) | 로컬 NVMe 디스크(Shuffle/Cache)만 임시 사용, 영구 데이터는 고객 S3/ADLS | 작업 종료 시 메모리·디스크 즉시 소멸(Ephemeral), NCC로 고객 스토리지 연결 |
+| **네트워크/시작 시간** | 상시 가동 SaaS 엔드포인트 | 클라우드 VM 프로비저닝 필요 (보통 **3~5분** 소요) | **수 초(2~10초) 내 즉시 시작**, 클러스터 사이징·패치·오토스케일링 완전 자동 |
+
+> [!IMPORTANT]
+> **시험 핵심 포인트**: 고객의 실제 테이블 데이터 파일(Parquet/Delta)은 Classic과 Serverless 어느 경우에도 **고객 소유의 클라우드 스토리지(S3/ADLS/GCS)** 에 저장되며 Control Plane에 복제되지 않습니다.
+
+### 11.2 Driver vs Executor 메모리 아키텍처 및 OOM(Out-Of-Memory) 방지 전략
+
+Spark 애플리케이션은 1개의 **Driver JVM** (실행 계획 수립, DAG 스케줄링, 상태 수집)과 다수의 **Executor JVM** (실제 파티션 병렬 연산 및 셔플)으로 구성됩니다.
+
+1. **Driver OOM(Out-Of-Memory) 주요 원인 및 해결책**:
+   - `df.collect()` 또는 `df.toPandas()` 를 대용량 DataFrame에 호출해 수십 GB 데이터를 단일 Driver 메모리로 끌어오는 경우 → `limit(N)` 또는 `.write` 분산 저장으로 대체합니다.
+   - `spark.sql.autoBroadcastJoinThreshold` 를 과도하게 키우거나 수 GB 테이블에 `broadcast(df)` 를 강제해 Driver가 브로드캐스트 테이블을 수집하다 터지는 경우 → 임계치(기본 10MB)를 유지하고 대용량 테이블은 Sort-Merge Join 또는 AQE에 맡깁니다.
+   - 수만 개의 작은 파티션 메타데이터/리스팅 결과 누적 → `OPTIMIZE` 및 Auto Loader `File Notification` 으로 파일 수를 줄입니다.
+2. **Executor OOM 주요 원인 및 해결책**:
+   - **Data Skew(데이터 편향)**: 특정 `user_id` 나 `NULL` 키에 데이터의 90%가 몰려 단일 Executor 태스크에 과부하가 걸림 → AQE Skew Join 활성화 또는 `NULL` 키 사전 분리/Salting 적용.
+   - **JVM Unified Memory vs Python Worker**: Executor JVM 메모리(`spark.executor.memory`)는 Execution Memory(셔플·조인·정렬)와 Storage Memory(캐시)를 동적 공유합니다. 반면 일반 Python UDF는 JVM 외부의 OS Python 프로세스 메모리를 추가로 소모하므로, `spark.executor.memoryOverhead` 부족으로 컨테이너 Kill(Exit Code 137)이 발생할 수 있습니다 → 내장 SQL 함수 또는 Pandas UDF로 교체합니다.
+   - **무제한 Streaming State**: `withWatermark` 없이 `groupBy` 또는 `dropDuplicates` 를 장기간 실행 → State Store가 메모리를 잠식하므로 반드시 Watermark와 RocksDB State Store를 사용합니다.
+
+### 11.3 컴퓨트 유형별 비용·성능·동시성 매트릭스
+
+| 컴퓨트 유형 | 주 용도 | DBU 단가 & 과금 특징 | 동시성·스케일링 특성 |
+| :--- | :--- | :--- | :--- |
+| **All-Purpose Compute** | 대화형 노트북 개발, ad-hoc 탐색, 팀 공유 분석 | 가장 높은 DBU 단가 (유휴 시간에도 자동 종료 전까지 과금) | `Auto Termination`(예: 15~30분) 미설정 시 비용 폭탄 발생. 프로덕션 Job에는 사용 금지! |
+| **Job Compute (Classic)** | 프로덕션 ETL, Lakeflow Jobs 배치/스트리밍 | All-Purpose 대비 **대폭 저렴한 DBU 단가** | Job 시작 시 자동 생성 → 완료 즉시 자동 종료(유휴 낭비 0). Worker만 Spot 인스턴스 혼합 가능 |
+| **Serverless Compute (Jobs / Notebooks)** | 초저지연 배치, 간헐적 Job, IDE Databricks Connect | 올인원(컴퓨트+VM 포함) DBU 과금, 유휴 대기 비용 0 | VM 부팅 대기 0, Photon 기본 활성, 트래픽에 따라 초 단위 자동 스케일링 |
+| **SQL Warehouse (Classic / Pro / Serverless)** | BI 대시보드(Power BI, Tableau), SQL 분석가 쿼리 | **Serverless SQL Warehouse** 는 IWM + Photon + Predictive I/O 내장 | Multi-cluster Auto-scaling(예: Min 1 ~ Max 5 클러스터)으로 수백 명 동시 BI 쿼리 큐잉 없이 처리 |
+
+---
+
+## 12. Lakeflow Connect (관리형 수집) vs 커스텀 Auto Loader 아키텍처
+
+### 12.1 Lakeflow Connect 아키텍처 (SaaS · RDBMS 관리형 CDC 수집)
+
+과거에는 Salesforce, Workday, PostgreSQL, SQL Server, Oracle, MySQL 같은 외부 운영 시스템 데이터를 Lakehouse로 복제하려면 별도의 서드파티 ELT SaaS(Fivetran, Airbyte 등)나 복잡한 Spark JDBC/Debezium 커스텀 코드를 작성해야 했습니다. **Lakeflow Connect** 는 Databricks 플랫폼 내부에 통합된 **네이티브 관리형 수집 커넥터**입니다.
+
+- **동작 메커니즘**:
+  1. **Unity Catalog Connection** 에 원천 SaaS/DB 인증 정보를 안전하게 등록합니다.
+  2. **Ingestion Gateway (CDC 스테이징)** 와 **Ingestion Pipeline (Lakeflow Declarative Pipelines 기반)** 이 자동으로 구성됩니다.
+  3. 최초 실행 시 원천 테이블을 **일관된 스냅샷(Initial Snapshot)** 으로 Bronze Delta 테이블에 적재하고, 이후에는 RDBMS의 **트랜잭션 로그(WAL / Change Tracking / Binlog)** 나 SaaS 증분 API를 읽어 변경분(`INSERT`, `UPDATE`, `DELETE`)만 **증분 CDC 수집**합니다.
+  4. 스키마 변경(원천 컬럼 추가/타입 변경), 체크포인트 관리, 백오프 재시도, 타겟 테이블 `APPLY CHANGES` 병합까지 코드 한 줄 없이 GUI/DABs YAML만으로 운영할 수 있습니다.
+
+### 12.2 수집 패턴 최종 의사결정 가이드
+
+| 원천 데이터 시나리오 | 권장 Databricks 수집 도구 | 핵심 선택 이유 |
+| :--- | :--- | :--- |
+| **PostgreSQL · SQL Server · MySQL · Oracle 트랜잭션 DB 또는 Salesforce/Workday 등 SaaS** | **Lakeflow Connect (Managed Connectors)** | 커스텀 JDBC/Debezium 코드 없이 원천 변경 로그 기반 CDC 및 스키마 진화를 완전 관리형으로 처리 |
+| **S3 / ADLS / GCS / UC Volumes 에 수백만 개 파일(JSON/CSV/Parquet/Avro)이 지속 도착** | **Auto Loader (`cloudFiles` / `STREAM read_files`)** | RocksDB 파일 추적 + File Notification으로 확장성 극대화 및 `_rescued_data` 자동 복구 |
+| **소규모(수천 개 이하) 일회성 또는 단순 배치 SQL 파일 적재** | **`COPY INTO`** | 별도 스트리밍 체크포인트 없이 SQL 한 줄로 멱등 배치 적재 |
+| **Kafka · AWS MSK · Azure Event Hubs · Kinesis 실시간 이벤트 브로커** | **Structured Streaming (`format("kafka")`)** | 오프셋 기반 초저지연(밀리초~초) 메시지 스트리밍 및 Watermark 상태 처리 |
+
+---
+
+## 13. Structured Streaming 고급 트리거 · 체크포인트 · 스키마 진화 심화 Lab
+
+### 13.1 스트리밍 트리거(Trigger) 4종 비교
+
+| 트리거 옵션 | 실행 동작 방식 | 비용 & 지연 특성 | 시험·실무 표준 용도 |
+| :--- | :--- | :--- | :--- |
+| `processingTime="1 minute"` | 마이크로배치가 1분 간격으로 연속 실행 (직전 배치가 1분 넘게 걸리면 종료 즉시 다음 배치 시작) | 상시 클러스터 가동, **분 단위 준실시간 지연** | 24/7 상시 모니터링, 실시간 대시보드 |
+| **`availableNow=True`** | 실행 시점까지 도착한 모든 미처리 데이터를 `maxFilesPerTrigger` 등에 맞춰 **여러 마이크로배치로 분할 처리 후 자동 종료** | 배치처럼 사용한 만큼만 과금, 대량 백로그 OOM 방지 | **가장 빈출되는 스케줄링 증분 배치 정답** |
+| `continuous="1 second"` | 마이크로배치가 아닌 연속 장기 실행 태스크(Epoch 마커 기반 비동기 체크포인트) | **밀리초(ms) 초저지연**, 단 지원 연산 극히 제한(집계/조인 불가) | 단순 Map/Filter 초저지연 라우팅 |
+| `once=True` *(Deprecated)* | 가용 데이터를 **단 1개의 거대 마이크로배치**로만 실행 후 종료 | 백로그 폭주 시 Driver/Executor OOM 위험 | **구버전 폐기 옵션** — 항상 `availableNow=True` 로 대체! |
+
+### 13.2 체크포인트 내부 구조와 `_spark_metadata` vs Delta `_delta_log`
+
+Structured Streaming의 정확히 한 번(Exactly-Once) 보장은 **Checkpoint Location** (예: `/Volumes/prod/checkpoints/orders_bronze/`) 내부 디렉터리 구조에 기반합니다.
+
+- **`offsets/`**: 각 마이크로배치 ID(`0`, `1`, `2`...)가 처리할 시작/종료 오프셋(Kafka 오프셋 범위 또는 Auto Loader 파일 배치 번호)을 기록한 **Write-Ahead Log(WAL)** 입니다.
+- **`commits/`**: 해당 배치 ID가 싱크 테이블에 성공적으로 커밋 완료되었음을 마킹합니다. 장애 복구 시 `offsets/N` 은 있는데 `commits/N` 이 없으면 배치 `N` 을 동일 오프셋 범위로 정확히 재실행(Idempotent Replay)합니다.
+- **`sources/0/` (RocksDB)**: Auto Loader가 이미 수집한 파일 경로 목록과 타임스탬프를 저장하는 RocksDB 파일들이 보관됩니다.
+- **`state/`**: `groupBy`, `dropDuplicates`, Stream-Stream Join 등 Stateful 연산의 중간 상태 스냅샷(RocksDB SST 파일 및 Changelog)을 저장합니다.
+
+> [!CAUTION]
+> **체크포인트 디렉터리 삭제 금지 및 격리 원칙**: 프로덕션 스트림의 체크포인트 경로를 삭제하면 Auto Loader는 기존 파일을 모두 "새로운 파일"로 오인하여 전체 중복 적재가 발생합니다. 또한 **반드시 Unity Catalog Volumes (`/Volumes/...`)** 에 저장해야 하며, 두 개의 서로 다른 스트리밍 쿼리가 같은 체크포인트 경로를 공유해서는 절대 안 됩니다. 일반 Parquet 파일 싱크는 `_spark_metadata/` 폴더에 쓰기 로그를 남기지만 ACID 다중 동시 쓰기를 지원하지 않으므로, Databricks에서는 항상 **`_delta_log` 기반 Delta Lake 싱크**를 사용해야 합니다.
+
+### 13.3 `spark.sql.shuffle.partitions` 스트리밍 튜닝 & `schemaEvolutionMode` 4대 모드 PySpark Lab
+
+배치 Spark에서는 AQE가 `spark.sql.shuffle.partitions` (기본 `200`)를 자동으로 합쳐 주지만, **Structured Streaming 마이크로배치에서는 AQE의 동적 파티션 병합이 제한적**입니다. 따라서 소규모 실시간 스트림(예: 배치당 50MB)에서 기본값 `200` 을 그대로 두면 매 배치마다 200개의 텅 빈 태스크와 200개의 소파일이 생성되는 오버헤드가 발생합니다. 실무에서는 스트림의 데이터 볼륨에 맞춰 `spark.conf.set("spark.sql.shuffle.partitions", "16")` 또는 `auto` (`"auto"` 설정 시 Databricks Runtime이 마이크로배치 크기별로 자동 스케일링)로 조정하는 것이 핵심 튜닝 포인트입니다.
+
+Auto Loader(`cloudFiles`)의 **`cloudFiles.schemaEvolutionMode`** 4가지 동작 방식은 시험과 실무 모두에서 필수 암기 대상입니다.
+
+| `schemaEvolutionMode` 값 | 신규 컬럼 발견 시 동작 | 타입 불일치(예: `INT` → `STRING`) | `_rescued_data` 기록 여부 | 주요 활용 계층 |
+| :--- | :--- | :--- | :--- | :--- |
+| **`addNewColumns`** *(스키마 추론 활성 시 기본값)* | 스트림을 1회 실패(재시도 시 자동 복구)하며 **스키마 파일과 타겟 Delta 테이블에 신규 컬럼 자동 추가** | 데이터 손실 방지를 위해 `_rescued_data` 로 우회 | 타입 불일치 및 파싱 오류만 기록 | 스키마가 유연하게 확장되는 **Bronze → Silver** |
+| **`rescue`** | 타겟 테이블 스키마는 절대 바꾸지 않고, 신규 컬럼·타입 불일치 모두 **`_rescued_data` JSON 컬럼에 캡처** | `_rescued_data` 로 캡처 (스트림 중단 없음) | 신규 컬럼 + 타입 오류 **모두 기록** | 타겟 스키마를 엄격히 고정하되 원천 데이터 유실을 막아야 하는 **Bronze** |
+| **`failOnNewColumns`** | 신규 컬럼 감지 즉시 **`UnknownFieldException` 으로 스트림 중단** (관리자가 수동 승인 후 재시작 필요) | 즉시 실패 | 기록 안 함 | 엄격한 데이터 계약(Data Contract)이 걸린 금융/규제 파이프라인 |
+| **`none`** | 신규 컬럼을 조용히 **무시(Drop)** 하고 스키마 변경 안 함 (`mergeSchema` 와 결합 안 함) | `rescuedDataColumn` 설정 시에만 캡처, 미설정 시 무시 | 기본 미기록 | 고정된 일부 컬럼만 추출하고 나머지는 폐기할 때 |
+
+```python
+from pyspark.sql.functions import col, get_json_object
+
+# 스트리밍 셔플 파티션 자동 최적화 활성화 (Databricks 전용)
+spark.conf.set("spark.sql.shuffle.partitions", "auto")
+
+checkpoint_path = "/Volumes/prod/checkpoints/iot_telemetry_bronze"
+schema_loc = "/Volumes/prod/checkpoints/iot_telemetry_schema"
+
+raw_stream = (
+    spark.readStream
+    .format("cloudFiles")
+    .option("cloudFiles.format", "json")
+    .option("cloudFiles.schemaLocation", schema_loc)
+    # 1. 스키마 진화 모드: 신규 컬럼을 테이블에 자동 병합하되 타입 불일치는 _rescued_data로 보호
+    .option("cloudFiles.schemaEvolutionMode", "addNewColumns")
+    # 2. Schema Hints: 추론 오류 방지를 위해 핵심 컬럼 타입을 사전에 강제 고정
+    .option("cloudFiles.schemaHints", "device_id STRING, firmware_ver STRING, temperature DOUBLE, event_ts TIMESTAMP")
+    # 3. 대용량 초기 백로그 방어 (10,000 파일 또는 2GB 단위로 마이크로배치 분할)
+    .option("cloudFiles.maxFilesPerTrigger", 10000)
+    .option("cloudFiles.maxBytesPerTrigger", "2g")
+    .option("rescuedDataColumn", "_rescued_data")
+    .load("/Volumes/prod/raw/iot_landing/")
+)
+
+(
+    raw_stream
+    .withColumn("_source_file", col("_metadata.file_path"))
+    .writeStream
+    .format("delta")
+    .option("checkpointLocation", checkpoint_path)
+    # addNewColumns 사용 시 Delta 싱크에도 mergeSchema=true 를 함께 켜야 타겟 테이블 컬럼이 확장됨!
+    .option("mergeSchema", "true")
+    .trigger(availableNow=True)
+    .toTable("prod.bronze.iot_telemetry")
+)
+```
+
+> [!TIP]
+> **실전 주의사항**: `cloudFiles.schemaEvolutionMode = "addNewColumns"` 를 설정하더라도 Delta Lake 싱크 측에 `.option("mergeSchema", "true")` (또는 Lakeflow Declarative Pipelines 사용)가 설정되어 있지 않으면 Auto Loader가 스키마를 업데이트한 후 재시작할 때 타겟 Delta 테이블의 Schema Enforcement에 막혀 실패할 수 있습니다. 두 옵션을 세트로 기억하세요!
+
+---
+
+## 14. Auto Loader 클라우드 이벤트 권한 · 스트리밍 관측(`lastProgress`) & 재처리 전략
+
+### 14.1 File Notification 모드 · Managed File Events & 주요 수집 옵션
+
+Auto Loader의 `cloudFiles.useNotifications = "true"` 는 클라우드 버킷에 파일이 생성될 때 SNS/SQS(AWS), Event Grid/Queue(Azure), Pub/Sub(GCP) 이벤트를 구독해 수억 개 파일 환경에서도 `LIST` 지연 없이 동작합니다.
+
+- **Unity Catalog Managed File Events**: 과거에는 Auto Loader 실행 클러스터의 IAM Role에 큐 자동 생성 권한이 필요했으나, Unity Catalog **External Location** 설정에서 **File Events** 를 한 번 활성화해 두면 개별 파이프라인이 큐를 직접 생성·관리할 필요 없이 UC가 관리형 이벤트 스트림을 안전하게 공급합니다.
+- **시험에 자주 나오는 `cloudFiles` 세부 옵션**:
+  - `cloudFiles.includeExistingFiles` (기본 `true`): 최초 실행 시 이미 버킷에 존재하는 과거 파일도 수집할지 여부 (`false` 지정 시 스트림 시작 이후 도착 파일만 수집).
+  - `cloudFiles.allowOverwrites` (기본 `false`): 같은 이름의 파일이 덮어쓰기 되었을 때 재수집할지 여부 (`false` 면 이미 처리된 파일 경로는 무시).
+  - `cloudFiles.backfillInterval` (예: `'1 day'`): File Notification 이벤트가 클라우드 장애로 누락될 가능성에 대비해 주기적으로 Directory Listing 백필 스캔을 병행해 100% 무결성을 보장합니다.
+
+### 14.2 Structured Streaming 운영 관측 (`StreamingQuery.lastProgress` & Input vs Processing Rate)
+
+프로덕션 상시(`processingTime` / `Continuous`) 스트리밍이 지연(Lag)되고 있는지 진단하려면 Spark UI의 **Structured Streaming** 탭이나 Python **`query.lastProgress`** JSON 메트릭을 확인합니다.
+
+```python
+# 실행 중인 스트리밍 쿼리의 최신 마이크로배치 상태 및 백로그 지연 진단
+progress = streaming_query.lastProgress
+print({
+    "batchId": progress["batchId"],
+    "numInputRows": progress["numInputRows"],
+    "inputRowsPerSecond": progress["inputRowsPerSecond"],         # 유입 속도
+    "processedRowsPerSecond": progress["processedRowsPerSecond"], # 처리 속도 (항상 input보다 커야 지연 미발생!)
+    "durationMs": progress["durationMs"]                          # addBatch, getBatch, walCommit 단계별 소요 시간
+})
+```
+
+- **백로그 적체 경고 신호**: `inputRowsPerSecond > processedRowsPerSecond` 상태가 지속되면 배치 간격이 계속 밀려 처리 지연(Latency)이 무한정 증가합니다 → `maxFilesPerTrigger` 상향 + 워커 오토스케일링 확대 또는 Photon 활성화로 `processedRowsPerSecond` 를 끌어올려야 합니다.
+- **`addBatch` vs `getBatch` 병목 구분**: `durationMs["getBatch"]` 가 길다면 파일 리스팅 병목(File Notification 전환 필요)이고, `durationMs["addBatch"]` 가 길다면 `MERGE`·조인·셔플 또는 State Store I/O 병목(RocksDB + Z-Order/Liquid Clustering 점검 필요)입니다.

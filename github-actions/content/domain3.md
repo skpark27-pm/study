@@ -292,3 +292,192 @@ GitHub Repository/Environment Secrets는 정적 키-값 저장소이므로, 수�
 - **Code Signing & Cosign Keyless Signing**: `sigstore/cosign` 과 GitHub OIDC(`id-token: write`)를 결합하면 별도의 장기 GPG/Cosign 개인키를 관리하지 않고도 컨테이너 이미지에 암호화 서명을 부여하고, Kubernetes Admission Controller(Kyverno / OPA Gatekeeper)에서 배포 전 서명 검증을 강제할 수 있습니다.
 - **GitHub Actions Security Hardening 5대 체크리스트**: ① 모든 Job 최소 `permissions:` 선언(`contents: read`), ② 모든 외부 액션 40자 Commit SHA 핀닝, ③ 사용자 입력(`github.event.*`)은 `env:` 경유 참조로 Script Injection 차단, ④ 포크 PR 테스트(`pull_request`)와 코멘트/라벨(`workflow_run`) 분리, ⑤ 클라우드 배포는 정적 키 대신 OIDC + `environment` 보호 규칙 적용.
 - **Artifacts & Cache Isolation**: 퍼블릭 리포지토리의 포크 PR은 베이스 브랜치(`main`) 캐시를 읽을 수는 있지만 새 캐시를 덮어쓰거나 다른 PR로 유출할 수 없도록 **브랜치 스코프 격리(Cache Scoping)** 가 자동 적용됩니다. 또한 포크 PR 아티팩트를 `workflow_run` 에서 다운로드해 처리할 때는 절대 그 안의 스크립트를 실행하지 말고 JSON/XML 텍스트 리포트 데이터만 안전하게 파싱해야 합니다.
+
+---
+
+## 11. OIDC 토큰 클레임 해부 & Subject(`sub`) 커스터마이징 심화
+
+### 11.1 GitHub OIDC JWT 페이로드 전체 클레임 분석
+
+`permissions: id-token: write` 를 부여받은 Job이 클라우드 공급자(AWS STS, Azure Entra ID, GCP Workload Identity)로 인증할 때, GitHub OIDC Provider(`https://token.actions.githubusercontent.com`)는 RS256으로 서명된 단기 JWT를 발급합니다. 시험과 실전 IAM 신뢰 정책 설계에서 각 클레임의 보안적 의미를 정확히 구분해야 합니다.
+
+```json
+{
+  "iss": "https://token.actions.githubusercontent.com",
+  "sub": "repo:acme-corp/payments-api:environment:production",
+  "aud": "sts.amazonaws.com",
+  "exp": 1735689900,
+  "iat": 1735689600,
+  "jti": "c9f3a2b1-...",
+  "repository": "acme-corp/payments-api",
+  "repository_id": "741234567",
+  "repository_owner": "acme-corp",
+  "repository_owner_id": "19876543",
+  "workflow": "Deploy Production",
+  "workflow_ref": "acme-corp/payments-api/.github/workflows/deploy.yml@refs/heads/main",
+  "job_workflow_ref": "acme-corp/platform-workflows/.github/workflows/k8s-deploy.yml@refs/tags/v2.4.0",
+  "environment": "production",
+  "ref": "refs/heads/main",
+  "ref_type": "branch",
+  "actor": "alice",
+  "run_id": "1234567890",
+  "run_attempt": "1",
+  "runner_environment": "github-hosted"
+}
+```
+
+| 클레임 | 의미 및 보안 검증 용도 | 시험/실무 핵심 주의사항 |
+| :--- | :--- | :--- |
+| **`sub`** | 기본 주체 식별자 (Environment 설정 시 `repo:<org>/<repo>:environment:<env>`, 미설정 시 `repo:<org>/<repo>:ref:<ref>`) | AWS IAM/GCP에서 `StringEquals` 또는 `StringLike` 로 가장 먼저 검증. 단, **리포지토리 이름 변경(Rename) 시 공격자가 구 리포 이름을 선점**할 위험이 있어 대규모 조직은 `repository_owner_id` / `repository_id` 기반 커스터마이징 권장 |
+| **`job_workflow_ref`** | **현재 Job을 실제로 정의한 워크플로우** 파일 경로와 Git Ref | Reusable Workflow(`workflow_call`) 사용 시 호출자(`workflow_ref`)가 아닌 **신뢰된 플랫폼 중앙 배포 워크플로우(`platform-workflows/...`)만 통과**시키도록 검증할 때 필수! |
+| **`workflow_ref`** | 이벤트를 최초로 트리거한 최상위 Caller 워크플로우 경로 | Caller 리포가 임의 스크립트로 우회하는 것을 막으려면 `workflow_ref` 대신 `job_workflow_ref` 를 IAM 정책에 걸어야 안전함 |
+| **`repository_owner_id`** | GitHub 조직/계정의 불변 숫자 ID | 조직명 변경(Org Rename)이나 스쿼팅(Name Squatting) 공격을 원천 차단하는 가장 강력한 신뢰 경계 |
+| **`runner_environment`** | `github-hosted` 또는 `self-hosted` | 프로덕션 클라우드 롤 수임을 보안 강화된 특정 러너 환경으로만 제한할 때 조건에 포함 |
+
+### 11.2 Custom OIDC Subject Claim (`sub`) 템플릿 API 설계
+
+기본 `sub` 포맷(`repo:org/repo:environment:prod`)은 `job_workflow_ref` 나 불변 숫자 ID(`repository_owner_id`)를 포함하지 않으며, AWS Cognito나 일부 OIDC 클라이언트는 `sub` 클레임 단일 문자열만 검사할 수 있습니다. 이를 해결하기 위해 GitHub REST API로 조직 또는 리포지토리 수준의 **`sub` 클레임 템플릿을 커스터마이징**할 수 있습니다.
+
+```bash
+# 조직 전체의 OIDC sub 클레임 템플릿을 불변 ID + job_workflow_ref + environment 조합으로 재정의
+gh api --method PUT /orgs/acme-corp/actions/oidc/customization/sub \
+  -f 'include_claim_keys[]=repository_owner_id' \
+  -f 'include_claim_keys[]=repository_id' \
+  -f 'include_claim_keys[]=job_workflow_ref' \
+  -f 'include_claim_keys[]=environment'
+```
+
+- 위 템플릿을 적용하면 발급되는 `sub` 는 `repository_owner_id:19876543:repository_id:741234567:job_workflow_ref:acme-corp/platform-workflows/.github/workflows/k8s-deploy.yml@refs/tags/v2.4.0:environment:production` 형태로 생성됩니다.
+- **리포지토리 예외(Opt-out) 및 우선순위**: 특정 레거시 리포지토리가 기본 `sub` 를 써야 한다면 해당 리포에 `PUT /repos/{owner}/{repo}/actions/oidc/customization/sub` 에 `use_default: true` 를 설정하여 조직 템플릿을 덮어쓸 수 있습니다(단, 조직 관리자가 리포 단위 오버라이드를 허용한 경우).
+- **AWS STS 신뢰 정책과 커스텀 `sub` 연동 주의**: `sub` 템플릿을 변경하는 순간 기존 AWS IAM Role의 `token.actions.githubusercontent.com:sub` 조건이 즉시 불일치하여 모든 배포가 `NotAuthorizedException` 으로 실패합니다. 반드시 전환 전 클라우드 IAM Role에 구 `sub` 와 신 `sub` 패턴을 `StringLike` 배열로 함께 허용한 뒤 마이그레이션해야 합니다.
+
+---
+
+## 12. 엔터프라이즈 공급망 보안 & 패키지/릴리스 방어 심화
+
+### 12.1 Dependabot PR의 보안 격리 모델 (`pull_request` + `dependabot-secrets`)
+
+Dependabot이 의존성 업데이트 PR을 생성하면 이벤트는 일반 `pull_request` 로 트리거되지만, GitHub는 외부 공격자가 취약한 패키지를 통해 시크릿을 탈취하지 못하도록 **Dependabot PR을 포크 PR과 동일한 비신뢰(Untrusted) 격리 수준**으로 취급합니다.
+
+1. **권한 및 시크릿 격리**:
+   - Dependabot이 생성한 `pull_request` 워크플로우의 `GITHUB_TOKEN` 은 **`read-only` 로 자동 강등**됩니다(워크플로우에 `contents: write` 를 선언해도 무시됨).
+   - 리포지토리의 일반 `secrets.*` (예: `AWS_ROLE_ARN`, `NPM_TOKEN`)는 빈 문자열로 전달되며, 오직 *Settings → Secrets and variables → Dependabot* 에 별도로 등록한 **`dependabot-secrets`** 만 접근할 수 있습니다.
+2. **자동 머지(Auto-merge) 구현 시 함정과 안전한 패턴**:
+   - 실무에서 Dependabot의 Patch/Minor 업데이트 PR을 자동 승인·머지하려고 `pull_request_target` 을 무심코 쓰면 위험합니다. 반드시 **`github.actor == 'dependabot[bot]'`** 검증과 **`dependabot/fetch-metadata`** 액션을 조합해 업데이트 범위(`patch` / `semver-patch`)를 확인한 뒤에만 자동 승인(`gh pr review --approve`)을 수행해야 하며, **`pull_request_target` 내부에서 PR 헤드 코드를 절대 체크아웃/실행(`npm test`)하지 말아야** 합니다.
+
+```yaml
+on: pull_request_target
+permissions:
+  pull-requests: write
+  contents: write
+
+jobs:
+  dependabot-auto-approve:
+    if: github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: dependabot/fetch-metadata@d7267f607e9d3fb96fc2fbe83e0af444713e90b7 # v2.2.0
+        id: metadata
+      - name: Auto-approve & enable auto-merge for patch/minor devDeps only
+        if: >-
+          steps.metadata.outputs.update-type == 'version-update:semver-patch' &&
+          steps.metadata.outputs.dependency-type == 'direct:development'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: |
+          gh pr review --approve "$PR_URL"
+          gh pr merge --auto --squash "$PR_URL"
+```
+
+### 12.2 `workflow_run` Artifact Poisoning & Zip-Slip 심화 방어
+
+포크 PR에서 생성한 아티팩트를 후속 `workflow_run` 에서 처리할 때 발생하는 **Artifact Poisoning** 은 GH-200 보안 영역의 단골 시나리오입니다.
+
+- **공격 벡터 1 (덮어쓰기 / Path Traversal)**: 포크 PR이 업로드한 아티팩트 내부에 `.github/workflows/...` 또는 `package.json`, `pytest.ini` 를 조작해 넣어두고, `workflow_run` 이 `actions/download-artifact` 를 기본 작업 디렉토리(`path:` 미지정)에 풀면 `actions/checkout` 으로 체크아웃한 리포지토리 파일이 공격자의 파일로 덮어써집니다. 이후 `npm test` 나 `gh` 명령 실행 시 악성 코드가 실행됩니다.
+- **공격 벡터 2 (Shell / Markdown Injection)**: 아티팩트 안의 텍스트를 그대로 `run:` 인라인 `${{ ... }}` 나 `gh pr comment` 에 넘겨 스크립트 주입 유발.
+- **완벽한 방어 4원칙**:
+  1. `actions/download-artifact` 호출 시 반드시 **격리된 하위 디렉토리(`path: ./untrusted-pr-artifact`)** 에 다운로드한다.
+  2. 다운로드 대상 아티팩트 안의 스크립트, 바이너리, YAML, Makefile 은 **절대 실행(`source`, `chmod +x`, `eval`)하지 않는다**.
+  3. 순수 데이터(예: 숫자, 불리언, JSON 스키마)만 `jq` 로 타입 검증(`| numbers`)해 추출한다.
+  4. 가능하면 `workflow_run` 자체에서 `actions/checkout` 을 아예 수행하지 않거나, 수행하더라도 격리 디렉토리와 물리적으로 분리한다.
+
+### 12.3 Immutable Releases & NPM / PyPI Trusted Publishing (OIDC)
+
+오픈소스 및 사내 패키지 배포 시 과거에는 장기 API 토큰(`NPM_TOKEN`, `PYPI_API_TOKEN`)을 GitHub Secrets에 저장했으나, 토큰 유출 시 공급망 악성코드 배포 사고로 직결되었습니다. 이를 대체하는 최신 표준이 **Trusted Publishing (OIDC 기반 무토큰 배포)** 와 **Immutable Releases** 입니다.
+
+- **PyPI / NPM Trusted Publishing 동작 원리**:
+  1. PyPI / npmjs.com 관리자 페이지에서 패키지별로 "이 패키지는 GitHub의 `org/repo`, 워크플로우 `release.yml`, Environment `pypi-release` 에서 온 OIDC 토큰만 신뢰한다"고 사전 등록(Trusted Publisher 매핑)합니다.
+  2. GitHub Actions 배포 Job에 `permissions: id-token: write` 와 `environment: pypi-release` 만 지정합니다.
+  3. `pypa/gh-action-pypi-publish` 또는 `npm publish --provenance --access public` 을 실행하면 액션이 GitHub OIDC 토큰을 받아 레지스트리에 단기 게시 토큰으로 교환하고, 동시에 **Sigstore 기반 Provenance Attestation** 을 패키지 레지스트리에 자동 부착합니다.
+  4. 결과적으로 GitHub Secrets에 저장되는 장기 배포 토큰이 **0개**가 되며, 유출·로테이션 부담이 완전히 사라집니다.
+- **Immutable Releases (불변 릴리스)**: 릴리스가 `published` 상태로 확정된 이후 해당 Git 태그와 첨부된 릴리스 바이너리 에셋의 수정·교체·삭제를 금지(또는 감사 강제)하여, 과거 정상 버전을 다운로드하던 사용자가 나중에 바꿔치기된 악성 바이너리를 받는 Post-Release Tampering 공격을 차단합니다.
+
+---
+
+## 13. GHAS, CodeQL 빌드 모드 & Secret Scanning 거버넌스
+
+### 13.1 `codeql-action/init` 빌드 모드 (`none` vs `autobuild` vs `manual`)
+
+GitHub CodeQL은 정적 분석 데이터베이스(CodeQL DB)를 생성하는 방식에 따라 3가지 `build-mode` 를 제공합니다. (2024~2026년 최신 CodeQL v3 기준)
+
+| `build-mode` | 지원 언어 및 동작 방식 | 적용 시나리오 & 장단점 |
+| :--- | :--- | :--- |
+| **`none`** | **빌드/컴파일 없이** 소스코드 구문과 의존성만 직접 추출 (JS/TS, Python, Ruby, Go, Java, C# 지원 확대) | 빌드 도구·사설 아티팩트 서버 인증이 복잡한 프로젝트에서 설정 0으로 빠른 온보딩 가능. 단, C/C++ 등 일부 언어 미지원 및 Java/C# 의 일부 리플렉션/생성 코드 정밀도는 `manual` 대비 낮을 수 있음 |
+| **`autobuild`** | `github/codeql-action/autobuild` 스텝이 프로젝트 파일(`pom.xml`, `build.gradle`, `.sln`)을 감지해 **자동 빌드 시도** | 표준 단일 프로젝트에 적합. 커스텀 코드 생성기나 다중 JDK 버전이 섞이면 실패 가능 |
+| **`manual`** | `init` 과 `analyze` 사이에 사용자가 직접 `mvn package -DskipTests` 또는 `make` 명령 실행 | 사내 사설 Nexus/Artifactory 인증이 필요한 Java/C++/C# 모노레포의 최고 정확도 표준 |
+
+```yaml
+jobs:
+  codeql:
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write
+      actions: read
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - language: java-kotlin
+            build-mode: manual
+          - language: javascript-typescript
+            build-mode: none
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: github/codeql-action/init@4dd16135b69a43b6c8efb853346f8437d92d3c93 # v3.28.1
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
+      - if: matrix.build-mode == 'manual'
+        run: ./gradlew assemble --no-daemon
+      - uses: github/codeql-action/analyze@4dd16135b69a43b6c8efb853346f8437d92d3c93 # v3.28.1
+        with:
+          # 매트릭스/모노레포 환경에서 category 미지정 시 결과 덮어쓰기(Alert Disappearing) 발생!
+          category: "/language:${{ matrix.language }}"
+```
+
+### 13.2 SARIF `category:` 충돌과 Code Scanning Alert 사라짐 장애
+
+모노레포에서 `service-a` (Trivy 컨테이너 스캔)와 `service-b` (Trivy 컨테이너 스캔)가 각각 `github/codeql-action/upload-sarif` 를 호출할 때 **`category:` 값을 다르게 지정하지 않으면** 치명적인 장애가 발생합니다.
+
+- GitHub Code Scanning 은 동일한 `(branch, tool, category)` 조합으로 새 SARIF가 업로드되면 **"이 카테고리의 최신 스캔 결과로 전체 상태를 교체"** 합니다.
+- 즉, `service-a` 에서 Critical CVE 5개가 탐지되어 Alert가 열렸더라도, 10초 뒤 같은 `category` 로 업로드된 `service-b` SARIF에 해당 CVE가 없으면 GitHub는 `service-a` 의 Alert 5개를 **자동 `Fixed` 처리해 닫아버립니다**!
+- **해결 원칙**: 다중 서비스·다중 언어·다중 매트릭스 스캔 시 반드시 `category: "/service:${{ matrix.service }}/tool:trivy"` 처럼 **슬래시(`/`)로 구분된 고유 `category` 문자열**을 명시해야 모든 Alert가 독립 수명주기로 보존됩니다.
+
+### 13.3 Secret Scanning Push Protection 바이패스 거버넌스 & Custom Patterns
+
+- **Push Protection & Delegated Bypass(위임 승인 바이패스)**:
+  - 개발자가 테스트용 모의 키나 오탐(False Positive) 때문에 불가피하게 Push Protection 차단을 우회해야 할 때, 일반 개발자가 마음대로 "It's used in tests" 를 눌러 우회할 수 있도록 두면 보안 통제가 무력화됩니다.
+  - **Delegated Bypass** 정책을 활성화하면 특정 보안팀(Security Champions Role/Team)에게만 바이패스 승인 권한을 부여할 수 있습니다. 개발자가 우회를 요청하면 보안팀 검토자가 사유를 확인 후 승인(Allow)해야 푸시가 완료되며, 모든 요청·승인·거부 이력은 **Enterprise/Org Audit Log (`secret_scanning_push_protection.bypass_request_*`)** 에 영구 기록됩니다.
+- **Custom Patterns (사용자 정의 시크릿 패턴)**:
+  - 사내 전용 API 토큰(`ACME_LIVE_[A-Za-z0-9]{32}`), 내부 사설 인증서 헤더 등을 탐지하기 위해 조직/엔터프라이즈 단위로 정규식 패턴을 등록합니다.
+  - **Before/After Secret Context & Dry Run**: 정규식만 등록하면 오탐이 폭증하므로 *Before secret* (예: `api_key\s*=\s*['"]`)과 *After secret* 문맥을 지정하고, **Dry Run** 모드로 기존 리포지토리들에 대해 시뮬레이션 결과를 검증한 뒤 최종 Publish 및 Push Protection 연동을 활성화합니다.
+
+### 13.4 엔터프라이즈 보안 거버넌스 총정리 체크리스트 (Domain 3 시험 핵심)
+
+1. **OIDC 신뢰 경계 강화**: 프로덕션 클라우드 IAM Role 신뢰 정책에는 `repository_owner` 나 `repo:` 만 적지 말고 반드시 **`environment:production`** 또는 **`job_workflow_ref`** 를 함께 검증해 Feature 브랜치나 Caller 리포지토리 우회를 차단합니다.
+2. **Fork PR 안전 처리 공식**: 포크 PR 빌드·테스트는 권한 없는 `pull_request` 로 실행하고, 코멘트·라벨·아티팩트 후처리는 `workflow_run` 에서 격리 디렉토리(`path: ./untrusted`)와 `jq` 타입 검증으로만 처리합니다.
+3. **Actions Policy 3종 세트**: 조직 설정에서 ① *Allow select actions* (`actions/*`, `github/*` 등 검증된 제작자만 허용), ② *Require actions to be pinned to a full-length commit SHA*, ③ *Workflow permissions: Read repository contents and packages permissions* + *Prevent GitHub Actions from creating or approving pull requests* 를 일괄 강제합니다.
+4. **패키지·컨테이너 공급망 무결성**: `actions/attest-build-provenance` 로 SLSA Build Level 2/3 Provenance 를 생성해 OCI 레지스트리 또는 GitHub Attestations 에 저장하고, CD 배포 파이프라인(또는 Kubernetes Kyverno/Sigstore Admission Controller)에서 `@sha256:` 다이제스트 기준으로 `gh attestation verify` 를 통과한 아티팩트만 배포합니다.
+5. **보안 스캔 게이팅 분리**: `actions/dependency-review-action` (신규 취약 의존성·금지 라이선스 PR 차단) + CodeQL `build-mode` 별 고유 SARIF `category:` + Secret Scanning Push Protection & Delegated Bypass 를 결합해 코드·의존성·시크릿 3중 방어선을 구축합니다.

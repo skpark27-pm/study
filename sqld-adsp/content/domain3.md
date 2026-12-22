@@ -292,3 +292,182 @@ FROM t_sales;
 - **윈도우 함수 vs `GROUP BY` 실행 순서**: 윈도우 함수는 **`WHERE`, `GROUP BY`, `HAVING` 이 모두 실행된 뒤 `SELECT` 단계에서** 계산됩니다! 따라서 `WHERE ROW_NUMBER() OVER (...) = 1` 은 문법 오류이며, 반드시 인라인 뷰(`FROM (SELECT ..., ROW_NUMBER() OVER (...) AS rn FROM tbl) WHERE rn = 1`)로 감싸야 합니다!
 - **Oracle `CONNECT_BY_ROOT` & `CONNECT_BY_ISLEAF`**: `CONNECT_BY_ROOT col` 은 현재 행의 최상위 루트 행 값을 반환하고, `CONNECT_BY_ISLEAF` 는 자식이 없는 말단(Leaf) 노드이면 `1`, 자식이 있으면 `0` 을 반환합니다. 반면 `ORDER BY` 를 일반 형태로 쓰면 트리 계층 순서가 망가지므로 반드시 **`ORDER SIBLINGS BY`** 를 써야 부모-자식 들여쓰기 구조를 유지한 채 같은 형제끼리만 정렬됩니다.
 - **그룹별 집계 + 윈도우 함수 중첩 (`SUM(SUM(sal)) OVER (...)`)**: `GROUP BY dept_id` 로 부서별 합계 `SUM(sal)` 을 먼저 구한 쿼리에서 `SUM(SUM(sal)) OVER ()` 를 작성하면, `GROUP BY` 결과가 윈도우 함수로 넘어가 **각 부서 매출과 전체 총매출 대비 비중**을 서브쿼리 없이 단일 쿼리로 산출할 수 있습니다! (실무·시험 고난도 단골 패턴!)
+
+---
+
+## 12. 윈도우 함수 Default Frame 함정 · 분석 함수 정밀 수치 추적(Trace) Lab
+
+### 12.1 `ORDER BY` 유무에 따른 Default Window Frame 결정적 차이
+
+윈도우 함수의 `OVER (...)` 절 안에서 `ROWS` 나 `RANGE` 프레임을 명시하지 않았을 때, **`ORDER BY` 절이 있는지 없는지에 따라 기본 프레임(Default Frame)이 완전히 달라집니다.** 이 규칙을 모르면 `SUM()`, `AVG()`, `LAST_VALUE()` 결과 예측 문제에서 반드시 오답을 고르게 됩니다.
+
+| `OVER (...)` 작성 형태 | 암시적 기본 프레임 (Default Frame) | 계산 결과 및 핵심 함정 |
+| :--- | :--- | :--- |
+| `SUM(sal) OVER (PARTITION BY dept)` | 프레임 전체 (`UNBOUNDED PRECEDING` ~ `UNBOUNDED FOLLOWING`) | 파티션 내 **전체 행의 합계**가 모든 행에 동일하게 출력됨 |
+| `SUM(sal) OVER (PARTITION BY dept ORDER BY sal)` | **`RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`** | 현재 행까지의 누적합! 단, **`RANGE` 이므로 `sal` 이 같은 동점자(Peer) 행들은 한꺼번에 묶여서 동일 누적합**으로 계산됨! |
+| `SUM(sal) OVER (PARTITION BY dept ORDER BY sal ROWS UNBOUNDED PRECEDING)` | `ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` | 물리적 행 기준 1행씩 순차 누적합! 동점자가 있어도 행마다 다른 누적값이 출력됨 |
+| `LAST_VALUE(ename) OVER (PARTITION BY dept ORDER BY sal)` | **`RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`** | **치명적 함정!** 파티션의 진짜 마지막 값이 아니라 **현재 행(또는 동점자 중 마지막)의 값**이 나옴! |
+
+```sql
+-- [실전 정석] 파티션 내 최고 급여자 이름(LAST_VALUE)을 모든 행에 정확히 출력하려면?
+SELECT ename, sal,
+       LAST_VALUE(ename) OVER (
+           PARTITION BY deptno ORDER BY sal
+           ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING -- 끝까지 프레임 확장 필수!
+       ) AS top_earner_in_dept
+FROM emp;
+```
+
+### 12.2 `RANGE BETWEEN` 숫자 오프셋 · `INTERVAL` 오프셋 정밀 Trace
+
+`ROWS` 는 물리적 행 개수(`N PRECEDING`)를 세지만, `RANGE` 는 **`ORDER BY` 기준 컬럼의 논리적 값 차이**로 범위를 잡습니다.
+
+- **숫자형 오프셋**: `SUM(sal) OVER (ORDER BY sal RANGE BETWEEN 500 PRECEDING AND 500 FOLLOWING)` 은 현재 행 급여가 `2000` 이라면 급여가 `[1500, 2500]` 구간에 속하는 모든 행을 합산합니다.
+- **날짜/시간형 오프셋 (`INTERVAL`)**: `AVG(amt) OVER (ORDER BY order_dt RANGE BETWEEN INTERVAL '7' DAY PRECEDING AND CURRENT ROW)` 는 중간에 매출이 `0` 인 날짜가 빠져 행 수가 일정하지 않아도 정확히 **최근 7일 이동평균**을 계산합니다(`ROWS 6 PRECEDING` 은 결측일 시 7일 이전 행까지 잘못 끌고 오는 오류 발생!).
+- **제약 조건**: `RANGE BETWEEN 값 PRECEDING` 처럼 숫자/시간 간격을 지정할 때는 `ORDER BY` 절에 **반드시 1개의 숫자형 또는 날짜형 컬럼만** 와야 합니다(문자열이나 복수 컬럼 시 문법 오류!).
+
+### 12.3 비율 · 위치 · 분위수 함수 정밀 수치 Trace 테이블
+
+부서 `D10` 에 5명의 사원 급여가 정렬된 상태로 `[100, 200, 200, 300, 400]`(총합 `1200`)일 때, 각 분석 함수의 정확한 반환값을 행 단위로 추적해 봅시다.
+
+| 행 | `sal` | `RANK()` | `DENSE_RANK()` | `ROW_NUMBER()` | `PERCENT_RANK()`<br>`(rank-1)/(N-1)` | `CUME_DIST()`<br>`cnt(<=cur)/N` | `RATIO_TO_REPORT(sal)`<br>`sal/SUM(sal)` | `NTILE(3)` | `NTH_VALUE(sal, 2)`<br>(전체 프레임 기준) |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| 1 | `100` | `1` | `1` | `1` | `0 / 4 = 0.00` | `1 / 5 = 0.20` | `100 / 1200 = 0.0833` | **`1`** | `200` |
+| 2 | `200` | `2` | `2` | `2` | `1 / 4 = 0.25` | **`3 / 5 = 0.60`** | `200 / 1200 = 0.1667` | **`1`** | `200` |
+| 3 | `200` | `2` | `2` | `3` | `1 / 4 = 0.25` | **`3 / 5 = 0.60`** | `200 / 1200 = 0.1667` | **`2`** | `200` |
+| 4 | `300` | `4` | `3` | `4` | `3 / 4 = 0.75` | `4 / 5 = 0.80` | `300 / 1200 = 0.2500` | **`2`** | `200` |
+| 5 | `400` | `5` | `4` | `5` | `4 / 4 = 1.00` | `5 / 5 = 1.00` | `400 / 1200 = 0.3333` | **`3`** | `200` |
+
+> **[수치 Trace 4대 시험 포인트]**
+> 1. **`PERCENT_RANK()`**: 첫 행은 항상 `0` (`(1-1)/(N-1)`), 마지막 행(단독 1위 아닌 꼴찌)은 `1`. 단, 총 1행뿐이면 `0` 반환. 분모는 **`N - 1`**!
+> 2. **`CUME_DIST()`**: 현재 행 이하(`<=`)의 누적 건수 비율이므로 `0` 이 절대 나오지 않고(`> 0`), 마지막 행은 항상 `1.0`. 특히 **2행과 3행이 동점(`200`)이면 둘 다 `3 / 5 = 0.60`** 으로 나옵니다!
+> 3. **`NTILE(K)`**: 전체 `N = 5` 행을 `K = 3` 개 버킷으로 나눌 때 몫 `1`, 나머지 `2` 이므로 **앞쪽 2개 버킷에 1건씩 더 배정**(`2개, 2개, 1개`)됩니다.
+> 4. **`RATIO_TO_REPORT(col)`**: **Oracle 전용** 함수로 `OVER` 절 안에 **`ORDER BY` 를 쓸 수 없으며**, `PARTITION BY` 만 허용됩니다! (SQL Server/ANSI에서는 `sal / SUM(sal) OVER (PARTITION BY ...)` 로 대체)
+
+---
+
+## 13. 재귀 CTE(Recursive WITH) vs Oracle `CONNECT BY` 계층형 질의 완전 해부
+
+### 13.1 ANSI 표준 Recursive CTE (`WITH` Anchor + `UNION ALL` + Recursive Member)
+
+Oracle 11gR2+, SQL Server, PostgreSQL 등 모든 현대 DBMS에서 계층 트리를 전개하는 ANSI 표준 구문입니다.
+
+```sql
+WITH emp_tree (empno, ename, mgr, lvl, path_str) AS (
+    -- 1. Anchor Member (비재귀/루트 시작점): CONNECT BY의 START WITH 역할
+    SELECT empno, ename, mgr, 1 AS lvl, CAST(ename AS VARCHAR2(200))
+    FROM emp
+    WHERE mgr IS NULL
+    UNION ALL   -- 반드시 UNION ALL 사용! (SQL Server/ANSI는 UNION 금지)
+    -- 2. Recursive Member (재귀 호출부): 부모(emp_tree)와 자식(emp) 조인
+    SELECT c.empno, c.ename, c.mgr, p.lvl + 1, p.path_str || '/' || c.ename
+    FROM emp_tree p
+    JOIN emp c ON c.mgr = p.empno
+)
+SEARCH DEPTH FIRST BY empno SET sort_seq   -- 깊이 우선 탐색 순서 부여 (ANSI/Oracle)
+CYCLE empno SET is_cycle TO 'Y' DEFAULT 'N' -- 순환 참조 무한루프 방지!
+SELECT lvl, LPAD(' ', (lvl - 1) * 2) || ename AS tree_view, path_str, is_cycle
+FROM emp_tree
+ORDER BY sort_seq;
+```
+
+- **SQL Server 주의**: SQL Server에서는 `SEARCH DEPTH FIRST` 나 `CYCLE` 절 대신 `MAXRECURSION 100` 옵션(`OPTION (MAXRECURSION 50)`)으로 무한 루프를 제한합니다(기본 최대 100단계, `0` 은 무제한).
+
+### 13.2 Oracle `CONNECT BY` 계층형 질의 6대 핵심 키워드 & 가지치기(Pruning) 순서
+
+Oracle 계층형 질의의 가장 큰 오답 함정은 **`START WITH / CONNECT BY` 와 `WHERE` 절의 실행 순서**입니다.
+
+1. **실행 순서 3단계**: ① `FROM`(조인 포함) → ② `START WITH` & `CONNECT BY`(계층 트리 전개) → ③ **`WHERE` 절 필터링**!
+2. **가지치기(Pruning)의 결정적 차이**:
+   - **`CONNECT BY` 절 안에 조건 추가**: `CONNECT BY PRIOR empno = mgr AND deptno = 10` → 트리 전개 도중에 `deptno != 10` 인 노드를 만나면 **그 노드와 그 아래 모든 자식·손자 서브트리 전체를 아예 전개하지 않고 잘라버립니다(Pruning)**.
+   - **`WHERE` 절 안에 조건 추가**: `CONNECT BY PRIOR empno = mgr WHERE deptno = 10` → 전체 트리를 끝까지 다 전개해 놓은 뒤, 마지막에 `deptno != 10` 인 행만 쏙 골라내어 버립니다! 따라서 중간 상사가 `deptno = 20` 이고 그 부하 직원이 `deptno = 10` 이라면, **상사는 사라지고 부하 직원은 결과에 살아남습니다**!
+3. **`PRIOR` 위치 공식**:
+   - **순방향 (Top-Down, 부모 → 자식)**: `CONNECT BY PRIOR 자식조인될_부모PK = 자식의FK` → 예: `CONNECT BY PRIOR empno = mgr` (`PRIOR` 가 붙은 `empno` 가 이전 행=부모의 값!)
+   - **역방향 (Bottom-Up, 자식 → 부모)**: `CONNECT BY empno = PRIOR mgr` (`PRIOR mgr` 즉 이전 행=자식의 상사번호가 다음 행의 사원번호와 같음!)
+4. **핵심 의사컬럼 & 함수**:
+   - `LEVEL`: 루트 `1`, 자식 `2`, 손자 `3` ...
+   - `CONNECT_BY_ROOT col`: 현재 행이 속한 최상위 루트 행의 컬럼값 반환.
+   - `SYS_CONNECT_BY_PATH(col, '구분자')`: 루트부터 현재 노드까지 경로 문자열 연결(항상 선두에 구분자가 붙음).
+   - `CONNECT_BY_ISLEAF`: 하위 자식이 없는 최하단 말단 노드면 `1`, 자식이 있으면 `0`.
+   - `NOCYCLE` & `CONNECT_BY_ISCYCLE`: 순환 데이터(`A → B → A`)로 인한 `ORA-01436` 에러를 막기 위해 `CONNECT BY NOCYCLE PRIOR ...` 를 지정하면 순환 직전에 멈추고 해당 행의 `CONNECT_BY_ISCYCLE` 을 `1` 로 표시합니다.
+
+---
+
+## 14. SQLD 2과목 고난도 Trace 실전 모의고사 5선 (`ROLLUP` · `GROUPING_ID` · Top-N)
+
+### 문제 1. `ROLLUP` 내 괄호 결합 컬럼 `ROLLUP(A, (B, C))` 소계 행 수 계산
+> **[상황]** `SALES` 테이블에 `A`(연도: 2종류), `B`(지역: 3종류), `C`(상품군: 4종류)가 모든 조합(`2 × 3 × 4 = 24행`)으로 들어있다. 다음 두 쿼리의 출력 행 수 차이는?
+> - 쿼리 1: `SELECT A, B, C, SUM(amt) FROM SALES GROUP BY ROLLUP(A, B, C);`
+> - 쿼리 2: `SELECT A, B, C, SUM(amt) FROM SALES GROUP BY ROLLUP(A, (B, C));`
+
+- **Trace 분석**:
+  - **쿼리 1 (`ROLLUP(A, B, C)`)**: 4가지 그룹핑 수준을 생성합니다 → `(A, B, C)` `[24행]` + `(A, B)` `[2×3=6행]` + `(A)` `[2행]` + `()` `[1행]` = **총 `33` 행**.
+  - **쿼리 2 (`ROLLUP(A, (B, C))`)**: `(B, C)` 가 괄호로 묶여 **하나의 단일 단위**로 취급되므로 `A` 별 `B` 소계가 생성되지 않습니다! 생성되는 그룹핑 수준은 3가지입니다 → `(A, B, C)` `[24행]` + `(A)` `[2행]` + `()` `[1행]` = **총 `27` 행**.
+- **정답 및 해설**: `33 - 27 = 6행` 차이! (실전에서는 `ROLLUP(A, (B, C))` 가 `GROUPING SETS((A, B, C), (A), ())` 와 완전히 동일함을 기억하면 절대 틀리지 않습니다.)
+
+### 문제 2. `GROUPING_ID(dept, job)` 비트마스크 계산 Trace
+> **[상황]** 아래 쿼리 실행 시 `(dept = 'IT', job = NULL [소계행])` 행과 `(dept = NULL, job = NULL [총계행])` 행의 `gid` 값과 출력 라벨은?
+> ```sql
+> SELECT dept, job, GROUPING_ID(dept, job) AS gid, SUM(sal)
+> FROM emp GROUP BY CUBE(dept, job);
+> ```
+
+- **Trace 분석**:
+  - `GROUPING(col)` 은 해당 컬럼이 집계(`ROLLUP/CUBE`)로 묶여 `NULL` 이 되었으면 **`1`**, 일반 데이터 행이면 **`0`** 을 반환합니다.
+  - `GROUPING_ID(c1, c2)` 는 각 인자의 `GROUPING()` 값을 **왼쪽부터 2진수 비트**로 이어 붙여 10진수로 변환합니다 (`2^1 × GROUPING(c1) + 2^0 × GROUPING(c2)`):
+    - `(dept='IT', job='DEV')` 상세 행: 이진수 `00₂` → **`0`**
+    - `(dept='IT', job=NULL)` 부서 소계: `dept` 는 참여(`0`), `job` 은 집계(`1`) → 이진수 `01₂` → **`1`**
+    - `(dept=NULL, job='DEV')` 직무 소계: `dept` 는 집계(`1`), `job` 은 참여(`0`) → 이진수 `10₂` → **`2`**
+    - `(dept=NULL, job=NULL)` 전체 총계: 둘 다 집계(`1`) → 이진수 `11₂` → **`3`**
+- **핵심 활용**: `HAVING GROUPING_ID(dept, job) IN (1, 3)` 처럼 원하는 소계·총계 레벨만 골라낼 수 있습니다!
+
+### 문제 3. `FETCH FIRST N ROWS WITH TIES` vs `ROWNUM` Top-N 결과 비교
+> **[상황]** `SCORE` 테이블의 점수 6건이 `[95, 90, 90, 85, 85, 80]` 이다. 다음 두 쿼리의 반환 행 수와 마지막 행 점수는?
+> - 쿼리 A: `SELECT * FROM (SELECT score FROM SCORE ORDER BY score DESC) WHERE ROWNUM <= 3;`
+> - 쿼리 B: `SELECT score FROM SCORE ORDER BY score DESC FETCH FIRST 3 ROWS WITH TIES;`
+
+- **Trace 분석**:
+  - **쿼리 A**: 정렬된 6행 `[95, 90, 90, 85, 85, 80]` 에서 물리적으로 위에서 3행만 자르므로 `[95, 90, 90]` **3행** 반환.
+  - **쿼리 B**: `ORDER BY score DESC` 기준 상위 3번째 행의 값이 **`90`** 이며, `WITH TIES` 는 3번째 행과 동점인 행을 모두 포함합니다. 여기서는 2등(`90`), 3등(`90`)까지가 동점이고 4번째(`85`)는 동점이 아니므로 역시 **3행**입니다.
+  - **반전 변형**: 만약 점수가 `[95, 90, 85, 85, 85, 80]` 이었다면? `ROWNUM <= 3` 은 `[95, 90, 85]` **3행**, 반면 `FETCH FIRST 3 ROWS WITH TIES` 는 3번째 값 `85` 와 동점인 4·5번째 행까지 모두 포함해 **`[95, 90, 85, 85, 85]` 5행**을 반환합니다! (`OFFSET 2 ROWS FETCH NEXT 3 ROWS ONLY` 구문과도 결합 출제됨.)
+
+### 문제 4. `SUM(sal) OVER (ORDER BY sal)` 동점자 누적합 함정
+> **[상황]** `T_SAL` 테이블에 4명의 급여가 `[100, 200, 200, 300]` 일 때, `SELECT sal, SUM(sal) OVER (ORDER BY sal) AS r_sum, SUM(sal) OVER (ORDER BY sal ROWS UNBOUNDED PRECEDING) AS row_sum FROM T_SAL;` 실행 결과는?
+
+- **Trace 분석**:
+  - `r_sum`: `ROWS/RANGE` 생략 + `ORDER BY` 존재 → 기본 프레임은 **`RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`**!
+    - `100` 행: `100`
+    - 첫 번째 `200` 행: `sal <= 200` 인 행이 3개(`100, 200, 200`)이므로 **`500`**!
+    - 두 번째 `200` 행: 동일하게 **`500`**!
+    - `300` 행: `800`
+  - `row_sum`: 명시적으로 `ROWS` 를 지정했으므로 물리적 행 순서대로 `100`, **`300`**, **`500`**, `800` 이 출력됩니다!
+
+### 문제 5. `CONNECT BY` 에서 `WHERE` vs `CONNECT BY` 내 조건 가지치기
+> **[상황]** 조직도 `ORG` 가 `1(대표) → 2(개발본부, 제외대상 'X') → 3(백엔드팀) → 4(데이터파트)` 와 `1(대표) → 5(영업본부) → 6(법인영업팀)` 구조일 때:
+> - 쿼리 1: `SELECT org_id FROM ORG START WITH parent_id IS NULL CONNECT BY PRIOR org_id = parent_id AND org_id <> 2;`
+> - 쿼리 2: `SELECT org_id FROM ORG WHERE org_id <> 2 START WITH parent_id IS NULL CONNECT BY PRIOR org_id = parent_id;`
+
+- **Trace 분석**:
+  - **쿼리 1**: `CONNECT BY` 절에 `org_id <> 2` 가 있으므로 `1` 에서 `2` 로 내려갈 때 연결이 끊깁니다! 그 결과 `2` 뿐만 아니라 `2` 의 자식인 **`3`, `4` 까지 통째로 전개되지 않아** 출력은 `{1, 5, 6}` (3행)!
+  - **쿼리 2**: 먼저 전체 트리 `{1, 2, 3, 4, 5, 6}` 를 끝까지 전개한 다음, 마지막 `WHERE org_id <> 2` 로 `2` 번 행만 걸러내므로 출력은 **`{1, 3, 4, 5, 6}` (5행)** 입니다! (단, 만약 `START WITH org_id <> 2` 였고 `2` 가 루트였다면 시작부터 제외되어 하위 노드도 안 나옴에 유의.)
+
+### 14.1 윈도우 함수 · 계층형 · 옵티마이저 실전 함정 8대 체크리스트
+
+1. **`GROUPING SETS` 내 괄호 결합 `GROUPING SETS((A, B), C, ())`**:
+   - `(A, B)` 는 한 묶음의 단일 그룹 조합이므로 `A` 별 `B` 집계를 1회 수행하고, `C` 단독 집계를 1회, 전체 총계 `()` 를 1회 수행해 총 3가지 그룹핑 수준을 합칩니다 (`GROUP BY A, B UNION ALL GROUP BY C UNION ALL ...` 과 등가).
+2. **`LAG(col, offset, default)` & `LEAD(col, offset, default)`**:
+   - 2번째 인자(`offset`) 생략 시 기본값 `1`, 3번째 인자(`default`) 생략 시 기본값 `NULL` 입니다. 예를 들어 `LAG(sal, 2, 0) OVER (ORDER BY empno)` 는 파티션 첫 번째·두 번째 행처럼 2칸 앞 행이 없으면 `NULL` 대신 **`0`** 을 반환합니다.
+3. **계층형 더미 숫자/날짜 생성 트릭 (`CONNECT BY LEVEL <= N`)**:
+   - `SELECT LEVEL AS num FROM DUAL CONNECT BY LEVEL <= 12;` 는 `START WITH` 없이도 `1` 부터 `12` 까지 12행의 연속 숫자를 생성합니다. (단, 테이블이 1행인 `DUAL` 이 아닌 다중 행 테이블에 `PRIOR` 없이 `CONNECT BY LEVEL <= 3` 을 쓰면 행 수가 $M^1 + M^2 + M^3$ 으로 기하급수 폭발하는 치명적 함정이 있습니다!)
+4. **Oracle 집계 극값 추출 `KEEP (DENSE_RANK FIRST/LAST ORDER BY ...)`**:
+   - `SELECT deptno, MAX(ename) KEEP (DENSE_RANK FIRST ORDER BY sal DESC) AS top_ename FROM emp GROUP BY deptno;` 는 별도의 윈도우 함수 인라인 뷰 없이도 부서별 최고 급여자의 이름(동점 시 `MAX(ename)`)을 `GROUP BY` 한 번에 추출하는 고난도 문법입니다.
+5. **실행계획 `Index Range Scan` vs `Index Full Scan` vs `Index Fast Full Scan`**:
+   - **Index Range Scan**: 선두 인덱스 컬럼이 `WHERE` 조건(`=`, `BETWEEN`, `LIKE 'A%'`)에 걸렸을 때 필요한 범위만 수직+수평 탐색(정렬 보장).
+   - **Index Full Scan**: 조건에 선두 컬럼이 없지만 조회 컬럼이 모두 인덱스에 있을 때 리프 블록을 처음부터 끝까지 단일 블록 I/O로 스캔(정렬 보장).
+   - **Index Fast Full Scan**: `SORT` 가 필요 없을 때 멀티 블록 I/O로 인덱스 세그먼트 전체를 병렬 스캔(최빠르나 정렬 순서 미보장!).
+6. **`PIVOT` 절의 컬럼명 자동 규칙**:
+   - `PIVOT (SUM(amt) FOR mth IN ('01' AS M01, '02' AS M02))` 에서 별칭을 주지 않으면 `'01'`, `'02'` 가 따옴표 포함 식별자 명으로 생성되며, `PIVOT` 의 대상 테이블로 인라인 뷰를 감싸 필요한 컬럼만 넘겨야 불필요한 컬럼이 `GROUP BY` 기준에 섞여 행이 쪼개지는 현상을 막을 수 있습니다!
+7. **결합 인덱스(Composite Index `(A, B)`) 선두 컬럼 누락**:
+   - 인덱스가 `(deptno, job)` 순으로 생성되었을 때 `WHERE job = 'CLERK'` 만 주면 원칙적으로 **Index Range Scan 이 불가능**하고 Table Full Scan 또는 Index Skip Scan 으로 동작합니다.
+8. **윈도우 함수 내 `NULL` 정렬 제어**:
+   - `RANK() OVER (ORDER BY comm DESC NULLS LAST)` 처럼 `OVER` 내부 `ORDER BY` 에서도 `NULLS FIRST / LAST` 를 쓸 수 있어, 커미션이 `NULL` 인 사원이 `1위` 를 차지하는 Oracle 특유의 사고를 막을 수 있습니다.

@@ -368,3 +368,135 @@ aws ec2 modify-snapshot-attribute \
 > 3. **Stateful Security Group의 함정**: 침해된 EC2의 SG에서 아웃바운드 규칙을 삭제해도, **삭제 직전 이미 수립되어 있던 TCP 세션(예: 공격자 C2와 연결된 리버스 셸)**은 Stateful 추적 테이블에 남아 잠시 유지될 수 있습니다. 즉시 연결을 끊으려면 **SG 자체를 완전히 교체(Replace)**하거나 NACL에 명시적 `Deny`를 추가해야 합니다.
 > 4. **Amazon Detective 사전 활성화 함정**: 침해 사고가 **이미 발생한 뒤**에 Amazon Detective를 처음 활성화하면 과거 30일 전 CloudTrail/VPC Flow 로그를 소급해 그래프를 그려주지 않습니다. Detective는 활성화 시점 이후 데이터만 수집·상관분석합니다.
 
+
+
+---
+
+## 11. CloudTrail Lake SQL 포렌식 쿼리 · CloudWatch Logs Metric Filter & Amazon Macie 자동 분류 Lab
+
+실제 보안 사고 대응(IR)과 SCS-C02/SCS-C03 시험에서는 단순히 "CloudTrail을 활성화한다" 수준이 아니라, **수십억 건의 이벤트 중에서 공격자의 흔적을 SQL로 추출하고, 실시간 알람과 민감 데이터 유출 차단을 자동화하는 구체적 구현**을 묻습니다.
+
+### 11.1 CloudTrail Lake SQL 위협 헌팅(Threat Hunting) 실전 쿼리 3선
+
+CloudTrail Lake는 S3 + Athena 파이프라인을 별도로 구축하지 않고도 불변(Immutable) 이벤트 데이터 스토어에 대해 SQL을 직접 실행합니다.
+
+```sql
+-- 1. 단기간 내 다수 AccessDenied 발생 주체 탐색 (권한 정찰 / Enumeration 탐지)
+SELECT
+    userIdentity.arn AS principal_arn,
+    sourceIPAddress,
+    eventSource,
+    eventName,
+    COUNT(*) AS denied_count
+FROM <EVENT_DATA_STORE_ID>
+WHERE eventTime >= TIMESTAMP '2026-01-01 00:00:00'
+  AND errorCode IN ('AccessDenied', 'UnauthorizedOperation', 'Client.UnauthorizedOperation')
+GROUP BY 1, 2, 3, 4
+HAVING COUNT(*) > 25
+ORDER BY denied_count DESC;
+
+-- 2. CloudTrail 로깅 방해 시도 (StopLogging / DeleteTrail / UpdateTrail) 즉시 추적
+SELECT
+    eventTime,
+    awsRegion,
+    userIdentity.principalId,
+    userIdentity.sessionContext.sessionIssuer.arn AS role_arn,
+    sourceIPAddress,
+    eventName,
+    requestParameters
+FROM <EVENT_DATA_STORE_ID>
+WHERE eventSource = 'cloudtrail.amazonaws.com'
+  AND eventName IN ('StopLogging', 'DeleteTrail', 'UpdateTrail', 'PutEventSelectors')
+ORDER BY eventTime DESC;
+
+-- 3. 루트(Root) 계정 사용 및 콘솔 로그인 MFA 미사용 의심 세션 감사
+SELECT
+    eventTime,
+    userIdentity.type,
+    sourceIPAddress,
+    userAgent,
+    additionalEventData
+FROM <EVENT_DATA_STORE_ID>
+WHERE userIdentity.type = 'Root'
+   OR (eventName = 'ConsoleLogin'
+       AND json_extract_scalar(additionalEventData, '$.MFAUsed') = 'No');
+```
+
+### 11.2 CloudWatch Logs Metric Filter + Amazon Macie 민감 데이터 자동 격리 Lab
+
+* **실시간 경보 아키텍처**: CloudTrail → CloudWatch Logs Log Group → **Metric Filter** (CIS Benchmark 14대 필수 알람: Root 로그인, IAM 정책 변경, S3 버킷 정책 변경, KMS 키 비활성화 예약, Security Group 변경 등) → CloudWatch Alarm → SNS/EventBridge.
+* **Amazon Macie S3 자동 분류 및 격리 패턴**:
+  1. 조직의 위임 관리자(Delegated Administrator) 계정에서 **Macie Automated Sensitive Data Discovery** 활성화 (전체 S3 버킷 샘플링 비용 최적화).
+  2. Macie가 퍼블릭/외부 공유 버킷에서 주민등록번호·신용카드·AWS Secret Key(`SensitiveData:S3Object/Credentials`) 탐지 시 EventBridge로 `Macie Finding` 이벤트 발행.
+  3. EventBridge Rule이 Lambda를 트리거하여 **해당 버킷에 즉시 `PutBucketPublicAccessBlock` 적용** 또는 문제 객체에 `quarantine=true` 태그를 붙여 ABAC 정책으로 일반 사용자 접근을 즉시 차단합니다.
+
+---
+
+## 12. AWS Config Conformance Packs · Systems Manager Automation 자동 교정(Auto-Remediation) Lab
+
+탐지(Detection)에서 그치지 않고 규정을 위반한 리소스를 몇 초 내에 원상 복구하는 **자동 교정(Auto-Remediation)** 파이프라인은 SecOps 도메인의 단골 출제 아키텍처입니다.
+
+### 12.1 Config + SSM Automation 엔드투엔드 설정 CLI & IAM 위임 구조
+
+```bash
+# 1. Config Rule에 자동 교정(SSM Automation Runbook) 연결
+aws configservice put-remediation-configurations \
+  --remediation-configurations '[
+    {
+      "ConfigRuleName": "s3-bucket-public-read-prohibited",
+      "TargetType": "SSM_DOCUMENT",
+      "TargetId": "AWS-DisableS3BucketPublicReadWrite",
+      "TargetVersion": "1",
+      "Parameters": {
+        "S3BucketName": {
+          "ResourceValue": { "Value": "RESOURCE_ID" }
+        },
+        "AutomationAssumeRole": {
+          "StaticValue": { "Values": ["arn:aws:iam::111122223333:role/SSMConfigRemediationRole"] }
+        }
+      },
+      "Automatic": true,
+      "MaximumAutomaticAttempts": 3,
+      "RetryAttemptSeconds": 60
+    }
+  ]'
+```
+
+* **핵심 시험 포인트**:
+  1. **IAM Role 권한 분리**: `SSMConfigRemediationRole`은 `ssm.amazonaws.com`을 Trust Policy의 Principal로 두고 실제 S3 차단(`s3:PutBucketPublicAccessBlock`) 권한을 가지며, Config 서비스 역할에는 이 Role에 대한 `iam:PassRole`이 허용되어야 합니다.
+  2. **Conformance Packs**: 여러 개의 Config Rule과 Remediation 정의를 **단일 YAML 템플릿**으로 묶어 AWS Organizations 전체 계정에 일괄 배포할 때 사용합니다 (`aws configservice put-organization-conformance-pack`).
+  3. **무한 루프 및 파괴적 변경 방지**: 프로덕션 DB 암호화 미적용처럼 즉시 교정이 서비스 중단을 유발하는 항목은 `Automatic: false`(수동 승인 후 교정) 또는 Step Functions + Slack 승인 워크플로우를 거치도록 설계합니다.
+
+---
+
+## 13. 컨테이너(EKS/ECS) · Lambda 서버리스 침해 대응(IR) & GuardDuty Runtime Monitoring 심화
+
+현대 클라우드 워크로드는 EC2 중심에서 EKS(컨테이너)와 Lambda(서버리스)로 이동했으며, SCS-C03에서는 이들의 휘발성 환경에 특화된 격리 및 포렌식 기법을 묻습니다.
+
+### 13.1 EKS / ECS 및 Lambda 침해 대응 플레이북 비교
+
+| 워크로드 유형 | 탐지 신호 (GuardDuty / CloudTrail) | 즉각 격리(Containment) 조치 | 포렌식 증거 확보 & 근본 교정 |
+| :--- | :--- | :--- | :--- |
+| **Amazon EKS (Kubernetes)** | `Execution:Runtime/ReverseShell`, `PrivilegeEscalation:Kubernetes/PrivilegedContainer` | ① Pod를 즉시 삭제(`kubectl delete`)하면 메모리/파일시스템 증거가 소실되므로 먼저 **격리 NetworkPolicy** 적용(Ingress/Egress All Deny) 및 **Pod 레이블 분리**(Service 엔드포인트에서 제외)<br>② 해당 워커 노드를 `kubectl cordon` 처리 | ① `kubectl logs`, `kubectl exec`로 실행 중 프로세스/네트워크 소켓·컨테이너 오버레이 파일시스템 덤프<br>② EKS Control Plane Audit Logs를 CloudWatch에서 분석<br>③ Pod IAM Role(`IRSA`/`Pod Identity`) 세션 무효화 |
+| **AWS Lambda** | `UnauthorizedAccess:IAMUser/InstanceCredentialExfiltration.InsideAWS`, 비정상 아웃바운드 호출 | ① **함수 삭제 금지!** 대신 `ReservedConcurrentExecutions`를 **`0`** 으로 설정해 즉시 모든 실행 중단(`throttling`)<br>② Lambda Execution Role에 `AWSRevokeOlderSessions` 또는 Deny 정책 부착 | ① CloudWatch Logs, X-Ray 트레이스, Lambda 버전/레이어 해시 및 환경변수(탈취된 시크릿 확인) 점검<br>② VPC 연결 Lambda라면 VPC Flow Logs로 외부 C2 통신 IP 추출 |
+| **Amazon ECS (Fargate)** | `RuntimeMonitoring`의 `CryptoCurrency` 또는 컨테이너 탈출 시도 | ① Task의 Security Group을 격리 SG로 교체 (Fargate ENI 변경) 또는 ECS Service Desired Count 축소 전 로그/아티팩트 확보 | ① Fargate는 호스트 OS 접근 불가 → FireLens/CloudWatch Logs, VPC Flow Logs, ECR 이미지 취약점(Inspector) 스캔 결과로 원인 규명 |
+
+```bash
+# 침해 의심 Lambda 함수를 삭제하지 않고 즉시 실행만 전면 차단 (Reserved Concurrency = 0)
+aws lambda put-function-concurrency \
+  --function-name compromised-payment-processor \
+  --reserved-concurrent-executions 0
+```
+
+---
+
+## 14. Domain 1 실전 SCS-C02/SCS-C03 고난도 트랩 및 아키텍처 판별 8선
+
+1. **EventBridge 리전 범위 함정**: AWS EventBridge는 **리전(Region) 단위 서비스**입니다. `us-east-1`에서 발생한 GuardDuty/IAM 이벤트(참고: IAM 글로벌 이벤트는 항상 `us-east-1`에 기록됨!)를 `ap-northeast-2`의 중앙 EventBridge Bus로 모으려면 각 리전마다 EventBridge Rule을 두어 중앙 리전/계정의 Event Bus로 포워딩해야 합니다.
+2. **CloudTrail Data Events vs Management Events 비용/탐지**: S3 버킷 내 특정 객체 삭제(`DeleteObject`)나 DynamoDB 항목 조회(`GetItem`), Lambda `Invoke`는 **Management Events가 아니라 Data Events**입니다. 기본 Trail은 Management Events만 기록하므로 객체 수준 포렌식이 필요하면 Data Events를 명시적으로 켜야 합니다.
+3. **CloudTrail KMS 암호화 시 Log File Validation 차이**: CloudTrail 로그의 변조 여부를 확인하는 기능은 KMS 암호화가 아니라 **`--enable-log-file-validation`** (SHA-256 해시 + RSA 서명된 Digest 파일 생성)입니다. S3 Object Lock은 삭제 방지(불변성), Log File Validation은 무결성(변조 탐지)입니다.
+4. **Amazon Inspector v2 에이전트리스 vs SSM Agent**: Inspector v2는 EC2 취약점 스캔 시 **SSM Agent**를 통해 패키지 인벤토리를 수집하며, SSM Agent가 없거나 오프라인이어도 **EBS 스냅샷 기반 에이전트리스(Agentless) 스캔**을 보조 모드로 지원합니다. 단, CIS 벤치마크 OS 설정 점검이 아니라 CVE 취약점 + 네트워크 도달 가능성(Network Reachability)에 집중합니다.
+5. **Security Hub 크로스 리전 집계 시 Finding 수정 주의**: 중앙 집계 리전(Aggregation Region)에서 Finding의 워크플로우 상태(`RESOLVED`/`SUPPRESSED`)를 변경하면 소스 리전과 양방향 동기화되지만, 각 리전별로 Security Hub 자체가 활성화되어 있어야 데이터가 수집됩니다.
+6. **GuardDuty Trusted IP List vs Threat List**: Trusted IP List(화이트리스트)에 등록된 IP에서 발생한 트래픽은 **GuardDuty가 탐지 자체를 억제**하므로 내부 프록시/NAT Gateway IP를 잘못 등록하면 실제 내부 침해 탐지가 마비될 수 있습니다.
+7. **침해된 EC2의 EBS 스냅샷 암호화 해제 불가**: 기존 암호화된 볼륨의 스냅샷을 포렌식 계정으로 공유할 때는 **해당 KMS CMK의 키 정책(Key Policy)에 포렌식 계정을 추가**하고 `kms:CreateGrant` 및 `kms:Decrypt` 권한을 부여해야만 포렌식 계정에서 볼륨을 마운트할 수 있습니다(AWS 관리형 키 `aws/ebs`는 타 계정 공유 불가!).
+8. **Detective 그래프 최대 보관 기간**: Amazon Detective는 활성화 후 최대 **1년(365일)** 간의 집계된 행동 그래프 데이터를 보관하며, 활성화 이전의 과거 CloudTrail/VPC Flow Logs는 소급 분석하지 않습니다.

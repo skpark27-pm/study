@@ -359,3 +359,143 @@ aws accessanalyzer check-no-new-access \
 > 3. **Role Chaining 1시간 제한**: `MaxSessionDuration=43200`(12시간)을 설정해도 Role → Role 연쇄 수임 시 `DurationSeconds > 3600`을 요청하면 `ValidationError`가 발생합니다.
 > 4. **IAM User Access Key vs IAM Roles Anywhere**: 온프레미스 서버나 레거시 장비가 장기 AWS Access Key 없이 인증해야 할 때, 사설 PKI(ACM Private CA 등)의 **X.509 인증서를 STS 임시 자격 증명으로 교환**해 주는 서비스는 **`IAM Roles Anywhere`**입니다.
 
+
+
+---
+
+## 11. RCP (Resource Control Policy) vs SCP 실전 JSON Lab & 조직 경계(Data Perimeter) 패턴
+
+`SCS-C03` 개편의 가장 중요한 변화 중 하나는 AWS Organizations의 **RCP(Resource Control Policy)** 전면 도입입니다. SCP가 조직 내 **주체(Principal)** 의 최대 권한 상한선을 정한다면, RCP는 조직 내 **리소스(Resource)** 에 대해 외부(또는 내부)에서 접근할 수 있는 최대 권한 상한선을 강제합니다.
+
+### 11.1 Data Perimeter(데이터 경계) 3대 축: SCP · RCP · VPC Endpoint Policy
+
+조직의 민감 데이터가 "신뢰할 수 있는 신원(Trusted Identities)이, 신뢰할 수 있는 네트워크(Trusted Networks)에서, 신뢰할 수 있는 리소스(Trusted Resources)에만 접근"하도록 강제하는 아키텍처입니다.
+
+```json
+// [예제 1] RCP: 조직 외부의 모든 AWS 계정이 조직 내 S3/SQS/KMS/Secrets Manager 리소스에 접근하는 것을 원천 차단
+// (단, AWS 서비스 프린시펄 및 조직 내 계정은 예외 허용)
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "EnforceOrgBoundaryOnResources",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": [
+        "s3:*",
+        "sqs:*",
+        "kms:*",
+        "secretsmanager:*",
+        "sts:*"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringNotEqualsIfExists": {
+          "aws:PrincipalOrgID": "o-1234567890"
+        },
+        "BoolIfExists": {
+          "aws:PrincipalIsAWSService": "false"
+        }
+      }
+    }
+  ]
+}
+```
+
+* **왜 `aws:PrincipalIsAWSService: "false"` 조건이 필수인가?**:
+  * 이 조건을 빼면 CloudTrail, AWS Config, CloudFront, Athena 같은 **AWS 관리형 서비스(Service Principal)** 가 S3 버킷에 로그를 쓰거나 KMS 키를 호출할 때 `aws:PrincipalOrgID`가 없기 때문에 함께 차단되어 장애가 발생합니다!
+* **RCP Confused Deputy 방어 패턴**:
+  * AWS 서비스가 우리 계정의 S3 버킷에 접근할 때는 `aws:PrincipalIsAWSService = true`이므로 위 첫 번째 문을 통과합니다. 이때 악의적 제3자가 AWS 서비스를 이용해 우리 버킷을 찌르는 Confused Deputy 공격을 막으려면, 두 번째 Statement에서 **`aws:PrincipalIsAWSService = true`이면서 `aws:SourceOrgID != o-1234567890` (IfExists)** 인 요청을 추가로 `Deny` 해야 합니다! (단, `aws:SourceAccount`와 `aws:SourceArn`을 제공하지 않는 일부 서비스 호환성을 위해 `...IfExists` 연산자를 사용합니다.)
+
+---
+
+## 12. IAM Identity Center · Customer Managed Policy · Amazon Cognito 심화 Lab
+
+### 12.1 AWS IAM Identity Center (구 AWS SSO) 멀티 계정 접근 설계
+
+* **Permission Set 정책 4종 조합**:
+  1. AWS Managed Policies (예: `ReadOnlyAccess`)
+  2. **Customer Managed Policies** (각 타겟 멤버 계정에 동일한 이름으로 사전 생성해 둔 IAM 정책을 Permission Set이 참조 — 계정마다 서로 다른 버킷/환경 리소스를 동적으로 통제할 때 필수)
+  3. Inline Policy (Permission Set 내부에 직접 JSON 정의)
+  4. **Permissions Boundary** (Permission Set에도 Permissions Boundary를 부착해 개발자가 권한을 과도하게 위임하지 못하도록 제한 가능)
+* **ABAC (Attributes for Access Control) 연동**: 외부 IdP(Okta, Entra ID)에서 SAML Assertion 또는 SCIM으로 넘어온 사용자 속성(`department`, `costCenter`)을 Identity Center의 **Access Control Attributes**로 매핑하면, 단일 Permission Set만으로도 계정 내 수백 개 프로젝트 리소스를 태그 기반으로 동적 격리할 수 있습니다.
+
+### 12.2 Amazon Cognito User Pool vs Identity Pool 보안 흐름 비교
+
+| 구분 | Cognito User Pool | Cognito Identity Pool (Federated Identities) |
+| :--- | :--- | :--- |
+| **핵심 역할** | **인증(Authentication, IdP)**: 회원가입, 로그인, MFA, 비밀번호 정책, OIDC/SAML 연동 | **인가(Authorization → AWS 자격 증명 교환)**: OIDC/JWT 토큰을 받아 **임시 AWS STS 자격 증명** 발급 |
+| **발급 토큰** | ID Token, Access Token, Refresh Token (JWT) | AWS `AccessKeyId`, `SecretAccessKey`, `SessionToken` |
+| **핵심 보안 설정** | Advanced Security (위험 기반 적응형 인증, 유출 자격 증명 차단), Custom Auth Lambda Triggers | **Authenticated Role** vs **Unauthenticated(Guest) Role** 분리, `cognito-identity.amazonaws.com:amr` 및 `sub` 조건 키로 DynamoDB/S3 행·객체 단위 격리 |
+| **시험 함정** | User Pool만으로는 S3/DynamoDB에 직접 AWS SDK 호출을 할 수 없음 (반드시 Identity Pool 또는 API Gateway Authorizer 필요) | **Basic (Classic) Flow** 대신 **Enhanced (Simplified) Flow**를 사용해야 Identity Pool의 기본 Session Policy가 적용되어 권한 남용을 방지함 |
+
+---
+
+## 13. Cross-Account Role Chaining · `sts:SourceIdentity` 감사 추적 & 서비스 조건 키
+
+### 13.1 Role Chaining (역할 체이닝)의 1시간 세션 제한 함정
+
+* **상황**: 사용자가 Role A를 Assume한 뒤, Role A의 자격 증명으로 다시 Role B를 Assume하는 것을 **Role Chaining**이라고 합니다.
+* **시험 단골 함정**: Role B의 `MaxSessionDuration`을 12시간으로 설정했더라도, **Role Chaining으로 발급된 STS 세션의 최대 유효 시간은 무조건 1시간(3600초)으로 하드 코딩 제한**됩니다! `DurationSeconds`를 3600초보다 크게 요청하면 `ValidationError`로 실패합니다.
+
+### 13.2 `sts:SourceIdentity`로 다단계 위임 후 원래 사용자 추적
+
+```json
+// Role B의 Trust Policy: Role A가 Role B를 호출할 때 반드시 원래 SourceIdentity를 유지하도록 강제
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": { "AWS": "arn:aws:iam::111122223333:role/RoleA" },
+      "Action": ["sts:AssumeRole", "sts:SetSourceIdentity"],
+      "Condition": {
+        "StringLike": {
+          "sts:SourceIdentity": "alice@corp.example"
+        }
+      }
+    }
+  ]
+}
+```
+
+* **핵심 가치**: 일반 Session Name은 호출자가 임의로 바꿀 수 있지만, **`SourceIdentity`는 최초 자격 증명 발급 시 한 번 설정되면 이후 Role Chaining을 몇 번 거치든 변경·삭제가 불가능**하여 CloudTrail에 최초 행위자가 영구 기록됩니다.
+
+---
+
+## 14. Domain 2 IAM/IdP/거버넌스 실전 트랩 및 권한 평가 디버깅 8선
+
+1. **Same-Account vs Cross-Account 평가 결정적 차이**: 같은 계정 내에서는 Identity Policy **또는** Resource Policy 중 한쪽만 `Allow`해도 접근됩니다(Explicit Deny가 없는 한). 반면 **Cross-Account** 접근은 호출자 계정의 Identity Policy **AND** 리소스 계정의 Resource Policy **양쪽 모두**에서 `Allow`가 필요합니다(단, S3 ACL이나 KMS Grant 예외 제외).
+2. **Permissions Boundary는 단독으로 권한을 부여하지 않음**: Permissions Boundary에 `s3:*`가 있어도, 해당 사용자/역할의 Identity Policy에 `s3:GetObject`가 없으면 접근은 **Implicit Deny**로 거부됩니다. 교집합(`Identity ∩ Boundary`) 원칙을 기억하세요.
+3. **`NotAction` + `Allow`의 치명적 함정**: `"Effect": "Allow", "NotAction": "iam:*"` 정책은 IAM을 제외한 **모든 AWS 서비스(EC2, S3, KMS, STS 등)에 대한 관리자 권한**을 부여해 버립니다. `NotAction`은 반드시 **`Effect: Deny`** 와 함께 MFA 강제(`"BoolIfExists": {"aws:MultiFactorAuthPresent": "false"}`) 같은 예외 차단 용도로만 써야 합니다.
+4. **KMS 키 정책에 `:root` 위임이 없을 때의 결과**: KMS Key Policy에 `"Principal": {"AWS": "arn:aws:iam::111122223333:root"}` 구문이 빠져 있으면, **계정의 IAM AdministratorAccess 사용자조차 해당 KMS 키에 접근할 수 없습니다** (다른 서비스 Resource Policy와 달리 KMS는 명시적 `:root` 위임 없이는 IAM Policy가 전혀 작동하지 않음).
+5. **AWS Organizations 관리 계정(Management Account)은 SCP/RCP 면제**: 조직의 루트(Management Account) 내부의 IAM 주체와 리소스에는 SCP와 RCP가 **적용되지 않습니다**. 따라서 프로덕션 워크로드는 절대 Management Account에 두지 말고 멤버 계정으로 분리해야 합니다.
+6. **VPC Endpoint Policy만 허용하고 S3 Bucket Policy는 차단일 때**: VPC Endpoint Policy는 리소스 접근의 최대 허용치를 좁히는 **필터**일 뿐, 단독으로 S3 버킷 접근을 허용하지 않습니다. 최종 접근에는 `Identity Policy ∩ VPC Endpoint Policy ∩ S3 Bucket Policy` 모두의 허용(동일 계정 시 Identity 또는 Bucket 중 하나 + VPCE)이 필요합니다.
+7. **`aws:ViaAWSService` vs `aws:CalledVia`**:
+   * `aws:ViaAWSService` (`true`/`false`): CloudFormation, Athena 같은 AWS 서비스가 사용자 대신 API를 호출하는지 여부.
+   * `aws:CalledVia` (`cloudformation.amazonaws.com`, `athena.amazonaws.com` 등): **어느 AWS 서비스 체인**을 거쳐 호출되었는지 정확히 지정할 때 사용합니다 (`aws:SourceIp` 제한 정책과 충돌하지 않도록 예외 처리할 때 필수!).
+8. **IAM Access Analyzer `CheckNoNewAccess` (CI/CD 통합)**: 개발자가 PR(Pull Request)로 IAM 정책을 수정할 때 기존 기준 정책 대비 **새로운 권한이 추가되지 않았는지(Privilege Escalation 방지)** 수학적(SMT Solver)으로 자동 검증하려면 IAM Access Analyzer의 **`CheckNoNewAccess` API**를 CI/CD 파이프라인에 통합합니다.
+
+
+---
+
+## 15. IAM 권한 경계 · STS 세션 정책 · Organizations SCP/RCP 교차 평가 진리표 Lab
+
+실제 트러블슈팅 문제에서는 **"5가지 정책이 동시에 걸려 있을 때 이 API 호출이 최종 Allow 되는가, 아니면 어느 계층에서 Deny 되는가?"** 를 10초 안에 판정해야 합니다.
+
+### 15.1 동일 계정(Same-Account) vs 타 계정(Cross-Account) 교차 평가 진리표
+
+| 평가 계층 | 동일 계정 내 요청 (Principal & Resource 같은 계정) | 타 계정 간 요청 (Cross-Account: Account A → Account B) |
+| :--- | :--- | :--- |
+| **1. Explicit Deny (어디든 1곳 이상)** | 즉시 **DENY** | 즉시 **DENY** |
+| **2. Account A의 SCP (호출자 조직)** | 반드시 **Allow** 필요 | 반드시 **Allow** 필요 |
+| **3. Account B의 RCP (리소스 조직)** | 반드시 **Allow** 필요 (자체 계정 내 리소스에도 적용!) | 반드시 **Allow** 필요 |
+| **4. VPC Endpoint Policy (VPCE 경유 시)** | 반드시 **Allow** 필요 | 반드시 **Allow** 필요 |
+| **5. Identity Policy vs Resource Policy** | **둘 중 하나(OR)** 만 Allow면 통과 (단, KMS/IAM 등 특수 리소스 제외) | **양쪽 모두(AND)** Allow 필수 (Account A Identity Policy **AND** Account B Resource Policy) |
+| **6. Permissions Boundary (부착 시)** | 반드시 **Allow** 필요 | 반드시 **Allow** 필요 (Account A Principal에 부착된 경우) |
+| **7. STS Session Policy (AssumeRole 시 전달된 경우)** | 반드시 **Allow** 필요 | 반드시 **Allow** 필요 |
+
+### 15.2 STS Session Policy 실전 디버깅 함정
+
+* **상황**: `DataAnalystRole`의 Identity Policy는 `s3:*`를 허용하고, 애플리케이션이 `sts:AssumeRole` 호출 시 파라미터 `--policy`로 `{"Action": ["s3:GetObject"], "Resource": "arn:aws:s3:::public-data/*"}` Session Policy를 전달했습니다.
+* **결과**: Role 자체에 `s3:PutObject`와 `s3:*` 권한이 있더라도, STS 임시 자격 증명의 최종 유효 권한은 **`Identity Policy ∩ Session Policy`** 의 교집합이므로 **`public-data/*` 버킷에 대한 `s3:GetObject`만 허용**되고 쓰기나 타 버킷 조회는 모두 `Implicit Deny` 됩니다. (Session Policy는 권한을 추가하지 못하며 오직 축소만 가능!)

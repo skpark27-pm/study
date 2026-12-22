@@ -417,3 +417,132 @@
 
 ### 12.15 AWS X-Ray & OpenTelemetry (ADOT)
 - **핵심 정의**: API Gateway → Lambda → SQS → ECS → DynamoDB로 이어지는 분산 마이크로서비스 요청의 구간별 지연시간과 병목/오류 원인을 시각화하는 분산 트레이싱 서비스입니다.
+---
+
+## 제13장. SAA-C03 클라우드 네이티브 · 보안 · GenAI · FinOps 심화 용어 16선
+
+### 13.1 AWS IAM Access Analyzer
+- **핵심 정의**: 조직 또는 계정 내 S3, KMS, IAM Role, SQS, Lambda 리소스 정책을 수학적 정형 검증(Automated Reasoning)으로 분석해 외부/퍼블릭 노출을 탐지하고 CloudTrail 기반 최소 권한 정책을 자동 생성하는 서비스입니다.
+- **시험 함정**: 실행 전 CI/CD 파이프라인에서도 IAM JSON 문법과 과도한 권한을 사전 검증(`ValidatePolicy`)할 수 있습니다.
+
+### 13.2 S3 Bucket Owner Enforced (ACL 비활성화)
+- **핵심 정의**: S3 버킷의 레거시 ACL을 완전히 비활성화하고, 외부 계정이 업로드한 모든 객체의 소유권을 무조건 버킷 소유 계정으로 귀속시키는 권장 설정입니다.
+- **시험 함정**: 이 옵션을 켜면 더 이상 복잡한 객체별 ACL 부여 없이 오직 S3 Bucket Policy와 IAM Policy만으로 단일화된 권한 제어가 가능합니다.
+
+### 13.3 AWS Network Firewall & TGW Appliance Mode
+- **핵심 정의**: Suricata 호환 상태 저장 L3~L7 IPS 규칙과 TLS SNI 도메인 필터링을 제공하는 관리형 VPC 방화벽입니다.
+- **시험 함정**: Transit Gateway 기반 중앙 Inspection VPC에 배치할 때는 비대칭 라우팅 패킷 드롭을 막기 위해 반드시 TGW Attachment에 **Appliance Mode**를 활성화해야 합니다.
+
+### 13.4 Route 53 Application Recovery Controller (ARC)
+- **핵심 정의**: 다중 리전/다중 AZ 아키텍처의 페일오버 준비 상태(Readiness Check)를 상시 감사하고, 제어 평면 장애 시에도 안전하게 트래픽을 전환하는 Routing Control 및 Zonal Shift를 제공합니다.
+- **시험 함정**: 단일 AZ의 부분 장애(Gray Failure) 시 해당 AZ의 ALB/NLB 트래픽을 즉시 우회시킬 때 **Zonal Shift / Zonal Autoshift**를 사용합니다.
+
+### 13.5 AWS Fault Injection Service (FIS)
+- **핵심 정의**: 프로덕션 유사 환경에 EC2 강제 종료, 네트워크 패킷 지연, RDS 페일오버, CPU 스파이크 같은 제어된 장애를 주입하는 완전 관리형 카오스 엔지니어링 서비스입니다.
+- **시험 함정**: CloudWatch Alarm을 **Stop Condition**으로 걸어 실제 SLA 침해 전에 실험을 자동 중단·복구할 수 있습니다.
+
+### 13.6 Elastic Fabric Adapter (EFA)
+- **핵심 정의**: 고성능 컴퓨팅(HPC) 및 분산 AI/ML 학습 워크로드를 위해 OS 커널 네트워크 스택을 우회(OS-bypass)해 초저지연 RDMA/MPI 통신을 제공하는 네트워크 인터페이스입니다.
+- **시험 함정**: 단일 AZ 내 물리적 인접 배치인 **Cluster Placement Group**과 결합해야 최대 성능이 나옵니다.
+
+### 13.7 EKS Karpenter
+- **핵심 정의**: Kubernetes 클러스터의 Pending Pod 리소스 요구사항을 실시간 분석해 수십 초 내에 가장 비용 효율적인 EC2/Spot 인스턴스를 직접 프로비저닝하고 유휴 노드를 자동 통합(Consolidation)하는 오픈소스 노드 오토스케일러입니다.
+- **시험 함정**: 고정 인스턴스 타입의 ASG 기반 Cluster Autoscaler보다 훨씬 빠른 스케일아웃과 Spot 다각화(Spot Flexibility)를 제공합니다.
+
+### 13.8 AWS Lambda SnapStart
+- **핵심 정의**: Java, Python, .NET Lambda 함수의 초기화(Init) 완료 상태 메모리·디스크 스냅샷을 암호화해 캐싱함으로써 콜드스타트를 수 초에서 수백 밀리초로 단축하는 기능입니다.
+- **시험 함정**: 추가 시간당 유료 고정비가 발생하는 Provisioned Concurrency와 달리 SnapStart는 Java 등에서 훨씬 비용 효율적으로 콜드스타트를 줄여줍니다(단, 스냅샷 복원 시 고유 난수/DB 커넥션 재생성 주의).
+
+### 13.9 Amazon S3 Express One Zone
+- **핵심 정의**: 단일 가용 영역(AZ)의 Directory Bucket에 저장하여 기존 S3 Standard 대비 최대 10배 빠른 한 자릿수 밀리초(1~5ms) 지연시간과 요청 비용 50% 절감을 제공하는 초고성능 스토리지 클래스입니다.
+- **시험 함정**: 단일 AZ 고장 시 데이터 내구성은 타 리전/다중 AZ 클래스와 다르므로, 재계산 가능한 ML 학습 데이터·실시간 피처 캐시 같은 고성능 임시/가공 워크로드에 적합합니다.
+
+### 13.10 Amazon FSx for Lustre (with S3 Lazy Loading)
+- **핵심 정의**: 초당 수백 GB 처리량과 서브 밀리초 지연을 제공하는 병렬 POSIX 파일시스템으로, Amazon S3 버킷과 연결해 필요한 파일만 실시간으로 불러와(Lazy Loading) HPC/SageMaker 학습을 가속합니다.
+- **시험 함정**: 학습 완료 후 결과 모델을 다시 S3로 내보낸 뒤(Export) FSx 파일시스템을 삭제해 비용을 아낄 수 있습니다.
+
+### 13.11 Amazon Bedrock Guardrails & Prompt Caching
+- **핵심 정의**: 생성형 AI 입출력에서 유해 콘텐츠·PII·탈옥 공격을 차단하고 근거 기반 환각 검사(Contextual Grounding)를 수행하는 **Guardrails**와, 반복 긴 컨텍스트를 캐싱해 토큰 비용을 최대 90% 낮추는 **Prompt Caching**입니다.
+- **시험 함정**: 모델 자체를 파인튜닝하지 않고도 엔터프라이즈 규정 준수 및 비용·지연시간 최적화를 동시에 달성하는 핵심 아키텍처 패턴입니다.
+
+### 13.12 AWS Data Exports (CUR 2.0)
+- **핵심 정의**: 모든 AWS 계정·리소스·태그별 시간 단위 상세 사용량과 요금을 Parquet/CSV 형식으로 S3에 자동 전달하여 Athena 및 QuickSight FinOps 분석의 원천 데이터로 쓰는 차세대 Cost and Usage Report입니다.
+- **시험 함정**: 과거 3년 이상의 정밀 리소스 단위 원가 분석 및 태그별 Chargeback 구축 문제에서는 Cost Explorer UI가 아니라 **CUR 2.0 + Athena**가 정답입니다.
+
+### 13.13 Amazon S3 Storage Lens
+- **핵심 정의**: AWS Organizations 전체 수천 개 버킷의 스토리지 사용량, 암호화 비율, 비최신 버전 용량, 미완료 멀티파트 업로드(Incomplete Multipart Uploads) 비율을 단일 대시보드에서 집계·권고하는 서비스입니다.
+- **시험 함정**: 무료 기본 지표(28개 이상)는 자동 활성화되며, 유료 Advanced Metrics를 켜면 접두사(Prefix) 단위와 CloudWatch 내보내기까지 지원합니다.
+
+### 13.14 On-Demand Capacity Reservations (ODCR)
+- **핵심 정의**: 특정 가용 영역(AZ) 내에 원하는 EC2 인스턴스 타입·플랫폼 용량을 언제든 즉시 기동할 수 있도록 물리적으로 사전 예약(Reserve)하는 기능입니다.
+- **시험 함정**: ODCR은 요금 할인을 제공하지 않으며, **Regional Savings Plans / RI와 결합해야 용량 보장과 약정 할인을 동시에** 얻을 수 있습니다.
+
+### 13.15 AWS Resource Control Policies (RCP)
+- **핵심 정의**: AWS Organizations 수준에서 멤버 계정 내 S3, KMS, SQS, Secrets Manager, STS 같은 리소스 자체에 최대 허용 권한 경계를 일괄 강제하는 중앙 거버넌스 정책입니다.
+- **시험 함정**: SCP가 계정의 **주체(IAM User/Role)** 를 통제한다면, **RCP는 계정 내 리소스(Resource Policy)** 로 들어오는 외부 요청(`aws:PrincipalOrgID` 외 접근 차단)을 전사적으로 막아줍니다.
+
+### 13.16 CloudFront Origin Shield & VPC Origins
+- **핵심 정의**: 전 세계 엣지 로케이션과 오리진 사이에 단일 중앙 L2 캐시를 추가해 오리진 부하를 줄이는 **Origin Shield**와, 프라이빗 서브넷 내부의 ALB/NLB/EC2를 퍼블릭 노출 없이 CloudFront에 직접 연결하는 **VPC Origins**입니다.
+- **시험 함정**: 프라이빗 백엔드를 인터넷에 `0.0.0.0/0`으로 열지 않고 CloudFront만 통과시키려면 과거의 커스텀 헤더+WAF 트릭 대신 **CloudFront VPC Origins**가 최신 정답입니다.
+### 13.17 AWS Nitro Enclaves
+- **핵심 정의**: EC2 호스트 내부에 네트워크·스토리지·SSH 접근이 완전히 차단된 격리 CPU/메모리 연산 공간(Enclave)을 생성해 PII, 암호화 키, 금융 서명 데이터를 처리하는 기밀 컴퓨팅 기술입니다.
+- **시험 함정**: KMS 키 정책의 암호화 증명(`ImageSha384`) 조건과 결합해 검증된 Enclave 코드만 평문 데이터 키를 받도록 강제합니다.
+
+### 13.18 AWS Cost Anomaly Detection
+- **핵심 정의**: 계절성과 과거 지출 패턴을 머신러닝으로 학습해 예상치 못한 서비스·계정·태그별 비용 급증을 실시간 탐지하고 SNS/Slack/이메일로 근본 원인과 함께 경보를 발송하는 FinOps 도구입니다.
+- **시험 함정**: 고정 임계치($1,000 초과)만 감시하는 AWS Budgets와 달리, 평일/주말 패턴 변화를 반영해 급격한 이상 스파이크(예: 무한 루프 Lambda)를 조기에 잡아냅니다.
+
+### 13.19 AWS Budgets Actions
+- **핵심 정의**: 설정한 비용(Cost) 또는 사용량(Usage) 임계치에 도달했을 때 단순 알림을 넘어 지정된 IAM Policy/SCP를 자동 부착하거나 대상 EC2·RDS 인스턴스를 자동 중지하는 능동적 비용 통제 기능입니다.
+- **시험 함정**: 샌드박스 개발 계정의 월 예산을 넘길 때 신규 인스턴스 생성을 자동 차단하는 거버넌스 정답입니다.
+
+### 13.20 Amazon Aurora I/O-Optimized
+- **핵심 정의**: 인스턴스·스토리지 기본 요금을 약 30% 높이는 대신 스토리지 I/O 요청 과금을 완전히 0원으로 만드는 Aurora 클러스터 스토리지 구성입니다.
+- **시험 함정**: 기존 Aurora Standard 구성에서 **I/O 비용이 전체 클러스터 비용의 25%를 초과**하는 고트래픽 OLTP 워크로드는 I/O-Optimized로 전환 시 비용이 즉시 절감됩니다.
+
+### 13.21 Amazon RDS Proxy
+- **핵심 정의**: Lambda·ECS 등 서버리스 애플리케이션과 RDS/Aurora 사이에 위치해 수천 개의 짧은 DB 연결을 재사용 가능한 풀로 멀티플렉싱하고 Multi-AZ 페일오버 시간을 최대 66% 단축하는 완전 관리형 프록시입니다.
+- **시험 함정**: Lambda 동시성 폭주로 RDS `Too many connections` 에러가 발생하는 시나리오의 1순위 정답입니다.
+
+### 13.22 Kinesis Enhanced Fan-Out (HTTP/2)
+- **핵심 정의**: Kinesis Data Streams의 각 컨슈머 애플리케이션에 샤드당 전용 2MB/s 읽기 처리량과 밀리초(~70ms) 푸시 전달을 독립적으로 보장하는 기능입니다.
+- **시험 함정**: 여러 마이크로서비스(사기 탐지, 실시간 대시보드, 감사 적재)가 하나의 스트림을 동시에 지연 없이 읽어야 할 때 일반 공유 Polling 한계(2MB/s 공유)를 해결합니다.
+
+### 13.23 Amazon Redshift RA3 & AQUA
+- **핵심 정의**: 컴퓨팅 노드와 S3 기반 관리형 스토리지(Managed Storage)를 분리해 독립적으로 확장 가능한 차세대 Redshift 노드 패밀리(`RA3`)와 하드웨어 가속 캐시 계층입니다.
+- **시험 함정**: 데이터 용량만 커지는데 비싼 컴퓨트 노드까지 함께 늘려야 했던 `dc2`/`ds2`의 한계를 완전히 해결합니다.
+
+### 13.24 S3 Transfer Acceleration & Multipart Upload
+- **핵심 정의**: 전 세계 사용자가 AWS 엣지 로케이션으로 업로드한 뒤 전용 백본망을 통해 S3 버킷으로 고속 전송하는 **Transfer Acceleration**과, 100MB 이상 대용량 객체를 병렬 청크로 올려 안정성·속도를 높이는 **Multipart Upload**(5GB 초과 시 필수)입니다.
+- **시험 함정**: 미완료된 Multipart Upload 조각은 숨겨진 스토리지 요금을 발생시키므로 반드시 7일 만료 **Lifecycle Rule**을 걸어야 합니다.
+
+### 13.25 AWS Organizations Tag Policies
+- **핵심 정의**: 조직(OU) 또는 전사 계정 수준에서 특정 태그 키의 대소문자 표기와 허용되는 값 목록(예: `Env: prod|dev`)을 표준화하고 미준수 리소스를 감사·차단하는 거버넌스 정책입니다.
+- **시험 함정**: Tag Policy 자체는 규정 준수 리포팅과 콘솔 입력 제어 역할을 하며, 잘못된 태그가 붙은 리소스 생성 자체를 API 레벨에서 막으려면 **SCP의 `aws:RequestTag` 조건**을 함께 사용해야 합니다.
+
+### 13.26 Amazon DynamoDB Standard-IA
+- **핵심 정의**: 거의 조회되지 않는 장기 보관 데이터(로그, 주문 이력, 감사 기록)를 위해 테이블 스토리지 비용을 60% 낮추고 대신 읽기/쓰기 요청 단가를 높인 테이블 클래스입니다.
+- **시험 함정**: 테이블 전체 월 비용에서 **스토리지 비중이 50% 이상**일 때만 비용 효율적이며, 자주 읽고 쓰는 핫 테이블에 적용하면 오히려 총비용이 상승합니다.
+
+### 13.27 AWS Fault Injection Service (FIS) & GameDay
+- **핵심 정의**: 실제 프로덕션 아키텍처에 제어된 장애(AZ 격리, 인스턴스 강제 종료, 네트워크 패킷 손실, RDS 페일오버)를 주입해 복원력과 알람·자동 복구 체계를 검증하는 카오스 엔지니어링 서비스입니다.
+- **시험 함정**: 실험 중 예상 외 장애 확산을 막기 위해 CloudWatch Alarm 기반 **Stop Condition** 설정이 모범 사례입니다.
+
+### 13.28 AWS Lambda `arm64` (Graviton2) & Power Tuning
+- **핵심 정의**: Lambda 함수의 CPU 아키텍처를 x86_64에서 AWS Graviton2(`arm64`)로 전환해 **최대 19% 높은 성능과 20% 낮은 비용**을 동시에 달성하고, Step Functions 기반 오픈소스 **AWS Lambda Power Tuning**으로 메모리-실행시간-비용 최적점을 찾는 기법입니다.
+- **시험 함정**: Python/Node.js 순수 코드나 ARM64 호환 컨테이너 이미지에서는 코드 수정 거의 없이 즉각 비용을 절감할 수 있습니다.
+### 13.29 AWS Schema Conversion Tool (SCT) & AWS DMS
+- **핵심 정의**: Oracle·SQL Server 같은 상용 데이터베이스의 스키마와 저장 프로시저를 PostgreSQL/MySQL로 자동 변환하는 **SCT**와, 가동 중인 원본 DB의 초기 적재(Full Load) 및 실시간 변경분 복제(CDC)를 수행해 무중단 이관을 지원하는 **AWS DMS**입니다.
+- **시험 함정**: 동종 이관(MySQL → Aurora MySQL)에는 SCT가 불필요하며 DMS(또는 네이티브 스냅샷/복제)만 사용합니다.
+
+### 13.30 AWS AppSync (GraphQL & Subscriptions)
+- **핵심 정의**: DynamoDB, Aurora, Lambda, OpenSearch 등 여러 백엔드 데이터 소스를 단일 GraphQL API로 통합하고 WebSocket 기반 실시간 구독(Subscriptions)과 모바일 오프라인 캐싱을 제공하는 완전 관리형 서버리스 서비스입니다.
+- **시험 함정**: 모바일/웹 클라이언트가 여러 REST 엔드포인트를 여러 번 호출하는 병목(Over-fetching)을 줄이면서 실시간 푸시가 필요할 때 선택합니다.
+
+### 13.31 AWS Instance Scheduler
+- **핵심 정의**: 지정된 태그(예: `Schedule=office-hours`)가 붙은 비운영(Dev/Test) EC2 및 RDS 인스턴스를 업무 시간 외(야간·주말)에 자동으로 중지(Stop)하고 출근 시간에 다시 시작(Start)하는 AWS 공식 솔루션입니다.
+- **시험 함정**: 평일 10시간(주 50시간)만 사용하는 개발 환경에 적용 시 주 168시간 대비 즉시 약 **70%의 컴퓨트 비용**을 절감합니다.
+
+### 13.32 AWS License Manager & EC2 Dedicated Hosts
+- **핵심 정의**: 온프레미스에서 구매한 코어·소켓 기반 상용 소프트웨어 라이선스(BYOL: Windows Server, SQL Server, Oracle)의 사용량을 추적·강제하는 **License Manager**와, 단일 고객에게 물리 서버 1대를 통째로 할당하는 **Dedicated Hosts**입니다.
+- **시험 함정**: "물리적 소켓/코어 수에 묶인 기존 영구 라이선스를 재사용(BYOL)해야 한다"는 문제에서는 Shared/Dedicated Instances가 아니라 반드시 **Dedicated Hosts**가 정답입니다.

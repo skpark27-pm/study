@@ -278,3 +278,228 @@ ausearch -k shadow_access -ts today
 4. **False Positive Rate (오탐률)**: 전체 경보 중 실제 위협이 아닌 비율 → **SIEM 튜닝, 자산 중요도 기반 컨텍스트 보강(UEBA), 인증된 취약점 스캔(Credentialed Scan)** 으로 감소.
 
 > **🎯 실전/시험 함정**: 취약점 관리 팀이 스캔 결과에서 **1,000개의 High 취약점**을 발견했으나 인력이 부족할 때, 모든 서버를 무작정 순서대로 패치하는 것은 오답입니다. **① 인터넷 노출 여부(Attack Surface) ② CISA KEV 등재 여부(실제 악용 중) ③ 자산의 비즈니스 중요도(Asset Criticality)** 를 결합한 **Risk-Based Vulnerability Management (RBVM)** 순서로 우선순위를 지정해야 합니다.
+
+
+---
+
+## 12. 메모리 포렌식(`Volatility 3`) 및 엔드포인트 텔레메트리 심화
+
+### 12.1 `Volatility 3` 라이브 메모리 포렌식 트리아지 워크플로우
+
+디스크 포렌식만으로는 디스크에 파일을 남기지 않는 **Fileless 악성코드**, 암호화 키, 메모리 주입(Process Hollowing / Reflective DLL Injection)을 찾아낼 수 없습니다. 물리 RAM 덤프(`.raw` / `.vmem` / `.lime`)를 확보한 후 **Volatility 3** 로 분석합니다.
+
+```bash
+# 1. 실행 중이던 프로세스 목록 및 부모-자식 프로세스 계층 트리 확인 (비정상 자식 프로세스 식별)
+vol -f memdump.raw windows.pslist
+vol -f memdump.raw windows.pstree
+
+# 2. 프로세스 실행 당시의 전체 명령행 인자(Command Line) 추출 (-EncodedCommand 등 포착)
+vol -f memdump.raw windows.cmdline
+
+# 3. 덤프 시점의 활성 TCP/UDP 소켓 및 리스닝 포트 확인 (C2 IP 연결 프로세스 PID 매핑)
+vol -f memdump.raw windows.netscan
+
+# 4. 코드 인젝션(RWX 보호 속성을 가진 숨겨진 실행 메모리 영역 및 MZ 헤더) 탐지
+vol -f memdump.raw windows.malfind
+
+# 5. 메모리 내 레지스트리 하이브에서 NTLM/도메인 캐시 해시 및 LSA 시크릿 추출 검증
+vol -f memdump.raw windows.hashdump
+vol -f memdump.raw windows.lsadump
+
+# [Linux 메모리 덤프 분석 예시] 실행 프로세스, Bash 히스토리, 열린 파일/소켓 확인
+vol -f linux_mem.lime linux.pslist
+vol -f linux_mem.lime linux.bash
+vol -f linux_mem.lime linux.lsof
+```
+
+- **분석가 판독 포인트**: `windows.pstree` 에서 `winword.exe` → `cmd.exe` → `powershell.exe` 흐름이 보이거나, 정상 경로(`C:\Windows\System32\svchost.exe`)가 아닌 `C:\Users\Public\svchost.exe` 가 실행 중이고 `windows.malfind` 에서 `PAGE_EXECUTE_READWRITE` 영역에 `4D 5A` (`MZ` PE 헤더)가 발견되면 100% 메모리 인젝션 침해입니다.
+
+### 12.2 Windows Security Event ID · Sysmon · Linux Audit 심층 매트릭스
+
+| 이벤트 소스 / ID | 이벤트 명칭 | 핵심 판독 필드 및 보안 의미 | 탐지 가능한 대표 공격 |
+| :--- | :--- | :--- | :--- |
+| **Win Sec `4624`** | 계정 로그온 성공 | **Logon Type** 구분 필수: `2`(로컬 콘솔), **`3`**(SMB/네트워크), `7`(잠금 해제), **`9`**(NewCredentials — RunAs/PtH), **`10`**(RDP 원격 데스크톱) | 외부 침입자의 RDP(`10`) 또는 SMB(`3`) 측면 이동 |
+| **Win Sec `4625`** | 계정 로그온 실패 | 실패 사유(`Status`: `0xC000006A` 비밀번호 오류, `0xC0000064` 계정 없음, `0xC0000234` 계정 잠금) | Brute Force / **Password Spraying** |
+| **Win Sec `4672`** | 특수 관리자 권한 할당 | `SeDebugPrivilege`(프로세스 메모리 덤프 가능!) 등 민감 권한 부여 | 관리자 탈취 또는 권한 상승 직후 행위 |
+| **Win Sec `4688`** | 새 프로세스 생성 | `Creator Process Name`(부모) + `Process Command Line`(명령행 로깅 활성화 필수) | LotL, `certutil`, 난독화된 PowerShell 실행 |
+| **Win Sec `4768` / `4769`** | Kerberos TGT / TGS 발급 | `4769` 내 `Ticket Encryption Type == 0x17`(RC4) 다량 발생 시 주의 | **Kerberoasting** (`4769`), Golden Ticket 이상 징후(`4768` 없는 `4769`) |
+| **Win Sec `4776`** | NTLM 자격증명 검증 | DC가 NTLM 인증을 검증한 이력 (`Logon Workstation`) | Pass-the-Hash, NTLM 다운그레이드 공격 |
+| **Win Sec `1102` / `7045`** | 감사 로그 삭제 / 신규 서비스 설치 | `1102`(Security 로그 초기화), `7045`(PsExec/악성 드라이버 서비스 등록) | **Anti-Forensics(흔적 인멸)** 및 Persistence 확보 |
+| **Sysmon `ID 1` / `3` / `7`** | 프로세스 생성 / 네트워크 연결 / 이미지 로드 | `1`(해시·부모 포함), `3`(프로세스별 목적지 IP/포트), `7`(서명 없는 DLL 로드) | C2 통신 프로세스 추적, DLL Sideloading |
+| **Sysmon `ID 8` / `10` / `11` / `22`** | 원격 스레드 / 프로세스 접근 / 파일 생성 / DNS 질의 | `8`(CreateRemoteThread), **`10`(TargetImage=`lsass.exe`)**, `11`(랜섬웨어/드롭퍼), `22`(DNS 쿼리 프로세스) | Mimikatz **LSASS 덤프(`ID 10`)**, 프로세스 인젝션(`ID 8`) |
+
+```bash
+# [Linux Systemd & Auditd 포렌식] 최근 2시간 내 SSH 인증 실패 및 sudo 권한 상승 추적
+journalctl -u sshd --since "2 hours ago" | grep -E "Failed password|Accepted publickey|Invalid user"
+ausearch -m USER_CMD,EXECVE -ts recent | aureport -x --summary
+```
+
+---
+
+## 13. 탐지 엔지니어링 Lab: Splunk SPL · Sentinel KQL · Sigma 룰 작성 실전
+
+### 13.1 고난도 위협 헌팅 쿼리 비교 (`Splunk SPL` vs `Microsoft Sentinel KQL`)
+
+SOC 분석가는 단순 단일 경보가 아니라 시간창(Time Window)과 통계적 이상치를 결합해 **C2 비커닝(Beaconing)**, **Impossible Travel**, **Kerberoasting** 을 탐지합니다.
+
+```text
+# [Splunk SPL] 5분 내 단일 출발지 계정이 5개 이상의 서로 다른 SPN 서비스 티켓(4769, RC4=0x17)을 요청 -> Kerberoasting 탐지
+index=wineventlog EventCode=4769 Ticket_Encryption_Type="0x17" Service_Name!="*$"
+| bucket _time span=5m
+| stats dc(Service_Name) as unique_spns, values(Service_Name) as spn_list, count by _time, Account_Name, Client_Address
+| where unique_spns >= 5
+```
+
+```text
+// [Microsoft Sentinel KQL] 동일 사용자가 30분 이내 서로 다른 두 국가(1,000km+ 거리)에서 로그인 성공 -> Impossible Travel 의심
+SigninLogs
+| where TimeGenerated > ago(24h) and ResultType == 0
+| extend Country = tostring(LocationDetails.countryOrRegion)
+| summarize Countries = make_set(Country), IPs = make_set(IPAddress),
+            CountryCount = dcount(Country) by UserPrincipalName, bin(TimeGenerated, 30m)
+| where CountryCount >= 2
+```
+
+### 13.2 Sigma 탐지 규칙 작성 및 오탐(False Positive) 튜닝 구조
+
+Sigma 룰을 실무에 배포할 때는 정상 관리자 스크립트나 백업 에이전트로 인한 **Alert Fatigue** 를 막기 위해 `filter` (제외 조건)와 `falsepositives` 섹션을 반드시 포함해야 합니다.
+
+```yaml
+title: LSASS Memory Access by Non-System Process (Credential Dumping)
+id: 7a3b9e1c-4d22-48f0-9b1e-8c9a12345678
+status: stable
+description: Detects potential Mimikatz or procdump credential dumping targeting lsass.exe via Sysmon Event ID 10
+logsource:
+  category: process_access
+  product: windows
+detection:
+  selection:
+    TargetImage|endswith: '\lsass.exe'
+    GrantedAccess|contains:
+      - '0x1010'
+      - '0x1410'
+      - '0x1FFFFF'
+  filter_legit:
+    SourceImage|startswith:
+      - 'C:\Program Files\CrowdStrike\'
+      - 'C:\Windows\System32\svchost.exe'
+  condition: selection and not filter_legit
+falsepositives:
+  - Legitimate EDR/AV agents or Windows Defender scanning routines
+level: critical
+tags:
+  - attack.credential_access
+  - attack.t1003.001
+```
+
+---
+
+## 14. 리스크 기반 취약점·패치 트리아지 플레이북 (`EPSS` · `CISA KEV` · `CVSS v4.0`)
+
+### 14.1 CVSS v4.0 구조 변화 및 3대 우선순위 지표 결합
+
+기존 CVSS v3.1은 기술적 심각도(Base Score)에만 치중해 실제 악용 가능성을 반영하지 못했습니다. **CVSS v4.0** 은 **Base + Threat(실제 위협 활동) + Environmental(조직 환경 중요도) + Supplemental(안전·자동화 여부)** 메트릭 그룹을 통해 `CVSS-B`, `CVSS-BT`, `CVSS-BTE` 로 맥락을 세분화합니다.
+
+| 시나리오 사례 | CVSS 점수 | EPSS (30일 악용 확률) | CISA KEV 등재 | 자산 노출도 & 중요도 | 패치 우선순위 판정 |
+| :--- | :---: | :---: | :---: | :--- | :--- |
+| **사례 A**: 외부 인터넷 노출 VPN 게이트웨이 RCE | **7.8 (High)** | **94%** | **Yes (실제 악용 중)** | 인터넷 DMZ / 전사 진입점 | **P0 — 최우선 긴급 패치 (24시간 이내)** |
+| **사례 B**: 외부 노출 웹앱 내 OpenSSL DoS | **9.1 (Critical)** | **1.2%** | **No** | 인터넷 DMZ / PoC 코드 없음 | **P2 — 정기 패치 (7~14일) + WAF 모니터링** |
+| **사례 C**: 에어갭 내부 공장 PLC 모니터링 서버 로컬 권한 상승 | **8.8 (High)** | **45%** | **No** | 내부 격리망 (물리 접근만 가능) | **P3 — 유지보수 창(Maintenance Window) 대기 / 보상 통제** |
+| **사례 D**: 내부 HR DB 서버의 인증 우회 + SSRF **Vulnerability Chaining** | 개별 6.5 + 6.8 | **68%** | **Yes** | 핵심 PII DB / 결합 시 RCE 가능 | **P0/P1 — 즉시 긴급 패치 (취약점 연쇄 폭발 위험!)** |
+
+- **Vulnerability Chaining (취약점 연쇄)**: 개별적으로는 Medium 등급인 두 취약점(예: SSRF + 내부 인증 미흡 관리자 API)이 결합되어 원격 코드 실행이나 전체 DB 탈취로 이어지는 현상입니다. 트리아지 시 단일 CVE 점수만 보지 말고 **공격 경로(Attack Path) 연쇄 효과**를 반드시 평가해야 합니다.
+
+---
+
+## 15. 침해 사고 봉쇄·근절·복구(`Containment / Eradication / Recovery`) 엣지 케이스 대응
+
+### 15.1 랜섬웨어 볼륨 섀도 복사본(VSS) 파괴 및 클린 빌드 복구 원칙
+
+현대의 RaaS(Ransomware-as-a-Service)는 암호화를 시작하기 전에 먼저 `vssadmin delete shadows /all /quiet` 및 백업 카탈로그 삭제 명령을 실행해 OS 내장 복구 지점을 파괴하고, 관리자 자격증명을 탈취해 NAS/클라우드 스냅샷까지 삭제합니다.
+
+- **Eradication vs Inline Clean 함정**: 랜섬웨어나 APT 백도어에 감염된 서버에서 백신 치료(Inline Clean)만 돌리고 계속 운영하는 것은 금물입니다. 커널 루트킷, 숨겨진 WMI 영속성, 예약 작업이 남아 재감염될 수 있으므로 **포렌식 증거 확보(메모리·디스크 이미지) 후 검증된 골든 이미지(Golden Image)로 OS를 새로 구축(Rebuild from Scratch)** 하고, 오프라인/불변 백업(Immutable S3 Object Lock)에서 데이터만 복원해야 합니다.
+
+### 15.2 클라우드 IAM Access Key 유출 시 긴급 봉쇄(Containment) CLI 플레이북
+
+개발자가 GitHub 퍼블릭 레포지토리에 AWS Access Key(`AKIA...`)를 실수로 커밋하면 봇이 몇 분 내에 탈취해 암호화폐 채굴 EC2를 대량 생성하거나 S3 데이터를 탈취합니다. **주의할 점**: 단순히 Access Key만 비활성화해도 공격자가 그 전에 `sts:GetSessionToken` 이나 `AssumeRole` 로 발급받아 둔 **임시 STS 세션 토큰(최대 12~36시간 유효)** 은 계속 살아 있습니다!
+
+```bash
+# 1. 유출된 장기 IAM Access Key 즉시 비활성화 (삭제 전 포렌식 추적용으로 Deactivate 우선)
+aws iam update-access-key \
+  --user-name ci-deploy-bot \
+  --access-key-id AKIAIOSFODNN7EXAMPLE \
+  --status Inactive
+
+# 2. 이미 발급된 임시 STS 세션까지 즉시 무효화하기 위해 aws:TokenIssueTime 기준 Deny 정책 부착
+# (현재 시각 이전 UTC 타임스탬프에 발급된 모든 세션을 거부하는 AWSRevokeOlderSessions 인라인 정책 적용)
+aws iam put-user-policy \
+  --user-name ci-deploy-bot \
+  --policy-name EmergencyRevokeOlderSessions \
+  --policy-document '{"Version":"2012-10-17","Statement":[{"Effect":"Deny","Action":"*","Resource":"*","Condition":{"DateLessThan":{"aws:TokenIssueTime":"2026-12-22T04:00:00Z"}}}]}'
+
+# 3. CloudTrail에서 유출 키로 수행된 비인가 API 호출(CreateUser, RunInstances, GetObject) 전수 추적
+aws cloudtrail lookup-events \
+  --lookup-attributes AttributeKey=Username,AttributeValue=ci-deploy-bot \
+  --max-results 50
+```
+
+> **🎯 Domain 4 최종 시험 함정**:
+> 1. "사고 대응 중 공격자가 사용 중인 피싱 서버의 악성 IP를 방화벽에서 차단하는 것은 PICERL 중 어느 단계인가?" → 피해 확산을 막는 **Containment(봉쇄)** 단계입니다.
+> 2. "침해 사고 발생 후 언론사 보도 대응이나 규제 기관 통지는 누가 담당하는가?" → 보안 분석가가 임의로 외부에 발송하면 안 되며, 사전에 IR 계획에 지정된 **PR(홍보팀) · Legal(법무팀) · Executive Management** 의 승인과 공식 채널을 통해 수행해야 합니다.
+> 3. "디지털 포렌식 증거 디스크 이미지를 분석할 때 원본 하드디스크에 직접 포렌식 툴을 실행해도 되는가?" → 절대 불가! 반드시 **하드웨어 Write Blocker(쓰기 방지 장치)** 를 연결해 비트스트림 복사본(Working Copy)을 만들고, 원본과 복사본의 **SHA-256 해시 일치**를 검증한 뒤 복사본으로만 분석해야 법정 증거 능력(Chain of Custody)이 유지됩니다.
+
+
+---
+
+## 16. 이메일 헤더 포렌식 · 패킷 C2 탐지 & Purple Team 검증 플레이북
+
+### 16.1 피싱 / BEC 원시 이메일 헤더(Raw Header) 포렌식 판독법
+
+SOC Tier-1/2 분석가가 가장 빈번히 수행하는 작업은 사용자 신고 피싱 메일의 원시 헤더(`.eml`)를 열어 **실제 발신 서버 경로와 SPF/DKIM/DMARC 정렬(Alignment)** 을 검증하는 것입니다.
+
+```text
+Return-Path: <bounce-991@promo-mailer-evil.xyz>
+Received: from mail.promo-mailer-evil.xyz ([198.51.100.77])
+        by mx1.corp-victim.com with ESMTPS id x8k291; Tue, 22 Dec 2026 03:10:12 +0000
+Authentication-Results: mx1.corp-victim.com;
+        spf=pass (promo-mailer-evil.xyz: 198.51.100.77 is authorized) smtp.mailfrom=promo-mailer-evil.xyz;
+        dkim=pass header.d=promo-mailer-evil.xyz;
+        dmarc=fail (p=REJECT dis=NONE) header.from=corp-victim.com
+From: "CFO Alex Kim" <cfo@corp-victim.com>
+Reply-To: <alex.kim.urgent@gmail.com>
+Subject: [긴급/대외비] 금일 M&A 계약금 송금 요청
+```
+
+- **헤더 판독 4원칙**:
+  1. **`Received:` 헤더는 아래(최초 발신지)에서 위(최종 수신 MX) 순서로 역추적**합니다. 공격자는 상단이나 가짜 `Received` 줄을 끼워 넣을 수 있으므로, 반드시 **우리 조직의 수신 서버(`mx1.corp-victim.com`)가 직접 기록한 첫 번째 `Received:` 줄의 출발지 IP(`198.51.100.77`)** 를 신뢰해야 합니다.
+  2. **`spf=pass` + `dmarc=fail` 조합의 의미**: 공격자가 자기 도메인(`promo-mailer-evil.xyz`)으로 `Return-Path`와 DKIM을 정상 통과시켰더라도, 사용자 화면에 보이는 `From:` 도메인(`corp-victim.com`)과 불일치(**Alignment Failure**)하므로 **DMARC가 Fail** 됩니다. 만약 메일 게이트웨이가 `p=reject` 대신 모니터링 모드(`p=none` 또는 `dis=NONE`)로 되어 있었다면 이 위조 메일이 수신함으로 통과하게 됩니다!
+  3. **`From:` vs `Reply-To:` 불일치**: 발신자는 사내 임원(`@corp-victim.com`)인데 회신 주소가 외부 무료 메일(`@gmail.com`)로 설정되어 있다면 전형적인 BEC 회신 탈취 수법입니다.
+
+### 16.2 네트워크 C2 비커닝(Beaconing) 탐지 & Purple Team 검증 (`Atomic Red Team`)
+
+- **C2 Beaconing 식별**: 감염 호스트의 악성코드는 방화벽이나 탐지를 피하기 위해 매 60초(±5초 Jitter)마다 외부 C2 서버로 작은 HTTPS/DNS 패킷을 주기적으로 보냅니다. NetFlow나 Zeek `conn.log` 에서 **동일 `(src_ip, dst_ip, dst_port)` 쌍의 연결 간격 표준편차가 매우 낮고(주기적) 전송 바이트 크기가 일정**한 패턴을 추적합니다.
+
+```bash
+# 1. tshark로 HTTP/TLS 비표준 User-Agent 및 의심 외부 IP별 패킷 통계 집계
+tshark -r suspect_capture.pcap -Y "http.request" -T fields -e ip.src -e ip.dst -e http.host -e http.user_agent
+
+# 2. TLS JA3/SNI(Server Name Indication) 추출로 암호화된 C2 도메인 및 비정상 인증서 확인
+tshark -r suspect_capture.pcap -Y "tls.handshake.type == 1" -T fields -e ip.src -e ip.dst -e tls.handshake.extensions_server_name
+```
+
+- **Purple Team (Red + Blue 협업 검증)**: 방어팀(Blue)이 작성한 Sigma/KQL 탐지 룰이 실제로 작동하는지 확인하기 위해, 공격 시뮬레이션 프레임워크(예: **Atomic Red Team**, **CALDERA**)로 특정 MITRE ATT&CK 기법(`T1003.001` LSASS 덤프 등)을 격리된 테스트 호스트에서 실행한 뒤 **SIEM 경보 생성 여부와 탐지 지연 시간(MTTD)을 즉시 검증·튜닝**하는 폐루프(Closed-Loop) 운영이 현대 SOC 표준입니다.
+
+
+### 16.3 SOAR 자동화 가드레일(Guardrails) & Blameless Postmortem 실전 체크리스트
+
+SOAR 플레이북을 잘못 설계하면 정상 관리자 IP나 핵심 도메인 컨트롤러를 자동 차단해 오히려 자가 유발 서비스 장애(Self-Inflicted DoS)를 일으킬 수 있습니다.
+
+1. **SOAR 자동 차단 예외(Allowlist) 및 Human-in-the-Loop 설계**:
+   - **자동 실행(Zero-Touch)**: 알려진 외부 악성 C2 IP 차단, 의심 피싱 URL 샌드박스 분석, Tier-1 티켓 자동 보강(Whois/VirusTotal 조회).
+   - **승인 게이트 필수(Approval Gate)**: 내부 핵심 서버(`Domain Controller`, `Payment-DB`) 격리, 임원 계정 강제 잠금, 사내 전체 방화벽 정책 변경, 법 집행기관/규제기관 외부 통보.
+   - **보호 목록(Safelist)**: DNS 서버, SIEM 수집기, 백업 서버, 스캐너 IP는 자동 차단 대상에서 하드코딩으로 제외합니다.
+2. **Lessons Learned (Blameless Postmortem) 5대 필수 항목**:
+   - ① **타임라인 재구성(UTC 기준)**: 초기 침투(T0) → 탐지(MTTD) → 봉쇄(MTTR) → 근절·복구 시점 명시.
+   - ② **근본 원인(Root Cause)과 탐지 공백(Detection Gap)**: 왜 초기 침투 시 경보가 울리지 않았는가?
+   - ③ **통제 개선 액션 아이템**: 신규 Sigma/KQL 룰 등록, GPO/IAM 권한 축소, 담당자·기한 지정.
+   - ④ **개인 비난 배제(Blameless Culture)**: 피싱 클릭 직원을 징계하는 데 그치지 않고 DMARC·FIDO2·이메일 격리 등 시스템적 방어선을 강화합니다.

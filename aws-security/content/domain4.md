@@ -264,3 +264,117 @@ aws kms create-grant \
 > 3. **ACM Private CA + API Gateway mTLS**: API Gateway Custom Domain에 mTLS를 구성할 때는 클라이언트가 제출하는 인증서를 검증할 **Trust Store(CA 체인 PEM 파일)**를 **S3 버킷(Versioning 활성화 권장)**에 업로드해 연결해야 하며, 신뢰할 수 없는 클라이언트는 TLS 핸드셰이크 단계에서 차단됩니다.
 
 
+
+
+---
+
+## 11. KMS Multi-Region Keys (MRK) 복제 · Primary 승격 · 글로벌 암호화 아키텍처 Lab
+
+단일 리전 KMS 키(`arn:aws:kms:us-east-1:...`)로 암호화한 데이터 키(DEK)를 `ap-northeast-2`로 복제하면, 타 리전에서는 원래 키가 없어 `Decrypt`가 실패합니다. **KMS Multi-Region Keys (MRK)** 는 동일한 키 물질(Key Material)과 동일한 키 ID(`mrk-...`)를 여러 리전에 걸쳐 공유하여 **네트워크 홉이나 재암호화 없이 로컬 리전에서 즉시 복호화**할 수 있게 합니다.
+
+### 11.1 MRK 생성 · 복제 · 재해복구(Primary 승격) CLI Lab
+
+```bash
+# 1. Primary 리전(ap-northeast-2)에 Multi-Region 키 생성
+aws kms create-key \
+  --multi-region \
+  --description "Global Customer Data MRK" \
+  --region ap-northeast-2
+# 반환된 KeyId 예시: mrk-1234abcd12ab34cd56ef1234567890ab
+
+# 2. DR 리전(ap-southeast-1)으로 복제본(Replica Key) 생성 (각 리전별 독립 Key Policy 적용!)
+aws kms replicate-key \
+  --key-id mrk-1234abcd12ab34cd56ef1234567890ab \
+  --replica-region ap-southeast-1 \
+  --policy file://dr-region-key-policy.json \
+  --region ap-northeast-2
+
+# 3. Primary 리전 장애 시 DR 리전의 Replica를 새 Primary로 승격 (키 회전 등은 Primary만 수행 가능)
+aws kms update-primary-region \
+  --key-id mrk-1234abcd12ab34cd56ef1234567890ab \
+  --primary-region ap-southeast-1 \
+  --region ap-northeast-2
+```
+
+* **시험 핵심 함정**:
+  * **Key Policy는 리전별로 복제되지 않습니다!** Primary 키와 Replica 키는 서로 다른 리전 경계를 가지므로, **`replicate-key` 실행 시 각 리전의 운영 계정/역할에 맞는 별도 Key Policy와 Alias를 관리**해야 합니다.
+  * S3 Cross-Region Replication(CRR)으로 MRK 암호화 객체를 복제하더라도, 복제 시 **S3가 자동으로 재암호화(또는 Replica 키 지정) 처리**를 하며 클라이언트 측 암호화(AWS Encryption SDK)나 DynamoDB Global Tables에서는 MRK를 통해 원격 리전 애플리케이션이 로컬 KMS 엔드포인트로 초저지연 복호화를 수행합니다.
+
+---
+
+## 12. KMS External Key Store (XKS) & AWS CloudHSM 비교 아키텍처 및 가용성 설계
+
+금융·공공·방산 규제에서 "키 물질이 AWS 데이터센터 물리 서버 메모리에도 절대 저장되지 않거나(XKS), 단일 테넌트 전용 FIPS 140-3 Level 3 HSM을 고객이 독점 제어(CloudHSM)"해야 할 때의 선택 기준입니다.
+
+| 비교 기준 | AWS KMS (표준 / Custom Key Store with CloudHSM) | KMS External Key Store (XKS) | AWS CloudHSM 직접 연동 (PKCS#11 / JCE) |
+| :--- | :--- | :--- | :--- |
+| **키 저장 위치** | AWS 멀티테넌트 HSM 또는 고객 전용 CloudHSM 클러스터 내부 | **AWS 외부**(고객 온프레미스 또는 코로케이션 HSM) | 고객 전용 VPC 내 단일 테넌트 CloudHSM 하드웨어 |
+| **네트워크 장애 시** | AWS 내부 KMS 고가용성 유지 | XKS Proxy 단절 시 **암·복호화 API 즉시 실패 (Fail-Closed)** | Multi-AZ 클러스터(최소 2대 이상 권장)로 자체 고가용성 유지 |
+| **AWS 관리형 서비스 통합** | S3, EBS, RDS, DynamoDB 등 **거의 모든 서비스 네이티브 연동** | 일부 통합 지원 (단, **CloudTrail 로그 암호화, S3 Bucket Keys 등 다수 기능 제약** 및 높은 지연시간) | S3/EBS/RDS SSE-KMS와 직접 연동 불가 (애플리케이션 코드에서 직접 호출하거나 Custom Key Store로 연결해야 함) |
+| **키 관리 주체** | AWS IAM + Key Policy | 고객 온프레미스 HSM + XKS Proxy | **Crypto Officer(CO) / Crypto User(CU)** 를 고객이 직접 관리 (AWS는 키 복구 불가!) |
+
+> **시험 함정**: CloudHSM 클러스터에서 관리자 암호(Crypto Officer)를 분실하거나 단일 HSM 인스턴스가 장애 나면 **AWS Support도 데이터를 복구할 수 없습니다**. 따라서 프로덕션 CloudHSM은 **반드시 서로 다른 AZ에 최소 2개 이상의 HSM 인스턴스**를 배치해야 자동 키 동기화 및 고가용성이 보장됩니다.
+
+---
+
+## 13. Amazon S3 고급 데이터 보호: Access Points · Object Lambda · Cross-Account KMS & Glacier Vault Lock
+
+### 13.1 Cross-Account S3 복제 및 SSE-KMS 객체 접근의 4중 권한 검증
+
+Account A의 S3 버킷(KMS Key A 암호화)에서 Account B의 Role B가 객체를 읽거나 Account B의 버킷(KMS Key B 암호화)으로 복사할 때, 다음 **4곳 모두**에 권한이 없으면 `AccessDenied`가 발생합니다.
+1. **Role B의 IAM Identity Policy**: `s3:GetObject`, `kms:Decrypt` (Key A), `s3:PutObject`, `kms:GenerateDataKey` (Key B).
+2. **Account A의 S3 Bucket Policy**: Role B에 대한 `s3:GetObject` 허용.
+3. **Account A의 KMS Key A Key Policy**: Account B(또는 Role B)에 대한 `kms:Decrypt` 허용.
+4. **Account B의 KMS Key B Key Policy**: Role B에 대한 `kms:GenerateDataKey` / `kms:Encrypt` 허용.
+
+### 13.2 S3 Access Points + VPC 제한 & Glacier Vault Lock 2단계 잠금
+
+```bash
+# 1. S3 Access Point 생성 시 특정 VPC 내부에서만 접근하도록 Network Origin 강제
+aws s3control create-access-point \
+  --account-id 111122223333 \
+  --name finance-vpc-ap \
+  --bucket corp-sensitive-data \
+  --vpc-configuration VpcId=vpc-0a1b2c3d4e5f
+
+# 2. S3 Glacier Vault Lock (SEC 17a-4 등 WORM 규정 준수): 24시간 내 Complete 필수!
+aws glacier initiate-vault-lock \
+  --account-id - \
+  --vault-name compliance-archive \
+  --policy '{"Policy":"{\"Version\":\"2012-10-17\",\"Statement\":[{\"Sid\":\"DenyDeleteBefore10Years\",\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"glacier:DeleteArchive\",\"Resource\":\"arn:aws:glacier:ap-northeast-2:111122223333:vaults/compliance-archive\",\"Condition\":{\"NumericLessThan\":{\"glacier:ArchiveAgeInDays\":\"3650\"}}}]}"}'
+# 반환된 LockId로 24시간 내에 complete-vault-lock 호출 시 Root 계정으로도 절대 삭제/수정 불가
+```
+
+---
+
+## 14. Domain 4 암호화·키관리·컴플라이언스 실전 트랩 8선
+
+1. **S3 Bucket Policy로 SSE-KMS 강제 시 함정**: `"StringNotEquals": {"s3:x-amz-server-side-encryption": "aws:kms"}`를 `Deny` 하면, `PutObject` 요청에 암호화 헤더가 아예 없는 경우(S3 Default Encryption에 의존하는 업로드)도 **`StringNotEquals`가 참이 되어 차단**됩니다! S3 Default Encryption이 자동 적용되길 원한다면 `Null` 조건이나 특정 키 ARN 제한(`s3:x-amz-server-side-encryption-aws-kms-key-id`)과 함께 클라이언트 헤더 명시 여부를 정확히 설계해야 합니다.
+2. **S3 Presigned URL 만료 전 IAM 권한 회수**: Presigned URL은 생성한 IAM 주체의 권한을 위임받습니다. URL 유효기간(최대 7일, 단 **IAM Role STS 세션으로 생성 시 Role 세션 만료 시점까지만 유효!**)이 남았더라도, 생성자의 IAM 권한이 회수되거나 Role이 삭제되면 Presigned URL은 즉시 무효화됩니다.
+3. **KMS Key Deletion 최소 대기 기간**: KMS CMK 삭제 예약(`schedule-key-deletion`)은 최소 **7일**, 최대 **30일** 대기 기간을 가지며 즉시 삭제(`Immediate Delete`)는 불가능합니다. 단, **Imported Key Material(`EXTERNAL`)은 `delete-imported-key-material`로 0초 만에 즉시 파기** 가능(키 메타데이터는 남고 복호화 불능 상태)합니다.
+4. **AWS Backup Vault Lock (Governance vs Compliance)**: S3 Object Lock과 마찬가지로 AWS Backup Vault Lock도 **Governance 모드**(특정 IAM 권한으로 잠금 해제 가능)와 **Compliance 모드**(Cool-off 기간 경과 후 Root 계정과 AWS Support도 삭제·단축 불가)를 구분합니다.
+5. **ACM vs ACM Private CA 비용 및 용도**: 퍼블릭 도메인 TLS 인증서(ALB, CloudFront, API Gateway)는 **무료 ACM 퍼블릭 인증서**를 씁니다. **VPC 내부 사설 도메인(mTLS, IoT, EKS 내부 통신)** 인증서는 유료 **ACM Private CA**가 필요하며, ACM이 발급한 퍼블릭 인증서의 Private Key는 **절대 다운로드(Export)하여 EC2 Nginx에 직접 설치할 수 없습니다** (ALB/CloudFront 등 통합 서비스에서만 사용, EC2에 직접 쓰려면 Private CA + `export-certificate` 또는 Nitro Enclave ACM 사용).
+6. **RDS 암호화 전환 함정**: 생성 시 암호화하지 않은 기존 RDS/EBS 볼륨을 **인플레이스(In-place)로 바로 암호화할 수는 없습니다**. 반드시 ① 스냅샷 생성 → ② 스냅샷 복사(`copy-db-snapshot`) 시 KMS 키를 지정해 암호화된 스냅샷 생성 → ③ 암호화된 스냅샷에서 새 DB 인스턴스로 복원(Restore) 순서를 밟아야 합니다.
+7. **Secrets Manager vs SSM Parameter Store 로테이션**: Parameter Store(SecureString)는 네이티브 자동 로테이션 기능이 없어 EventBridge + Lambda를 직접 구현해야 합니다. 반면 **Secrets Manager**는 RDS/Redshift/DocumentDB에 대한 네이티브 4단계 로테이션 템플릿을 제공합니다.
+8. **AWS Artifact NDA 및 보고서 범위**: AWS의 물리적 데이터센터 보안, SOC 2 Type II, ISO 27001, PCI-DSS AoC 보고서는 **AWS Artifact**에서 NDA 동의 후 다운로드합니다. 단, 이 보고서는 **공동 책임 모델(Shared Responsibility Model) 중 AWS 측 영역("Security OF the Cloud")** 만 입증하며, 고객의 애플리케이션/IAM 설정("Security IN the Cloud")은 고객이 AWS Audit Manager/Config로 별도 증빙해야 합니다.
+
+
+---
+
+## 15. S3 암호화 4종 · KMS 키 유형 · 시크릿 저장소 통합 의사결정 매트릭스
+
+시험 지문에서 요구사항 키워드(감사, 회전, 키 소유권, 비용, 이중 암호화)를 보고 최적의 AWS 암호화·시크릿 옵션을 즉시 선택하기 위한 최종 비교표입니다.
+
+### 15.1 Amazon S3 서버 측·클라이언트 측 암호화 4종 비교
+
+| 암호화 방식 | 키 관리 주체 | 감사 추적(CloudTrail) | S3 Bucket Keys 지원 | 시험 최적 선택 시나리오 |
+| :--- | :--- | :--- | :--- | :--- |
+| **SSE-S3 (`AES256`)** | AWS 완전 관리 | 객체 복호화 키 사용 이력 미기록 | 미필요 (기본 저비용) | 추가 비용·권한 관리 없이 기본 저장 암호화만 필요할 때 (현재 모든 신규 버킷 기본값) |
+| **SSE-KMS (`aws:kms`)** | AWS KMS (CMK 또는 AWS 관리형) | **KMS 호출 이력 전부 CloudTrail 기록** | **지원 (KMS 비용 최대 99% 절감!)** | 키 정책 분리, 누가 언제 복호화했는지 감사 필요, Cross-Account 복호화 제어 시 |
+| **DSSE-KMS (`aws:kms:dsse`)** | AWS KMS (이중 독립 암호화 계층) | CloudTrail 기록 | **미지원** | 국방·금융 등 서로 다른 두 암호화 계층 적용 규제(CNSA/FIPS 이중 보호) 충족 시 |
+| **SSE-C (Customer-Provided)** | 고객이 매 요청 헤더에 256비트 키 직접 전달 | AWS는 키를 절대 저장하지 않음 | **미지원** | 고객이 AWS 외부에 키를 완벽 보관하고 S3 콘솔 미리보기조차 허용하지 않을 때 (단, 키 분실 시 영구 복구 불가) |
+
+### 15.2 KMS 키 정책 vs IAM 정책 & 시크릿 관리 최종 체크리스트
+
+* **KMS Key Rotation 주의**: `AWS 관리형 키(aws/s3 등)`는 **1년(365일)마다 자동 회전**되며 주기를 바꿀 수 없습니다. `고객 관리형 키(CMK)`는 90일~2,560일(기본 365일) 범위에서 자동 회전 주기를 설정할 수 있고, `RotateKeyOnDemand`로 **수동 즉시 회전**도 지원합니다. 단, **`EXTERNAL`(Imported) 키와 비대칭 키는 자동 회전 불가**입니다.
+* **S3 Object Lock Legal Hold vs Retention Period**: `Retention Period`는 지정 날짜(예: 7년)가 지나면 잠금이 풀리지만, **`Legal Hold`는 소송 등이 끝날 때까지 무기한(만료일 없음)** 삭제를 막으며 `s3:PutObjectLegalHold` 권한자가 명시적으로 해제해야만 풀립니다.

@@ -275,3 +275,107 @@ FROM `analytics_prod.player_features`;
   * **Altostrat Media** ↔ *HRL* 진화형: 글로벌 미디어 스트리밍(**Media CDN + Global ALB + GCS + Transcoder API**) + **Vertex AI Multimodal / RAG** 콘텐츠 검색 및 개인화 추천.
   * **Cymbal Retail** ↔ *글로벌 리테일/이커머스*: **Cloud Spanner**(글로벌 재고/주문) + **AlloyDB**(리전 분석형 HTAP) + **Vertex AI Search for Retail / Agent Builder** + **VPC-SC/CMEK** 결제 보안.
 * **시험 함정**: "TerramEarth 현장의 불도저가 3일간 인터넷이 끊겼다가 연결되면서 과거 타임스탬프 데이터를 한꺼번에 보냈는데 Dataflow 집계가 누락된다" → **Dataflow의 `withAllowedLateness()` 미설정으로 Watermark 이후 도메인 데이터가 Drop됨!** 허용 지연 시간과 Accumulating Pane 설정이 정답입니다.
+---
+
+## 12. 2025–2026 신규 공식 사례 연구 3종 심층 청사진 (Altostrat · Cymbal · KnightMotives)
+
+Google Cloud PCA 시험은 2025~2026년 개편과 함께 기존의 Mountkirk/TerramEarth/HRL/EHR에 더해 **Altostrat Media**, **Cymbal Retail**, **KnightMotives Automotive** 사례를 최신 출제 축으로 반영했습니다. 시험 당일 분할 화면(Split-Screen)에 뜨는 사례 지문을 보자마자 10초 안에 핵심 아키텍처를 매핑할 수 있도록 완벽 정리합니다.
+
+### 12.1 [신규 사례 1] Altostrat Media — 글로벌 AI 미디어 스트리밍 & 멀티모달 콘텐츠 플랫폼
+
+* **비즈니스 & 기술 제약**: 전 세계 수천만 시청자에게 초저지연 4K/8K 라이브·VOD 스트리밍 제공, 수십 페타바이트(PB) 과거 영상 아카이브에서 특정 장면·대사를 자연어로 검색(Multimodal RAG), 급격한 스포츠/이벤트 시청자 폭주 대응, 저작권/콘텐츠 유출 방지.
+* **GCP 아키텍처 정석 매핑**:
+
+| 계층 | 선택된 GCP 서비스 | 설계 근거 및 시험 포인트 |
+| :--- | :--- | :--- |
+| **글로벌 엣지 & 스트리밍** | **Media CDN** + **Global External ALB** + **Cloud Armor** | Google의 YouTube 엣지 인프라를 활용한 대용량 비디오 전송 최적화 + **Signed Cookies/URL**로 유료 구독자 외 핫링크 차단 |
+| **미디어 처리 & 저장** | **Cloud Storage (Dual-Region + Autoclass)** + **Transcoder API** + **Eventarc / Cloud Run** | 원본 업로드 시 Eventarc → Transcoder API로 HLS/DASH 다중 해상도 자동 변환, 과거 방송분은 Autoclass로 자동 비용 절감 |
+| **멀티모달 AI 검색 & 추천** | **Vertex AI (Gemini Multimodal Embedding)** + **Vector Search** + **Vertex AI Search** | 영상 프레임·자막·오디오를 임베딩해 *"골 장면 10초 전부터 찾아줘"* 같은 의미론적 검색 및 개인화 추천 구현 |
+| **보안 & 관측성** | **VPC-SC** + **CMEK** + **Cloud Trace / Monitoring (SLO)** | 미개봉 영화/독점 중계 영상의 무단 반출을 VPC-SC로 차단하고 버퍼링률(Rebuffering Ratio)을 핵심 SLI/SLO로 관리 |
+
+### 12.2 [신규 사례 2] Cymbal Retail — 옴니채널 글로벌 이커머스 & Agentic AI 고객 경험
+
+* **비즈니스 & 기술 제약**: 블랙프라이데이 등 트래픽 20배 폭주 시에도 글로벌 재고 정합성(이중 판매 방지) 유지, 오프라인 POS 데이터와 온라인 클릭스트림 실시간 통합 분석, 고객 맞춤형 AI 쇼핑 어시스턴트(반품·배송 조회·상품 추천) 구축, PCI-DSS 결제 보안 준수.
+* **GCP 아키텍처 정석 매핑**:
+
+| 계층 | 선택된 GCP 서비스 | 설계 근거 및 시험 포인트 |
+| :--- | :--- | :--- |
+| **글로벌 주문 & 재고 DB** | **Cloud Spanner** (Multi-Region) + **Memorystore for Valkey** | 전 세계 재고 차감의 강한 ACID 일관성(Overselling 방지) + 플래시 세일 상품 카탈로그는 Memorystore로 서브 ms 캐싱 |
+| **마이크로서비스 & 통합** | **GKE Autopilot** (Gateway API) + **Cloud Pub/Sub** + **Apigee** | 결제/재고/배송 서비스 간 비동기 디커플링(Pub/Sub Dead-Letter Topic) 및 파트너 물류 API 게이트웨이(Apigee) |
+| **데이터 레이크하우스 & AI** | **BigQuery (BigLake + BQML)** + **Vertex AI Agent Builder / Search for Retail** | 고객 환각 방지용 **Grounding** 적용 AI 에이전트가 주문 DB API를 호출해 실제 배송 상태 안내 + **Model Armor**로 프롬프트 인젝션 방어 |
+| **규정 준수 (PCI-DSS)** | **VPC-SC** + **Cloud KMS (CMEK)** + **Cloud DLP (SDP)** | 카드 번호·개인정보 마스킹/토큰화 후 BigQuery 적재 및 결제 VPC를 별도 Folder/Perimeter로 격리 |
+
+### 12.3 [신규 사례 3] KnightMotives Automotive — 커넥티드 카 IoT · OTA · 예지 정비 & 차량 내 음성 AI
+
+* **비즈니스 & 기술 제약**: 전 세계 수백만 대 커넥티드 카에서 매초 주행/배터리/센서 텔레메트리 수집, 터널/산간 음영 지역 통과 후 뒤늦게 도착하는 **지연 데이터(Late Data)** 정확한 집계, 차량 내 저지연 음성 AI 어시스턴트 및 OTA(Over-the-Air) 펌웨어 무중단 배포, 딜러/파트너사별 데이터 접근 격리.
+* **GCP 아키텍처 정석 매핑**:
+
+| 계층 | 선택된 GCP 서비스 | 설계 근거 및 시험 포인트 |
+| :--- | :--- | :--- |
+| **IoT 수집 & 지연 처리** | **Cloud Pub/Sub** + **Dataflow (Apache Beam)** | 차량 음영 지역 후폭풍 **Late Data**를 Dataflow `Watermark` + `Allowed Lateness`로 누락 없이 윈도우 재계산! |
+| **시계열 & 분석 레이크** | **Cloud Bigtable** (차량 최신 상태) + **BigQuery (Iceberg/BigLake)** | `vin#reverse_timestamp` Row Key로 대시보드/진단 앱에 5ms 내 최근 차량 상태 응답 |
+| **예지 정비 & 차량 AI** | **Vertex AI Pipelines** + **Feature Store** + **Model Monitoring** | 배터리 열화·브레이크 마모 예측 모델의 **Training-Serving Skew & Drift** 자동 탐지 및 재학습 파이프라인 트리거 |
+| **OTA 배포 & 하이브리드** | **Media CDN / GCS Signed URL** + **Binary Authorization** + **Cloud Interconnect** | 수백만 대 차량 동시 OTA 펌웨어 다운로드를 Media CDN으로 오프로드하고, 온프레미스 R&D 공장 시뮬레이션 서버와 Interconnect 연결 |
+
+---
+
+## 13. Vertex AI Agent Engine · Grounding · Model Armor & BigQuery BigLake 실전 Lab
+
+```bash
+# 1. BigQuery BigLake Managed Apache Iceberg 테이블 생성 (GCS 오픈 포맷 + BigQuery 거버넌스 통합)
+bq query --use_legacy_sql=false "
+CREATE TABLE lakehouse_prod.telemetry_iceberg (
+  vehicle_id STRING,
+  event_ts TIMESTAMP,
+  battery_temp FLOAT64,
+  dtc_code STRING
+)
+CLUSTER BY vehicle_id
+WITH CONNECTION \`asia-northeast3.biglake-gcs-conn\`
+OPTIONS (
+  file_format = 'PARQUET',
+  table_format = 'ICEBERG',
+  storage_uri = 'gs://knightmotives-datalake-curated/telemetry_iceberg/'
+);"
+```
+
+* **Vertex AI 엔터프라이즈 3대 가드레일 (시험 최빈출)**:
+  1. **Model Armor**: LLM 입력/출력 직전에 프롬프트 인젝션(Prompt Injection), 탈옥(Jailbreak), PII 유출, 악성 URL, 유해 콘텐츠를 API 레벨에서 일괄 차단·정화하는 독립 보안 게이트웨이.
+  2. **Grounding with Google Search / Vertex AI Search**: 모델이 학습 시점 이후의 최신 정보나 사내 비공개 문서를 모를 때 실시간 검색 결과와 사내 RAG 문서를 인용(Citation)해 **환각(Hallucination)을 극적으로 억제**.
+  3. **Vertex AI Evaluation & Model Monitoring**: 프로덕션 모델의 입력 피처 분포 변화(**Data Drift**)와 학습 대비 서빙 분포 괴리(**Training-Serving Skew**)를 감지해 Vertex AI Pipelines 재학습을 자동 트리거.
+
+### 13.1 Domain 4 데이터 · AI · 사례 연구 시험 함정 6선
+
+1. **BigQuery에서 `SELECT *`를 자주 날리는 분석 팀 때문에 월 스캔 비용이 폭증함**: → **Columnar 저장소이므로 필요한 컬럼만 명시** + 날짜/시간 컬럼 **Partitioning** (`require_partition_filter = true` 강제!) + 자주 필터링하는 컬럼 **Clustering** + 예측 가능한 대용량은 **BigQuery Editions (Slots)** + **BI Engine** 인메모리 캐시 적용!
+2. **Dataflow 스트리밍 파이프라인에서 3시간 지연된 오프라인 센서 데이터가 집계에서 버려짐**: → **`withAllowedLateness()`** 기간 확장 + **`accumulatingFiredPanes()`** 설정!
+3. **사내 수만 건의 PDF 매뉴얼 기반 RAG 챗봇을 최소 코드·최소 운영으로 빠르게 구축**: → 직접 GKE에 오픈소스 벡터 DB를 띄우기 전에 관리형 **Vertex AI Search / RAG Engine** 또는 **Vertex AI Vector Search** 우선 검토!
+4. **Dataproc (Hadoop/Spark) 클러스터 비용을 70% 이상 줄이면서 데이터를 잃지 않는 법**: → 입력/출력 데이터를 HDFS가 아니라 **Cloud Storage(GCS)** 에 저장(스토리지-컴퓨트 분리)하고 작업 완료 즉시 클러스터 삭제 (**Ephemeral Dataproc Clusters** 또는 **Dataproc Serverless** + Secondary Worker에 **Spot VM** 사용)!
+5. **Cloud Composer (Airflow)가 무거운 Spark 변환 작업까지 직접 파이썬 태스크로 돌리다가 OOM으로 죽음**: → Cloud Composer는 오직 **오케스트레이션(지휘자)** 용도! 실제 무거운 데이터 처리는 `DataflowCreatePythonJobOperator` 또는 `DataprocSubmitJobOperator`로 외부 서버리스 엔진에 위임해야 합니다.
+6. **Vertex AI Feature Store의 목적**: → 학습(Offline Training Batch)과 실시간 추론(Online Low-Latency Serving) 시 피처 계산 로직이 달라져 발생하는 **Training-Serving Skew를 원천 제거**하고, 여러 ML 팀 간 검증된 피처를 중앙 재사용합니다.
+---
+
+## 14. 4대 기존 공식 사례 연구 ↔ 2025–2026 신규 사례 종합 아키텍처 비교 매트릭스
+
+Google Cloud PCA 시험에서 분할 화면으로 주어지는 모든 사례 연구(Case Studies)는 결국 **"데이터 수집 · 트랜잭션 DB · 실시간/배치 분석 · AI/ML · 하이브리드 네트워크 · 보안/컴플라이언스"** 6개 축의 조합입니다. 아래 통합 매트릭스로 7개 사례 전체를 한눈에 비교해 보세요.
+
+### 14.1 GCP PCA 공식 사례 연구 7종 아키텍처 총정리 표
+
+| 사례 연구 | 핵심 비즈니스 도메인 | 트랜잭션 / 상태 DB | 실시간 스트리밍 & 분석 DW | 컴퓨트 & 네트워킹 핵심 | AI/ML & 보안 가드레일 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Mountkirk Games** | 글로벌 멀티플레이어 모바일 게임 | **Cloud Spanner** + **Memorystore** | Pub/Sub → Dataflow → Bigtable / BigQuery | **Multi-Region GKE (Agones)** + **Regional Passthrough NLB (UDP)** | BQML 치트/이탈 탐지 + Bit-Reversed PK |
+| **TerramEarth** | 전 세계 2,000만 대 중장비 IoT | **Cloud Bigtable** (최신 센서) | Pub/Sub → Dataflow(`AllowedLateness`) → BigQuery | **Apigee** (딜러 API) + **Transfer Appliance** (250TB) | Vertex AI 예지 정비 + Row-Level Security |
+| **Helicopter Racing League (HRL)** | 글로벌 실시간 레이싱 & AI 예측 | Firestore / Spanner | **Pub/Sub → Dataflow → BigQuery / BQML** | **Cloud Run** + **Media CDN / Cloud CDN** | Vertex AI 실시간 순위/추월 예측 + SLO/Error Budget |
+| **EHR Healthcare** | 규제 의료 전자건강기록 (HIPAA) | Cloud SQL / AlloyDB / Spanner | BigQuery (De-identified) | **Shared VPC + Dedicated Interconnect + GKE Private** | **Cloud DLP + VPC-SC + CMEK/EKM + Access Approval** |
+| **Altostrat Media** *(2025–2026)* | 글로벌 4K/8K 스트리밍 & 아카이브 | Cloud SQL / Firestore | GCS(Autoclass) + Transcoder API + BigQuery | **Media CDN** + Global ALB + Cloud Armor | **Vertex AI Multimodal RAG + Vector Search + Signed Cookies** |
+| **Cymbal Retail** *(2025–2026)* | 옴니채널 글로벌 리테일 & 쇼핑 AI | **Cloud Spanner** + **Memorystore** | Pub/Sub → BigQuery (**BigLake**) | **GKE Autopilot (Gateway API)** + Apigee | **Vertex AI Agent Builder / Grounding + Model Armor + PCI-DSS VPC-SC** |
+| **KnightMotives Automotive** *(2025–2026)* | 커넥티드 카 IoT · OTA · 음성 AI | **Cloud Bigtable** + Spanner | Pub/Sub → Dataflow(`Late Data`) → **BigQuery Iceberg** | **Media CDN (OTA)** + **Cloud Interconnect** + GKE | **Vertex AI Pipelines + Feature Store + Model Monitoring** |
+
+### 14.2 GCP PCA 시험 직전 10초 의사결정 치트시트 (키워드 → 정답 매핑)
+
+* *"전 세계 동시 쓰기 RDBMS + 강한 일관성 + 99.999% SLA"* → **Cloud Spanner**
+* *"단일 리전 PostgreSQL + 초고속 HTAP 분석 + 유지보수 다운타임 60초 미만"* → **AlloyDB for PostgreSQL**
+* *"초당 수백만 시계열/IoT 쓰기 + 1~6ms 지연 + SQL 불필요"* → **Cloud Bigtable**
+* *"Apache Beam 단일 코드로 배치+스트리밍 처리 + 지연 데이터(Late Data) 재계산"* → **Cloud Dataflow**
+* *"데이터를 복사/이동하지 않고 GCS/S3 위 Parquet/Iceberg 오픈 포맷을 BigQuery로 직접 거버넌스 쿼리"* → **BigQuery BigLake**
+* *"Google 지원 엔지니어의 접근까지 고객이 사전 승인하고 로그로 감사"* → **Access Approval + Access Transparency**
+* *"내부자 IAM 권한 탈취 시에도 외부 프로젝트로 데이터 추출 원천 차단"* → **VPC Service Controls (VPC-SC)**

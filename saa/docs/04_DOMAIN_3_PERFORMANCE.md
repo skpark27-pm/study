@@ -222,3 +222,188 @@ TBLPROPERTIES ('parquet.compression'='SNAPPY');
 | **인메모리 DB(SAP HANA, Redis) · 대용량 캐시** | **`r7g` / `x2idn`** | `io2 Block Express` | 높은 메모리 비율 (1:8~1:16) + 초저지연 IOPS |
 | **초고속 로컬 스크래치 캐시 (임시 데이터)** | **`i4i` / `im4gn`** (NVMe Instance Store) | OS 부트만 `gp3` | 수백만 IOPS 로컬 NVMe SSD (**인스턴스 Stop/Terminate 시 데이터 휘발 주의!**) |
 | **대규모 ML 학습 / LLM 추론** | **`p5` (H100) / `trn2` / `inf2`** | `FSx for Lustre` + `gp3` | GPU/Trainium/Inferentia 가속 및 EFA 초고속 네트워킹 |
+---
+
+## 9. 고성능 컴퓨트·네트워크 튜닝: EFA · Karpenter · Lambda SnapStart · CloudFront 심화
+
+### 9.1 HPC & 분산 AI 학습을 위한 EC2 네트워크 가속 (`ENA` vs `EFA`)
+
+| 기술 | 계층 및 지연시간 | 핵심 동작 원리 | 시험 출제 키워드 |
+| :--- | :--- | :--- | :--- |
+| **ENA (Elastic Network Adapter)** | 최대 100~200Gbps 표준 가상화 NIC | SR-IOV 기반 고대역폭·저지연 VPC 네트워킹 | 일반 고트래픽 웹/DB/캐시 인스턴스 |
+| **EFA (Elastic Fabric Adapter)** | OS 커널 우회(**OS-bypass**, 수 마이크로초) | NCCL / MPI 라이브러리가 하드웨어 NIC와 직접 통신 + **Cluster Placement Group** 필수 결합 | **분산 LLM 학습 (`p5`/`trn2`), 유체역학(CFD), 기상 시뮬레이션** |
+
+### 9.2 EKS 오토스케일링 진화: Cluster Autoscaler vs Karpenter
+
+* **Cluster Autoscaler (구형)**: 사전에 정의된 고정 EC2 Auto Scaling Group(Node Group) 단위로만 확장하며 Pod 스펙에 딱 맞는 인스턴스 타입 선택이 경직됩니다.
+* **Karpenter (현대적 표준)**: Node Group 없이 Pending Pod의 CPU/RAM/GPU/Spot 요구사항을 보고 **수십 초 내에 가장 저렴하고 딱 맞는 EC2 인스턴스(예: `c7g.2xlarge` Spot 또는 `g6.xlarge`)를 직접 프로비저닝**하며, 유휴 노드를 자동으로 통합(Consolidation)해 성능과 비용을 동시에 최적화합니다.
+
+### 9.3 AWS Lambda 콜드스타트 제거: Provisioned Concurrency vs SnapStart
+
+```text
+[Provisioned Concurrency] — 모든 런타임(Node/Python/Go/Container) 지원. 지정 수량만큼 실행 환경을 24/7 미리 초기화(유료 고정비 발생).
+[Lambda SnapStart]        — Java, Python, .NET 런타임 지원. 초기화(Init) 완료 후 메모리/디스크 스냅샷을 암호화 캐싱해 복원!
+                            (추가 고정비 없이 콜드스타트를 수 초 → ~200ms 수준으로 90% 단축!)
+```
+
+* **Lambda 성능 & 아키텍처 모범 사례**:
+  1. **메모리 = CPU 비례 공식**: Lambda 메모리를 128MB → 1,769MB로 올리면 vCPU 1코어가 온전히 할당되며, 10,240MB(10GB) 설정 시 최대 6 vCPU가 배정되어 CPU 집약 작업 시간이 줄어 오히려 총비용이 내려갑니다(**AWS Lambda Power Tuning** 활용).
+  2. **`/tmp` 임시 스토리지**: 기본 512MB에서 **최대 10GB**까지 확장 가능하며, 대용량 모델/정적 파일 재사용 시 **Amazon EFS**를 직접 마운트할 수 있습니다.
+  3. **전역 스코프 재사용**: DB 커넥션 풀(또는 RDS Proxy 연결), AWS SDK 클라이언트, 모델 가중치는 반드시 `handler()` 함수 **바깥**에 선언해 Warm Invocation 시 재사용합니다.
+
+### 9.4 CloudFront 캐시 적중률 극대화: Cache Policy + Origin Shield + Edge Compute
+
+* **Origin Shield**: 전 세계 엣지 로케이션과 오리진(ALB/S3) 사이에 **중앙 L2 캐시 계층**을 하나 더 두어, 여러 리전 엣지에서 동시에 발생하는 Cache Miss 요청을 하나로 병합(Request Collapsing)해 오리진 부하를 극적으로 낮춥니다.
+* **CloudFront Functions vs Lambda@Edge**:
+  - **CloudFront Functions**: JavaScript 전용, **서브 밀리초(<1ms)** 실행, **비용 1/6 수준**, Viewer Request/Response만 지원 (네트워크/파일시스템 접근 불가). → **URL 리라이트, HTTP 헤더 조작, 경량 JWT 토큰 검증** 정답!
+  - **Lambda@Edge**: Node.js/Python, 최대 5~30초, Origin Request/Response 포함 4개 이벤트 지원, 외부 DB/API 호출 및 동적 이미지 리사이징 가능.
+
+---
+
+## 10. 초고성능 스토리지·데이터 레이크·GenAI RAG 아키텍처 심화 Lab
+
+### 10.1 Amazon S3 Express One Zone & FSx for Lustre 성능 스펙트럼
+
+| 스토리지 서비스 | 지연시간 & 처리량 | 최적 워크로드 및 시험 키워드 |
+| :--- | :--- | :--- |
+| **S3 Express One Zone** | **한 자릿수 밀리초(1~5ms)** (Standard 대비 10배 빠른 읽기/쓰기) | 단일 AZ Directory Bucket (`--az-id`)에 저장. ML 체크포인트, 실시간 금융 분석, 요청 비용 50% 절감 |
+| **Amazon FSx for Lustre** | **서브 밀리초 + 초당 수백 GB/s ~ TB/s** POSIX 파일시스템 | **S3 버킷과 양방향 자동 동기화(Lazy Loading + Export)** 로 SageMaker 분산 학습, HPC, 유전체 분석 가속 |
+| **Amazon FSx for NetApp ONTAP** | 멀티 프로토콜(**NFS + SMB + iSCSI**) + 스냅샷/중복제거/FlexClone | 온프레미스 NetApp 스토리지 무수정 이전, Kubernetes `RWX` + DB 블록 스토리지 동시 지원 |
+| **Amazon FSx for Windows File Server** | 네이티브 **SMB / NTFS ACL / Active Directory / DFS** | Windows 앱, SQL Server FCI 공유 스토리지 리프트 앤 시프트 |
+
+### 10.2 DynamoDB 초고성능 파티션 설계 & DAX vs ElastiCache Valkey
+
+```python
+# DynamoDB Hot Partition 방지: 쓰기 샤딩(Write Sharding) 예시
+# 나쁜 PK: "2026-12-22" (특정 날짜에 초당 10,000건 쓰기 집중 → 1,000 WCU/파티션 한계로 Throttling!)
+# 좋은 PK: "2026-12-22#<0..9 랜덤 서픽스>" (10개 물리 파티션으로 쓰기 분산, 조회 시 10개 병렬 Query 후 병합)
+import random
+shard_id = random.randint(0, 9)
+pk = f"ORDER#{order_date}#{shard_id}"
+```
+
+* **DynamoDB Accelerator (DAX) vs ElastiCache (Valkey/Redis)**:
+  - **DAX**: DynamoDB API와 100% 호환되는 전용 Write-Through 캐시(코드에서 엔드포인트만 바꾸면 마이크로초 응답!). 단, 복잡한 집계/정렬(`Sorted Set` 리더보드)이나 SQL 결과 캐싱은 **불가**합니다.
+  - **ElastiCache for Valkey / Redis OSS**: 실시간 게임 리더보드(`ZADD`), 세션 스토어, 분산 락, RDS 쿼리 결과 캐싱(`Cache-Aside`), 그리고 초저지연 벡터 유사도 검색 지원! (참고: **Valkey**는 AWS가 적극 지원하는 오픈소스 Redis 포크 엔진으로 동일 API 호환 + 최대 20~33% 저렴한 서버리스/노드 가격 제공).
+
+### 10.3 Amazon Bedrock Knowledge Bases + Guardrails + Athena 최적화 Lab
+
+```sql
+-- Amazon Athena 쿼리 스캔량 95% 절감: Apache Iceberg + Parquet + Snappy + 파티션 프로젝션
+CREATE TABLE analytics.events_iceberg (
+  event_id string,
+  user_id bigint,
+  event_type string,
+  payload string,
+  event_ts timestamp
+)
+PARTITIONED BY (day(event_ts), event_type)
+LOCATION 's3://prod-datalake-curated/events_iceberg/'
+TBLPROPERTIES (
+  'table_type'='ICEBERG',
+  'format'='parquet',
+  'write_compression'='SNAPPY'
+);
+-- Partition Projection이나 Iceberg Hidden Partitioning을 쓰면
+-- 수만 개 파티션이 있어도 MSCK REPAIR TABLE 없이 밀리초 단위로 메타데이터 프루닝 완료!
+```
+
+* **Enterprise GenAI 아키텍처 핵심 3종 (SAA-C03 최신 출제 반영)**:
+  1. **Amazon Bedrock Knowledge Bases**: S3 문서를 자동 청킹(Chunking) → Titan/Cohere 임베딩 → **OpenSearch Serverless / Aurora pgvector / S3 Vectors** 에 저장하고, 하이브리드 검색(Vector + Keyword) + 메타데이터 필터링으로 환각 없는 RAG 응답 생성.
+  2. **Amazon Bedrock Guardrails**: 프롬프트 인젝션/탈옥 차단, 주민번호·카드번호 PII 마스킹, **Contextual Grounding Check** (문서 근거와 어긋난 환각 답변 자동 차단).
+  3. **Amazon Bedrock Prompt Caching & Intelligent Prompt Routing**: 반복되는 긴 시스템 프롬프트/문서 컨텍스트를 캐싱해 **지연시간 최대 85% 단축 + 토큰 비용 최대 90% 절감**!
+---
+
+## 11. 고성능 데이터베이스 샤딩 · 캐싱 전략 · RDS Proxy · Redshift 최적화
+
+대규모 트래픽 환경에서 컴퓨트(EC2/ECS/Lambda)는 쉽게 수평 확장되지만, 결국 병목은 **데이터베이스 커넥션 고갈과 I/O 지연**에서 터집니다. SAA-C03 Domain 3는 이 DB 병목을 해결하는 정확한 서비스 조합을 집중 검증합니다.
+
+### 11.1 서버리스 DB 커넥션 폭주 해결: Amazon RDS Proxy vs Aurora Serverless v2
+
+* **문제**: 트래픽 폭주로 AWS Lambda 함수가 순식간에 2,000개 동시 실행되면, 각 Lambda가 RDS PostgreSQL/MySQL에 직접 TCP + TLS 핸드셰이크를 맺어 `max_connections` 한계로 DB가 다운됩니다.
+* **해법 (`Amazon RDS Proxy`)**:
+  1. Lambda/ECS와 RDS/Aurora 사이에 **완전 관리형 커넥션 풀(Connection Pool)** 을 두어 수천 개의 앱 연결을 수십 개의 DB 연결로 멀티플렉싱합니다.
+  2. Multi-AZ 장애 조치 시 DNS 캐시를 기다리지 않고 내부 연결을 새 Writer로 재라우팅하여 **페일오버 시간을 최대 66% 단축**합니다.
+  3. Secrets Manager + IAM 데이터베이스 인증을 강제해 앱 코드에서 DB 비밀번호를 제거할 수 있습니다.
+
+### 11.2 캐싱 2대 전략 (Cache-Aside vs Write-Through) & 장애 방지 패턴
+
+| 패턴 / 이슈 | 동작 원리 | 장단점 및 실무 해결책 |
+| :--- | :--- | :--- |
+| **Lazy Loading (Cache-Aside)** | 앱이 Redis(Valkey) 먼저 조회 → Miss면 DB 조회 후 Redis에 `SET` + TTL 설정 | **장점**: 실제 요청된 핫 데이터만 캐싱(메모리 절약), 캐시 장애 시 DB로 폴백 가능<br>**단점**: 첫 요청 캐시 미스(Cache Miss) 지연, Stale 데이터 가능 |
+| **Write-Through** | 앱이 DB에 쓰기 할 때마다 동시에 Redis(DAX)에도 동기 기록 | **장점**: 캐시가 항상 최신 상태 유지<br>**단점**: 절대 읽히지 않는 콜드 데이터까지 캐시 메모리 점유 (TTL 조합 필수) |
+| **Cache Stampede (Thundering Herd)** | 인기 키의 TTL이 만료되는 순간 수천 개 요청이 동시에 DB를 강타 | **Probabilistic Early Expiration (PER)** 또는 Redis 분산 락으로 단 1개 스레드만 DB 갱신 |
+
+### 11.3 Amazon Redshift 성능 최적화 4대 설계 (RA3 · AQUA · Spectrum · Concurrency Scaling)
+
+1. **RA3 인스턴스 + Managed Storage**: 컴퓨팅(노드 수)과 스토리지(S3 기반 자동 확장 최대 128TB/노드)를 완전히 분리해 스토리지 때문에 비싼 노드를 과다 증설할 필요가 없습니다.
+2. **Sort Key & Distribution Key (`DISTSTYLE KEY / ALL / EVEN`)**: 조인(JOIN)이 빈번한 대형 팩트 테이블 두 개는 동일한 컬럼을 `DISTKEY`로 지정해 네트워크 셔플(Shuffle)을 없애고, 작은 차원 테이블(코드/국가)은 `DISTSTYLE ALL`로 모든 노드에 복제합니다.
+3. **Redshift Spectrum**: 데이터를 Redshift로 적재(COPY)하지 않고 S3 데이터 레이크의 수 페타바이트 Parquet 파일을 직접 조인 쿼리합니다.
+4. **Concurrency Scaling & WLM**: 월말 정산/임원 보고서 동시 접속이 폭증할 때 수초 내에 임시 클러스터 용량을 자동 증설해 큐 대기를 없앱니다(매일 1시간 무료 크레딧 누적 제공).
+
+---
+
+## 12. 실시간 스트리밍 & 빅데이터 파이프라인 성능 선택 매트릭스
+
+| 요구사항 / 시험 키워드 | 최적 AWS 서비스 조합 | 성능 튜닝 포인트 / 시험 함정 |
+| :--- | :--- | :--- |
+| **초당 수백만 IoT 센서 로그를 서버 관리 없이 S3/Redshift/OpenSearch로 60초 단위 적재** | **Amazon Data Firehose** (구 Kinesis Firehose) | 최소 버퍼링 지연 **60초(또는 1MB)** — 실시간 밀리초 단위 처리는 불가(그 경우 Kinesis Data Streams!) |
+| **동일 클릭스트림을 3개 이상 독립 컨슈머가 동시에 실시간 소비 + 최대 365일 재처리(Replay)** | **Amazon Kinesis Data Streams** (On-Demand 또는 Enhanced Fan-Out) | 일반 샤드 공유 읽기는 2MB/s를 모든 컨슈머가 나눠 쓰지만, **Enhanced Fan-Out (HTTP/2 Push)** 은 컨슈머당 전용 2MB/s 보장! |
+| **기존 온프레미스 Apache Kafka(Kafka Connect/Streams) 코드를 수정 없이 AWS로 이관** | **Amazon MSK** (Provisioned 또는 Serverless) | Kafka 브로커·Zookeeper/KRaft 운영 제거. Kinesis와 달리 Kafka API 100% 호환 |
+| **Spark/Presto 기반 대용량 배치 ETL을 클러스터 관리 없이 1초 만에 기동·종료** | **Amazon EMR Serverless** (또는 AWS Glue) | EC2 노드 프로비저닝 대기 없이 워커 자동 스케일링 및 초 단위 과금 |
+| **S3의 JSON/CSV 로그를 SQL로 즉시 애드혹(Ad-hoc) 조회** | **AWS Glue Crawler + Amazon Athena** | S3 데이터를 **Parquet + Snappy 압축 + 날짜 파티셔닝**으로 변환 시 스캔 비용·시간 최대 90~95% 절감 |
+
+---
+
+## 13. Domain 3 성능 최적화 시험 최다 출제 함정 8선
+
+1. **S3에 초당 5,500 GET / 3,500 PUT 이상 요청을 보낼 때 랜덤 해시 접두사를 붙여야 하는가?** → 과거(2018년 이전) 규칙입니다! 현재 S3는 프리픽스(Prefix)당 자동으로 초당 3,500 PUT / 5,500 GET을 지원하며 수평 자동 파티셔닝됩니다. 단, 대용량 단일 파일 업로드는 **Multipart Upload (5GB 초과 시 필수, 100MB 이상 권장)**, 글로벌 엣지 업로드는 **S3 Transfer Acceleration**이 정답입니다.
+2. **EBS 볼륨 타입 중 부팅(Root) 볼륨으로 쓸 수 없는 것은?** → **`st1` (Throughput Optimized HDD)과 `sc1` (Cold HDD)** 은 순차 대용량 처리용 HDD라 OS 부팅 볼륨으로 사용할 수 없습니다(`gp3`, `gp2`, `io2`, `io1`만 가능).
+3. **EC2 인스턴스 스토어(NVMe Instance Store) 데이터는 인스턴스를 Stop/Start 해도 유지되는가?** → **유지되지 않습니다!** Reboot(재부팅) 시에는 유지되지만, **Stop(중지) · Terminate · 호스트 하드웨어 장애 시 영구 소실**되므로 오직 임시 캐시/스크래치/RAID 복제 노드에만 사용합니다.
+4. **Amazon EFS 성능 모드 중 파일 수억 개를 여러 클라이언트가 동시에 접근하는 웹/CMS 워크로드는?** → `General Purpose` (기본, 저지연) vs `Max I/O` (고처리량/다수 클라이언트). 단, 최신 **Elastic Throughput** 모드에서는 처리량 프로비저닝 계산 자체가 불필요합니다.
+5. **DynamoDB GSI(Global Secondary Index) vs LSI(Local Secondary Index)**: 테이블 생성 **이후**에도 언제든 추가/삭제할 수 있고 파티션 키를 다르게 잡을 수 있는 것은 오직 **GSI**뿐입니다(LSI는 테이블 생성 시점에만 최대 5개 정의 가능하며 파티션 키 동일 + 10GB 파티션 한계 존재!).
+6. **AWS Global Accelerator vs CloudFront**: HTTP/HTTPS 정적 캐싱 및 동적 API 가속은 **CloudFront**, 캐싱 없는 비HTTP(TCP/UDP 게임, IoT, MQTT) 및 고정 IP 2개 제공은 **Global Accelerator**.
+7. **Lambda 함수에 VPC 내부 RDS 연결을 설정했더니 인터넷(`api.openai.com`) 호출이 타임아웃 나는 이유?** → VPC 연결 Lambda는 외부 공인 IP를 받지 못하므로, 외부 인터넷 통신을 하려면 Lambda를 **Private Subnet**에 두고 **NAT Gateway**로 라우팅해야 합니다! (Public Subnet에 넣어도 ENI에 공인 IP가 붙지 않아 IGW 통신 불가!)
+8. **Amazon OpenSearch Service vs Amazon Athena**: 수 페타바이트 과거 로그의 저렴한 배치 집계는 **Athena**, 실시간 풀텍스트 검색·로그 대시보드(Kibana/Dashboards)·벡터(k-NN) 검색은 **OpenSearch**.
+---
+
+## 14. AWS AppSync · Amazon OpenSearch · CloudFront 성능 아키텍처 심화 패턴
+
+### 14.1 실시간 대시보드 & 협업 앱: API Gateway WebSocket vs AWS AppSync (GraphQL)
+
+* **API Gateway WebSocket API**: 클라이언트와 양방향 연결을 유지하며 `$connect`, `$disconnect`, `$default` 라우트로 Lambda/DynamoDB에 연결 ID(`connectionId`)를 직접 저장·관리해야 합니다(채팅, 실시간 주식 호가창).
+* **AWS AppSync (GraphQL)**: GraphQL Subscriptions를 통해 다수 클라이언트에 **실시간 데이터 푸시**, 오프라인 동기화, 그리고 단일 요청으로 DynamoDB·Aurora·Lambda·OpenSearch 여러 소스를 한 번에 조합(Over-fetching/Under-fetching 제거)합니다.
+
+### 14.2 Amazon OpenSearch Service vs OpenSearch Serverless 성능 튜닝
+
+* **Shard & UltraWarm / Cold Tiering**: 프로비저닝된 OpenSearch에서는 샤드당 권장 크기를 **10GB~50GB**로 유지하고, 최근 7일 핫 로그는 Hot 노드(EBS `gp3`), 30~90일 검색 가능한 과거 로그는 S3 기반 **UltraWarm** 노드, 1년 이상 감사 로그는 **Cold Storage**로 내리는 **ISM (Index State Management)** 정책을 구성해 검색 성능과 비용을 동시에 최적화합니다.
+---
+
+## 15. Amazon EMR · AWS Glue · Lake Formation 성능 및 파티션 최적화 Lab
+
+대규모 데이터 레이크에서 Spark / Glue ETL 작업의 속도가 느려지는 주원인은 **Small File Problem(수백만 개의 10KB JSON 파일)** 과 **데이터 스큐(Data Skew)** 입니다.
+
+### 15.1 Small File Problem 해결 & Glue DynamicFrame 성능 튜닝
+
+```python
+# AWS Glue PySpark: 수만 개 소형 파일을 최적 크기(128~256MB) Parquet 파일로 병합(Compaction)
+import sys
+from awsglue.context import GlueContext
+from pyspark.context import SparkContext
+
+sc = SparkContext()
+glueContext = GlueContext(sc)
+
+# 1. Glue Grouping 기능으로 S3 입력 파일들을 64MB 단위로 묶어 읽어 Driver/Executor OOM 방지
+dyf = glueContext.create_dynamic_frame.from_options(
+    connection_type="s3",
+    connection_options={"paths": ["s3://raw-events/2026/12/22/"], "groupFiles": "inPartition", "groupSize": "67108864"},
+    format="json",
+)
+
+# 2. coalesce() 또는 repartition() 후 Snappy 압축 Parquet로 출력해 Athena 쿼리 속도 10배 향상
+df = dyf.toDF().repartition(16)
+df.write.mode("overwrite").option("compression", "snappy").parquet("s3://curated-events/dt=2026-12-22/")
+```
+
+* **AWS Glue Job Bookmarks**: 매일 S3에 새로 추가되는 파일만 증분 처리(Incremental ETL)하고 이미 처리한 과거 파일은 건너뛰어 컴퓨트 시간과 비용을 대폭 절감합니다.

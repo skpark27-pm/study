@@ -294,3 +294,144 @@ gcloud storage buckets lock-retention-policy gs://corp-compliance-vault
 | **Cloud Bigtable P99 지연 급증 & CPU 불균형** | **Bigtable Key Visualizer** (히트맵 밝은 수평선) | 특정 Row Key 프리픽스(날짜/특정 테넌트)에 트래픽 편중(Hotspot) → `Key` 앞부분에 해시/디바이스ID 배치 + SSD 스토리지 확인(HDD 사용 시 랜덤 읽기 급락) |
 | **Cloud SQL 커넥션 폭주로 `Too many connections`** | Cloud Monitoring `database/network/connections` | 서버리스(Cloud Run/Functions)의 급격한 수평 확장 → **Cloud SQL Auth Proxy + PgBouncer/Connection Pooling** 도입 또는 AlloyDB 전환 |
 | **GCS `gcloud storage cp` 대용량 전송 속도 저하** | 네트워크 대역폭 / CPU 모니터링 | 단일 스레드 전송 또는 동일 리전 미배치 → `gcloud storage cp`(병렬 Composite Upload 기본 탑재) + 컴퓨트와 동일 리전 버킷 사용 |
+---
+
+## 12. GKE Gateway API · Regional Persistent Disk · Cloud Run Jobs & Spot VM 심화 Lab
+
+컨테이너와 서버리스 컴퓨트는 PCA 시험에서 가장 빈번히 등장하는 영역으로, **단일 클러스터 vs 멀티 클러스터 트래픽 제어**, **Stateful 워크로드의 다중 존 스토리지**, 그리고 **비용 효율적 배치 오케스트레이션**이 핵심 변별력입니다.
+
+### 12.1 GKE Multi-Cluster Gateway (MCG) & Regional Persistent Disk (Hyperdisk Balanced HA)
+
+```yaml
+# GKE Gateway API HTTPRoute: 단일 글로벌 VIP 뒤에 두 리전(서울/도쿄) 백엔드로 90:10 카나리 분할
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: checkout-global-route
+  namespace: prod
+spec:
+  parentRefs:
+  - name: external-global-gateway
+    namespace: infra
+  rules:
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /v2/checkout
+    backendRefs:
+    - name: checkout-svc-v1
+      port: 8080
+      weight: 90
+    - name: checkout-svc-v2
+      port: 8080
+      weight: 10
+```
+
+* **GKE StatefulSet 다중 존 고가용성**: 일반 Zonal Persistent Disk는 단일 영역(Zone)에 묶여 있어 해당 Zone 장애 시 Pod가 다른 Zone으로 스케줄링되지 못합니다. **Regional Persistent Disk (`pd-balanced` / `hyperdisk-balanced-high-availability`)** 를 쓰면 두 개 Zone 간 동기 복제가 유지되어 Zone 장애 시에도 다른 Zone의 노드에 마운트해 무중단 복구됩니다.
+
+### 12.2 Cloud Run Jobs + Workflows + Cloud Scheduler 서버리스 배치 아키텍처
+
+```bash
+# 1. 수 분~최대 24시간까지 실행되는 컨테이너 기반 배치 작업을 Cloud Run Job으로 배포 (서버 관리 0)
+gcloud run jobs create nightly-billing-reconcile \
+  --image=asia-northeast3-docker.pkg.dev/prod-proj/jobs/billing:v2.1 \
+  --tasks=20 \
+  --parallelism=5 \
+  --task-timeout=3600s \
+  --max-retries=2 \
+  --region=asia-northeast3
+
+# 2. Cloud Scheduler로 매일 새벽 2시 자동 트리거 또는 즉시 수동 실행
+gcloud run jobs execute nightly-billing-reconcile --region=asia-northeast3
+```
+
+* **Spot VM (구 Preemptible VM) 30초 선점(Preemption) 안전 종료 패턴**:
+  - Spot VM은 최대 **60~91% 할인**되지만 GCP가 용량 회수 시 **30초 전**에 `ACPI G2 Soft Off` 신호를 보냅니다.
+  - GCE Shutdown Script(`/etc/init.d/` 또는 메타데이터 `shutdown-script`)를 등록해 SIGTERM 수신 시 현재 작업 체크포인트를 Cloud Storage에 저장하고 큐(Pub/Sub) 메시지를 Nack 처리하면 데이터 손실 없이 재개할 수 있습니다.
+
+---
+
+## 13. 데이터베이스 무중단 이관(DMS · Datastream) · Spanner Change Streams & Domain 2 시험 함정
+
+### 13.1 무중단 DB 마이그레이션 및 실시간 CDC 파이프라인 선택
+
+| 시나리오 | 최적 GCP 서비스 | 아키텍처 핵심 포인트 |
+| :--- | :--- | :--- |
+| **온프렘/AWS RDS PostgreSQL/MySQL → Cloud SQL 또는 AlloyDB 무중단 이관** | **Database Migration Service (DMS)** | 초기 스냅샷 + Continuous CDC 복제로 수 분 이내의 짧은 Cutover 다운타임만으로 이관 완료 |
+| **운영 Oracle/PostgreSQL/SQL Server 변경분을 BigQuery & GCS로 실시간 스트리밍 복제** | **Datastream** (Serverless CDC) | BigQuery와 직접 통합되어 분석용 DW에 운영 DB 부하 없이 실시간 Upsert/Merge 반영 |
+| **Cloud Spanner의 모든 Insert/Update/Delete 변경 이벤트를 실시간 다운스트림 전파** | **Spanner Change Streams** + **Dataflow** | 트랜잭션 정합성을 해치지 않고 Spanner 변경분을 BigQuery/Pub/Sub/GCS로 실시간 스트리밍 |
+
+### 13.2 Cloud Spanner TTL (Row Deletion Policy) & Cloud Storage Parallel Composite Uploads
+
+```sql
+-- Cloud Spanner: 오래된 감사 로그 행을 애플리케이션 부하 없이 백그라운드에서 자동 만료 삭제!
+ALTER TABLE AuditLogs
+ADD ROW DELETION POLICY (OLDER_THAN(CreatedAt, INTERVAL 90 DAY));
+```
+
+```bash
+# 1. 대용량(수십 GB) 파일을 여러 청크로 병렬 업로드한 뒤 GCS 내부에서 Compose 결합 (전송 속도 수 배 가속)
+gcloud storage cp ./large-model-weights.tar.gz gs://prod-ml-models/v4/ \
+  --no-clobber
+
+# 2. Storage Insights 인벤토리 활성화: 수십억 개 객체의 접근/크기/스토리지 클래스 분포를 BigQuery로 내보내 감사
+gcloud storage insights inventory-reports create gs://prod-datalake-raw \
+  --location=asia-northeast3 \
+  --destination=gs://prod-datalake-reports/insights/ \
+  --schedule-repeats-every=WEEKLY
+```
+
+### 13.3 Domain 2 컴퓨트 · 스토리지 · DB 시험 최다 출제 함정 8선
+
+1. **Cloud Storage Nearline/Coldline/Archive는 조회 시 수 시간 복원 대기가 필요한가?** → **아니다!** S3 Glacier와 달리 GCP의 **모든 4대 스토리지 클래스는 동일한 밀리초(ms) 단위 즉시 접근 지연시간**을 가지며, 오직 최소 보관 기간(30/90/365일)과 조기 삭제·조회 단가만 다릅니다.
+2. **단일 리전 내 PostgreSQL에서 초고속 분석 쿼리(HTAP) + 99.99% SLA + 유지보수 다운타임 <60초 요구**: → Cloud SQL이 아니라 **AlloyDB for PostgreSQL**!
+3. **글로벌 다중 리전 동시 쓰기(Active-Active) + 강한 일관성(Strong Consistency) + 관계형 SQL**: → Cloud SQL/Bigtable이 아니라 **Cloud Spanner** (`nam-eur-asia1` 등 멀티 리전 구성)!
+4. **IoT 시계열 센서 데이터(초당 수백만 건 쓰기, 한 자릿수 ms 지연, SQL 불필요)**: → **Cloud Bigtable** (Row Key에 타임스탬프를 맨 앞에 두면 Hotspotting 발생 → `device_id#reverse_timestamp` 설계!).
+5. **상태 비저장(Stateless) HTTP 컨테이너가 트래픽 없을 때 0원으로 축소(Scale-to-Zero)되어야 함**: → GKE가 아니라 **Cloud Run** (`min-instances=0`)!
+6. **GKE에서 수백 개 Pod가 동시에 하나의 NFS 볼륨을 `ReadWriteMany(RWX)`로 공유 마운트해야 함**: → Persistent Disk(`RWO`)가 아니라 **Cloud Filestore** (또는 Lustre)!
+7. **Cloud Run에서 같은 프로젝트의 Cloud SQL Private IP로 접속이 안 됨**: → **Direct VPC Egress** 또는 Serverless VPC Access Connector 설정 누락 + Cloud SQL Auth Proxy 사이드카/내장 연동 확인.
+8. **Cloud Spanner에서 `INT64` Auto-Increment PK 사용 금지 이유**: → 단조 증가 키는 모든 신규 쓰기가 마지막 Split(단일 서버)에만 몰려 **Hotspotting**을 유발합니다. **UUIDv4** 또는 **`BIT_REVERSED_POSITIVE` 시퀀스**를 사용해야 합니다!
+---
+
+## 14. GCE Managed Instance Groups (Stateless vs Stateful) · Sole-Tenant Nodes & Cloud Batch
+
+컨테이너(GKE/Cloud Run)로 즉시 이전할 수 없는 레거시 모놀리식 앱, Windows 라이선스(BYOL) 워크로드, 또는 대규모 HPC 배치 작업에는 Compute Engine(GCE)의 고급 오케스트레이션 기능을 정확히 매칭해야 합니다.
+
+### 14.1 GCE MIG · Sole-Tenant · Cloud Batch 실전 선택 가이드
+
+| 요구사항 / 제약 조건 | 최적 GCE 아키텍처 해법 | 핵심 구성 옵션 & 주의사항 |
+| :--- | :--- | :--- |
+| **동일 VM이 재기동 시에도 고유 호스트명, 고정 내부 IP, 부팅/데이터 디스크 유지 필요 (레거시 Stateful 앱)** | **Stateful MIG (Managed Instance Group)** | `stateful-disk` & `stateful-internal-ip` 설정으로 Autohealing 재생성 시에도 상태 100% 보존 |
+| **Windows/SQL Server/Oracle 코어 기반 BYOL 라이선스 규정 준수 또는 물리적 하드웨어 격리 필수** | **Sole-Tenant Nodes (Node Group)** | 호스트 유지보수 정책(`migrate-within-node-group`)과 CPU Overcommit 설정으로 비용 최적화 가능 |
+| **수천 개 병렬 컨테이너/스크립트 기반 유전체·금융 몬테카를로·렌더링 배치 작업** | **Cloud Batch** | 큐 관리 + Spot VM 자동 재시도 + GPU/TPU 프로비저닝 + 완료 후 자동 리소스 삭제 |
+| **리전 내 단일 Zone 정전에도 무중단 자동 복구되는 웹/API VM 클러스터** | **Regional MIG** (`distribution-policy-zones=all`) | Proactive/Opportunistic 자동 업데이트 + HTTP Health Check 기반 Autohealing + Predictive Autoscaling |
+
+```bash
+# Multi-Zone Regional MIG 생성 + 예측형 오토스케일링(Predictive Autoscaling) 활성화
+gcloud compute instance-groups managed create prod-web-rmig \
+  --template=web-template-v3 \
+  --size=6 \
+  --region=asia-northeast3 \
+  --zones=asia-northeast3-a,asia-northeast3-b,asia-northeast3-c
+
+gcloud compute instance-groups managed set-autoscaling prod-web-rmig \
+  --region=asia-northeast3 \
+  --min-num-replicas=3 \
+  --max-num-replicas=30 \
+  --target-cpu-utilization=0.65 \
+  --mode=on
+```
+
+### 14.2 Memorystore (Valkey / Redis Cluster / Memcached) & Cloud Firestore 심화 비교
+
+* **Memorystore for Redis Cluster / Valkey**: 샤딩된 클러스터 모드로 초당 수백만 OPS 및 99.99% 가용성(Multi-Zone 자동 페일오버) 제공 — 실시간 게임 리더보드, 분산 락, RAG 세션 캐시 표준.
+* **Firestore Native Mode vs Datastore Mode**:
+  - **Native Mode**: 모바일/웹 SDK 실시간 리스너(Real-time Listeners)와 오프라인 동기화가 필요한 B2C 앱.
+  - **Datastore Mode**: App Engine 레거시 호환 및 서버 측 대용량 백엔드 트랜잭션 문서 DB(실시간 모바일 푸시 불필요).
+### 14.3 Hyperdisk Extreme · Balanced · Throughput & Filestore 등급 선택
+* **Hyperdisk Balanced / Extreme**: 기존 Persistent Disk(PD-SSD)의 VM vCPU 수에 비례하던 IOPS 한계를 깨고, 디스크 용량·IOPS(최대 350,000 IOPS)·처리량(최대 5,000 MB/s)을 서로 독립적으로 동적 프로비저닝할 수 있는 차세대 블록 스토리지입니다.
+* **Cloud Filestore Tier 비교**: 개발/CI용 **Basic**(HDD/SSD), 프로덕션 가용성 **Zonal / Regional**(99.99% SLA), 그리고 HPC/GKE 대규모 병렬 파일 공유용 **Enterprise** 티어를 구분해 선택합니다.
+* **시험 함정**: GCE VM에서 대용량 디스크 용량은 500GB만 필요한데 IOPS만 100,000이 필요한 SAP HANA/고성능 DB 시나리오에서는 PD-SSD 대신 **Hyperdisk Extreme**이 정답입니다.
+### 14.4 Cloud Run Concurrency · CPU Allocation & Minimum Instances 튜닝
+* **Concurrency (기본 80, 최대 1,000)**: 단일 컨테이너 인스턴스가 동시에 여러 HTTP 요청을 처리하므로, Node.js/Go/FastAPI 같은 비동기 I/O 서버는 동시성을 높여 인스턴스 수와 비용을 대폭 줄일 수 있습니다.
+* **CPU Always Allocated vs Only During Request**: 요청 처리 중에만 CPU를 할당하면 백그라운드 비동기 작업이 중단되므로, 요청 응답 후에도 비동기 텔레메트리/캐시 워밍을 돌려야 할 때는 `--no-cpu-throttling` (`CPU always allocated`)을 활성화합니다.

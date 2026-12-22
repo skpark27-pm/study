@@ -460,3 +460,126 @@
     --recommender=google.compute.commitment.UsageCommitmentRecommender
   ```
 - **시험 함정**: "여러 부서 프로젝트가 동일한 N2 머신 패밀리를 쓰지만 각 프로젝트 사용량이 시간에 따라 변할 때 전사 할인율을 극대화하라" → **Billing Account 레벨에서 CUD 구매 + CUD Sharing 활성화**!
+---
+
+## 제6장. GCP PCA 엔터프라이즈 네트워킹 · 보안 · AI · 사례 심화 용어 30선
+
+### 6.1 Hierarchical Firewall Policies
+- **핵심 정의**: Organization 또는 Folder 계층에 정의하여 하위 모든 프로젝트와 VPC에 자동 상속·우선 적용되는 중앙 집중식 방화벽 정책입니다.
+- **시험 / 실무 함정**: 하위 프로젝트 관리자가 VPC 방화벽을 임의로 열어도 상위 정책이 차단하며, 하위 규칙에 평가를 넘기려면 `goto_next` 액션을 지정해야 합니다.
+
+### 6.2 Cloud NGFW (Next-Generation Firewall) Enterprise
+- **핵심 정의**: VPC 네트워크 내부 트래픽에 대해 Palo Alto Networks 위협 인텔리전스 기반 L7 침입 방지(IPS), 시그니처 탐지, TLS 검사를 완전 관리형으로 제공하는 서비스입니다.
+- **시험 / 실무 함정**: 별도 서드파티 방화벽 VM과 복잡한 UDR/라우팅 체이닝 없이 East-West/North-South L7 패킷 검사를 수행할 때 선택합니다.
+
+### 6.3 Cloud Service Mesh (구 Traffic Director)
+- **핵심 정의**: GKE와 GCE 마이크로서비스 간 Envoy 프록시 기반 mTLS 암호화, 가중치 카나리 트래픽 분할, 서킷 브레이커, 멀티 클러스터 서비스 디스커버리를 제공하는 관리형 메시 컨트롤 플레인입니다.
+- **시험 / 실무 함정**: 제로 트러스트 원칙상 VPC 내부 파드 간 통신까지 상호 TLS(mTLS) 인증과 L7 트래픽 정책이 필요할 때 정답입니다.
+
+### 6.4 Cross-Region Internal Application Load Balancer
+- **핵심 정의**: 여러 리전에 분산 배치된 프라이빗 백엔드(GKE/MIG)를 단일 내부 IP로 묶어 근접 리전 라우팅과 자동 리전 간 장애 조치를 제공하는 내부 L7 로드밸런서입니다.
+- **시험 / 실무 함정**: 사내 전용 API의 다중 리전 Active-Active 내부 로드밸런싱 및 무중단 리전 페일오버 문제에서 사용합니다.
+
+### 6.5 Global vs Regional Network Tier (Premium vs Standard)
+- **핵심 정의**: 전 세계 사용자 트래픽을 가장 가까운 Google PoP에서 받아 전용 글로벌 백본 망으로 전송하는 **Premium Tier(기본)** 와, 공용 인터넷(ISP)을 통해 백엔드 리전 근처까지 온 뒤 GCP로 진입해 송신 비용을 낮추는 **Standard Tier**입니다.
+- **시험 / 실무 함정**: 글로벌 단일 Anycast VIP와 최저 지연시간은 **Premium Tier**, 단일 리전 대상 비용 절감형 트래픽은 **Standard Tier**입니다.
+
+### 6.6 Private Service Connect (PSC) vs Private Services Access (PSA)
+- **핵심 정의**: VPC Peering 기반으로 IP 대역 충돌과 전이성 한계가 있는 구형 **PSA**와 달리, Producer와 Consumer VPC 간 NAT 매핑으로 단일 사설 IP 엔드포인트만 연결하는 최신 표준 **PSC**입니다.
+- **시험 / 실무 함정**: 서로 IP 대역(`10.0.0.0/16`)이 겹치는 여러 고객/파트너 프로젝트 간 사설 API 연동 문제에서는 무조건 **PSC**가 정답입니다.
+
+### 6.7 Cloud Armor Adaptive Protection
+- **핵심 정의**: 머신러닝 모델을 통해 정상 트래픽 기준선을 학습하고 대규모 L7 DDoS 공격 징후를 실시간 탐지해 자동 WAF 방어 규칙(Signature)을 제안·차단하는 Cloud Armor 기능입니다.
+- **시험 / 실무 함정**: IP Rate Limiting이나 정적 OWASP 규칙만으로 막기 힘든 지능형 L7 봇/HTTP Flood 공격 방어 시 활성화합니다.
+
+### 6.8 Workforce Identity Federation vs Workload Identity Federation
+- **핵심 정의**: 임직원(Human Users)이 Okta/Entra ID 등 외부 IdP 계정으로 GCP 콘솔과 CLI에 로그인하는 **Workforce Identity Federation**과, 외부 클라우드/CI 워크로드(AWS/GitHub Actions)가 JSON 키 없이 단기 토큰으로 GCP API를 호출하는 **Workload Identity Federation**입니다.
+- **시험 / 실무 함정**: 사람(SSO 로그인)은 Workforce, 기계/앱(CI/CD·타 클라우드)은 Workload입니다.
+
+### 6.9 Assured Workloads
+- **핵심 정의**: FedRAMP, HIPAA, CJIS, EU Data Boundary, 한국 데이터 레지던시 등 규제 요구사항에 맞는 폴더/프로젝트를 생성하고 리전 제한·CMEK·지원 인력 제한을 자동 강제하는 컴플라이언스 서비스입니다.
+- **시험 / 실무 함정**: 규제 산업 고객이 *"모든 데이터와 백업, 지원 접근이 특정 국가/규정 경계를 절대 벗어나지 않도록 강제하라"*고 할 때 핵심 출발점입니다.
+
+### 6.10 Access Transparency & Access Approval
+- **핵심 정의**: Google Cloud 지원 엔지니어가 고객 시스템 유지보수/장애 대응 중 데이터에 접근할 때마다 불변 감사 로그를 남기는 **Access Transparency**와, 고객 관리자가 사전에 직접 승인해야만 접근이 허용되는 **Access Approval**입니다.
+- **시험 / 실무 함정**: 금융/의료 규제에서 클라우드 제공자 내부 인력의 무단 접근 통제 요구 시 CMEK/EKM과 함께 반드시 선택합니다.
+
+### 6.11 Confidential Space
+- **핵심 정의**: 서로 원시 데이터를 공유할 수 없는 복수 조직이 하드웨어 격리(TEE) 클린룸 내에서 검증된 워크로드 코드만 실행해 합산 데이터 분석/AI 추론을 수행하는 기밀 컴퓨팅 서비스입니다.
+- **시험 / 실무 함정**: 두 기업이 서로의 고객 개인정보를 노출하지 않고 공동 사기 탐지 모델을 돌려야 할 때 사용합니다.
+
+### 6.12 SLSA (Supply-chain Levels for Software Artifacts) & Cloud Build
+- **핵심 정의**: 소스에서 빌드·아티팩트 서명·배포까지 소프트웨어 공급망 변조를 방지하는 보안 프레임워크로, Cloud Build + Artifact Registry + Binary Authorization 조합으로 **SLSA Level 3** 준수를 자동화합니다.
+- **시험 / 실무 함정**: 컨테이너 이미지 취약점 스캔 및 CI 서명 검증 없이 GKE 배포를 차단하는 요구사항의 표준 조합입니다.
+
+### 6.13 Regional Persistent Disk & Hyperdisk Balanced High Availability
+- **핵심 정의**: 단일 리전 내 서로 다른 두 가용 영역(Zone) 간에 데이터를 동기식(Synchronous)으로 복제하여 단일 Zone 장애 시에도 자동 재연결되는 블록 스토리지입니다.
+- **시험 / 실무 함정**: GKE StatefulSet이나 단일 VM 기반 레거시 DB가 Zone 장애 시에도 데이터 손실 0건(RPO 0)으로 다른 Zone에서 재기동되어야 할 때 사용합니다.
+
+### 6.14 Cloud Run Jobs vs Cloud Run Services
+- **핵심 정의**: HTTP/gRPC 요청에 응답하며 상시 대기/스케일투제로하는 **Cloud Run Services**와, 완료될 때까지 실행되고 종료 코드(Exit Code)를 반환한 뒤 멈추는 배치·스크립트·DB 마이그레이션 전용 **Cloud Run Jobs**입니다.
+- **시험 / 실무 함정**: 10분 이상 걸리는 야간 배치 작업이나 병렬 태스크(Array Jobs)를 서버리스 컨테이너로 돌릴 때 Jobs를 선택합니다.
+
+### 6.15 GKE Backup for GKE
+- **핵심 정의**: GKE 클러스터의 Kubernetes 리소스 매니페스트(Deployment, ConfigMap, Secret)와 연결된 PersistentVolume 스냅샷을 함께 스케줄 백업하고 타 클러스터/타 리전으로 복원하는 관리형 서비스입니다.
+- **시험 / 실무 함정**: 단순 디스크 스냅샷만으로는 K8s CRD/매니페스트와 볼륨 정합성이 깨지므로 GKE DR 시 필수입니다.
+
+### 6.16 Datastream (Serverless CDC)
+- **핵심 정의**: Oracle, MySQL, PostgreSQL, SQL Server 운영 DB의 변경 데이터(CDC)를 지연 없이 BigQuery 또는 Cloud Storage로 실시간 스트리밍 복제하는 서버리스 서비스입니다.
+- **시험 / 실무 함정**: 데이터베이스 자체를 GCP로 영구 이전하는 **DMS(Database Migration Service)** 와 달리, 운영 DB는 유지하면서 실시간 분석 데이터를 BigQuery로 동기화할 때 **Datastream**을 씁니다.
+
+### 6.17 Spanner Change Streams
+- **핵심 정의**: Cloud Spanner 데이터베이스에서 발생하는 Insert/Update/Delete 변경분을 거의 실시간으로 캡처해 Dataflow를 통해 BigQuery, Pub/Sub, GCS로 전달하는 내장 기능입니다.
+- **시험 / 실무 함정**: 글로벌 트랜잭션 DB(Spanner)의 변경 이벤트를 마이크로서비스나 분석 DW로 비동기 팬아웃할 때 씁니다.
+
+### 6.18 BigQuery Editions (Standard · Enterprise · Enterprise Plus) & Slot Autoscaling
+- **핵심 정의**: On-Demand(스캔 TB당 과금) 대신 컴퓨팅 용량(Slots)을 베이스라인 + 자동 확장(Autoscaling)으로 예약해 대규모 분석 비용을 예측 가능하게 줄이고 CMEK/VPC-SC/Cross-Region 복제 같은 고급 거버넌스를 제공하는 요금 모델입니다.
+- **시험 / 실무 함정**: 스캔량이 방대하고 예측 가능한 엔터프라이즈 분석 환경에서는 On-Demand보다 Editions Slot 예약 + Autoscaling이 훨씬 저렴합니다.
+
+### 6.19 BigQuery Partitioning vs Clustering
+- **핵심 정의**: 날짜/정수 범위 단위로 물리적 세그먼트를 쪼개 쿼리 스캔 바이트와 비용을 직접 절감하는 **Partitioning**과, 파티션 내부 데이터를 지정 컬럼(최대 4개) 순으로 정렬 저장해 필터/집계 속도를 높이는 **Clustering**입니다.
+- **시험 / 실무 함정**: `require_partition_filter = true`를 설정하면 `WHERE` 절에 파티션 조건 없이 전체 테이블을 스캔하는 실수 쿼리를 사전에 차단할 수 있습니다.
+
+### 6.20 BigQuery Data Masking & Column-Level Security (Policy Tags)
+- **핵심 정의**: Dataplex Taxonomy의 Policy Tag를 BigQuery 컬럼(예: `ssn`, `salary`)에 부착해 권한이 없는 분석가에게는 컬럼 접근을 차단하거나 SHA-256 해시/부분 마스킹된 값(`***-**-1234`)만 반환하는 세밀한 데이터 거버넌스입니다.
+- **시험 / 실무 함정**: 행(Row) 단위는 **Row-Level Access Policy**, 열(Column) 단위는 **Policy Tags + Dynamic Data Masking**을 사용합니다.
+
+### 6.21 Dataproc Serverless vs Ephemeral Dataproc on GCE
+- **핵심 정의**: 클러스터 프로비저닝이나 마스터/워커 노드 관리 없이 PySpark/Spark SQL 배치 잡을 제출하면 Google이 자동으로 컨테이너를 스케일링해 실행하는 **Dataproc Serverless**와, GCE 위 클러스터를 작업 직전 생성하고 GCS 입출력 후 즉시 삭제하는 **Ephemeral Dataproc**입니다.
+- **시험 / 실무 함정**: HDFS에 영구 데이터를 두는 24/7 상시 클러스터는 안티패턴이며, 반드시 **GCS 분리 저장 + Serverless/Ephemeral 패턴**을 선택합니다.
+
+### 6.22 Cloud Logging Aggregated Sink & Log Exclusion Filters
+- **핵심 정의**: Organization 또는 Folder 레벨에서 하위 수백 개 프로젝트의 모든 감사 로그를 단일 중앙 보안 프로젝트의 BigQuery/GCS/Pub/Sub으로 일괄 수집하는 **Aggregated Sink**와, 불필요한 헬스체크/디버그 로그의 수집 비용을 0원으로 막는 **Exclusion Filter**입니다.
+- **시험 / 실무 함정**: `_Required` 버킷(Admin Activity Audit Log 등)은 무료이고 끌 수 없지만, `_Default` 버킷과 사용자 로그에는 Exclusion Filter로 대폭 비용 절감이 가능합니다.
+
+### 6.23 Google Cloud Managed Service for Prometheus (GMP)
+- **핵심 정의**: GKE 및 GCE 워크로드에서 오픈소스 Prometheus 메트릭 스크래핑과 PromQL 쿼리·알림 규칙을 그대로 사용하면서, 메트릭 저장소 운영과 고가용성을 Google이 완전 관리하는 서비스입니다.
+- **시험 / 실무 함정**: 기존 K8s Prometheus/Grafana 생태계를 유지하면서 자체 Prometheus 서버의 메모리/디스크 병목과 유지보수를 없애고 싶을 때 정답입니다.
+
+### 6.24 Cloud Monitoring Multi-Window Multi-Burn-Rate SLO Alerting
+- **핵심 정의**: Error Budget(1 - SLO)이 정상 속도보다 수 배 빠르게 소진되는 추세를 짧은 시간 창(예: 5분/1시간)과 긴 시간 창(예: 6시간/24시간)으로 동시 감시해 거짓 경보 없이 장애를 조기 탐지하는 Google SRE 표준 경보 기법입니다.
+- **시험 / 실무 함정**: 단순 CPU/메모리 임계치 알람 대신 사용자 체감 SLI/SLO 소진율 기반 경보 설계가 SRE 모범 답안입니다.
+
+### 6.25 Vertex AI Feature Store
+- **핵심 정의**: ML 학습용 오프라인 배치 피처와 실시간 온라인 추론용 초저지연 피처를 단일 저장소에서 일관되게 서빙하여 Training-Serving Skew(학습-서빙 간 피처 불일치)를 제거하는 관리형 플랫폼입니다.
+- **시험 / 실무 함정**: 여러 팀이 중복 피처 엔지니어링 파이프라인을 만들고 실시간 예측 정확도가 떨어질 때 도입합니다.
+
+### 6.26 Vertex AI Model Monitoring (Skew & Drift Detection)
+- **핵심 정의**: 프로덕션 모델 엔드포인트로 들어오는 실시간 입력 피처의 통계 분포를 학습 데이터 기준선(Training-Serving Skew) 또는 과거 추론 데이터(Prediction Drift)와 비교해 성능 저하를 자동 경보하는 기능입니다.
+- **시험 / 실무 함정**: 계절 변화나 사용자 행동 급변으로 모델 정확도가 서서히 떨어지는 현상을 감지하고 파이프라인 재학습을 트리거할 때 사용합니다.
+
+### 6.27 Vertex AI Agent Engine & Grounding
+- **핵심 정의**: 사내 API(Tool Calling), 메모리, RAG 검색을 결합한 자율형 AI 에이전트를 프로덕션 스케일로 배포·관측하는 **Agent Engine**과, 모델 응답을 Google Search 또는 기업 데이터에 근거해 검증함으로써 환각을 차단하는 **Grounding**입니다.
+- **시험 / 실무 함정**: 최신 사내 규정/주문 DB와 연동되는 엔터프라이즈 챗봇에서 모델 파인튜닝 대신 우선 검토하는 정답 조합은 **RAG + Grounding**입니다.
+
+### 6.28 Altostrat Media (2025–2026 PCA Case Study)
+- **핵심 정의**: 글로벌 미디어 스트리밍 및 대용량 영상 아카이브 기업 사례로, **Media CDN + Cloud Storage Autoclass + Transcoder API + Vertex AI Multimodal RAG**를 결합해 초저지연 스트리밍과 영상 장면 자연어 검색을 구현합니다.
+- **시험 / 실무 함정**: 대용량 미디어 전송 최적화는 일반 Cloud CDN보다 **Media CDN**과 **Signed Cookies** 조합을 선택합니다.
+
+### 6.29 Cymbal Retail (2025–2026 PCA Case Study)
+- **핵심 정의**: 글로벌 옴니채널 이커머스 기업 사례로, 블랙프라이데이 트래픽 폭주와 재고 정합성을 위해 **Cloud Spanner + Memorystore + GKE Autopilot + BigQuery(BigLake) + Vertex AI Search for Retail**을 조합하고 **VPC-SC/Cloud DLP**로 PCI-DSS를 준수합니다.
+- **시험 / 실무 함정**: 글로벌 재고 동시성(Overselling 방지) 요구사항에서 Cloud SQL이 아니라 **Cloud Spanner**를 고르는 것이 핵심입니다.
+
+### 6.30 KnightMotives Automotive (2025–2026 PCA Case Study)
+- **핵심 정의**: 수백만 대 커넥티드 카의 텔레메트리와 OTA, 예지 정비를 다루는 자동차 사례(TerramEarth 진화형)로, **Pub/Sub → Dataflow(Allowed Lateness) → Bigtable + BigQuery Iceberg → Vertex AI Pipelines**와 **Media CDN OTA**를 구축합니다.
+- **시험 / 실무 함정**: 차량 터널/음영 지역 통과 후 뒤늦게 유입되는 센서 데이터를 누락 없이 처리하려면 Dataflow의 **Watermark & Allowed Lateness** 설정이 필수입니다.

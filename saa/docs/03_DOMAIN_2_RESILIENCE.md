@@ -214,3 +214,169 @@ aws sqs get-queue-attributes \
 2. **Idempotency (멱등성)**: 네트워크 타임아웃으로 결제/주문 API가 2번 호출되어도 중복 처리되지 않도록 DynamoDB 조건부 쓰기(`attribute_not_exists(idempotency_key)`)를 적용합니다.
 3. **SQS Dead-Letter Queue (DLQ) + Redrive**: `maxReceiveCount = 3` 초과한 독성 메시지(Poison Pill)는 DLQ로 격리해 정상 메시지 처리를 막지 않으며, 버그 수정 후 **DLQ Redrive** 버튼으로 원본 큐에 안전 재주입합니다.
 4. **CloudWatch Synthetics + Route 53 Health Check**: 외부에서 실제 API 응답(`200 OK` + 본문 JSON 검증)을 주기적으로 체크해 장애 시 즉시 Failover를 트리거합니다.
+---
+
+## 9. 글로벌 트래픽 관리 · Route 53 ARC · AWS FIS(카오스 엔지니어링) 심화 Lab
+
+고가용성 아키텍처를 설계하는 것만큼 중요한 것은 **실제 리전 장애가 발생했을 때 DNS 캐시 지연 없이 트래픽을 전환하고, 평소에 장애 주입(Chaos Engineering)으로 복원력을 검증**하는 것입니다.
+
+### 9.1 Amazon Route 53 Application Recovery Controller (ARC) 2대 기능
+
+| 기능 | 핵심 역할 | 실무·시험 출제 포인트 |
+| :--- | :--- | :--- |
+| **Readiness Checks (준비 상태 점검)** | Primary/Standby 리전의 용량(Auto Scaling Max, DynamoDB WCU, RDS IOPS, IAM/Quota)이 장애 시 트래픽을 감당할 수 있는지 지속 감시 | 페일오버 직전에야 보조 리전 쿼터 부족으로 실패하는 참사 방지 |
+| **Routing Control (라우팅 제어)** | 데이터 플레인(Cluster 5개 리전 분산)에 극도로 단순한 On/Off 스위치를 두어 **Route 53 콘솔이나 API 장애 시에도 안전하게 리전 트래픽 차단/전환** | **Zonal Shift / Zonal Autoshift**로 특정 단일 AZ의 장애(Gray Failure) 시 해당 AZ를 ALB/NLB 타겟에서 즉시 격리 |
+
+### 9.2 AWS Global Accelerator vs Amazon CloudFront 정밀 선택 기준
+
+* **Global Accelerator**: **고정 Anycast IPv4 2개**를 제공하며 **TCP/UDP** 트래픽(게임, IoT, VoIP, 금융 FIX 프로토콜, IP 화이트리스트가 필요한 B2B API)을 AWS 엣지 로케이션에서 전용 백본 망으로 태워 최적 리전의 ALB/NLB/EC2로 전달합니다. 장애 시 **1분 이내(DNS TTL 무관!)** 엔드포인트 그룹 간 트래픽을 전환합니다.
+* **CloudFront**: HTTP/HTTPS 정적·동적 콘텐츠 캐싱, S3 OAC, WAF/Lambda@Edge 실행에 최적화되어 있습니다. (캐싱이 전혀 불필요한 비HTTP TCP/UDP 초저지연 라우팅 및 고정 IP 요구 시 Global Accelerator가 정답!)
+
+### 9.3 AWS Fault Injection Service (FIS) 실전 장애 주입 CLI Lab
+
+```bash
+# 1. Multi-AZ RDS 장애 조치 또는 EC2 인스턴스 절반 종료 시 서비스 SLO가 유지되는지 검증하는 FIS 템플릿 실행
+aws fis start-experiment \
+  --experiment-template-id EXT1234567890abcdef \
+  --tags Purpose=GameDay-Resilience-Test
+
+# 2. Stop Condition (CloudWatch Alarm 연동): 에러율이 2%를 초과하면 FIS가 즉시 실험을 자동 중단하고 원복!
+```
+
+---
+
+## 10. 데이터베이스·스토리지 재해복구 & 비동기 오케스트레이션 심화 청사진
+
+### 10.1 Aurora Global Database 쓰기 전달(Write Forwarding) & 계획된/비계획적 페일오버
+
+```text
+[Primary Region: us-east-1]              [Secondary Region: ap-northeast-2]
+┌─────────────────────────┐             ┌─────────────────────────┐
+│ Aurora Writer + Readers │ ──<1초 복제──► │ Aurora Readers (로컬 읽기)│
+└─────────────────────────┘  (전용 백본)  └───────────▲─────────────┘
+                                                     │ (로컬 앱의 Write 요청을 Primary로 자동 포워딩!)
+                                              [Seoul App Tier]
+```
+
+* **Managed Planned Failover (계획된 무중단 전환)**: DR 훈련이나 리전 이전 시 Primary와 Secondary의 스토리지 LSN(Log Sequence Number)이 100% 일치할 때까지 기다린 뒤 역할을 교대하므로 **RPO = 0 (데이터 손실 0건)** 을 보장합니다.
+* **Unplanned Failover (재해 비상 승격)**: Primary 리전 전체 마비 시 `failover-global-cluster` 명령이 아닌 **`remove-from-global-cluster`** 후 Secondary 클러스터를 독립 Writer로 승격시켜 **보통 1분 이내(RTO < 1m)** 에 쓰기를 재개합니다(비동기 복제 특성상 1초 미만 RPO 발생 가능).
+
+### 10.2 Step Functions (Standard vs Express) & Distributed Map & Callback 패턴
+
+| 비교 항목 | Standard Workflow | Express Workflow (Sync / Async) |
+| :--- | :--- | :--- |
+| **최대 실행 기간** | **최대 1년** (장기 인간 승인, ML 학습 파이프라인) | **최대 5분** (초고속 이벤트 처리, API 백엔드 오케스트레이션) |
+| **실행 보장 & 요금** | **정확히 1회(Exactly-once)** · 상태 전이(State Transition) 횟수 과금 | **최소 1회(At-least-once)** · 실행 횟수 + 기간/메모리 과금 (대량 트래픽에서 훨씬 저렴!) |
+| **핵심 고급 패턴** | **`.waitForTaskToken` (Callback)**: SQS/외부 결제/사람 승인 완료 시까지 0원 비용으로 대기 후 `SendTaskSuccess`로 재개<br>**Distributed Map**: S3의 수백만 개 CSV/이미지 객체를 최대 10,000개 병렬 자식 실행으로 처리 | API Gateway + Step Functions Synchronous Express 조합으로 초당 수만 건 실시간 마이크로서비스 조율 |
+
+### 10.3 EventBridge Pipes vs SQS + Lambda vs Kinesis 선택 공식
+
+* **EventBridge Pipes**: SQS, DynamoDB Streams, Kinesis, MSK 같은 **단일 소스(Source)** 에서 이벤트를 꺼내 선택적 필터링(Filtering) → Lambda/API로 데이터 보강(Enrichment) → Step Functions/EventBridge/SQS **단일 대상(Target)** 으로 글루 코드(Glue Code) 없이 직결합니다.
+* **DynamoDB Global Tables**: Active-Active 다중 리전 쓰기가 가능하며, 동일 항목의 동시 수정 충돌은 **Last Writer Wins (LWW)** 타임스탬프 기준으로 자동 해결됩니다. (단, 엄격한 단조 증가 시퀀스나 은행 잔고 차감 같은 전역 분산 ACID 트랜잭션에는 부적합 — 그 경우 Aurora/DSQL 또는 단일 리더 설계 사용!)
+
+---
+
+## 11. Domain 2 복원력 & 고가용성 시험 함정 10선 요약표
+
+| 자주 출제되는 시험 함정 상황 | 오답 (흔한 착각) | 정확한 SAA-C03 정답 |
+| :--- | :--- | :--- |
+| **RDS Multi-AZ 스탠바이에 읽기 트래픽 분산?** | Multi-AZ Standby로 읽기 분산 | **불가!** 스탠바이는 장애 조치 전용. 읽기 확장은 **Read Replica** (단, Multi-AZ DB Cluster는 2개 읽기 전용 인스턴스 활용 가능) |
+| **Auto Scaling Group이 헬스체크 실패 시 기본 행동?** | EC2 인스턴스를 Stop 또는 Reboot | **즉시 Terminate(종료) 후 새 인스턴스 Launch!** (따라서 로컬 디스크에 상태 저장 금지) |
+| **ALB와 NLB 중 고정 탄력적 IP(EIP) 및 소스 IP 보존 필요?** | ALB에 EIP 연결 | **NLB (Network Load Balancer)** 만 서브넷별 고정 EIP 할당 및 L4 클라이언트 IP 투명 보존 지원 |
+| **EC2 Auto Scaling 스케일인(축소) 시 중요 작업 중인 인스턴스 보호?** | Cooldown 기간만 늘림 | **Instance Scale-In Protection** 또는 **Lifecycle Hook**(`autoscaling:EC2_INSTANCE_TERMINATING`)으로 작업 완료 후 종료 |
+| **SQS 메시지 처리가 30초 넘게 걸리는데 다른 워커가 중복 수신함** | Long Polling 시간 증가 | **Visibility Timeout** 증가 또는 작업 중 **`ChangeMessageVisibility`** API 호출로 타임아웃 연장 |
+| **EFS 성능이 파일 수 증가와 무관하게 단일 리전 다중 AZ 공유 필요** | EBS Multi-Attach 사용 | **Amazon EFS** (Multi-AZ 자동 분산, Elastic Throughput). EBS Multi-Attach는 **단일 AZ 내 io2 볼륨** 전용! |
+| **AWS Backup으로 교차 계정/교차 리전 랜섬웨어 방지(삭제 불가 백업)** | S3 Versioning만 활성화 | **AWS Backup Vault Lock (Compliance Mode)** + Cross-Account/Cross-Region Copy |
+| **NAT Gateway 자체의 AZ 장애 대비** | 1개 Public Subnet에 NAT GW 1개만 배치 | **각 AZ의 Public Subnet마다 독립된 NAT Gateway 배치** 및 AZ별 Private Route Table 분리! |
+| **DNS TTL 캐시 때문에 장애 조치 후에도 구 리전 IP로 접속됨** | Route 53 Alias TTL을 0초로 설정 | **AWS Global Accelerator** (고정 Anycast IP 2개 유지하며 백엔드만 1분 내 즉시 전환) |
+| **SQS FIFO 큐 처리량 한계 (배치 미사용 시 300 TPS / 배치 시 3,000 TPS) 초과** | Standard 큐로 바꾸고 순서 포기 | **High Throughput Mode for FIFO** 활성화 (파티션 분할로 리전별 수만~70,000+ TPS 달성) |
+---
+
+## 12. 하이브리드 & 온프레미스 복원력: Direct Connect 이중화 · Storage Gateway · Snowball
+
+멀티 클라우드 및 하이브리드 엔터프라이즈 환경에서는 온프레미스 데이터센터와 AWS 리전 사이의 연결 구간 자체가 단일 장애점(SPOF)이 되지 않도록 설계해야 합니다.
+
+### 12.1 AWS Direct Connect (DX) 4단계 복원력 토폴로지 비교
+
+| 복원력 등급 | 물리적 구성 | SLA / 시험 출제 키워드 |
+| :--- | :--- | :--- |
+| **기본 백업형 (DX + Site-to-Site VPN)** | 단일 DX 회선 + 인터넷 기반 **IPsec VPN 백업** (BGP AS-Path Prepending으로 DX 우선) | 비용 효율적 하이브리드 백업, 시험에서 *"가장 저렴하게 DX 장애에 대비"* 정답! |
+| **High Resiliency (이중 DX 로케이션)** | 서로 다른 2개 DX Location에 각 1개씩 총 2개 연결 | **99.9% SLA** (단일 DX 설비 정전/화재 방어) |
+| **Maximum Resiliency (쿼드 연결)** | 2개 이상의 서로 다른 DX Location × 각 2개 장비/포트 = 총 4개 연결 | **99.99% SLA** (미션 크리티컬 금융/의료 코어망 필수) |
+| **Direct Connect Gateway** | 단일 DX 연결을 **전 세계 모든 리전의 여러 VPC(Transit Gateway 경유)** 와 사설 연결 | 글로벌 멀티 리전 하이브리드 허브 구축 시 필수 |
+
+### 12.2 AWS Storage Gateway 4대 모드 vs AWS DataSync 정밀 비교
+
+* **S3 File Gateway**: 온프레미스 앱이 표준 **NFS / SMB** 프로토콜로 로컬 캐시(저지연)에 쓰면 비동기로 **Amazon S3 객체**로 변환 저장합니다. (기존 앱 코드 수정 0줄로 S3 클라우드 확장!)
+* **FSx File Gateway**: 온프레미스에서 **Amazon FSx for Windows File Server**의 SMB 공유 폴더를 저지연 로컬 캐싱합니다.
+* **Volume Gateway (Cached vs Stored)**: iSCSI 블록 스토리지 백업/DR용. Cached는 주 데이터를 S3에 두고 최근 핫 데이터만 로컬 캐시, Stored는 전체 데이터를 온프렘에 유지하며 EBS 스냅샷으로 비동기 백업.
+* **Tape Gateway (VTL)**: 기존 물리 테이프 백업 소프트웨어(Veeam, Veritas)를 수정 없이 S3 Glacier / Deep Archive 가상 테이프로 대체.
+* **AWS DataSync**: 에이전트 기반 **고속 온라인 데이터 마이그레이션(TLS + 무결성 검증 + 대역폭 제한)** 및 S3/EFS/FSx 간 주기적 증분 동기화 전용 (로컬 앱의 실시간 캐시 마운트 용도가 아님!).
+
+---
+
+## 13. 실전 Multi-Region Active-Active & AWS Backup DR 자동화 Lab
+
+### 13.1 AWS Backup Cross-Region + Vault Lock CLI Lab
+
+```bash
+# 1. 삭제·변조가 불가능한(WORM) Compliance Mode 백업 볼트 잠금 설정 (랜섬웨어 방어!)
+aws backup put-backup-vault-lock-configuration \
+  --backup-vault-name prod-immutable-vault \
+  --min-retention-days 30 \
+  --max-retention-days 3650 \
+  --changeable-for-days 3
+
+# 2. EBS / RDS / EFS / DynamoDB를 매일 스냅샷 찍어 도쿄(ap-northeast-1) 리전 볼트로 자동 복제하는 플랜 확인
+aws backup get-backup-plan --backup-plan-id 9c2b1a0e-1234-5678-90ab-cdef12345678
+```
+
+### 13.2 Stateless Web Tier & Sticky Sessions 제거 아키텍처
+
+* **안티패턴**: ALB의 Sticky Sessions(쿠키 기반 세션 고정)에 의존해 로그인 세션을 EC2 로컬 메모리에 저장하면, Auto Scaling Scale-In 또는 AZ 장애 시 해당 EC2가 종료되면서 모든 사용자의 장바구니와 로그인이 날아갑니다.
+* **정석 아키텍처**: 애플리케이션 계층을 완전 **Stateless**로 만들고, 세션 상태는 **Amazon ElastiCache (Valkey/Redis Multi-AZ)** 또는 **DynamoDB(TTL 자동 만료 활성화)** 로 외부화합니다. 정적 업로드 파일 역시 EC2 로컬 EBS가 아닌 **Amazon S3** 또는 **Amazon EFS**에 저장해야 무중단 Auto Scaling과 Blue/Green 배포가 가능합니다.
+---
+
+## 14. 실전 엔터프라이즈 3-Tier Multi-Region DR 아키텍처 & AWS DMS 무중단 이관 청사진
+
+### 14.1 Pilot Light vs Warm Standby vs Multi-Site Active-Active 실제 전환 절차 비교
+
+| DR 전략 | 장애 발생 시 실제 복구 절차 (Runbook) | RPO / RTO |
+| :--- | :--- | :--- |
+| **Pilot Light** | ① Secondary 리전 Aurora Read Replica 승격(또는 Global DB 승격), ② 미리 준비된 Launch Template으로 EC2/ECS ASG Desired Capacity를 `0 → N` 스케일아웃, ③ Route 53 Failover 헬스체크 전환 | RPO: 수 초~분<br>RTO: 10~30분 |
+| **Warm Standby** | ① 이미 최소 1~2대씩 가동 중인 Secondary 웹/앱 ASG를 `Target Tracking`으로 즉시 증설, ② Secondary Aurora 승격, ③ Route 53 / Global Accelerator 전환 | RPO: 수 초<br>RTO: 수 분 이내 |
+| **Multi-Site Active-Active** | 모든 리전이 상시 100% 트래픽 처리 중이므로 장애 리전 헬스체크 실패 시 Route 53 Latency/Weighted 또는 Global Accelerator가 건강한 리전으로만 자동 분산 (DynamoDB Global Tables / Aurora Global Write Forwarding) | RPO: ~0~1초<br>RTO: 실시간(<1분) |
+
+### 14.2 AWS DMS (Database Migration Service) + SCT 무중단 이관 핵심 포인트
+
+* **동종(Homogeneous) vs 이기종(Heterogeneous) 이관**:
+  - Oracle → Aurora PostgreSQL처럼 엔진이 다를 때는 먼저 **AWS Schema Conversion Tool (SCT)** 로 스키마·저장 프로시저·뷰를 변환한 뒤, **AWS DMS (Full Load + Ongoing CDC)** 로 운영 DB 다운타임 없이 실시간 복제합니다.
+  - CDC(Change Data Capture) 진행 중 원본 DB에 LOB(대용량 BLOB/CLOB) 컬럼이 있으면 `Limited LOB mode` 크기를 정확히 설정해 데이터 잘림과 성능 저하를 방지합니다.
+---
+
+## 15. ECS/EKS 컨테이너 고가용성 · Graceful Shutdown · ALB Deregistration Delay
+
+컨테이너 기반 마이크로서비스를 무중단 배포 및 오토스케일링할 때 가장 자주 발생하는 502 Bad Gateway 장애는 **인스턴스/태스크 종료 시 기존 처리 중이던 요청이 강제 절단되는 문제**입니다.
+
+### 15.1 Zero-Downtime 502 방지 3종 세트 설정
+
+| 구성 요소 | 핵심 설정 파라미터 | 동작 원리 및 권장 값 |
+| :--- | :--- | :--- |
+| **ALB Target Group** | `deregistration_delay.timeout_seconds` | 기본 300초. 신규 요청은 끊고 처리 중인 요청만 대기하므로 API 서버는 보통 **15~30초**로 단축해 배포 속도 향상 |
+| **ECS Task / K8s Pod** | `stopTimeout` (ECS) / `terminationGracePeriodSeconds` + `preStop` sleep | SIGTERM 수신 후 즉시 종료하지 않고 ALB가 타겟을 빼는 시간(5~10초) 동안 인플라이트 요청 완료 후 정상 종료 |
+| **Health Check Grace Period** | `health_check_grace_period_seconds` (ASG / ECS) | JVM/Spring Boot 부팅에 90초 걸리는데 Grace Period가 30초면 부팅 중 ALB가 불량 판정으로 무한 재시작(Crash Loop) 유발! |
+
+```bash
+# ALB Target Group의 Deregistration Delay를 30초로 최적화해 무중단 롤링 배포 가속
+aws elbv2 modify-target-group-attributes \
+  --target-group-arn arn:aws:elasticloadbalancing:ap-northeast-2:111122223333:targetgroup/prod-api/12345678 \
+  --attributes Key=deregistration_delay.timeout_seconds,Value=30
+```
+### 15.2 Amazon S3 CRR vs SRR & Object Lock 복원력 패턴
+* **Cross-Region Replication (CRR)**: 규정 준수·지리적 리전 재해 복구를 위해 타 리전 버킷으로 비동기 복제합니다. **반드시 원본·대상 버킷 모두 Versioning이 활성화**되어야 하며, 삭제 마커(Delete Marker) 복제는 기본 비활성화되어 있어 실수 삭제 전파를 막을 수 있습니다.
+* **Same-Region Replication (SRR)**: 동일 리전 내 운영(Prod) 계정 버킷에서 보안 감사(Audit) 전용 계정의 잠금 버킷으로 실시간 로그를 집계할 때 사용하며, 리전 간 전송비가 들지 않습니다.
+* **S3 Batch Replication**: CRR 설정 **이전**에 이미 존재하던 과거 수억 개 객체를 일괄 복제할 때 사용합니다.
+
+### 15.3 AWS Elastic Disaster Recovery (AWS DRS) vs AWS Backup
+* **AWS Elastic Disaster Recovery (AWS DRS)**: 온프레미스 물리 서버나 타 클라우드 VM의 블록 레벨 데이터를 실시간으로 경량 스테이징 리전(저렴한 EBS + 소형 복제 서버)에 지속 복제하다가, 재해 발생 시 수 분 이내에 완전한 운영 EC2 인스턴스로 기동(RTO 수 분, RPO 수 초)하는 서비스입니다.
+* **AWS Backup**: EC2/EBS/RDS/Aurora/DynamoDB/EFS/FSx 같은 **AWS 네이티브 리소스**의 중앙 정책 기반 스냅샷 백업 및 Vault Lock(불변성) 관리에 사용합니다.

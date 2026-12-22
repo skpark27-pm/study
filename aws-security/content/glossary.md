@@ -394,3 +394,206 @@
 - **실전 JSON/CLI 예시**: `aws s3api put-object --bucket sec-bucket --key data.bin --body data.bin --server-side-encryption aws:kms:dsse --ssekms-key-id <cmk-arn>`
 - **시험 함정**: 프라이빗 RDS 로테이션 실패 시 `secretsmanager` Interface Endpoint 연결을 확인하고, **DSSE-KMS에는 S3 Bucket Keys를 사용할 수 없음**을 기억하세요.
 
+
+
+---
+
+## 6. SCS-C02 / SCS-C03 종합 아키텍처 · 네트워크 · 암호화 · 거버넌스 확장 33선 (95개 완결판)
+
+### AWS Resource Explorer & Config Aggregator
+- **정의**: 조직 내 모든 리전·계정의 리소스를 통합 검색하는 **Resource Explorer**와 구성·규정 준수 이력을 중앙 수집하는 **Config Aggregator**입니다.
+- **동작 메커니즘**: Aggregator는 AWS Organizations와 연동해 멤버 계정의 Config 스냅샷과 Rule 평가 상태를 보안 감사 계정의 단일 대시보드로 집계합니다.
+- **실전 JSON/CLI 예시**: `aws configservice put-configuration-aggregator --configuration-aggregator-name OrgAgg --organization-aggregation-source RoleArn=arn:aws:iam::111122223333:role/aws-service-role/config.amazonaws.com/AWSServiceRoleForConfig,AllAwsRegions=true`
+- **시험 함정**: Config Aggregator는 **읽기 전용 집계**만 수행하며, 원격 계정에 Config Rule을 강제 배포하려면 **Organization Config Rules / Conformance Packs**를 사용해야 합니다.
+
+### Amazon Inspector SBOM Export
+- **정의**: EC2, ECR 컨테이너 이미지, Lambda 함수의 설치된 패키지 목록과 취약점 정보를 **CycloneDX 또는 SPDX** 표준 형식으로 내보내는 기능입니다.
+- **동작 메커니즘**: `CreateSbomExport` API로 KMS 암호화된 S3 버킷에 조직 전체 소프트웨어 자재 명세서(SBOM)를 일괄 추출합니다.
+- **실전 JSON/CLI 예시**: `aws inspector2 create-sbom-export --report-format CYCLONEDX_1_4 --s3-destination bucketName=sec-sbom-bucket,kmsKeyArn=arn:aws:kms:ap-northeast-2:111122223333:key/xxx`
+- **시험 함정**: SBOM 내보내기 대상 S3 버킷에는 반드시 **Inspector 서비스 프린시펄 허용 버킷 정책과 KMS 키 정책**이 필요합니다.
+
+### GuardDuty EKS Audit Log & Runtime Monitoring
+- **정의**: EKS 컨트롤 플레인 감사 로그 이상 행위를 분석하는 **EKS Audit Log Monitoring**과, eBPF 기반 에이전트로 컨테이너 내부 프로세스·파일·네트워크를 감시하는 **Runtime Monitoring**입니다.
+- **동작 메커니즘**: 권한 상승(`PrivilegeEscalation`), 리버스 셸, 암호화폐 채굴, 컨테이너 탈출 시도를 실시간 탐지해 Security Hub로 전달합니다.
+- **실전 JSON/CLI 예시**: `aws guardduty update-detector --detector-id <id> --features '[{"Name":"EKS_RUNTIME_MONITORING","Status":"ENABLED","AdditionalConfiguration":[{"Name":"EKS_ADDON_MANAGEMENT","Status":"ENABLED"}]}]'`
+- **시험 함정**: EKS Audit Log 분석만으로는 컨테이너 내부 악성 셸 실행을 볼 수 없으므로 **Runtime Monitoring(자동 관리형 보안 에이전트)** 을 함께 활성화해야 합니다.
+
+### CloudWatch Logs Data Protection (PII Masking)
+- **정의**: CloudWatch Logs 로그 그룹으로 유입되는 신용카드 번호, 주민번호, AWS 자격 증명 등 민감 데이터를 자동 탐지·마스킹하는 기능입니다.
+- **동작 메커니즘**: Data Protection Policy를 적용하면 권한 없는 사용자에게 민감 필드가 `*****`로 가려지며, `logs:Unmask` 권한이 있는 조사자만 원문을 조회할 수 있습니다.
+- **실전 JSON/CLI 예시**: `aws logs put-data-protection-policy --log-group-identifier /aws/lambda/pay-api --policy-document file://dp-policy.json`
+- **시험 함정**: CloudTrail 로그 자체를 마스킹하는 것이 아니라 **CloudWatch Logs로 수집된 애플리케이션/VPC/Lambda 로그 스트림**을 보호합니다.
+
+### EventBridge Pipe & Cross-Account Event Bus
+- **정의**: SQS/DynamoDB Streams/Kinesis 등의 소스를 필터링·변환해 타겟으로 1:1 연결하는 **EventBridge Pipe**와 계정 간 보안 이벤트를 전달하는 **Cross-Account Event Bus**입니다.
+- **동작 메커니즘**: 보안 운영(SecOps) 계정의 중앙 Event Bus 리소스 정책에 `aws:PrincipalOrgID`를 허용해 모든 멤버 계정의 GuardDuty/Security Hub 이벤트를 중앙 SOAR로 집결시킵니다.
+- **실전 JSON/CLI 예시**: `aws events put-permission --event-bus-name central-sec-bus --statement-id AllowOrg --policy file://bus-policy.json`
+- **시험 함정**: EventBridge는 리전 단위이므로 전 리전 이벤트를 모으려면 각 리전 Bus에서 중앙 리전 Bus로 포워딩 규칙을 구성해야 합니다.
+
+### AWS Fault Injection Service (FIS) for Security Testing
+- **정의**: 프로덕션과 유사한 환경에서 제어된 장애 및 보안 사고 시나리오를 주입해 탐지·자동 교정 파이프라인을 검증하는 카오스 엔지니어링 서비스입니다.
+- **동작 메커니즘**: IAM 역할 정지, 네트워크 ACL 차단, EC2 CPU/메모리 고갈 실험을 실행해 GuardDuty 알람과 IR 런북이 SLA 내에 작동하는지 테스트합니다.
+- **실전 JSON/CLI 예시**: `aws fis start-experiment --experiment-template-id EXT1234567890`
+- **시험 함정**: 프로덕션 사고를 막기 위해 FIS 템플릿에는 반드시 **CloudWatch Alarm 기반 Stop Condition(중단 조건)** 을 설정해야 합니다.
+
+### IAM Role Chaining & 1-Hour Session Limit
+- **정의**: 하나의 IAM Role 임시 자격 증명으로 또 다른 IAM Role을 연쇄적으로 `sts:AssumeRole` 하는 패턴과 그에 따른 세션 시간 제약입니다.
+- **동작 메커니즘**: 첫 번째 Role이 `MaxSessionDuration` 12시간이더라도, 두 번째 이후 체이닝된 Role 세션은 **무조건 최대 1시간(3600초)** 으로 제한됩니다.
+- **실전 JSON/CLI 예시**: `aws sts assume-role --role-arn arn:aws:iam::222233334444:role/TargetRole --role-session-name chain-session --duration-seconds 3600`
+- **시험 함정**: `duration-seconds`를 7200초로 요청하면 체이닝 환경에서는 `ValidationError`가 발생하므로, 장기 배치 작업은 **단일 AssumeRole**을 사용해야 합니다.
+
+### `sts:SourceIdentity` (IAM 세션 원본 신원 전파)
+- **정의**: 최초 인증한 사용자/IdP 신원 문자열을 STS 세션에 각인시켜 이후 Role Chaining을 거치더라도 변조 없이 CloudTrail에 남기는 기능입니다.
+- **동작 메커니즘**: 신뢰 정책에서 `sts:SetSourceIdentity` 액션과 `sts:SourceIdentity` 조건 키를 강제하면, 중간 Role이 원래 호출자의 신원을 위조하거나 지울 수 없습니다.
+- **실전 JSON/CLI 예시**: `"Condition": {"StringLike": {"sts:SourceIdentity": "*@corp.com"}}`
+- **시험 함정**: `RoleSessionName`은 호출자가 매번 바꿀 수 있지만 `SourceIdentity`는 **최초 설정 후 불변**이라는 점이 감사 추적 문제의 핵심 정답입니다.
+
+### `aws:PrincipalOrgPaths` & `aws:ResourceOrgPaths`
+- **정의**: AWS Organizations 내 특정 **OU(Organizational Unit) 경로**에 속한 주체 또는 리소스인지 판별하는 글로벌 조건 키입니다.
+- **동작 메커니즘**: 조직 전체(`aws:PrincipalOrgID`)보다 더 세밀하게 `o-xxx/r-xxx/ou-prod-111/*` 형태로 프로덕션 OU에만 S3/KMS 접근을 제한할 수 있습니다.
+- **실전 JSON/CLI 예시**: `"Condition": {"ForAnyValue:StringLike": {"aws:PrincipalOrgPaths": ["o-1234567890/r-ab12/ou-ab12-security/*"]}}`
+- **시험 함정**: `StringEquals`가 아니라 경로 와일드카드(`*`)와 집합 연산을 지원하는 **`ForAnyValue:StringLike`** 를 사용해야 합니다.
+
+### `aws:PrincipalIsAWSService` (서비스 프린시펄 구분 키)
+- **정의**: 요청을 보낸 주체가 IAM 사용자/역할이 아니라 AWS 관리형 서비스(`cloudtrail.amazonaws.com` 등)인지 판별하는 불리언 조건 키입니다.
+- **동작 메커니즘**: Data Perimeter(SCP/RCP/Bucket Policy)에서 외부 계정을 차단할 때 AWS 서비스 자체의 정상 로깅·배달 트래픽이 함께 막히는 것을 예외 처리합니다.
+- **실전 JSON/CLI 예시**: `"Condition": {"BoolIfExists": {"aws:PrincipalIsAWSService": "false"}}`
+- **시험 함정**: 서비스 프린시펄 예외를 줄 때는 반드시 **`aws:SourceArn`/`aws:SourceOrgID` 조건을 함께 걸어 Confused Deputy 공격을 차단**해야 합니다.
+
+### IAM Identity Center Customer Managed Policies
+- **정의**: IAM Identity Center Permission Set에 AWS 관리형 정책 대신 각 멤버 계정에 미리 배포된 **고객 관리형 정책(Customer Managed Policy)** 을 이름으로 연결하는 기능입니다.
+- **동작 메커니즘**: 계정마다 리소스 ARN 구조는 같고 환경별 세부 권한이 다를 때, 동일한 정책 이름만 각 계정에 두면 단일 Permission Set으로 100개 계정을 일관 통제합니다.
+- **실전 JSON/CLI 예시**: `aws sso-admin attach-customer-managed-policy-reference-to-permission-set --instance-arn <arn> --permission-set-arn <ps-arn> --customer-managed-policy-reference Name=AppDevPolicy,Path=/`
+- **시험 함정**: Permission Set을 계정에 프로비저닝하기 전에 **모든 대상 멤버 계정에 해당 이름의 IAM 정책이 실제로 존재**해야 실패하지 않습니다.
+
+### `aws:SecureTransport` & `s3:TlsVersion` (전송 중 암호화 강제)
+- **정의**: 평문 HTTP 요청을 차단하는 `aws:SecureTransport`와 최소 TLS 버전(예: TLS 1.2/1.3 이상)을 강제하는 `s3:TlsVersion` 조건 키입니다.
+- **동작 메커니즘**: S3 버킷 정책 또는 RCP에서 `aws:SecureTransport: false`이거나 `NumericLessThan: {"s3:TlsVersion": "1.2"}`인 모든 요청을 명시적 `Deny` 합니다.
+- **실전 JSON/CLI 예시**: `"Condition": {"NumericLessThan": {"s3:TlsVersion": "1.2"}}`
+- **시험 함정**: `aws:SecureTransport: true`만 확인하면 구형 취약 프로토콜인 **TLS 1.0/1.1 요청이 통과**할 수 있으므로 반드시 `s3:TlsVersion`을 병행 검사합니다.
+
+### AWS Verified Access
+- **정의**: VPN 클라이언트 없이 기업의 웹 애플리케이션에 **제로 트러스트(사용자 신원 + 단말 보안 태세 실시간 평가)** 기반으로 원격 접속을 제공하는 서비스입니다.
+- **동작 메커니즘**: IdP(IAM Identity Center/OIDC)와 Endpoint Security(CrowdStrike, Jamf 등) 신호를 **Cedar 정책 언어**로 매 요청마다 평가해 ALB/ENI 뒤의 앱으로 중계합니다.
+- **실전 JSON/CLI 예시**: `permit(principal, action, resource) when { context.idp.groups.contains("devops") && context.jamf.risk == "LOW" };`
+- **시험 함정**: 브라우저 기반 **HTTP/HTTPS 웹 앱 전용**이며, SSH/RDP/DB TCP 접속에는 **AWS Client VPN** 또는 **SSM Session Manager**를 사용해야 합니다.
+
+### AWS Client VPN Mutual Authentication (mTLS)
+- **정의**: 클라이언트가 VPC에 VPN 연결 시 서버 인증서뿐 아니라 **클라이언트 측 X.509 인증서**까지 상호 검증하는 인증 방식입니다.
+- **동작 메커니즘**: ACM(또는 ACM Private CA)에 루트 CA 인증서를 등록하고, 승인된 단말에만 개인키/인증서를 배포해 도난된 아이디/비밀번호만으로 접속하는 것을 차단합니다.
+- **실전 JSON/CLI 예시**: `aws ec2 create-client-vpn-endpoint --client-cidr-block 10.200.0.0/16 --server-certificate-arn <srv-arn> --authentication-options Type=certificate-authentication,MutualAuthentication={ClientRootCertificateChainArn=<ca-arn>}`
+- **시험 함정**: 인증서 기반 인증과 IdP(SAML 2.0) 인증을 결합할 수 있으며, 분실된 단말의 인증서를 즉시 차단하려면 **CRL(Certificate Revocation List)** 을 Client VPN 엔드포인트에 임포트해야 합니다.
+
+### Suricata Stateful Rules (AWS Network Firewall)
+- **정의**: AWS Network Firewall의 Stateful 엔진에서 L7 페이로드·TLS SNI·HTTP 헤더·도메인을 정밀 검사하고 `pass`/`drop`/`alert`/`reject`를 수행하는 오픈소스 규칙 문법입니다.
+- **동작 메커니즘**: `Strict Ordering` 모드에서 위에서부터 순차 평가하며, `tls.sni` 키워드로 복호화 없이도 HTTPS 목적지 도메인을 식별해 차단합니다.
+- **실전 JSON/CLI 예시**: `drop tls $HOME_NET any -> $EXTERNAL_NET any (tls.sni; content:"evil.example.com"; endswith; msg:"Blocked C2"; sid:5001; rev:1;)`
+- **시험 함정**: Stateless 규칙에서 트래픽을 `Pass` 처리하면 Suricata Stateful 규칙이 **전혀 실행되지 않으므로**, 반드시 `aws:forward_to_sfe`로 넘겨야 합니다.
+
+### EBS Snapshot Block Public Access
+- **정의**: 계정 내 특정 리전에서 실수로 또는 악의적으로 **EBS 스냅샷을 퍼블릭(`all`) 또는 타 계정에 공유**하지 못하도록 차단하는 계정 단위 안전장치입니다.
+- **동작 메커니즘**: `block-all-sharing` 또는 `block-new-sharing` 모드로 설정하면 기존 IAM 정책이 허용하더라도 리전 수준에서 스냅샷 퍼블릭 공개를 거부합니다.
+- **실전 JSON/CLI 예시**: `aws ec2 enable-snapshot-block-public-access --state block-all-sharing`
+- **시험 함정**: 이 설정은 리전 단위 API이므로 조직의 모든 활성화 리전에 대해 SCP 또는 Config/Lambda로 일괄 적용해야 사각지대가 없습니다.
+
+### AMI Public Access Block (`enable-image-block-public-access`)
+- **정의**: EC2 AMI(Amazon Machine Image)가 퍼블릭으로 공개되어 내부 소스코드나 설정 파일이 외부로 유출되는 사고를 방지하는 계정·리전 단위 차단 설정입니다.
+- **동작 메커니즘**: `block-new-sharing` 활성화 시 계정 내 누구도 `ModifyImageAttribute`로 AMI를 퍼블릭(`launchPermission: all`)으로 변경할 수 없습니다.
+- **실전 JSON/CLI 예시**: `aws ec2 enable-image-block-public-access --image-block-public-access-state block-new-sharing`
+- **시험 함정**: 특정 AMI를 협력사 계정에만 제한적으로 공유하는 것은 허용되며, 오직 **퍼블릭(`all`) 공개**만 차단합니다.
+
+### VPC Traffic Mirroring
+- **정의**: Nitro 기반 EC2 인스턴스의 ENI를 통과하는 네트워크 패킷을 실시간 복제해 중앙 IDS/IPS/패킷 분석 어플라이언스(ENI/NLB/GWLB)로 전송하는 기능입니다.
+- **동작 메커니즘**: 미러링 필터(포트/프로토콜)로 관심 트래픽만 선별하고 VXLAN(UDP 4789) 캡슐화로 패킷 전체 페이로드를 전달합니다.
+- **실전 JSON/CLI 예시**: `aws ec2 create-traffic-mirror-session --network-interface-id eni-src --traffic-mirror-target-id tmt-dst --traffic-mirror-filter-id tmf-id --session-number 1 --virtual-network-id 100`
+- **시험 함정**: VPC Flow Logs는 **메타데이터(5-tuple)** 만 기록하므로 **페이로드 심층 패킷 검사(DPI)** 가 필요한 문제에서는 반드시 Traffic Mirroring이 정답입니다.
+
+### AWS Shield Response Team (SRT) & Proactive Engagement
+- **정의**: Shield Advanced 고객에게 DDoS 공격 발생 시 24/7 직접 완화 규칙 작성·대응을 지원하고, Health Check 실패 시 먼저 연락하는 전담 보안팀입니다.
+- **동작 메커니즘**: SRT가 고객 계정의 WAF 규칙을 직접 조회·수정할 수 있도록 전용 IAM Support Role(`AWSShieldDRTAccessPolicy`)과 비상 연락처, Route 53 Health Check를 사전 연결해야 합니다.
+- **실전 JSON/CLI 예시**: `aws shield associate-drt-role --role-arn arn:aws:iam::111122223333:role/ShieldDRTRole`
+- **시험 함정**: **Route 53 Health Check**를 Shield Protected Resource에 연결하지 않으면 Proactive Engagement(선제적 대응)가 작동하지 않습니다.
+
+### CloudFront Field-Level Encryption (FLE)
+- **정의**: HTTPS 종단(CloudFront 엣지)에서 클라이언트가 보낸 민감 필드(신용카드, SSN)를 **공개키로 추가 암호화**하여 백엔드 애플리케이션까지 안전하게 전달하는 기능입니다.
+- **동작 메커니즘**: CloudFront 엣지 이후 ALB, WAF, 중간 프록시 로그에 평문이 남지 않으며, 오직 최종 결제 마이크로서비스만 **개인키(Private Key)** 로 해당 필드를 복호화합니다.
+- **실전 JSON/CLI 예시**: `aws cloudfront create-field-level-encryption-config --field-level-encryption-config file://fle-config.json`
+- **시험 함정**: 최대 10개 필드만 암호화 가능하며 **POST 요청 본문(Content-Type: application/x-www-form-urlencoded)** 에 대해 작동하므로 전체 트래픽 암호화(TLS)의 대체재가 아니라 **엔드투엔드 특정 필드 보호** 용도입니다.
+
+### AWS WAF Fraud Control (ATP & ACFP)
+- **정의**: 자격 증명 스터핑(Account Takeover Prevention, **ATP**)과 가짜 계정 대량 생성(Account Creation Fraud Prevention, **ACFP**)을 차단하는 WAF 관리형 규칙 그룹입니다.
+- **동작 메커니즘**: 다크웹 유출 비밀번호 대조, 브라우저 핑거프린팅, 봇 행위 점수를 분석해 로그인/회원가입 엔드포인트에서 악성 요청을 차단하거나 챌린지(CAPTCHA)를 부과합니다.
+- **실전 JSON/CLI 예시**: `aws wafv2 update-web-acl --name prod-acl --scope REGIONAL ...` (Managed Rule: `AWSManagedRulesATPRuleSet` / `AWSManagedRulesACFPRuleSet`)
+- **시험 함정**: 단순 Rate-Based Rule은 저속 분산(Low-and-Slow) 크리덴셜 스터핑을 놓치므로, **로그인 실패율 및 유출 자격 증명 탐지에는 ATP**가 정답입니다.
+
+### KMS `KeySpec` (Symmetric vs Asymmetric ECC/RSA vs HMAC)
+- **정의**: KMS 키 생성 시 지정하는 암호화 알고리즘 규격(`SYMMETRIC_DEFAULT`, `RSA_2048/4096`, `ECC_NIST_P256`, `HMAC_256` 등)입니다.
+- **동작 메커니즘**: AWS 서비스 통합(S3, EBS, RDS SSE-KMS)에는 `SYMMETRIC_DEFAULT`(AES-256-GCM)만 사용 가능하며, 외부 서명·공개키 암호화에는 비대칭 키, 빠른 API 무결성 검증(MAC)에는 `HMAC_256`(`GenerateMac`/`VerifyMac`)을 씁니다.
+- **실전 JSON/CLI 예시**: `aws kms create-key --key-spec HMAC_256 --key-usage GENERATE_VERIFY_MAC`
+- **시험 함정**: 비대칭 KMS 키는 **자동 키 회전(Automatic Key Rotation)과 다수 AWS 서비스(S3/EBS) 서버 측 암호화를 지원하지 않습니다**.
+
+### KMS Key Deletion Waiting Period (7–30 Days)
+- **정의**: KMS 고객 관리형 키(CMK) 삭제 요청 시 실수로 인한 영구 데이터 손실을 막기 위해 강제되는 **7일~30일 대기 기간**입니다.
+- **동작 메커니즘**: `PendingDeletion` 상태에서는 키 사용이 즉시 중단(CloudWatch 알람 트리거 가능)되며, 대기 기간 종료 전 `CancelKeyDeletion`으로 복구할 수 있습니다.
+- **실전 JSON/CLI 예시**: `aws kms schedule-key-deletion --key-id <cmk-id> --pending-window-in-days 7`
+- **시험 함정**: **AWS 관리형 키(`aws/s3` 등)는 삭제 자체가 불가능**하며, CMK도 `PendingDeletion` 기간 동안은 동일 키 별칭(`Alias`)이나 데이터 복호화가 불가능하므로 대기 중 알람 모니터링이 필수입니다.
+
+### KMS Custom Key Store (CloudHSM vs XKS)
+- **정의**: KMS CMK의 키 물질을 AWS 멀티테넌트 KMS 대신 고객 전용 **CloudHSM 클러스터** 또는 **외부 키 저장소(XKS)** 에 보관하는 아키텍처입니다.
+- **동작 메커니즘**: API 호출 인터페이스는 표준 KMS와 동일하지만 실제 암·복호화 연산이 CloudHSM(VPC 내) 또는 XKS Proxy(온프레미스)로 위임됩니다.
+- **실전 JSON/CLI 예시**: `aws kms create-custom-key-store --custom-key-store-name MyCloudHSMStore --cloud-hsm-cluster-id cluster-xxx --key-store-password <pw>`
+- **시험 함정**: CloudHSM 기반 Custom Key Store를 연결하려면 클러스터 내 **활성 상태의 HSM이 최소 2개(서로 다른 AZ 권장)** 있어야 하며, KMS 키 자동 회전은 지원되지 않습니다.
+
+### S3 Access Points & Multi-Region Access Points (MRAP)
+- **정의**: 단일 S3 버킷 앞단에 팀·애플리케이션·VPC별로 수백 개의 독립적인 엔드포인트와 세분화된 접근 정책을 생성하는 **Access Points** 및 다중 리전 글로벌 엔드포인트 **MRAP**입니다.
+- **동작 메커니즘**: 버킷 정책의 **20 KB 크기 제한**에 부딪힐 때 애플리케이션별 정책을 각 Access Point에 분산시키고, 필요 시 모든 접근을 특정 VPC 내부로만 제한(`NetworkOrigin: VPC`)합니다.
+- **실전 JSON/CLI 예시**: `aws s3control put-access-point-policy --account-id 111122223333 --name analytics-ap --policy file://ap-policy.json`
+- **시험 함정**: Access Point 정책이 허용하더라도 **기저 S3 버킷 정책이 `Allow`를 위임(`s3:DataAccessPointAccount` 조건 등)하거나 차단(`Deny`)하면** 버킷 정책의 `Deny`가 항상 우선합니다.
+
+### S3 Glacier Vault Lock (WORM Compliance)
+- **정의**: S3 Glacier Vault에 보존 기간 및 삭제 금지 정책을 **영구 잠금(Write-Once-Read-Many)** 하여 금융·의료 규제(SEC 17a-4, HIPAA)를 충족하는 기능입니다.
+- **동작 메커니즘**: `InitiateVaultLock` 호출 후 **24시간 이내에 `CompleteVaultLock`** 을 실행하면 이후 **계정 Root 사용자와 AWS조차도 잠금을 풀거나 보존 기간 전 아카이브를 삭제할 수 없습니다**.
+- **실전 JSON/CLI 예시**: `aws glacier complete-vault-lock --account-id - --vault-name audit-vault --lock-id <lock-id>`
+- **시험 함정**: 24시간 내에 완료하지 않으면 잠금 상태가 자동 만료되어 초기화되며, S3 표준 스토리지 티어에서는 Glacier Vault Lock 대신 **S3 Object Lock (Compliance Mode)** 을 사용합니다.
+
+### EBS Default Encryption (`enable-ebs-encryption-by-default`)
+- **정의**: 특정 리전의 계정에서 생성되는 **모든 신규 EBS 볼륨과 스냅샷**을 별도 파라미터 없이 자동으로 KMS 암호화하도록 강제하는 리전 단위 설정입니다.
+- **동작 메커니즘**: 기본적으로 AWS 관리형 키(`aws/ebs`)를 쓰지만, `modify-ebs-default-kms-key-id`로 **고객 관리형 키(CMK)** 를 기본 키로 지정할 수 있습니다.
+- **실전 JSON/CLI 예시**: `aws ec2 modify-ebs-default-kms-key-id --kms-key-id arn:aws:kms:ap-northeast-2:111122223333:key/<cmk-id>`
+- **시험 함정**: 기본 암호화를 켜도 **기존에 이미 생성된 비암호화 EBS 볼륨은 소급 암호화되지 않으며**, 스냅샷 복사 + 재암호화 + 볼륨 교체가 필요합니다.
+
+### RDS / Aurora IAM Database Authentication
+- **정의**: DB 마스터 비밀번호를 코드나 설정 파일에 저장하지 않고 **IAM 권한과 STS 기반 임시 인증 토큰(15분 유효)** 으로 MySQL/PostgreSQL에 로그인하는 방식입니다.
+- **동작 메커니즘**: 애플리케이션이 `rds:connect` IAM 권한으로 `generate-db-auth-token`을 호출해 일회성 토큰을 받아 TLS 연결로 DB 인증을 수행합니다.
+- **실전 JSON/CLI 예시**: `aws rds generate-db-auth-token --hostname mydb.xxx.ap-northeast-2.rds.amazonaws.com --port 5432 --region ap-northeast-2 --username iam_app_user`
+- **시험 함정**: 초당 연결 수(Connection per second)가 매우 높은 워크로드에는 **IAM DB 인증 토큰 생성 한도**가 걸릴 수 있으므로 RDS Proxy 커넥션 풀링을 병행하거나 Secrets Manager 자격 증명을 사용해야 합니다.
+
+### AWS CloudFormation StackSets Security & Execution Role
+- **정의**: AWS Organizations 전체 계정·리전에 보안 기준선(IAM Role, Config Rule, GuardDuty 설정)을 일괄 배포·삭제하는 IaC 메커니즘입니다.
+- **동작 메커니즘**: `SERVICE_MANAGED` 권한 모델 사용 시 Organizations가 각 멤버 계정에 필요한 실행 역할을 자동 생성·관리하며, 위임 관리자 계정에서 안전하게 배포할 수 있습니다.
+- **실전 JSON/CLI 예시**: `aws cloudformation create-stack-set --stack-set-name org-baseline --template-body file://baseline.yaml --permission-model SERVICE_MANAGED --auto-deployment Enabled=true,RetainStacksOnAccountRemoval=false`
+- **시험 함정**: `SELF_MANAGED` 모델은 대상 계정에 `AWSCloudFormationStackSetExecutionRole`을 수동 배포해야 하며, 신규 계정 생성 시 자동 배포(`auto-deployment`)는 **`SERVICE_MANAGED` 모델에서만 지원**됩니다.
+
+### AWS Organizations `DelegatedAdministrator` Limits
+- **정의**: 조직 관리 계정(Management Account)의 보안 노출을 줄이기 위해 Security Hub, GuardDuty, Macie, IAM Access Analyzer, Config 등의 운영 권한을 전용 Security 계정에 위임하는 기능입니다.
+- **동작 메커니즘**: `register-delegated-administrator`로 지정된 멤버 계정은 조직 전체의 탐지 결과 조회 및 정책 관리를 수행하지만, Root/Management 계정의 SCP/RCP 변경 권한까지는 갖지 않습니다.
+- **실전 JSON/CLI 예시**: `aws organizations register-delegated-administrator --account-id 444455556666 --service-principal guardduty.amazonaws.com`
+- **시험 함정**: 대부분의 AWS 보안 서비스는 **서비스당 위임 관리자 계정 수 제한**(보통 1개 또는 최대 3~5개, 서비스별 상이)이 있으며, **최초 위임 등록 자체는 반드시 Management Account에서 실행**해야 합니다.
+
+### AWS Artifact (NDA & SOC/ISO/PCI 증적)
+- **정의**: AWS 인프라의 제3자 보안 인증 보고서(SOC 1/2/3, ISO 27001, PCI-DSS AoC, FedRAMP)와 온라인 규정 준수 계약(BAA, NDA)을 셀프서비스로 열람·다운로드하는 포털입니다.
+- **동작 메커니즘**: 감사인이나 고객사의 컴플라이언스 요구 시 AWS의 물리적·플랫폼 보안 통제("Security OF the Cloud") 증빙 자료를 즉시 확보합니다.
+- **실전 JSON/CLI 예시**: 콘솔/IAM 권한 `artifact:Get*`, `artifact:AcceptAgreement` 부여 (S3/IAM 설정 증적은 Config/Audit Manager 사용).
+- **시험 함정**: 고객이 AWS 위에 구축한 **애플리케이션 및 IAM 설정이 PCI-DSS를 준수하는지 증명**하라는 문제에서는 AWS Artifact가 아니라 **AWS Audit Manager** 또는 **Security Hub (PCI-DSS 표준)** 가 정답입니다.
+
+### AWS Security Incident Response (SIR) Service
+- **정의**: GuardDuty·Security Hub·서드파티 SIEM의 고위험 보안 탐지 결과를 자동 분류(Triage)하고, AWS 전담 사고 대응팀(CIRT)과 24/7 협업 케이스를 통합 관리하는 매니지드 IR 서비스입니다.
+- **동작 메커니즘**: AWS Organizations와 연동해 다중 계정의 보안 경보를 자동 집계하고, 사전 승인된 **Proactive Response 권한**을 통해 CIRT와 공동 조사 및 격리 작업을 가속화합니다.
+- **실전 JSON/CLI 예시**: `aws security-ir create-membership --membership-name org-ir --incident-response-team '[{"name":"SecOpsLead","email":"secops@corp.example","jobTitle":"Lead"}]'`
+- **시험 함정**: 일반 기술 장애 티켓은 AWS Support Case로 열지만, 조직 단위 침해 대응 오케스트레이션과 CIRT 직접 협업에는 **AWS Security Incident Response** 멤버십 및 IAM 사전 위임이 활용됩니다.
+
+### IAM `NotAction` & `NotResource` 위험성과 `Deny` 패턴
+- **정의**: 명시한 액션/리소스를 **제외한 나머지 전부**를 지정하는 IAM 문법으로, `Allow`와 결합하면 과도한 권한을 부여하고 `Deny`와 결합하면 강력한 예외 차단 가드레일이 됩니다.
+- **동작 메커니즘**: `"Effect": "Deny", "NotAction": ["iam:*", "sts:*"], "Condition": {"BoolIfExists": {"aws:MultiFactorAuthPresent": "false"}}` 패턴은 MFA 없이 로그인/MFA 설정 외 모든 API 호출을 차단합니다.
+- **실전 JSON/CLI 예시**: `"Effect": "Deny", "NotAction": "s3:GetObject", "Resource": "*"`
+- **시험 함정**: `"Effect": "Allow"`와 `"NotAction"`을 함께 쓰면 향후 AWS가 출시하는 **신규 서비스 권한까지 자동 허용**되므로 보안 감사에서 치명적 취약점으로 판정됩니다.

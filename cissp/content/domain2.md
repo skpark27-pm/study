@@ -256,3 +256,93 @@ Ring  3 : User Applications (User Mode — 시스템 콜을 통해서만 커널 
 8. **0-RTT Early Data 위험**: TLS 1.3의 0-RTT는 연결 속도를 극대화하지만 **재전송 공격(Replay Attack)** 에 노출되므로 민감한 금융 거래나 상태 변경 요청에는 비활성화해야 합니다.
 9. **유인 전산실 화재 진압**: 사람이 상주하는 전산실 Class C 화재에 **CO2**나 **Wet Pipe 스프링클러**를 선택하면 오답입니다(**인명 질식 / 누전·침수**). **Pre-action 스프링클러 + 청정 소화 약제(FM-200 / Novec 1230)** 가 정답입니다.
 10. **전산실 습도 문제**: 서버실 상대습도가 **20% 이하로 너무 낮아졌을 때** 발생하는 가장 직접적인 물리적 위협은 부식이 아니라 **정전기 방전(ESD: Electrostatic Discharge)** 에 의한 장비 손상입니다.
+
+
+---
+
+## 12. 공식 보안 모델 심화 Lab: Take-Grant · Noninterference · Covert Channel 탐지
+
+Domain 3에서는 Bell-LaPadula/Biba/Clark-Wilson 외에도 **정보 흐름(Information Flow)과 은닉 채널(Covert Channel)** 을 다루는 모델들이 고난도 문제로 출제됩니다.
+
+### 12.1 확장 보안 모델 비교 및 은닉 채널(Covert Channel) 방어
+
+| 모델 / 개념 | 핵심 메커니즘 | 차단 대상 및 실전 의미 |
+| :--- | :--- | :--- |
+| **Take-Grant Protection Model** | 방향 그래프(Subject/Object 노드)와 4대 연산(`Take`, `Grant`, `Create`, `Remove`)으로 권한 전파 가능성을 수학적으로 증명 | "특정 사용자가 최종적으로 민감 파일에 접근할 수 있는가?"를 그래프로 검증 (DAC 권한 위임 분석) |
+| **State Machine Model** | 시스템이 항상 **안전한 초기 상태**에서 시작해 모든 상태 전이(State Transition) 후에도 보안 불변성 유지 | BLP, Biba 등 다수 공식 모델의 이론적 토대 |
+| **Noninterference Model** | 상위 보안 등급(High) 주체의 행동이 하위 보안 등급(Low) 주체가 관측하는 출력에 **전혀 영향을 주지 못하도록** 보장 | 상위 프로세스의 CPU 점유율/디스크 응답 시간 변화를 통해 비밀 비트를 유출하는 **Covert Timing Channel** 차단 |
+| **Information Flow Model** | 객체 간 모든 정보 이동 방향이 Lattice(격자) 보안 등급 질서($L_1 \le L_2$)를 따르도록 강제 | 변수 할당, 조건 분기(Implicit Flow)를 통한 비밀 유출 방지 |
+| **Covert Storage vs Timing Channel** | **Storage**: 공유 파일 잠금/임시 파일명/디스크 잔여 공간 등 저장 상태를 변조해 신호 전달<br>**Timing**: CPU 캐시 충돌·응답 지연 시간·패킷 간격 변조로 0/1 신호 전달 | 시스템 감사(Audit) 강화, 공유 자원 격리, 인위적 노이즈(Jitter) 주입 및 대역폭 제한(Bandwidth Limiting)으로 실용적 전송 차단 |
+
+---
+
+## 13. 클라우드 · 가상화 · 컨테이너 · OT/ICS/SCADA & 하드웨어 신뢰 부팅 아키텍처 (Domain 3)
+
+### 13.1 가상화(Hypervisor) & 하드웨어 신뢰 루트(Root of Trust)
+
+* **Type 1 (Bare-Metal) vs Type 2 (Hosted) Hypervisor**: Type 1(ESXi, KVM, Xen, Hyper-V)은 하드웨어 위에서 직접 실행되어 공격 표면이 작고 엔터프라이즈 격리에 적합합니다. Type 2는 호스트 OS 위에 설치되어 호스트 OS 취약점이 게스트로 전이될 위험이 큽니다.
+* **VM Escape 방어**: 게스트 VM이 하이퍼바이저 취약점을 악용해 호스트나 다른 VM으로 탈출하는 공격을 막으려면 공유 폴더·클립보드 비활성화, vMotion/관리 네트워크 물리·VLAN 격리, 최신 하이퍼바이저 패치가 필수입니다.
+* **Measured Boot & Remote Attestation**: UEFI **Secure Boot**가 서명되지 않은 부트로더 실행을 차단한다면, **Measured Boot**는 각 부팅 단계(BIOS → Bootloader → Kernel)의 해시를 **TPM PCR(Platform Configuration Register)** 에 기록하여, 추후 네트워크 접속 시 단말이 변조되지 않았음을 원격 검증(Remote Attestation)합니다.
+
+### 13.2 OT / ICS / SCADA 보안과 Purdue Model 계층 방어
+
+전력망·제조 공장·수처리 시설 같은 **OT(Operational Technology)** 환경은 IT와 보안 우선순위가 정반대입니다!
+* **IT vs OT 최우선 순위**: 기업 IT는 **CIA(기밀성 우선)** 이지만, 산업 제어 시스템(ICS/SCADA)은 설비 폭발·정전·인명 피해 방지를 위해 **AIC(가용성 · 무결성 최우선, 기밀성은 후순위)** 입니다!
+* **Purdue Model 망분리**:
+  * **Level 0~2 (Cell/Area Zone)**: 물리 센서/액추에이터(L0), PLC/RTU(L1), SCADA/HMI(L2). 실시간 응답(ms 단위)이 필요해 무거운 안티바이러스나 잦은 재부팅 패치가 불가능하므로 **가상 패치(Virtual Patching / IPS)** 및 **네트워크 화이트리스트(Allowlisting)** 적용.
+  * **Level 3.5 (IDMZ — Industrial DMZ)**: IT 기업망(Level 4~5)과 OT 제어망(Level 0~3) 사이에 반드시 두는 완충 지대. Historian 미러 서버나 점프 호스트를 두어 **IT에서 OT로의 직접 통신을 원천 차단**합니다(고보안 발전소 등은 단방향 통신 **Data Diode** 사용).
+
+---
+
+## 14. 현대 네트워크 보안 심화(Domain 4): 802.1X NAC · BGP/DNSSEC · IPv6 & 무선 보안
+
+### 14.1 IEEE 802.1X 네트워크 접근 제어(NAC) 3주체 아키텍처
+
+```text
+[Supplicant (단말 PC)] ──EAPoL──▶ [Authenticator (스위치/무선 AP)] ──RADIUS/Diameter──▶ [Authentication Server (ISE/NPS)]
+```
+
+* **인증 성공 전**: 스위치는 Supplicant가 있는 포트를 **Uncontrolled Port(비제어 포트)** 상태(EAPoL, DHCP/DNS만 허용)로 막아 내부망 접근을 차단합니다.
+* **인증 성공 후**: Authentication Server(RADIUS)가 X.509 인증서(`EAP-TLS`, 최고 보안) 또는 자격 증명을 검증해 승인하면 스위치가 포트를 **Controlled Port**로 열고 동적 VLAN(예: 게스트 VLAN vs 사내 VLAN)을 할당합니다.
+
+### 14.2 IPv6 보안 취약점 및 BGP/DNS 핵심 방어
+
+| 프로토콜 / 영역 | 주요 공격 기법 | CISSP 시험 정답 방어 통제 |
+| :--- | :--- | :--- |
+| **IPv6 (NDP / SLAAC)** | **Rogue Router Advertisement (RA) 스푸핑**: 공격자가 가짜 라우터 광고를 보내 모든 IPv6 트래픽을 가로챔(ARP Spoofing의 IPv6 버전) | 스위치 포트에 **RA Guard** 활성화 + **SEND (Secure Neighbor Discovery)** 또는 DHCPv6 Guard 적용 |
+| **BGP (경계 경로 프로토콜)** | **BGP Route Hijacking**: 악성 AS가 타사의 IP 프리픽스를 자신의 경로로 허위 광고해 인터넷 트래픽 납치 | **RPKI (Resource Public Key Infrastructure)** 로 AS-Prefix 소유권 암호화 서명 검증(ROA) + IRR 필터링 |
+| **DNS (도메인 네임 시스템)** | **DNS Cache Poisoning (Kaminsky 공격)**: 가짜 응답을 먼저 주입해 사용자를 피싱 서버로 유도 | **DNSSEC** (존 데이터에 디지털 서명하여 응답의 출처 인증 및 무결성 보장 — 단, **암호화(기밀성)는 아님!** 기밀성은 DoH/DoT 사용) |
+| **무선 LAN (WPA3-Enterprise)** | KRACK(키 재설치), 오프라인 사전 공격, Rogue AP | **WPA3-Enterprise (192-bit CNSA suite)** + **SAE(Dragonfly 핸드셰이크, PFS 제공)** + **PMF(Protected Management Frames, 802.11w)** 로 Deauth 플러딩 차단 |
+
+---
+
+## 15. 응용 암호학 트러블슈팅 Lab: 패딩 오라클 · Nonce 재사용 & PQC 전환 로드맵
+
+1. **AES-CBC Padding Oracle 공격**:
+   * 서버가 복호화 실패 시 "패딩 오류(Invalid Padding)"와 "MAC/데이터 오류"를 **서로 다른 에러 코드나 응답 시간**으로 구분해 알려주면, 공격자가 암호문을 1바이트씩 변조해 평문을 키 없이 전부 복호화합니다.
+   * **근본 방어**: **Encrypt-then-MAC (EtM)** 순서 적용 또는 **AEAD 모드(AES-GCM, ChaCha20-Poly1305)** 로 전환해 복호화 전 인증 태그를 먼저 검증하고 에러 메시지를 단일화합니다.
+2. **AES-GCM IV(Nonce) 재사용의 치명성**:
+   * AES-GCM은 내부적으로 카운터 모드(CTR) 스트림 암호를 사용합니다. 동일한 Key로 동일한 IV(Nonce)를 두 번 쓰면 $C_1 \oplus C_2 = P_1 \oplus P_2$가 되어 **평문 XOR 복구 및 GHASH 인증 키 복구(임의 위조 가능)** 가 발생합니다.
+   * **방어**: 96비트 난수 IV 대신 결정론적 카운터 증가 방식 사용 또는 **2^32회 암호화마다 키 회전(Key Rotation)**, 혹은 192비트 대용량 Nonce를 지원하는 XChaCha20-Poly1305 사용.
+3. **양자 내성 암호(PQC) 전환과 Crypto-Agility**:
+   * "지금 암호화된 트래픽을 도청해 저장했다가 10년 뒤 양자 컴퓨터(Shor 알고리즘)로 복호화"하는 **Harvest Now, Decrypt Later (HNDL)** 위협에 대비해, NIST 표준 **ML-KEM (FIPS 203, 키 캡슐화)** 과 **ML-DSA / SLH-DSA (FIPS 204/205, 전자서명)** 를 기존 ECDHE/RSA와 함께 사용하는 **하이브리드 키 교환** 및 알고리즘 교체가 용이한 **Crypto-Agility(암호 민첩성)** 아키텍처를 선제 구축해야 합니다.
+
+
+---
+
+## 16. 아키텍처 · 암호학 · 네트워크 보안 통합 판별 매트릭스 (Domain 3 & 4 총정리)
+
+Domain 3과 4는 방대한 기술 표준이 출제되므로, 유사한 개념들의 **핵심 목적(기밀성 vs 무결성 vs 가용성 vs 부인방지)** 을 명확히 갈라두어야 함정을 피할 수 있습니다.
+
+### 16.1 보안 모델 · 암호화 · 네트워크 프로토콜 핵심 구분표
+
+| 비교 쌍 | 왼쪽 (핵심 목적 & 메커니즘) | 오른쪽 (핵심 목적 & 메커니즘) |
+| :--- | :--- | :--- |
+| **Bell-LaPadula vs Biba** | **BLP**: 기밀성(Confidentiality) — *No Read Up, No Write Down* | **Biba**: 무결성(Integrity) — *No Read Down, No Write Up* |
+| **HMAC vs Digital Signature** | **HMAC**: 대칭키 + 해시 → 무결성·인증 제공 (**제3자 부인방지 불가**, 양쪽이 같은 키 보유) | **Digital Signature**: 송신자 개인키로 해시 서명 → 무결성·인증 + **부인방지(Non-repudiation) 제공** |
+| **IPsec AH vs ESP** | **AH (Protocol 51)**: 인증·무결성만 제공(외부 IP 헤더 포함), **암호화 없음, NAT 통과 불가** | **ESP (Protocol 50)**: **암호화(기밀성) + 인증/무결성** 제공, NAT-T(UDP 4500) 지원 |
+| **IPsec Transport vs Tunnel** | **Transport Mode**: 페이로드만 암호화, 원래 IP 헤더 유지 (호스트-투-호스트 통신) | **Tunnel Mode**: 원래 IP 패킷 전체 암호화 + 새 외부 IP 헤더 추가 (**Site-to-Site VPN 게이트웨이 간 표준**) |
+| **TLS 1.2 vs TLS 1.3** | **TLS 1.2**: RSA 키 교환 허용(PFS 미보장 가능), 2-RTT 핸드셰이크, 취약 암호군 잔존 | **TLS 1.3**: **ECDHE 기반 PFS(완전 순방향 비밀성) 강제**, 1-RTT(0-RTT 재개), CBC/RC4/SHA-1 완전 제거 |
+| **Link vs End-to-End Encryption** | **Link Encryption**: 매 라우터/노드 홉마다 복호화 후 재암호화 (라우팅 헤더까지 보호) | **End-to-End Encryption**: 출발지~최종 목적지 간 페이로드만 암호화 유지 (중간 노드 해킹에도 안전, 헤더는 평문) |
+| **Circuit-Level vs Application Proxy** | **Circuit-Level (SOCKS)**: 세션 수립만 중계, 내부 L7 페이로드는 검사 안 함 | **Application-Level Proxy (WAF)**: L7 프로토콜 전체를 해석·검증 후 새 연결로 대리 전달 (고보안, 지연 증가) |
+| **Microsegmentation vs VLAN** | **VLAN (L2)**: 브로드캐스트 도메인 분리(MAC/ARP 기반, VLAN Hopping 주의) | **Microsegmentation**: 동서(East-West) 워크로드/VM/Pod 단위 L3-L7 제로 트러스트 방화벽 격리 |

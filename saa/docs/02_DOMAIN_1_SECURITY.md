@@ -325,3 +325,157 @@ AWS가 API 요청의 허용(Allow) 여부를 판정하는 순서는 수학적 �
 [SNS -> 보안팀 Slack/이메일 경보]                                                         [Lambda / SSM Automation: 해당 IAM 키 즉시 비활성화]
 ```
 - **Amazon Macie**: S3 버킷 스캔 결과 고객 신용카드/주민번호가 퍼블릭 버킷에 발견되면 EventBridge → Lambda로 즉시 해당 버킷의 `BlockPublicAccess` 를 활성화하고 객체를 격리 버킷으로 이동시킵니다.
+---
+
+## 9. 엔터프라이즈 멀티 계정 IAM · STS · 리소스 기반 정책 심화 & AWS CLI Lab
+
+AWS SAA-C03에서 고난도 보안 문항은 단일 계정의 IAM User가 아니라 **다중 계정(Cross-Account) STS 위임**, **IAM Identity Center**, **Resource Control Policies(RCP)**, 그리고 **리소스 정책 vs 자격 증명 정책의 교집합/합집합 평가**를 묻습니다.
+
+### 9.1 크로스 계정 접근: 동일 계정 vs 타 계정 평가 로직 차이
+
+| 평가 상황 | 동일 계정(Same-Account) 접근 | 크로스 계정(Cross-Account) 접근 |
+| :--- | :--- | :--- |
+| **필요한 Allow 구성** | Identity Policy **또는** Resource Policy 중 **한쪽만 Allow**여도 허용 (단, Explicit Deny 없을 때) | **양쪽 모두(호출자 Identity Policy AND 대상 리소스 Resource Policy)에 명시적 Allow 필수!** |
+| **예외 (IAM Role `AssumeRole`)** | 신뢰 정책(Trust Policy) Allow + STS 권한 | 호출 계정의 `sts:AssumeRole` Allow + 대상 계정 Role Trust Policy Allow (이후 원래 계정 권한은 버리고 새 Role 권한만 보유!) |
+| **Organizations 가드레일** | SCP는 Allow만 제한 (권한 부여 안 함) | 대상 계정의 S3/KMS/SQS 리소스 정책에 RCP가 적용되어 외부 조직 Principal 차단 가능 |
+
+### 9.2 실전 AWS CLI & IAM JSON Lab: Access Analyzer · S3 Object Ownership · Confused Deputy 방어
+
+```bash
+# 1. IAM Access Analyzer로 외부 계정/퍼블릭에 노출된 S3·KMS·IAM Role 자동 탐지
+aws accessanalyzer create-analyzer \
+  --analyzer-name org-external-access-analyzer \
+  --type ORGANIZATION
+
+# 2. CloudTrail 로그를 분석해 최소 권한 IAM 정책 자동 초안 생성 (과다 권한 제거!)
+aws accessanalyzer start-policy-generation \
+  --policy-generation-details '{"principalArn":"arn:aws:iam::111122223333:role/OrderAppRole"}' \
+  --cloud-trail-details '{
+    "trails": [{"cloudTrailArn":"arn:aws:cloudtrail:ap-northeast-2:111122223333:trail/org-trail","regions":["ap-northeast-2"],"allAwsAccounts":false}],
+    "accessRole": "arn:aws:iam::111122223333:role/AccessAnalyzerTrailRole",
+    "startTime": "2026-11-01T00:00:00Z",
+    "endTime": "2026-12-01T00:00:00Z"
+  }'
+
+# 3. S3 버킷 소유권 강제 (외부 계정이 업로드한 객체라도 버킷 소유 계정이 100% 소유권 확보 — ACL 완전 비활성화)
+aws s3api put-bucket-ownership-controls \
+  --bucket prod-shared-datalake \
+  --ownership-controls 'Rules=[{ObjectOwnership=BucketOwnerEnforced}]'
+```
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "DenyUnencryptedOrExternalOrgS3Access",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": "s3:*",
+      "Resource": [
+        "arn:aws:s3:::prod-shared-datalake",
+        "arn:aws:s3:::prod-shared-datalake/*"
+      ],
+      "Condition": {
+        "StringNotEquals": {
+          "aws:PrincipalOrgID": "o-a1b2c3d4e5"
+        },
+        "BoolIfExists": {
+          "aws:PrincipalIsAWSService": "false"
+        }
+      }
+    }
+  ]
+}
+```
+
+> **실무·시험 핵심 함정**: 위 JSON에서 `BoolIfExists: { "aws:PrincipalIsAWSService": "false" }`를 빼먹으면 CloudTrail, Config, ALB Access Logs처럼 `aws:PrincipalOrgID`가 없는 AWS 서비스 주체의 로그 적재까지 전부 차단됩니다!
+
+---
+
+## 10. AWS Network Firewall · Route 53 DNS Firewall · Verified Access 심층 보안 청사진
+
+전통적인 Security Group(L4 상태 저장)과 NACL(L4 상태 비저장)만으로는 도메인(FQDN) 기반 아웃바운드 필터링이나 L7 페이로드 IPS 검사를 수행할 수 없습니다. 엔터프라이즈 Zero-Trust 네트워크에서는 3가지 관리형 방화벽 계층을 조합합니다.
+
+### 10.1 검사 VPC(Inspection VPC) 기반 중앙 집중 트래픽 감시 패턴
+
+```text
+[Spoke VPC A (App)] ──┐
+                      ├──► [Transit Gateway] ──► [Inspection VPC]
+[Spoke VPC B (AI)]  ──┘         ▲                   │
+                                │                   ▼
+                         (Appliance Mode ON!)  [GWLB (TCP 6081 GENEVE)]
+                                │                   │
+                                └───────────◄── [AWS Network Firewall (Suricata IPS / TLS SNI 필터링)]
+```
+
+* **왜 TGW Appliance Mode를 반드시 켜야 하는가?**: 다중 AZ 환경에서 Spoke VPC의 요청 패킷은 AZ-a의 Network Firewall 엔드포인트를 통과했는데 응답 패킷이 AZ-c의 방화벽으로 돌아오면 **비대칭 라우팅(Asymmetric Routing)** 때문에 상태 저장 방화벽이 패킷을 드롭합니다. TGW Attachment에 **`ApplianceModeSupport = enable`** 을 설정해야 동일 AZ의 방화벽 엔드포인트로 왕복 패킷이 고정됩니다.
+
+### 10.2 네트워크·보안 계층별 트러블슈팅 & 서비스 선택 매트릭스
+
+| 보안 요구사항 / 장애 증상 | 원인 또는 최적 AWS 서비스 | 시험 오답 함정 vs 정답 판별 기준 |
+| :--- | :--- | :--- |
+| **프라이빗 EC2가 허용된 도메인(`*.pypi.org`) 외 인터넷 아웃바운드 차단** | **AWS Network Firewall** (Stateful Domain List) 또는 **Route 53 DNS Firewall** | Security Group은 IP/CIDR만 지원하므로 도메인 이름(`*.example.com`) 필터링 불가 |
+| **악성 C2 도메인 DNS 질의 자체를 VPC 레벨에서 차단** | **Route 53 Resolver DNS Firewall** | CloudFront/ALB 앞단에 쓰는 WAF가 아니라 VPC 내부 아웃바운드 DNS 쿼리 차단기 |
+| **원격 재택 직원이 VPN 클라이언트 없이 사내 HTTP 앱에 단말기/ID 상태 검증 후 접속** | **AWS Verified Access** | 기존 Client VPN 대신 브라우저 기반 Zero-Trust L7 프록시 제공 (GCP IAP와 유사) |
+| **S3 `403 AccessDenied` 오류 발생 (IAM Admin인데도 실패)** | ① KMS Key Policy 미허용 ② VPC Endpoint Policy 차단 ③ SCP/Permissions Boundary ④ S3 Block Public Access | SSE-KMS로 암호화된 객체 다운로드 시 S3 `s3:GetObject` 외에 **`kms:Decrypt` 권한**이 IAM + KMS Key Policy 양쪽에 필요 |
+| **Cross-Account SNS/SQS/Lambda가 KMS 암호화 큐 읽기 실패** | KMS Default Key Policy(`Enable IAM User Permissions`만 있고 타 계정 신뢰 누락) | AWS 관리형 키(`aws/sqs`)는 타 계정 공유 불가! 반드시 **Customer Managed Key(CMK)** 생성 후 타 계정 Principal 추가 |
+
+---
+
+## 11. 실전 SAA-C03 보안 거버넌스 & Zero-Trust 종합 점검 체크리스트
+
+1. **AWS Config Conformance Packs + Systems Manager Automation**: S3 버킷 퍼블릭 전환이나 Security Group `0.0.0.0/0` SSH(22) 개방을 탐지하는 순간 AWS Config가 EventBridge/SSM Automation Runbook을 트리거해 몇 초 만에 규칙을 삭제(Auto-Remediation)합니다.
+2. **AWS Resource Access Manager (RAM)**: 여러 계정에 동일한 NAT Gateway나 Transit Gateway, Subnet(VPC Sharing), Route 53 Resolver Rule을 중복 생성하지 않고 중앙 네트워크 계정에서 공유해 비용과 IP 고갈을 동시에 절감합니다.
+3. **AWS Certificate Manager (ACM) + DNS Validation**: CloudFront용 인증서는 반드시 **`us-east-1`** 리전에 발급해야 하며, DNS Validation CNAME 레코드를 Route 53에 두면 만료 전 **무인 자동 갱신**됩니다.
+4. **Amazon Cognito User Pools vs Identity Pools**: 로그인/회원가입/MFA/JWT 발급(OIDC)은 **User Pools**, 로그인한 사용자에게 S3/DynamoDB 직접 접근용 임시 AWS STS 자격증명(IAM Role)을 발급하려면 **Identity Pools (Federated Identities)** 를 결합합니다.
+5. **AWS KMS Multi-Region Keys (`mrk-...`)**: Active-Active 글로벌 애플리케이션이 서울 리전에서 암호화한 데이터를 도쿄 리전에서 복호화 지연이나 재암호화 없이 즉시 복호화하려면 동일한 Key ID를 공유하는 **Multi-Region Key**를 복제합니다.
+---
+
+## 12. AWS KMS 키 정책 vs IAM 정책 · Nitro Enclaves · Secrets Manager 자동 로테이션 Lab
+
+### 12.1 KMS Key Policy의 결정적 함정 (Default Policy vs Custom Policy)
+
+* **중요 시험 법칙**: 일반 AWS 리소스(EC2, Lambda, DynamoDB)는 IAM Identity Policy만 Allow해도 접근되지만, **AWS KMS CMK(Customer Managed Key)는 Key Policy가 모든 접근의 출발점**입니다.
+* 만약 KMS Key Policy에 `Principal: { AWS: "arn:aws:iam::111122223333:root" }` 와 `Action: "kms:*"` (Enable IAM User Permissions) 문장이 **빠져 있다면**, 계정의 AdministratorAccess를 가진 IAM Role이라도 그 KMS 키를 사용할 수 없습니다!
+* **AWS Nitro Enclaves**: 금융·의료 규제 환경에서 민감한 복호화 키(KMS 연동)나 AI 추론 모델을 **동일 EC2 내부의 네트워크/스토리지 없는 격리된 CPU/메모리 Enclave** 안에서만 처리하며, KMS 키 정책의 `kms:RecipientAttestation:ImageSha384` 조건으로 검증된 Enclave 이미지가 아니면 평문 키 반환 자체를 거부합니다.
+
+### 12.2 실전 CloudFormation/CLI: Secrets Manager 30일 자동 로테이션 + KMS Cross-Account 복호화
+
+```bash
+# 1. RDS PostgreSQL 자격 증명을 Secrets Manager에 등록하고 30일마다 무중단 자동 로테이션 활성화
+aws secretsmanager rotate-secret \
+  --secret-id prod/orders/rds-postgres \
+  --rotation-lambda-arn arn:aws:lambda:ap-northeast-2:111122223333:function:SecretsManagerRDSPostgreSQLRotationSingleUser \
+  --rotation-rules AutomaticallyAfterDays=30
+
+# 2. AWS WAFv2 Web ACL에 Managed Rule + Rate-based Rule(5분간 IP당 2,000건 초과 차단) 적용 확인
+aws wafv2 get-web-acl \
+  --name prod-edge-waf \
+  --scope CLOUDFRONT \
+  --id a1b2c3d4-5678-90ab-cdef-111122223333 \
+  --region us-east-1
+```
+
+### 12.3 Domain 1 보안 아키텍처 실전 트러블슈팅 사례 4선
+
+1. **EC2 인스턴스가 S3에 파일을 올릴 때 "Access Denied"가 나지만 같은 Role을 로컬에서 Assume하면 성공하는 경우**: EC2가 속한 VPC에 **S3 Gateway VPC Endpoint**가 연결되어 있고, 해당 Endpoint Policy가 특정 버킷(`company-logs-*`)만 허용하도록 제한되어 있을 가능성이 1순위입니다.
+2. **CloudTrail은 켜져 있는데 누가 S3 객체 `secret.pdf`를 다운로드했는지 안 보이는 경우**: CloudTrail의 기본 Trail은 **Management Events(Control Plane)** 만 기록합니다. `GetObject`, `PutObject` 같은 **Data Events(Data Plane)** 를 별도로 활성화해야 합니다.
+3. **IAM Role의 Permissions Boundary를 설정했는데 여전히 모든 S3 버킷 접근이 거부되는 경우**: Permissions Boundary는 권한 상한선일 뿐 권한을 부여하지 않으므로, Identity Policy와 Permissions Boundary **양쪽 모두**에 `s3:*` 허용이 있어야 합니다.
+4. **S3 버킷에 Public Access Block을 껐는데도 인터넷에서 객체가 안 열리는 경우**: 상위 **AWS Account 레벨의 S3 Block Public Access**가 켜져 있으면 개별 버킷 설정과 무관하게 계정 전체 퍼블릭 차단이 강제됩니다.
+---
+
+## 13. 실전 AWS GuardDuty + Security Hub + AWS Config 자동 격리 파이프라인 Lab
+
+```json
+{
+  "source": ["aws.guardduty"],
+  "detail-type": ["GuardDuty Finding"],
+  "detail": {
+    "severity": [{"numeric": [">=", 7.0]}],
+    "type": [{"prefix": "UnauthorizedAccess:IAMUser/"}]
+  }
+}
+```
+
+* **EventBridge → Systems Manager Automation 무인 대응 흐름**: High Severity(`>= 7.0`) 침해 경보가 발생하면 EventBridge가 SSM Automation 런북을 즉시 호출해 ① 유출된 IAM Access Key 비활성화(`UpdateAccessKey: Inactive`), ② 침해된 EC2 인스턴스의 Security Group을 인바운드/아웃바운드 전체 차단 격리 SG로 교체, ③ 포렌식 EBS 스냅샷 자동 생성 후 Security Hub 상태를 `NOTIFIED`로 갱신합니다.

@@ -245,3 +245,354 @@ EOF
 - **`zh:` (Zip Hash)**: `registry.terraform.io` 에서 배포하는 공식 zip 아카이브의 SHA-256 해시.
 - **`h1:` (Hash v1)**: 압축 해제된 실제 바이너리 파일 내용의 해시 (로컬 캐시/미러링 시 생성).
 - **CI/CD 모범 사례**: 개발자가 macOS(`darwin_arm64`)에서 `terraform init` 을 실행하면 Lock 파일에 `darwin_arm64` 해시만 기록되어 Linux(`linux_amd64`) CI 러너가 `init -lockfile=readonly` 에서 실패할 수 있습니다. 반드시 **`terraform providers lock -platform=linux_amd64 -platform=darwin_arm64`** 를 실행해 양쪽 플랫폼 해시를 모두 커밋해야 합니다!
+---
+
+## 9. Terraform Core & Provider 내부 동작: gRPC 프로토콜 · DAG 순회 · Plan 바이너리 해부
+
+단순히 `terraform plan`과 `apply`를 치는 수준을 넘어, Terraform Core가 HCL 코드를 어떻게 방향성 비순환 그래프(DAG)로 컴파일하고 Provider 플러그인과 통신하는지 이해하면 대규모 인프라의 병목과 미묘한 State 오류를 근본적으로 해결할 수 있습니다.
+
+### 9.1 Terraform Core ↔ Provider 통신 프로토콜 (Plugin Protocol v5 / v6)
+
+| 구성 계층 | 담당 역할 | 내부 동작 메커니즘 |
+| :--- | :--- | :--- |
+| **Terraform Core** (`terraform` 바이너리) | HCL 파싱, DAG 빌드, State diff 계산, 실행 오케스트레이션 | 로컬 루프백(`127.0.0.1`) 위 **gRPC** 클라이언트로 각 프로바이더 서브프로세스 호출 |
+| **Terraform Plugin Framework** (Protocol v6) | 최신 프로바이더 SDK (AWS v5+, Google v6+, Vault 등) | 중첩 속성, `ephemeral` 리소스, Write-Only(`*_wo`) 인자, 세밀한 타입 검증 네이티브 지원 |
+| **Terraform Plugin SDKv2** (Protocol v5) | 레거시 프로바이더 호환 계층 | `CustomizeDiff`, `Schema` 기반 동작 (일부 최신 v1.10+ 기능 제약 가능) |
+| **Provider RPC 4대 핵심 메서드** | `GetProviderSchema` · `ValidateResourceConfig` · `PlanResourceChange` · `ApplyResourceChange` | Core가 클라우드 API를 전혀 모른 채 표준 스키마 규약만으로 모든 클라우드 제어 |
+
+> **아키텍처 핵심 인사이트**: Terraform Core는 AWS EC2나 GCP GKE의 API 스펙을 단 한 줄도 하드코딩하고 있지 않습니다. `terraform init` 시 내려받은 프로바이더 바이너리가 `PlanResourceChange` RPC를 통해 *"이 속성(`ami`)이 바뀌었으므로 `RequiresReplace = true`가 필요하다"*라고 Core에 알려줄 뿐입니다.
+
+### 9.2 DAG 실행 엔진과 `-parallelism=n` 병렬 제어
+
+```bash
+# 1. 현재 구성의 리소스 종속성 그래프를 Graphviz DOT 포맷으로 추출해 병목/순환 분석
+terraform graph -type=plan | dot -Tsvg > plan-dag.svg
+
+# 2. 기본 동시 실행 수(10개)를 늘리거나(고속 배포) API Rate Limit 회피를 위해 축소
+terraform apply -parallelism=25   # 대규모 VPC 서브넷/IAM 일괄 생성 시 속도 향상
+terraform apply -parallelism=2    # 레거시 방화벽/API Rate Limit(429) 빈발 환경에서 안전 제어
+
+# 3. 실행 계획(Binary Plan)을 JSON으로 변환해 jq/OPA로 정밀 검증
+terraform plan -out=tfplan.bin
+terraform show -json tfplan.bin | jq '.resource_changes[] | {address, actions: .change.actions}'
+```
+
+* **Plan Binary(`tfplan.bin`) 내부 포함 4요소**: ① Plan 시점의 Prior State 스냅샷, ② Configuration 스냅샷, ③ 실행할 Resource Change 목록(`create`, `update`, `delete`, `replace`), ④ **평문 변수 값 및 일반 리소스 민감 속성(`sensitive = true` 포함)**. 따라서 `.tfplan` 파일은 절대 Git/아티팩트 저장소에 평문 장기 보관하면 안 되며, **`ephemeral` + `*_wo` 인자만이 Plan 파일 저장을 원천 회피**합니다.
+
+---
+
+## 10. 프로바이더 인증 · 크로스 계정 AssumeRole · 다중 클라우드 구성 심화 Lab
+
+실무 엔터프라이즈 환경에서는 단일 AWS 계정이 아니라 `Shared-Services`, `Security`, `Prod`, `Dev` 등 수십 개 계정을 하나의 Terraform 파이프라인이나 멀티 리전 모듈로 관리합니다.
+
+### 10.1 AWS Cross-Account `assume_role` + `default_tags` + Multi-Region Alias Lab
+
+```hcl
+# providers.tf — 보안 감사 계정 + 서울 운영 리전 + 버지니아 글로벌 엣지(ACM/CloudFront) 통합
+terraform {
+  required_version = ">= 1.10.0, < 2.0.0"
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 5.80"
+    }
+  }
+}
+
+provider "aws" {
+  region = "ap-northeast-2"
+
+  assume_role {
+    role_arn     = "arn:aws:iam::222233334444:role/TerraformDeployRole"
+    session_name = "gh-actions-prod-deploy"
+    external_id  = var.assume_external_id
+    duration     = "1h"
+  }
+
+  # 모든 생성 리소스에 FinOps 표준 태그 자동 주입 (리소스별 개별 tags와 자동 병합)
+  default_tags {
+    tags = {
+      ManagedBy   = "Terraform"
+      Environment = "prod"
+      CostCenter  = "platform-core"
+    }
+  }
+
+  # 외부 보안 에이전트(CrowdStrike/Cloud Custodian)가 동적으로 붙이는 태그는 드리프트 무시
+  ignore_tags {
+    key_prefixes = ["kubernetes.io/", "SecurityScan:"]
+  }
+}
+
+# CloudFront용 ACM 인증서 및 WAFv2 GLOBAL 스코프 전용 별칭 프로바이더
+provider "aws" {
+  alias  = "us_east_1"
+  region = "us-east-1"
+
+  assume_role {
+    role_arn     = "arn:aws:iam::222233334444:role/TerraformDeployRole"
+    session_name = "gh-actions-global-edge"
+  }
+}
+
+# 네트워크 공유(RAM/TGW)를 위한 별도 Network Hub 계정 프로바이더
+provider "aws" {
+  alias  = "network_hub"
+  region = "ap-northeast-2"
+
+  assume_role {
+    role_arn = "arn:aws:iam::999988887777:role/NetworkHubReadWriteRole"
+  }
+}
+
+# 모듈 호출 시 명시적 providers 맵 전달 (모듈 내부에 provider 블록 하드코딩 금지!)
+module "edge_cdn" {
+  source = "./modules/cloudfront-waf"
+  providers = {
+    aws           = aws
+    aws.us_east_1 = aws.us_east_1
+  }
+}
+```
+
+### 10.2 자식 모듈(Child Module) 내 `provider` 블록 금지 원칙
+
+* **왜 자식 모듈 안에 `provider "aws" {}`를 넣으면 안 되는가?**: 자식 모듈이 자체 `provider` 구성을 가지면 호출 측(Root Module)에서 `for_each`, `count`, `depends_on`을 모듈에 적용할 수 없으며, 모듈 제거(`terraform destroy` 전 코드 삭제) 시 Terraform이 해당 리소스를 삭제할 프로바이더 설정을 찾지 못해 **고아 State(Orphaned Provider Configuration) 에러**가 발생합니다.
+* **정석 패턴**: 자식 모듈은 `terraform { required_providers { aws = { configuration_aliases = [aws.us_east_1] } } }` 로 빈 별칭만 선언하고, 실제 인증/리전 설정은 오직 **Root Module에서 `providers = {}`로 주입**합니다.
+
+---
+
+## 11. 엔터프라이즈 CLI 환경변수 · 업그레이드 · 디버깅 플레이북 & `004` 시험 함정
+
+### 11.1 Terraform 핵심 환경변수 레퍼런스
+
+| 환경변수 | 용도 및 실무 활용 | 주의사항 / 시험 포인트 |
+| :--- | :--- | :--- |
+| `TF_VAR_<name>` | 입력 변수 값 주입 (예: `TF_VAR_env="prod"`) | HCL 변수 이름과 대소문자 정확히 일치; 우선순위 최하위권 (`-var` / `.tfvars`가 덮어씀) |
+| `TF_CLI_ARGS` / `TF_CLI_ARGS_<cmd>` | 모든 명령 또는 특정 명령(`plan`, `apply`)에 기본 플래그 자동 삽입 | 예: `TF_CLI_ARGS_plan="-lock-timeout=5m -compact-warnings"` |
+| `TF_DATA_DIR` | `.terraform` 디렉터리 위치 변경 (기본 `.terraform`) | 여러 브랜치를 같은 작업 디렉터리에서 테스트할 때 캐시 충돌 방지 |
+| `TF_PLUGIN_CACHE_DIR` | 프로바이더 바이너리 로컬 공유 캐시 경로 | **동시 실행 CI 에이전트 간 공유 디렉터리 쓰기 경합(Race Condition) 주의** (읽기 전용 마운트 또는 `TF_PLUGIN_CACHE_MAY_BREAK_DEPENDENCY_LOCK_FILE` 숙지) |
+| `TF_LOG` / `TF_LOG_PATH` | 디버그 로그 레벨(`TRACE`, `DEBUG`, `INFO`, `WARN`, `ERROR`) 및 파일 저장 | `TF_LOG_CORE`와 `TF_LOG_PROVIDER`를 분리해 프로바이더 API HTTP 요청/응답만 정밀 추적 가능 |
+| `TF_IN_AUTOMATION` | CI/CD 환경임을 알려 대화형 안내 문구 생략 | `true` 설정 시 `terraform plan` 출력에서 불필요한 후속 명령 안내 제거 |
+
+### 11.2 프로바이더 멀티 플랫폼 Lock 및 디버깅 실전 CLI
+
+```bash
+# 1. macOS 개발자 + Linux CI 러너가 함께 쓰는 .terraform.lock.hcl 멀티 아키텍처 해시 일괄 생성
+terraform providers lock \
+  -platform=linux_amd64 \
+  -platform=linux_arm64 \
+  -platform=darwin_arm64
+
+# 2. 현재 디렉터리와 하위 모듈이 요구하는 모든 프로바이더 및 버전 제약 트리 확인
+terraform providers
+
+# 3. 특정 프로바이더 API 호출(403/429/Timeout)만 정밀 추적해 파일로 저장
+TF_LOG_PROVIDER=TRACE TF_LOG_PATH=./tf-provider-trace.log terraform plan
+
+# 4. 구버전 Terraform에서 v1.12로 업그레이드 후 포맷/검증 일괄 점검
+terraform fmt -recursive -check
+terraform init -upgrade
+terraform validate -json
+```
+
+### 11.3 Domain 1 시험 최다 출제 함정 6선 (`004` 완벽 대비)
+
+1. **`terraform validate`는 API 호출을 하는가?** → **아니다.** 오직 로컬 HCL 문법, 타입 제약, 변수 참조 정합성만 오프라인으로 검사하며 State나 클라우드 리소스를 조회하지 않습니다.
+2. **`.terraform.lock.hcl`은 모듈 버전도 잠그는가?** → **아니다.** 오직 **Provider 버전과 해시**만 기록합니다. 모듈 버전은 `module` 블록의 `version = "~> 5.0"` 또는 Git `?ref=v1.2.3`으로 고정합니다.
+3. **`terraform init`은 `.tf` 코드의 리소스를 생성하는가?** → **아니다.** Backend 초기화, Provider 다운로드, Module 설치만 수행합니다.
+4. **`terraform taint` vs `terraform apply -replace`?** → `taint`는 v0.15.2부터 Deprecated. Plan 미리보기가 가능한 **`terraform apply -replace="<address>"`** 가 유일한 현대적 정답입니다.
+5. **Provisioner(`local-exec`, `remote-exec`)는 언제 쓰는가?** → HashiCorp 공식 입장은 **Last Resort(최후의 수단)**. `cloud-init`(`user_data`), Packer 이미지 베이킹, 또는 네이티브 프로바이더 리소스로 대체 가능하면 절대 쓰지 않습니다.
+6. **`~> 3.2.1` vs `~> 3.2` 범위 계산**: `~> 3.2.1`은 `>= 3.2.1, < 3.3.0`(Patch만 허용), `~> 3.2`는 `>= 3.2.0, < 4.0.0`(Minor까지 허용)입니다.
+---
+
+## 12. 실전 멀티 클라우드 & 하이브리드 프로바이더 오케스트레이션 Lab (AWS + Kubernetes + Helm)
+
+엔터프라이즈 환경에서는 단일 클라우드 프로바이더만 사용하지 않고, AWS EKS 인프라 생성(`aws`)과 동시에 클러스터 내부 네임스페이스·RBAC·Ingress Controller(`kubernetes`, `helm`)까지 하나의 일관된 의존성 그래프로 조율하는 패턴을 자주 구현합니다. 이때 **프로바이더 초기화 시점 함정**을 정확히 이해해야 합니다.
+
+### 12.1 EKS + Kubernetes/Helm 프로바이더 안전 연동 패턴 (Data Source vs Exec Auth)
+
+```hcl
+# eks_addons.tf — EKS 클러스터 생성과 동시에 kubeconfig 없이 임시 토큰(aws eks get-token)으로 인증
+data "aws_eks_cluster_auth" "this" {
+  name = aws_eks_cluster.prod.name
+}
+
+provider "kubernetes" {
+  host                   = aws_eks_cluster.prod.endpoint
+  cluster_ca_certificate = base64decode(aws_eks_cluster.prod.certificate_authority[0].data)
+
+  # 정적 토큰 대신 exec 플러그인을 쓰면 15분 STS 토큰 만료로 장시간 Apply가 실패하는 현상을 원천 방지!
+  exec {
+    api_version = "client.authentication.k8s.io/v1beta1"
+    command     = "aws"
+    args        = ["eks", "get-token", "--cluster-name", aws_eks_cluster.prod.name, "--region", "ap-northeast-2"]
+  }
+}
+
+provider "helm" {
+  kubernetes {
+    host                   = aws_eks_cluster.prod.endpoint
+    cluster_ca_certificate = base64decode(aws_eks_cluster.prod.certificate_authority[0].data)
+    exec {
+      api_version = "client.authentication.k8s.io/v1beta1"
+      command     = "aws"
+      args        = ["eks", "get-token", "--cluster-name", aws_eks_cluster.prod.name, "--region", "ap-northeast-2"]
+    }
+  }
+}
+
+resource "helm_release" "aws_load_balancer_controller" {
+  name       = "aws-load-balancer-controller"
+  repository = "https://aws.github.io/eks-charts"
+  chart      = "aws-load-balancer-controller"
+  namespace  = "kube-system"
+  version    = "1.10.0"
+
+  set {
+    name  = "clusterName"
+    value = aws_eks_cluster.prod.name
+  }
+  set {
+    name  = "serviceAccount.annotations.eks\\.amazonaws\\.com/role-arn"
+    value = aws_iam_role.alb_controller.arn
+  }
+}
+```
+
+* **아키텍처 핵심 주의사항**: Terraform 공식 문서는 *동일한 Root Module 안에서 아직 생성되지 않은 EKS 클러스터에 `kubernetes`/`helm` 프로바이더를 직접 연결하는 것*을 주의 대상으로 꼽습니다. 초기 `plan` 시점에 `host` 값이 미정(`known after apply`)이면 일부 Helm/K8s 리소스 검증이 지연되거나 Destroy 순서가 꼬일 수 있으므로, 프로덕션에서는 **Layer 1(VPC+EKS)과 Layer 2(Helm Addons)를 별도 State로 분리**하거나 `exec` 블록 인증을 사용하는 것이 정석입니다.
+
+---
+
+## 13. Terraform CLI 상세 종료 코드 · 출력 제어 · JSON 파싱 자동화 매트릭스
+
+CI/CD 파이프라인(GitHub Actions, GitLab CI, Jenkins)에서 Terraform을 안정적으로 자동화하려면 Exit Code, 머신 리더블 JSON 출력, 그리고 잠금 타임아웃 옵션을 정밀하게 조합해야 합니다.
+
+### 13.1 `terraform plan` / `fmt` 종료 코드(Exit Code) 표준 규약
+
+| 명령어 | 플래그 | Exit Code 0 | Exit Code 1 | Exit Code 2 / 3 | CI 파이프라인 활용 전략 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `terraform plan` | `-detailed-exitcode` | 변경 사항 없음 (`No changes`) | 문법/API/인증 오류 발생 | **Code 2: 변경 사항 있음(Diff 존재)** | Drift 탐지 크론잡에서 Exit Code 2 감지 시에만 Slack 알림 발송! |
+| `terraform fmt` | `-check -diff -recursive` | 모든 파일 포맷 완벽 준수 | CLI 사용법 오류 | **Code 3: 포맷 미준수 파일 발견** | PR Lint 1단계에서 자동 차단 후 개발자에게 `terraform fmt -recursive` 안내 |
+| `terraform validate` | `-json` | HCL 정합성 통과 | HCL 문법/타입/필수값 오류 | - | `jq '.diagnostics[] \| select(.severity=="error")'` 로 PR 코멘트 자동 생성 |
+| `terraform test` | `-json` | 모든 `run`/`assert` 통과 | 1개 이상 테스트 실패 또는 오류 | - | JUnit/JSON 리포트 변환 후 GitHub Checks 연동 |
+
+### 13.2 Plan 안전 검증 및 민감 데이터 유출 감사 스크립트 Lab
+
+```bash
+# 1. CI 환경 표준 초기화 및 상세 종료코드 기반 Plan 생성
+export TF_IN_AUTOMATION=true
+terraform init -input=false -lock-timeout=5m
+
+set +e
+terraform plan -input=false -lock-timeout=5m -detailed-exitcode -out=tfplan.bin
+PLAN_EXIT=$?
+set -e
+
+if [ "$PLAN_EXIT" -eq 1 ]; then
+  echo "[ERROR] Terraform Plan 실패 — 파이프라인 즉시 중단"
+  exit 1
+elif [ "$PLAN_EXIT" -eq 0 ]; then
+  echo "[OK] 인프라 변경 사항 없음 — Apply 생략"
+  exit 0
+fi
+
+# 2. Exit Code 2(변경 존재)인 경우 파괴적 변경(Delete/Replace)이 포함되었는지 사전 감사!
+DESTROY_COUNT=$(terraform show -json tfplan.bin | jq '[.resource_changes[] | select(.change.actions | index("delete"))] | length')
+echo "파괴 또는 교체 예정 리소스 수: ${DESTROY_COUNT}"
+
+if [ "$DESTROY_COUNT" -gt 0 ]; then
+  echo "[WARN] 파괴적 변경이 포함되어 수동 보안 승인이 필요합니다."
+  terraform show -json tfplan.bin | jq -r '.resource_changes[] | select(.change.actions | index("delete")) | "\(.address): \(.change.actions | join(","))"'
+fi
+```
+
+### 13.3 Terraform Core & Provider 트러블슈팅 심층 진단 매트릭스
+
+| 실제 에러 메시지 / 증상 | 근본 원인 (Root Cause) | 정확한 진단 및 해결 절차 |
+| :--- | :--- | :--- |
+| `Error: Failed to query available provider packages` | 사내 방화벽이 `registry.terraform.io` 또는 `releases.hashicorp.com` 차단, 혹은 프록시 SSL 인증서 미신뢰 | `HTTPS_PROXY` 및 `SSL_CERT_FILE` 확인 또는 `terraform providers mirror` + `~/.terraformrc` `filesystem_mirror` 전환 |
+| `Error: Inconsistent dependency lock file` | 코드의 `required_providers` 버전 제약은 바뀌었는데 `.terraform.lock.hcl`이 갱신되지 않음 | `terraform init -upgrade` 실행 후 갱신된 `.terraform.lock.hcl`을 Git에 커밋 |
+| `Error: Provider produced inconsistent final plan` | 프로바이더 버그 또는 외부 제어기(AWS Tagging/K8s Mutating Webhook)가 Apply 중 속성을 변조 | `TF_LOG_PROVIDER=DEBUG`로 실제 API 응답 비교 후 `lifecycle { ignore_changes = [...] }` 또는 프로바이더 패치 버전 업그레이드 |
+| `Error: Cycle: aws_security_group.a, aws_security_group.b` | 두 리소스가 인라인 블록 안에서 서로의 ID를 동시에 참조(순환 의존성) | 인라인 `ingress` 대신 독립 리소스 **`aws_vpc_security_group_ingress_rule`** 로 분리해 DAG 순환 고리 제거 |
+| `Error: Request cancelled` / `Plugin did not respond` | 프로바이더 플러그인 OOM(메모리 부족) 또는 고루틴 패닉 | `-parallelism=3`으로 동시성 낮추고 `TF_LOG=TRACE`로 마지막 RPC 호출 지점 확인 |
+| `Error: Reference to undeclared resource` | `count` 또는 `for_each`가 붙은 리소스를 인덱스/키 없이 단수로 참조함 | `aws_instance.web.id` → `aws_instance.web[0].id` 또는 `aws_instance.web["app"].id`로 수정 |
+
+---
+
+## 14. Terraform 004 vs 003 실전 아키텍처 의사결정 비교표 (빠른 암기 요약)
+
+| 실무 과제 / 시험 요구사항 | 구버전 / 안티패턴 (오답) | 2026 Terraform 004 정석 해법 (정답) |
+| :--- | :--- | :--- |
+| 손상된 EC2 인스턴스 1대만 강제 재생성 | `terraform taint aws_instance.app` | **`terraform apply -replace="aws_instance.app"`** |
+| 비밀번호가 State/Plan에 절대 안 남게 배포 | `sensitive = true` 일반 변수/인자 | **`ephemeral` 변수/리소스 + `password_wo` / `*_wo_version`** |
+| S3 Remote Backend에서 State 동시 수정 잠금 | 별도 `dynamodb_table` 생성·연결 | **`use_lockfile = true`** (S3 Conditional Write 네이티브 잠금) |
+| 수동 생성된 클라우드 리소스를 코드와 State로 편입 | `terraform import` CLI 후 수동 코딩 | **`import {}` 블록 + `terraform plan -generate-config-out=...`** |
+| State에서만 리소스 제거 (실제 인프라 유지) | `terraform state rm` 로컬 수동 실행 | **`removed {}` 블록 + `lifecycle { destroy = false }`** |
+| 모듈/리소스 이름 변경 시 파괴 없이 이전 | `terraform state mv` 로컬 수동 실행 | **`moved {}` 블록** (Git PR 리뷰 및 Plan 사전 검증 가능) |
+| 배포 후 URL 헬스체크 실패 시 경고만 출력 | `postcondition` (실패 시 Apply 중단) | **최상위 `check {}` 블록** (비차단 Warning + Health Assessments) |
+| 클라우드 비용/인증 없이 HCL 로직 단위 테스트 | 수동 `terraform plan` 눈으로 확인 | **`terraform test` (`.tftest.hcl`) + `mock_provider`** |
+---
+
+## 15. Terraform CLI 설정 파일(`~/.terraformrc`) · 사내 미러 · 체크포인트 비활성화
+
+엔터프라이즈 폐쇄망이나 사내 보안 프록시 환경에서는 `.tf` 코드가 아니라 **실행 머신(노트북 또는 CI 러너)의 CLI 설정 파일**(`~/.terraformrc`, Windows는 `%APPDATA%\terraform.rc`)을 통해 인증 토큰과 프로바이더 다운로드 경로를 제어합니다.
+
+### 15.1 `~/.terraformrc` (CLI Configuration) 실전 구성 예시
+
+```hcl
+# ~/.terraformrc — 사내 Private Registry 인증 + 프로바이더 로컬 미러 우선 + 텔레메트리 차단
+credentials "app.terraform.io" {
+  token = "REDACTED_HCP_TEAM_TOKEN"
+}
+
+credentials "registry.internal.acme.com" {
+  token = "REDACTED_INTERNAL_ARTIFACTORY_TOKEN"
+}
+
+# 프로바이더 바이너리 공유 캐시 경로 (동시 실행 시 주의)
+plugin_cache_dir = "$HOME/.terraform.d/plugin-cache"
+
+# HashiCorp 업데이트/보안 공지 외부 통신 비활성화 (폐쇄망 타임아웃 방지)
+disable_checkpoint = true
+
+provider_installation {
+  # 1순위: 사내 검증된 미러 디렉터리 또는 Artifactory Network Mirror에서 다운로드
+  network_mirror {
+    url     = "https://artifactory.internal.acme.com/artifactory/terraform-providers/"
+    include = ["registry.terraform.io/*/*"]
+  }
+  # 2순위: 사내 커스텀 프로바이더만 직접 통신 허용
+  direct {
+    include = ["registry.internal.acme.com/*/*"]
+  }
+}
+```
+
+### 15.2 `required_version` & `required_providers` 충돌 해결 시나리오
+
+* **문제 상황**: Root 모듈은 `required_version = "~> 1.11.0"`인데, CI 러너에 Terraform `v1.12.2`가 설치되어 있으면 `terraform init` 단계에서 즉시 에러가 납니다 (`~> 1.11.0`은 `< 1.12.0`까지만 허용하기 때문!).
+* **모범 사례**: Root 모듈은 `required_version = ">= 1.10.0, < 2.0.0"`처럼 마이너 업그레이드를 허용하고, 실제 팀 내 CLI 버전 통일은 `.terraform-version`(tfenv) 또는 Docker 베이스 이미지 태그(`hashicorp/terraform:1.12.0`)로 고정합니다.
+
+---
+
+## 16. Domain 1 종합 실전 시나리오: 초기화부터 `-replace` 복구까지 End-to-End 워크플로우
+
+```bash
+# Step 1. 코드 정형화 및 문법 정적 검증 (네트워크·자격증명 불필요)
+terraform fmt -recursive
+terraform validate
+
+# Step 2. 작업 디렉터리 초기화 및 멀티 플랫폼 Lock 해시 확보
+terraform init -lock-timeout=3m
+terraform providers lock -platform=linux_amd64 -platform=darwin_arm64
+
+# Step 3. 변경 계획 생성 및 저장 (민감 값 포함 가능하므로 로컬 임시 경로에만 저장)
+terraform plan -out=tfplan.bin
+
+# Step 4. 저장된 Plan 적용 (재검증 없이 tfplan.bin 내용만 정확히 실행)
+terraform apply tfplan.bin && rm -f tfplan.bin
+
+# Step 5. [장애 발생] app_server[1]의 OS 커널 패치 실패로 부팅 불가 → State는 정상으로 보이나 교체 필요!
+terraform apply -replace='aws_instance.app_server[1]' -lock-timeout=3m
+```

@@ -241,3 +241,157 @@ gpg --verify terraform_1.9.8_SHA256SUMS.sig terraform_1.9.8_SHA256SUMS
 - **Measured Boot & Remote Attestation**: PC/서버 부팅 시 UEFI → 부트로더 → OS 커널 각 단계의 해시를 **TPM PCR(Platform Configuration Register)** 에 순서대로 확장(Extend) 기록합니다. 부트킷(Bootkit)으로 부트로더가 1바이트라도 변조되면 PCR 값이 달라져 BitLocker 키 해제나 Zero Trust 정책 엔진의 장치 인증(Device Attestation)이 자동 거부됩니다.
 - **Secure Boot**: 마더보드 펌웨어(UEFI)에 등록된 제조사/OS 공개키로 서명된 부트로더·커널만 실행을 허용합니다(서명 없는 악성 드라이버 차단).
 - **Code Signing & Timestamping**: 소프트웨어 배포 시 개발자 개인키로 바이너리에 서명할 때 **TSA(Time Stamping Authority)** 타임스탬프를 함께 찍어야, 인증서 유효기간이 만료된 뒤에도 "서명 당시 유효했던 인증서로 서명됨"을 입증할 수 있습니다.
+
+
+---
+
+## 11. 연합 신원 및 패스워드리스 인증 프로토콜 심층 해부
+
+### 11.1 FIDO2 / WebAuthn & CTAP2 패스키(Passkey) 인증 플로우
+
+전통적인 비밀번호·SMS OTP·Push MFA는 공격자가 정상 로그인 페이지를 실시간으로 중계하는 **AiTM(Adversary-in-the-Middle) 피싱 프록시**(예: Evilginx)에 속수무책으로 뚫립니다. 이를 근본적으로 해결하는 표준이 **FIDO2(WebAuthn + CTAP2)** 입니다.
+
+1. **구성 요소 분리**:
+   - **WebAuthn (W3C API)**: 브라우저(User Agent)와 Relying Party(RP, 웹사이트 서버) 간 통신을 담당하는 자바스크립트 API입니다.
+   - **CTAP2 (Client to Authenticator Protocol v2)**: 브라우저와 외부 하드웨어 보안 키(YubiKey) 또는 플랫폼 인증기(Touch ID / Windows Hello TPM) 간 USB/NFC/BLE 통신 규약입니다.
+2. **등록(Registration) 및 서명(Assertion) 단계**:
+   - **1단계 (Challenge & RP ID 전달)**: 사용자가 로그인을 요청하면 RP 서버가 1회용 난수(**Challenge**)와 자신의 도메인(**RP ID**, 예: `login.corp.com`)을 브라우저에 전달합니다.
+   - **2단계 (Origin 바인딩 검증)**: 브라우저가 실제 주소창의 **Origin**(`https://login.corp.com`)을 `clientDataJSON`에 담아 인증기에 넘깁니다. 만약 사용자가 피싱 사이트(`https://l0gin-corp.com`)에 접속했다면 Origin이 불일치하므로 인증기가 서명을 즉시 거부합니다.
+   - **3단계 (로컬 사용자 검증 & 서명)**: 인증기 내부의 **개인키(Private Key)** 는 절대 외부로 유출되지 않으며, 로컬 생체인증/PIN(User Verification, UV) 확인 후 `authenticatorData + SHA256(clientDataJSON)`에 서명해 RP로 반환합니다.
+3. **Resident Key (Discoverable Credential) vs Non-Resident Key**:
+   - **Non-Resident Key**: 서버가 Credential ID를 저장하고 인증기에 넘겨주어야 로그인 가능(사용자명 입력 필수).
+   - **Resident Key (Passkey 핵심)**: 인증기 내부 보안 메모리에 사용자 식별자와 개인키 참조를 직접 저장해 **사용자명 입력 없이도(Username-less)** 원클릭 로그인이 가능하며, 클라우드 키체인(iCloud/Google Password Manager)으로 기기 간 동기화할 수 있습니다. (단, 군·금융 등 고보안 환경에서는 기기 귀속형 **Device-Bound Passkey / 하드웨어 키**를 정책으로 강제합니다.)
+
+### 11.2 SAML 2.0 vs OAuth 2.1 (PKCE) & OIDC 토큰 교환 · 공격 벡터
+
+| 비교 항목 | SAML 2.0 | OAuth 2.1 (PKCE 필수) | OpenID Connect (OIDC) |
+| :--- | :--- | :--- | :--- |
+| **핵심 목적** | **인증(AuthN) + 속성 전달** (기업용 웹 SSO) | **인가(AuthZ)** (API 접근 권한 위임) | **인증(AuthN)** (OAuth 2.1 위 신원 계층) |
+| **메시지 / 토큰 포맷** | **XML** (SAML Assertion) | Opaque Token 또는 **JWT** (Access Token) | **JWT** (`id_token` 필수 + `access_token`) |
+| **전송 방식** | HTTP POST / Redirect Binding (브라우저 경유) | Back-channel HTTPS (`POST /token`) | Back-channel HTTPS (`POST /token`) |
+| **대표 취약점** | **XML Signature Wrapping (XSW)**, XXE, Replay | Implicit Flow 토큰 노출, Authorization Code 탈취 | **JWT `alg: none`**, **RS256→HS256 혼동**, `kid` 인젝션 |
+
+1. **SAML 2.0 SP-Initiated vs IdP-Initiated SSO**:
+   - **SP-Initiated**: 사용자가 서비스(SP, 예: Jira)에 먼저 접속 → SP가 `AuthnRequest`와 함께 IdP(Okta/Entra ID)로 리다이렉트 → IdP 인증 후 서명된 `SAMLResponse`를 SP의 **ACS(Assertion Consumer Service)** URL로 POST. (일반적으로 **SP-Initiated**가 CSRF 방어에 유리함)
+   - **XSW (XML Signature Wrapping) 공격**: 서명 검증 로직과 비즈니스 로직이 XML DOM 트리의 서로 다른 노드를 파싱하는 불일치를 노려, 유효한 서명 블록을 유지한 채 위조된 `<Assertion>`(예: `admin@corp.com`)을 삽입하는 공격 → 스키마 엄격 검증 및 서명 대상 노드 ID 강제 매칭으로 방어.
+2. **OAuth 2.1 & PKCE (Proof Key for Code Exchange)**:
+   - OAuth 2.1은 보안에 취약한 **Implicit Flow(`response_type=token`)** 와 **ROPC(비밀번호 직접 전달)** 를 공식 폐기하고, 모든 클라이언트(SPA·모바일·웹 서버 포함)에 **Authorization Code + PKCE** 를 강제합니다.
+   - **PKCE 동작 원리**: 클라이언트가 임의 문자열 `code_verifier`를 생성해 SHA-256 해시인 `code_challenge`만 인가 요청 시 먼저 보냅니다. 이후 인가 코드(`code`)를 토큰으로 교환할 때 원본 `code_verifier`를 제출해 서버가 해시 일치 여부를 검증하므로, 중간에 인가 코드를 가로챈 공격자가 토큰을 발급받지 못합니다.
+3. **JWT 3대 실전 공격과 방어**:
+   - **`alg: none` 공격**: 헤더의 서명 알고리즘을 `"alg": "none"`으로 변조하고 서명부를 비워 전송 → 서버 검증 라이브러리에서 허용 알고리즘 화이트리스트(`algorithms=["RS256"]`) 명시 필수.
+   - **Key Confusion (RS256 → HS256)**: 서버가 비대칭키(RS256) 검증에 쓰던 **공개키**를 대칭키(HS256)의 HMAC 비밀키로 오인하게 만들어 공격자가 공개키로 위조 JWT에 서명 → 키 타입별 알고리즘 엄격 바인딩.
+   - **Refresh Token 탈취 방어**: 짧은 수명의 Access Token(5~15분)과 함께 **Refresh Token Rotation(RTR)** 을 적용해 1회 사용 즉시 폐기하고, 이미 사용된 Refresh Token 재사용(Reuse) 탐지 시 해당 토큰 패밀리 전체를 즉시 무효화합니다.
+
+---
+
+## 12. 공급망 무결성, 하드웨어 신뢰 뿌리 & 사이드 채널 심화
+
+### 12.1 소프트웨어 공급망 무결성: SLSA · Sigstore/Cosign · SBOM/VEX
+
+현대 공격자들은 프로덕션 방화벽을 뚫는 대신 개발자 노트북, CI/CD 러너, 오픈소스 패키지 레지스트리를 노립니다.
+
+- **SLSA (Supply-chain Levels for Software Artifacts)**: 빌드 파이프라인의 변조 방지 성숙도 표준입니다.
+  - **SLSA Level 1**: 자동화된 빌드 프로세스 및 **Provenance(빌드 출처 메타데이터)** 생성.
+  - **SLSA Level 2**: 버전 관리된 소스 + 호스팅된 빌드 서비스가 서명한 Provenance 제공(로컬 개발자 PC 빌드 배제).
+  - **SLSA Level 3**: **격리되고 일회성(Ephemeral)인 강화 빌드 환경**에서 빌드해, 동일 파이프라인 내 다른 작업이나 사용자가 서명 키·아티팩트를 변조할 수 없음.
+- **Sigstore & Cosign Keyless Signing**:
+  - 기존 GPG/코드 서명 키는 장기 개인키 유출 및 관리 부담이 컸습니다. **Cosign**은 GitHub Actions/GitLab CI의 **OIDC 워크로드 ID**를 인증해 **Fulcio(단기 루트 CA)** 로부터 수명이 몇 분에 불과한 단기 인증서를 발급받아 컨테이너 이미지에 서명하고, 서명 기록을 위변조 불가 공개 원장인 **Rekor(Transparency Log)** 에 영구 기록합니다.
+- **SBOM (SPDX / CycloneDX) + VEX**:
+  - **SBOM**은 소프트웨어에 포함된 모든 오픈소스 라이브러리 목록(예: `log4j-core 2.14.1`)을 명시하며, **VEX (Vulnerability Exploitability eXchange)** 는 해당 CVE가 우리 제품 코드 경로에서 실제로 호출되지 않아 **"영향 없음(Not Affected)"** 임을 기계 판독 형식으로 증명해 불필요한 오탐 패치 소모를 줄입니다.
+
+### 12.2 Secure Boot vs Measured Boot (TPM PCR) & 사이드 채널 공격
+
+| 구분 | Secure Boot (예방 통제) | Measured Boot (탐지·증명 통제) |
+| :--- | :--- | :--- |
+| **동작 방식** | UEFI 펌웨어에 등록된 서명 키(`PK`/`KEK`/`db`)로 각 부팅 단계 바이너리의 **디지털 서명 검증** | 서명 여부와 무관하게 각 단계의 SHA-256 해시를 **TPM PCR 레지스터에 순차 Extend** 기록 |
+| **변조 시 결과** | 서명 불일치 드라이버·부트로더 **실행 자체를 차단** | 부팅은 진행되나 **PCR 값이 달라져** BitLocker 키 봉인 해제(Unseal) 및 **Remote Attestation 실패** |
+| **주요 PCR 용도** | — | **PCR 0**(UEFI 펌웨어), **PCR 2**(옵션 ROM), **PCR 4**(부트로더/MBR), **PCR 7**(Secure Boot 정책 상태) |
+
+- **사이드 채널 및 마이크로아키텍처 공격 (Side-Channel Attacks)**:
+  - **Timing / Cache Attack (Spectre & Meltdown)**: CPU의 **투기적 실행(Speculative Execution)** 과 분기 예측(Branch Prediction) 과정에서 CPU 캐시 적중 시간 차이(Cache Hit vs Miss)를 측정해 커널 메모리나 타 프로세스의 비밀 키를 추론합니다. → 커널 페이지 테이블 격리(**KPTI**), 마이크로코드 패치, **Constant-Time 암호화 구현**으로 방어.
+  - **Rowhammer**: 인접한 DRAM 메모리 셀(Row)에 초고속으로 반복 접근해 전자기 간섭으로 옆 셀의 비트를 `0`에서 `1`로 뒤집어(Bit Flip) 권한 상승이나 암호 키 변조 유발 → ECC 메모리, TRR(Target Row Refresh) 적용.
+  - **Power / EM Analysis (SPA / DPA)**: 스마트카드·HSM·IoT 칩이 암호 연산을 수행할 때 소비 전력이나 전자기파 파형을 오실로스코프로 통계 분석(**Differential Power Analysis**)해 AES/RSA 키 비트를 추출 → 전력 노이즈 삽입, 마스킹(Masking), 차폐.
+
+### 12.3 하드웨어 신뢰 검증 · Cosign · SSH 서명 확인 실전 Lab
+
+```bash
+# 1. Linux TPM 2.0 PCR 레지스터(SHA-256 뱅크) 현재 측정값 판독 (Measured Boot 검증)
+tpm2_pcrread sha256:0,2,4,7
+
+# 2. Sigstore Cosign으로 컨테이너 이미지의 Keyless 서명 및 OIDC 발행자(Issuer) 검증
+cosign verify \
+  --certificate-identity="https://github.com/corp-sec/payments-api/.github/workflows/release.yml@refs/tags/v2.4.1" \
+  --certificate-oidc-issuer="https://token.actions.githubusercontent.com" \
+  ghcr.io/corp-sec/payments-api@sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
+
+# 3. Git 커밋/릴리스 아티팩트의 SSH 공개키 서명 검증 (Allowed Signers 파일 기반)
+ssh-keygen -Y verify -f ~/.ssh/allowed_signers -I "release-bot@corp.com" -n "file" -s release.tar.gz.sig < release.tar.gz
+```
+
+---
+
+## 13. 고급 위협 모델링(STRIDE · PASTA · Attack Trees) 및 메모리 안전성
+
+### 13.1 설계 단계 위협 모델링 3대 프레임워크
+
+| 프레임워크 | 중심 관점 | 핵심 구조 및 단계 | 시험 / 실무 활용 시나리오 |
+| :--- | :--- | :--- | :--- |
+| **STRIDE** | **개발자·아키텍처 중심** (컴포넌트별 위협 분류) | **S**poofing(위장) · **T**ampering(변조) · **R**epudiation(부인) · **I**nformation Disclosure(정보 노출) · **D**enial of Service(서비스 거부) · **E**levation of Privilege(권한 상승) | DFD(데이터 흐름도)의 각 노드와 경계(Trust Boundary)마다 6가지 위협을 매핑해 설계 결함 조기 제거 |
+| **PASTA** | **비즈니스 리스크 중심** (7단계 공격 시뮬레이션) | ① 비즈니스 목표 정의 → ② 기술 범위 → ③ 앱 분해 → ④ 위협 분석 → ⑤ 취약점 분석 → ⑥ 공격 모델링 → ⑦ 리스크 및 영향 분석 | 경영진의 비즈니스 리스크(손실액·규제 위반)와 기술적 공격 시나리오를 직접 연결할 때 사용 |
+| **Attack Trees** | **공격자 목표 중심** (논리 트리 분해) | 최상위 Root(목표: "DB 탈취") 아래 **AND 노드**(모든 조건 필요)와 **OR 노드**(하나만 성공해도 달성)로 공격 경로 및 비용 계산 | 최소 비용·최단 경로 공격 벡터를 식별하고 가장 효율적인 차단 지점(Cut Set) 선정 |
+
+- **STRIDE 1:1 보안 속성 및 방어 매핑**:
+  - **Spoofing** ↔ Authentication(mTLS, FIDO2) | **Tampering** ↔ Integrity(HMAC, 디지털 서명) | **Repudiation** ↔ Non-Repudiation(불변 감사 로그 + 전자서명) | **Info Disclosure** ↔ Confidentiality(TLS 1.3, AES-GCM) | **DoS** ↔ Availability(Rate Limiting, Anycast) | **Elevation of Privilege** ↔ Authorization(최소 권한, RBAC/ABAC).
+
+### 13.2 메모리 안전성 취약점과 OS/컴파일러 완화 기법
+
+C/C++ 기반 네이티브 바이너리에서 발생하는 메모리 오염(Memory Corruption)은 원격 코드 실행(RCE)의 주요 원인입니다.
+
+1. **Buffer Overflow (Stack / Heap)**: 할당된 버퍼 크기를 넘어 인접 메모리의 복귀 주소(Return Address)나 함수 포인터를 덮어써 공격자 셸코드를 실행합니다.
+2. **Use-After-Free (UAF)**: `free()`로 해제된 힙 메모리 포인터(Dangling Pointer)를 초기화하지 않고 재참조할 때, 공격자가 같은 위치에 악성 객체를 재할당해 코드 실행을 탈취합니다.
+3. **OS 및 컴파일러 4대 완화 기법**:
+   - **DEP / NX (Data Execution Prevention / No-Execute)**: 스택과 힙 데이터 영역에 실행 권한(`X`)을 제거해 공격자가 주입한 셸코드 실행을 CPU 레벨에서 차단합니다.
+   - **ASLR (Address Space Layout Randomization)**: 프로세스 실행 시마다 스택, 힙, 공유 라이브러리(`libc`)의 메모리 주소를 무작위화해 공격자의 하드코딩된 점프 주소를 무력화합니다(주의: 메모리 정보 노출 취약점이나 ROP 가젯으로 우회 가능하므로 **PIE(Position Independent Executable)** 와 함께 사용 필수).
+   - **Stack Canary**: 스택의 지역 변수와 복귀 주소 사이에 무작위 값(Canary)을 배치하고 함수 반환 직전에 변조 여부를 확인해 스택 버퍼 오버플로우를 즉시 탐지·종료합니다.
+   - **CFI (Control Flow Integrity) & Memory-Safe Languages**: 간접 분기/호출 대상이 사전에 컴파일러가 계산한 정상 제어 흐름 그래프 내에 있는지 검증하며, 근본적으로는 **Rust, Go, Java** 등 메모리 안전 언어를 채택합니다.
+
+---
+
+## 14. Domain 1 & 2 고난도 시나리오 판별 및 `SY0-701/801` 시험 함정 집중 해부
+
+| 고난도 시험 시나리오 | 핵심 단서 키워드 | 최우선 정답 | 흔한 오답 함정 및 배제 이유 |
+| :--- | :--- | :--- | :--- |
+| 모바일 앱이 사용자의 Google 드라이브 사진만 읽도록 권한 위임을 요청함 | 권한 위임(Authorization), API 스코프 제한 | **OAuth 2.1 (+ PKCE)** | SAML 2.0(기업 웹 SSO), OIDC(단순 로그인 신원 확인용 — API 스코프 위임은 OAuth 역할) |
+| 공격자가 유효한 서명이 포함된 SAML 응답 XML을 가로채 서명되지 않은 위치에 관리자 속성을 복제 삽입함 | XML 구조 조작, 서명 검증 우회 | **XML Signature Wrapping (XSW)** | Cross-Site Scripting, Kerberoasting |
+| 조직이 양자 컴퓨터 상용화 이후에 복호화될 것을 노려 지금 암호화 트래픽을 대량 저장하는 공격에 대비하려 함 | "Harvest Now, Decrypt Later", 장기 기밀성 | **Hybrid PQC (`X25519 + ML-KEM`)** 도입 | AES-128 유지 또는 단순 RSA-4096 전환(RSA는 키를 늘려도 Shor 알고리즘에 결국 해독됨) |
+| CI/CD 파이프라인에서 생성된 컨테이너 이미지가 변조되지 않았고 승인된 GitHub 워크플로우에서 빌드되었음을 검증하려 함 | 빌드 출처 증명, 투명성 원장, 단기 인증서 | **SLSA Provenance + Sigstore/Cosign** | 단순 MD5 해시 비교 또는 자체 서명(Self-signed) 인증서 |
+| C++ 서비스에서 힙 메모리가 해제된 직후 재할당된 악성 객체 포인터가 호출되어 크래시 및 RCE 발생 | Dangling Pointer, 해제 후 참조 | **Use-After-Free (UAF)** (완화: 메모리 안전 언어/포인터 초기화) | Integer Overflow, Path Traversal |
+| 사내 LLM 챗봇이 외부 고객 지원 티켓의 본문을 요약하던 중 티켓 내부에 숨겨진 명령을 실행해 내부 DB 데이터를 외부 URL로 전송함 | 비신뢰 외부 데이터(RAG/문서) 내 악성 지시문 | **Indirect Prompt Injection** (방어: 도구 호출 승인/컨텍스트 분리) | Direct Prompt Injection(사용자가 직접 입력), Data Poisoning(학습 단계 오염) |
+| 보안 팀이 DFD의 각 데이터 흐름과 신뢰 경계별로 위조·변조·부인·정보유출·DoS·권한상승 위협을 빠르게 식별하려 함 | DFD, 6가지 위협 범주 매핑 | **STRIDE** | PASTA(7단계 비즈니스 리스크 중심), CVSS(단일 취약점 심각도 점수) |
+
+
+---
+
+## 15. 인증서 수명주기 자동화(`ACME`) · AI 레드티밍(`MITRE ATLAS`) 심화
+
+### 15.1 ACME 프로토콜 (`HTTP-01` vs `DNS-01`)과 단기 인증서(Short-Lived Certs)
+
+수동으로 1~3년짜리 TLS 인증서를 갱신하던 관행은 만료 장애와 키 유출 위험을 키웁니다. **ACME (Automatic Certificate Management Environment, RFC 8555)** 는 인증서 발급·검증·교체를 완전 자동화합니다(예: Let's Encrypt, 내부 사설 CA인 `step-ca` / HashiCorp Vault PKI).
+
+| 챌린지 유형 | 동작 메커니즘 | 와일드카드(`*.corp.com`) 지원 | 적합 환경 및 보안 고려사항 |
+| :--- | :--- | :---: | :--- |
+| **`HTTP-01`** | CA가 지정한 토큰을 웹 서버의 `http://<domain>/.well-known/acme-challenge/<token>` 에 배치해 소유권 입증 | **불가** | 외부 포트 80(HTTP) 오픈 필수. 내부망 서버나 다수 서브도메인에는 부적합 |
+| **`DNS-01`** | 도메인 DNS 존에 `_acme-challenge.<domain>` TXT 레코드를 API로 자동 생성해 소유권 입증 | **가능** | **방화벽 내부(인트라넷) 서버 및 와일드카드 인증서** 발급 표준 (**주의: DNS API 키는 최소 권한으로 해당 TXT 레코드 영역만 제한해야 함**) |
+| **`TLS-ALPN-01`** | 포트 443에서 특수 ALPN(`acme-tls/1`) TLS 핸드셰이크로 검증 | 불가 | 포트 80 차단 환경에서 단일 웹 서버 자동 갱신 시 활용 |
+
+- **단기 인증서(Short-Lived Certificates) 전략**: 수명이 수시간~7일인 단기 인증서를 자동 순환하면, 개인키 유출 시에도 만료 전 폐지(CRL/OCSP) 의존도를 극적으로 낮출 수 있어 **Crypto-Agility** 와 Zero Trust 아키텍처의 핵심 기반이 됩니다.
+
+### 15.2 AI 레드티밍 (`MITRE ATLAS`) 및 에이전트 가드레일 엔지니어링 (`SY0-801` 심화)
+
+`SY0-801` 에서는 생성형 AI 및 자율 에이전트 시스템에 대한 적대적 테스트(**AI Red Teaming**)와 **MITRE ATLAS** 프레임워크 이해가 중요해집니다.
+
+1. **MITRE ATLAS (Adversarial Threat Landscape for Artificial-Intelligence Systems)**: MITRE ATT&CK 구조를 AI/ML 환경으로 확장해 **Reconnaissance → ML Model Access → Execution → Exfiltration → Impact** 전술을 분류합니다(예: `AML.T0051` LLM Prompt Injection, `AML.T0024` Exfiltration via ML Inference API).
+2. **RAG & Tool-Calling 에이전트 방어 4원칙**:
+   - **데이터 계층 권한 승계(Document-Level ACL Enforcement)**: RAG 벡터 DB 검색 시 임베딩 유사도만 보지 않고, 질의 사용자의 실제 IAM/RBAC 권한을 필터에 적용해 권한 없는 기밀 문서가 LLM 컨텍스트로 유입되지 않게 차단합니다.
+   - **출력 검증 및 샌드박스 실행**: LLM이 생성한 SQL, 셸 명령, HTML은 절대 신뢰하지 않고 **Parameterized Query**·격리 컨테이너 샌드박스·**Human-in-the-Loop** 승인을 거친 뒤에만 실행합니다.
+   - **시스템 프롬프트 방어 한계 인지**: 시스템 프롬프트에 `"비밀번호를 말하지 마라"`고 적는 것은 보안 통제가 아니므로, 기밀 API 키·시스템 로직은 프롬프트가 아닌 **백엔드 코드 영역**에 격리해야 합니다.

@@ -304,3 +304,111 @@ $$\text{Cost Slope (일당 추가 비용)} = \frac{\text{Crash Cost} - \text{Nor
 > 2. **Gold Plating 유혹**: "개발자가 고객을 기쁘게 하려고 승인 없이 대시보드 다크모드와 엑셀 내보내기를 추가했다" → 고객 만족 활동이 아니라 **제거·통제해야 할 Gold Plating** 입니다.
 > 3. **Contingency vs Management Reserve 오용**: 식별되지 않았던 돌발 규제 개정에 대응하기 위해 Management Reserve를 쓰려면 PM이 임의로 쓰지 말고 **스폰서 승인 및 공식 Change Request** 를 거쳐 Cost Baseline으로 이관해야 합니다.
 > 4. **품질과 범위 검증 역전**: 고객이 데모 자리에서 산출물을 보고 서명하려 할 때, 내부 테스트(`Control Quality`)가 아직 안 끝났다면 **먼저 `Control Quality`를 완료한 뒤 `Validate Scope`** 로 넘겨야 합니다.
+
+
+---
+
+## 12. 프로젝트 종결(Closing) · 단계 게이트(Phase Gate) · 행정적 마감 완전 해부
+
+PMP 시험에서 프로젝트/단계 종결(`Close Project or Phase`)은 단순히 "축하 파티 후 종료"가 아니라 **엄격한 법적·재무적·행정적 순서**를 따르는 핵심 프로세스입니다.
+
+### 12.1 정상 종결 vs 조기 중단(Early Termination) 실행 순서
+
+| 구분 | 정상 종결 (Normal Closure) | 조기 중단 / 취소 (Early Termination / Cancellation) |
+| :--- | :--- | :--- |
+| **발생 원인** | 모든 프로젝트 목표·인도물 달성 및 고객 최종 인수 완료 | 비즈니스 니즈 소멸(시장 변화), 예산 고갈, 규제 금지, 기술적 불가능성 판명 |
+| **필수 1차 확인** | 모든 범위가 `Validate Scope`를 통과해 공식 서명(`Formal Acceptance`)을 받았는지 검증 | 중단 시점까지 완료된 작업과 미완료 작업의 수준·진척도를 공식 문서화 (`Close Project or Phase` 프로세스는 **중단 시에도 반드시 수행!**) |
+| **조달 계약 정리** | **계약 종결(`Close Procurements`)을 프로젝트 종결보다 먼저 완료** (미지급 정산, 클레임 해소, 보증 조건 확정) | 계약상 해지 통보(Termination for Convenience vs Cause), 기성분 정산 및 산출물 반환 |
+| **지식 & 자원** | `Final Report` 작성 → `Lessons Learned` OPA 이관 → `Project Charter`/기록 아카이빙 → **마지막에 팀 자원 해제(Release Team)** | 중단 사유와 교훈(`Lessons Learned`)을 철저히 기록해 향후 투자 실패 방지 → 계약 정리 → 팀 자원 해제 |
+
+> **시험 절대 함정**: "프로젝트가 스폰서 지시로 중도 취소되었으므로 `Close Project or Phase` 프로세스를 생략하고 즉시 팀원을 다른 프로젝트로 재배치한다" → **오답!** 조기 취소일수록 완료된 부분의 인수와 사유 기록, 계약 정산, 교훈 축적, 공식 자원 해제를 반드시 수행해야 합니다.
+
+### 12.2 Phase Gate (Stage-Gate / Kill Point) 의사결정 프레임워크
+
+대규모 프로젝트나 불확실성이 큰 R&D 프로젝트는 단계별 전환 시점에 **Phase Gate(Kill Point)** 를 두어 비즈니스 타당성을 재검증합니다.
+* **검토 투입물**: 현 단계 산출물, 업데이트된 `Business Case` 및 `Benefits Management Plan`, `Risk Register`, 잔여 예산·일정 예측(`EAC`, `TCPI`).
+* **가능한 4가지 의사결정**: ① 다음 단계 진행(`Go`), ② 조건부 진행(`Proceed with Modifications`), ③ 추가 검증 보류(`Hold`), ④ 프로젝트 중단(`Kill / Terminate`).
+* **Sunk Cost Fallacy(매몰 비용의 오류) 경계**: 이미 투입한 50억 원은 회수 불가능한 매몰 비용(`Sunk Cost`)입니다. Phase Gate에서는 "지금까지 얼마를 썼는가"가 아니라 **"앞으로 추가 투입할 비용 대비 향후 회수할 편익(`NPV`)이 양(+)인가"** 만으로 계속 여부를 결정해야 합니다.
+
+---
+
+## 13. 자원 평준화(Resource Leveling) vs 자원 평활화(Resource Smoothing) & 다중 프로젝트 자원 경합 Lab
+
+일정 네트워크 분석(`CPM`)으로 계산된 이론적 최단 기간은 **무한한 자원(Unlimited Resources)** 을 가정합니다. 현실의 자원 한계(예: 시니어 보안 엔지니어 2명만 가용)를 반영할 때 사용하는 두 기법의 차이는 시험 단골 계산·개념 문제입니다.
+
+### 13.1 Leveling vs Smoothing 수치 비교 Lab
+
+**실전 예제 조건**:
+* 작업 A(기간 4일, ES=0, EF=4, Critical Path, 인력 2명/일 필요)
+* 작업 B(기간 2일, ES=0, EF=2, Total Float=2일, 인력 2명/일 필요)
+* 작업 C(기간 2일, 선행=B, ES=2, EF=4, Total Float=2일, 인력 1명/일 필요)
+* **현재 Day 1~2의 총 인력 수요**: 작업 A(2명) + 작업 B(2명) = **4명/일**. 하지만 회사가 보유한 최대 인력은 **3명/일**로 제한되어 있습니다.
+
+| 기법 | 적용 로직 및 조건 | 이 예제에서의 실행 결과 | Critical Path / 종료일 변화 |
+| :--- | :--- | :--- | :--- |
+| **Resource Leveling (자원 평준화)** | 자원 제약(최대 3명)을 맞추기 위해 **Float를 초과하더라도** 작업을 뒤로 이동. 주간 투입 인력 변동폭도 최소화 | 작업 B를 작업 A가 끝난 Day 5~6으로 이동(또는 작업 A 자체 지연). Day 1~4는 A(2명)+C(불가, 선행 B 때문) 대신 구조 재조정 → 결과적으로 B가 Day 5~6, C가 Day 7~8에 수행 | **프로젝트 전체 종료일이 Day 4 → Day 8로 연장될 수 있음 (Critical Path 변경 가능!)** |
+| **Resource Smoothing (자원 평활화)** | **프로젝트 종료일과 Critical Path를 절대 변경하지 않는 범위(각 작업의 Free/Total Float 이내)** 에서만 자원을 분산 | 작업 B와 C의 Total Float(2일) 범위 안에서만 이동 가능하므로 Day 1~2의 4명 초과를 완전히 해소할 수 없음 (부분 완화만 가능) | **Critical Path 및 프로젝트 종료일 불변 (절대 연장 안 됨)** |
+
+### 13.2 Critical Chain Method (CCM) & 3대 버퍼 관리
+
+* **개념**: 전통적 CPM이 개별 작업마다 불필요한 안전 여유(Padding)를 숨겨두는 **Student Syndrome(마감 임박 착수)** 과 **Parkinson's Law(주어진 시간만큼 작업 팽창)** 를 유발하는 문제를 해결하기 위해, 개별 작업 추정치에서 안전 여유를 제거(50% 신뢰도 추정)하고 이를 모아 **집중 버퍼(Buffer)** 로 관리하는 기법입니다.
+* **3대 버퍼 구조**:
+  1. **Project Buffer**: Critical Chain(자원 제약을 고려한 최장 경로)의 맨 끝에 배치해 전체 프로젝트 납기 보호.
+  2. **Feeding Buffer**: 비핵심 경로(Non-Critical Chain)가 Critical Chain에 합류하는 지점 직전에 배치해 합류 지연 흡수.
+  3. **Resource Buffer**: Critical Chain 상의 핵심 희소 자원 투입 직전에 배치하는 사전 경보(실제 시간 추가가 아닌 준비 알림).
+
+---
+
+## 14. 통계적 품질 관리(SPC) · Six Sigma(DMAIC) · 디자인 포 익스페리먼트(DOE) 심화
+
+### 14.1 Six Sigma(DMAIC), 공정능력지수(Cp/Cpk) 및 샘플링 비교
+
+| 개념 / 지표 | 핵심 원리 및 수치 기준 | PMP 시험 실전 해석 포인트 |
+| :--- | :--- | :--- |
+| **DMAIC 5단계** | **D**efine → **M**easure → **A**nalyze → **I**mprove → **C**ontrol | 기존 프로세스의 결함 제거·개선 프레임워크 (신규 설계는 **DMADV / DFSS**) |
+| **Control Limit vs Spec Limit** | **관리 한계(UCL/LCL)** 는 공정 데이터의 $\pm 3\sigma$ (공정의 목소리); **규격 한계(USL/LSL)** 는 고객 계약 기준(고객의 목소리) | Control Limit이 Spec Limit **안쪽**에 있어야 정상 공정이 불량품을 내지 않음. Spec은 넘지 않았으나 Control Limit을 벗어나면 **Out of Control**로 조사 필요 |
+| **$C_p$ vs $C_{pk}$** | $C_p = \frac{USL - LSL}{6\sigma}$ (산포 능력), $C_{pk}$는 평균 치우침(Centering)까지 반영한 실제 공정능력 | $C_p = 1.5$인데 $C_{pk} = 0.7$이라면 공정의 산포는 좁지만 **평균이 규격 한계 한쪽으로 심하게 쏠려 불량이 발생 중**임을 의미 |
+| **Attribute vs Variable Sampling** | **계수형(Attribute)**: 합격/불합격(Pass/Fail) 이산 판정; **계량형(Variable)**: 길이·응답속도(ms)·무게 등 연속 척도 측정 | "결함 유무만 판정" → Attribute; "규격 중심에서 얼마나 떨어져 있는지 추세 파악" → Variable |
+| **Design of Experiments (DOE)** | 한 번에 변수 하나씩 바꾸지 않고 **여러 변수(요인) 조합을 동시에 체계적으로 변경**해 최적 조건과 상호작용(Interaction) 도출 | 어떤 파라미터 조합이 품질과 원가를 동시에 최적화하는지 통계적으로 찾는 기법 (`Plan Quality Management`에서 활용) |
+
+### 14.2 전통 7대 품질 도구 vs 신(New) 7대 품질 관리 및 계획 도구
+
+시험에서 "정량적 수치 차트"와 "정성적 아이디어·우선순위 구조화 도구"를 구분해 묻는 경우가 많습니다.
+
+* **기존 7대 기본 도구 (7 Basic Quality Tools — 수치·결함 추적 중심)**:
+  * Cause-and-Effect(Fishbone), Flowchart, Check Sheet, Pareto Chart, Histogram, Control Chart, Scatter Diagram.
+* **신 7대 품질 관리 도구 (7 Quality Management & Control Tools — 기획·관계·의사결정 중심)**:
+  1. **Affinity Diagram (친화도법)**: 브레인스토밍으로 모은 수많은 아이디어를 유사 주제별로 그룹핑.
+  2. **PDPC (Process Decision Program Chart)**: 목표 달성 경로에서 발생할 수 있는 **잠재적 장애와 비상 대응책**을 사전에 나무 구조로 예측.
+  3. **Interrelationship Digraph (연관도법)**: 복잡하게 얽힌 문제들 간의 인과관계 화살표를 그려 핵심 근본 원인(화살표가 가장 많이 나가는 노드) 도출.
+  4. **Tree Diagram (계통도)**: WBS, RBS처럼 상위 목표를 세부 실행 수단으로 계층 분해.
+  5. **Prioritization Matrix (우선순위 매트릭스)**: 다수의 대안을 가중치 기준(비용, 효과, 위험)으로 점수화해 순위 결정.
+  6. **Matrix Diagram (매트릭스 도표)**: 두 개 이상의 요소 그룹 간 상관 강도 표시 (예: 요구사항 vs 테스트 케이스 매핑).
+  7. **Activity Network Diagram (화살표 도표)**: CPM/PERT와 유사한 작업 순서·경로 도식화.
+
+---
+
+## 15. 통합 실전 계산·문서 추적 종합 Lab (WBS · RTM · Change Log · Issue Log · Risk Register)
+
+실전 시험에서는 하나의 복합 사건이 여러 지식 영역(범위·일정·원가·리스크·조달)에 연쇄 충격을 줄 때 **어떤 문서를 어떤 순서로 업데이트하는지**를 묻습니다.
+
+### 15.1 복합 시나리오 완주 Lab: 규제 변경 + 벤더 지연 + 예산 압박
+
+**상황 설정**:
+* 총 예산 `BAC = $1,000,000`, 관리 예비비 `Management Reserve = $100,000` (총 프로젝트 자금 = `$1,100,000`).
+* 6개월 시점 누적 성과: `PV = $500,000`, `EV = $450,000`, `AC = $520,000`.
+* 이때 정부의 신규 개인정보 암호화 규제(사전 `Risk Register`에 **미등록된 Known-Unknown이 아닌 Unknown-Unknown** 사건)가 발효되어 필수 보안 모듈 추가(`+$80,000`, 기간 `+3주`)가 불가피해졌습니다. 동시에 핵심 API 벤더가 약속된 납기를 어겨(`Issue` 발생) 일정이 흔들리고 있습니다.
+
+**단계별 정량 진단 및 문서 추적 해법**:
+1. **현 시점 EVM 건전성 진단**:
+   * $CV = 450,000 - 520,000 = -\$70,000$ (예산 초과), $SV = 450,000 - 500,000 = -\$50,000$ (일정 지연).
+   * $CPI = \frac{450,000}{520,000} \approx 0.865$, $SPI = \frac{450,000}{500,000} = 0.90$.
+2. **예비비 인출 규칙 & Change Request 처리**:
+   * 신규 암호화 규제는 사전에 식별되지 않은 미지의 리스크(`Unknown-Unknown`)이자 **프로젝트 범위 변경**에 해당합니다.
+   * 따라서 PM이 `Contingency Reserve`를 임의 사용할 수 없으며, ① 영향 분석 후 **통합 변경 통제(CCB)** 에 공식 `Change Request`를 제출해야 합니다.
+   * CCB 및 스폰서 승인 시 `Management Reserve`에서 `$80,000`을 이관하여 **`Cost Baseline` (`BAC`)을 `$1,000,000 → $1,080,000`으로 상향 개정**합니다! (`Management Reserve` 잔액은 `$20,000`으로 감소).
+3. **변경 승인 직후 문서 업데이트 연쇄 순서**:
+   * `Change Log`에 승인 이력 기록 → `Scope Baseline` (Scope Statement, WBS, WBS Dictionary) 및 `RTM`(Requirements Traceability Matrix)에 새 보안 요구사항 추가 → `Schedule Baseline` · `Cost Baseline` 갱신 → 벤더 지연 건은 이미 발생한 문제이므로 `Risk Register`가 아닌 **`Issue Log`** 에 등록하고 담당자·기한 지정 → `Contract` 변경 필요 시 공식 조달 변경 절차(Contract Change Control System) 실행.
+4. **변경 후 재산출된 목표 효율(`TCPI`) 점검**:
+   * 만약 스폰서가 기존 `BAC`($1,000,000) 유지를 고집하고 `$80,000` 추가 자금을 안 준다면? $TCPI = \frac{1,000,000 - 450,000}{1,000,000 - 520,000} = \frac{550,000}{480,000} \approx 1.146$. 현재 $CPI = 0.865$인 팀이 남은 기간 `1.146`으로 효율을 32% 이상 급상승시키는 것은 비현실적이므로 스폰서에게 `EAC` 재승인 또는 범위 축소를 데이터로 설득해야 합니다.
+   * 승인되어 `BAC = $1,080,000`이 된 경우(현재까지 추가 범위 EV는 아직 0, 추후 수행): $TCPI = \frac{1,080,000 - 450,000}{1,080,000 - 520,000} = \frac{630,000}{560,000} = 1.125$. 여전히 현재 효율(0.865)보다 높으므로, **원가 절감·리팩토링·일정 재조정 대책**을 함께 수립해야 합니다.

@@ -290,3 +290,249 @@ DESCRIBE HISTORY prod.silver.customers LIMIT 10;
   - `delta.logRetentionDuration` (기본 `interval 30 days`): `_delta_log/*.json` 트랜잭션 로그가 자동 정리되기 전까지 보존되는 기간.
   - *함정*: `logRetentionDuration` 이 30일이더라도 `VACUUM` 으로 7일 이전 Parquet 파일을 지웠다면 8일 전 버전 Time Travel은 실패합니다! 장기 Time Travel이 필요하면 두 속성을 함께 늘려야 합니다.
 - **Z-Order vs Liquid Clustering 실전 마이그레이션**: 기존에 `PARTITIONED BY (dt)` 로 생성된 테이블에는 바로 `ALTER TABLE ... CLUSTER BY` 를 적용할 수 없습니다(`PARTITIONED BY` 와 `CLUSTER BY` 는 상호 배타적). 반면 파티션이 없는 기존 Z-Order 테이블은 `ALTER TABLE tbl CLUSTER BY (col1, col2)` 한 줄로 즉시 Liquid Clustering으로 전환할 수 있으며, 파티션 테이블은 `CREATE OR REPLACE TABLE ... CLUSTER BY (...) AS SELECT * FROM ...` 로 마이그레이션합니다.
+
+---
+
+## 12. Delta Lake 트랜잭션 로그 심화 & 유지보수 엔지니어링
+
+### 12.1 Delta Log Checkpoint Parquet · `delta.checkpointInterval` & V2 Checkpoints
+
+Delta Lake의 `_delta_log/` 디렉터리는 매 커밋마다 순번 JSON 파일(`00000000000000000000.json`, `00000000000000000001.json`, ...)을 원자적으로 생성합니다. 하지만 커밋이 수만 번 누적되면 Spark Driver가 모든 JSON 파일을 순차 파싱하는 데 수 분이 걸립니다.
+
+1. **전통적 Checkpoint (V1 Checkpoint)**:
+   - 기본 설정인 `delta.checkpointInterval = 10` 에 따라 **10번째 커밋마다** 그때까지의 모든 유효한 파일 추가(`add`)와 삭제(`remove`) 상태를 요약한 **`.checkpoint.parquet`** 파일과 `_last_checkpoint` 포인터 파일을 자동 생성합니다.
+   - 쿼리 엔진은 가장 최신 Checkpoint Parquet 파일만 읽고, 그 이후의 소수 JSON 커밋만 덧대어(Replay) 테이블 스냅샷을 밀리초 단위로 재구성합니다.
+2. **V2 Checkpoints (Sidecar Files & UUID Checkpoint)**:
+   - 수천만 개의 파일과 Deletion Vectors, Liquid Clustering 메타데이터를 가진 초대형 테이블에서는 단일 Checkpoint Parquet 파일 자체가 거대해져 Driver 병목이 됩니다.
+   - **V2 Checkpoints**(`delta.checkpointPolicy = v2`)는 체크포인트 본문과 실제 파일 액션 목록을 **Sidecar Parquet 파일(`_delta_log/_sidecars/*.parquet`)** 로 분산 저장하며, UUID 기반 파일명을 사용해 클라우드 스토리지 쓰기/읽기 병렬성과 확장성을 획기적으로 높입니다(Liquid Clustering 및 Deletion Vectors 테이블에서 점진적 기본 적용).
+
+### 12.2 Deletion Vectors 물리 정리: `REORG TABLE ... APPLY (PURGE)` vs `OPTIMIZE` vs `VACUUM`
+
+Deletion Vectors(MoR)를 사용하는 테이블에서 `DELETE FROM prod.silver.users WHERE user_id = 42;` 를 실행하면, 기존 Parquet 파일은 수정되지 않고 삭제된 행의 오프셋을 표시한 **`.bin` Deletion Vector 파일**만 새로 생성됩니다. 이 상태에서는 실제 Parquet 파일 안에 여전히 `user_id = 42` 의 물리적 바이트가 남아 있습니다.
+
+- **GDPR / 개인정보 영구 파기(Right to be Forgotten) 2단계 절차**:
+  1. **`REORG TABLE ... APPLY (PURGE)`** (또는 `OPTIMIZE`): Deletion Vector로 논리 삭제 표시된 행들을 물리적으로 제외한 **새로운 Parquet 파일을 재작성**하고, 기존 Parquet 파일과 Deletion Vector 파일은 로그에서 `remove` 처리합니다. (`OPTIMIZE` 가 파일 병합과 클러스터링 재정렬까지 수행하는 반면, `REORG TABLE ... APPLY (PURGE)` 는 삭제 마킹된 행이 포함된 파일만 선별적으로 정화 재작성하므로 훨씬 빠르고 가볍습니다!)
+  2. **`VACUUM tbl RETAIN 168 HOURS`**: 보존 기간 경과 후 `remove` 처리된 구형 Parquet 파일(피삭제자 데이터 포함)과 `.bin` 파일을 스토리지에서 물리적으로 영구 삭제합니다.
+
+```sql
+-- 1. Deletion Vectors에 의해 논리 삭제된 행만 물리적으로 제거하여 새 Parquet 생성 (빠른 정화)
+REORG TABLE prod.silver.customers APPLY (PURGE);
+
+-- 2. 보존 기간(기본 7일 = 168시간) 경과 후 구버전 데이터 파일 및 Deletion Vector 물리 삭제
+VACUUM prod.silver.customers RETAIN 168 HOURS;
+```
+
+### 12.3 Predictive Optimization vs 수동 `OPTIMIZE`/`VACUUM`/`ANALYZE TABLE COMPUTE STATISTICS`
+
+| 유지보수 명령 | 수행 역할 | 실행 주체 (Predictive Optimization 활성 시 vs 비활성 시) |
+| :--- | :--- | :--- |
+| **`OPTIMIZE`** | 소파일 병합(Bin-packing) 및 Liquid Clustering/Z-Order 데이터 재배치 | UC Managed Table + Predictive Optimization 활성 시 **자동 실행** (그 외 수동 Job 필요) |
+| **`VACUUM`** | 보존 기간(기본 7일)이 지난 미참조 Parquet/DV 파일 물리 삭제 | Predictive Optimization 활성 시 **자동 실행** (스토리지 비용 낭비 자동 차단) |
+| **`ANALYZE TABLE`** | Cost-Based Optimizer(CBO)를 위한 테이블 행 수·크기 및 컬럼별 NDV(고유값 수)·NULL 수·최소/최대값 통계 수집 | Predictive Optimization 활성 시 최신 통계 자동 갱신(Auto Stats) 지원 |
+
+```sql
+-- CBO(Cost-Based Optimizer)의 다중 테이블 조인 순서(Join Reordering) 및 Broadcast 판단 정확도를 높이기 위한 통계 수집
+ANALYZE TABLE prod.silver.orders COMPUTE STATISTICS FOR ALL COLUMNS;
+
+-- 특정 핵심 조인/필터 컬럼만 선별해 빠르게 통계 수집
+ANALYZE TABLE prod.silver.orders COMPUTE STATISTICS FOR COLUMNS customer_id, order_date, store_id;
+
+-- 수집된 통계 확인
+DESCRIBE EXTENDED prod.silver.orders customer_id;
+```
+
+> [!NOTE]
+> **CBO 정적 통계 vs AQE 동적 통계**: `ANALYZE TABLE` 은 쿼리 컴파일 시점(Static Planning)에 다중 조인 트리의 순서(예: 가장 많이 필터링되는 작은 테이블을 먼저 조인)를 최적화할 때 핵심이며, AQE는 쿼리 실행 중(Runtime) 각 Stage 완료 후 실제 크기를 보고 조인 방식을 전환합니다. 두 기능을 함께 쓰면 최적의 성능을 얻습니다.
+
+---
+
+## 13. 반정형 데이터(JSON / Array / Struct) & `VARIANT` 타입 심화 PySpark · Spark SQL Lab
+
+### 13.1 `from_json` · `schema_of_json` · `explode` vs `explode_outer` · `LATERAL VIEW` 실전 Lab
+
+현업 Lakehouse에서 Kafka나 Webhook으로부터 Bronze에 적재된 원천 `raw_payload` 문자열 컬럼은 중첩 JSON과 배열(`items: [...]`)을 포함하는 경우가 많습니다. 이때 가장 치명적인 실수가 **`explode()` 와 `explode_outer()` 의 NULL 처리 차이**를 간과하는 것입니다.
+
+- **`explode(array_col)`**: 배열이 `NULL` 이거나 빈 배열(`[]`)인 경우 **해당 부모 행(Row) 자체를 결과에서 완전히 탈락(Drop)** 시킵니다! (예: 주문은 했으나 쿠폰 배열이 비어 있는 고객 주문이 집계에서 사라짐)
+- **`explode_outer(array_col)`**: 배열이 `NULL` 이거나 빈 배열(`[]`)이어도 부모 행을 보존하고 펼쳐진 컬럼 값을 `NULL` 로 반환합니다(`LEFT OUTER JOIN` 과 동일한 안전성).
+
+```python
+from pyspark.sql.functions import col, from_json, schema_of_json, explode_outer, lit
+from pyspark.sql.types import StructType, StructField, StringType, ArrayType, DoubleType
+
+# 1. 정적/동적 스키마 정의 및 from_json 파싱
+item_schema = StructType([
+    StructField("sku", StringType()),
+    StructField("qty", DoubleType()),
+    StructField("price", DoubleType())
+])
+order_schema = StructType([
+    StructField("order_id", StringType()),
+    StructField("customer", StructType([
+        StructField("id", StringType()),
+        StructField("tier", StringType())
+    ])),
+    StructField("items", ArrayType(item_schema))
+])
+
+parsed_df = (
+    spark.table("prod.bronze.raw_orders")
+    .withColumn("payload", from_json(col("raw_json"), order_schema))
+    # 반드시 explode_outer 사용: items가 NULL 또는 [] 인 주문도 유실하지 않음!
+    .withColumn("item", explode_outer(col("payload.items")))
+    .select(
+        col("payload.order_id").alias("order_id"),
+        col("payload.customer.id").alias("customer_id"),
+        col("payload.customer.tier").alias("customer_tier"),
+        col("item.sku").alias("sku"),
+        col("item.qty").alias("qty"),
+        col("item.price").alias("unit_price")
+    )
+)
+```
+
+```sql
+-- SQL에서 schema_of_json 으로 샘플 문자열의 DDL 스키마를 즉시 추론하고 LATERAL VIEW OUTER 적용
+SELECT
+  parsed.order_id,
+  parsed.customer.id AS customer_id,
+  item_row.sku,
+  item_row.qty
+FROM prod.bronze.raw_orders
+LATERAL VIEW OUTER explode(
+  from_json(
+    raw_json,
+    'order_id STRING, customer STRUCT<id: STRING, tier: STRING>, items ARRAY<STRUCT<sku: STRING, qty: DOUBLE, price: DOUBLE>>'
+  ).items
+) exploded_table AS item_row;
+```
+
+### 13.2 Higher-Order Functions (`TRANSFORM` · `FILTER` · `AGGREGATE` / `REDUCE` · `EXISTS`)
+
+배열(`ARRAY`) 컬럼 내부의 값을 변환하거나 합산하기 위해 매번 `explode()` → `groupBy()` 를 수행하면, 행 수가 수십 배 폭증했다가 다시 셔플(Shuffle)로 합쳐지는 막대한 네트워크 비용이 발생합니다. **Higher-Order Functions(고차 함수)** 를 사용하면 `explode` 와 **셔플 없이(Zero-Shuffle) 메모리 내부에서 배열을 직접 변환·필터링·집계**할 수 있습니다.
+
+```sql
+-- 1. TRANSFORM: 배열 내 모든 상품의 (qty * price) 금액 계산 배열 생성 (Zero-Shuffle)
+-- 2. FILTER: 가격이 100 이상인 고가 상품만 배열 내 필터링
+-- 3. AGGREGATE (또는 REDUCE): 배열 내 상품 총액을 단일 스칼라 값으로 합산
+SELECT
+  order_id,
+  TRANSFORM(items, x -> x.qty * x.price) AS line_totals,
+  FILTER(items, x -> x.price >= 100.0) AS premium_items,
+  AGGREGATE(items, CAST(0.0 AS DOUBLE), (acc, x) -> acc + (x.qty * x.price)) AS order_total_amount,
+  EXISTS(items, x -> x.sku LIKE 'VIP-%') AS has_vip_item
+FROM prod.silver.orders_nested;
+```
+
+### 13.3 DBR 15.3+ `VARIANT` 데이터 타입 (반정형 JSON 초고속 처리)
+
+전통적으로 JSON 데이터를 `STRING` 컬럼에 넣으면 쿼리 시마다 전체 문자열을 재파싱해야 해 느리고, `STRUCT` 로 고정하면 업스트림 JSON 필드가 바뀔 때마다 스키마 진화 충돌이 일어났습니다. **DBR 15.3+ 및 Delta Lake 4.0** 에 도입된 **`VARIANT`** 데이터 타입은 **Schema-on-read의 유연성**과 **바이너리 컬럼형 인코딩(Shredding)의 초고속 쿼리 성능**을 동시에 제공합니다.
+
+```sql
+-- 1. VARIANT 컬럼을 가진 Delta 테이블 생성 (고정 스키마 없이 반정형 페이로드 수용)
+CREATE TABLE prod.bronze.events_variant (
+  event_id STRING,
+  ingested_at TIMESTAMP,
+  payload VARIANT
+) CLUSTER BY AUTO;
+
+-- 2. parse_json()으로 JSON 문자열을 바이너리 VARIANT로 변환 적재
+INSERT INTO prod.bronze.events_variant
+SELECT event_id, current_timestamp(), parse_json(raw_json)
+FROM prod.bronze.raw_json_staging;
+
+-- 3. 콜론(:) 경로 탐색 및 ::TYPE 캐스팅 문법으로 초고속 조회 (기존 get_json_object 대비 수 배~수십 배 빠름)
+SELECT
+  event_id,
+  payload:user.id::STRING AS user_id,
+  payload:device.os::STRING AS device_os,
+  variant_get(payload, '$.metrics.latency_ms', 'DOUBLE') AS latency_ms
+FROM prod.bronze.events_variant
+WHERE payload:event_type::STRING = 'checkout_completed';
+```
+
+> [!IMPORTANT]
+> **시험 핵심 비교**: `STRING` 컬럼에 `get_json_object()` 를 반복 호출하는 것은 매번 텍스트 파싱 CPU를 소모하지만, **`VARIANT` 타입 (`parse_json` + `:path::TYPE`)** 은 Delta Lake의 바이너리 인코딩과 통계 추출(Shredding)을 활용해 `STRUCT` 에 근접하는 속도로 중첩 JSON을 쿼리할 수 있습니다.
+
+---
+
+## 14. 고난도 스큐(Skew) 완화 · 파일 크기 튜닝 & `VACUUM` 안전장치 해제 리스크
+
+### 14.1 Data Skew 심화 대응: AQE Skew Join vs Salting(솔팅) 기법
+
+AQE의 `spark.sql.adaptive.skewJoin.enabled = true` 는 **Sort-Merge Join** 에서 특정 파티션이 중앙값(Median)의 5배 이상 크고 `advisoryPartitionSizeInBytes` 를 초과할 때 해당 편향 파티션을 작은 조각으로 자동 분할(Split)하고 반대편 테이블의 매칭 파티션을 복제해 병목을 풉니다.
+
+하지만 다음과 같은 경우에는 AQE Skew Join만으로는 해결되지 않으므로 **Salting(솔팅) 기법**을 직접 구현해야 합니다:
+1. 조인이 아니라 **단일 테이블의 `GROUP BY skew_key` (예: `country = 'US'` 가 전체의 85%)** 집계에서 특정 리듀서 1개가 OOM으로 죽는 경우.
+2. `NULL` 또는 기본값(`"UNKNOWN"`, `-1`) 키가 수억 건 몰려 있는 거대 조인.
+
+```python
+from pyspark.sql.functions import col, concat, lit, floor, rand, explode, array
+
+SALT_FACTOR = 16
+
+# 1. GROUP BY 편향 완화: 2단계 집계 (Salted Partial Agg -> Final Agg)
+salted_agg = (
+    orders_df
+    .withColumn("salt", (floor(rand() * SALT_FACTOR)).cast("int"))
+    .groupBy("country", "salt")
+    .agg({"amount": "sum"})
+    .withColumnRenamed("sum(amount)", "partial_sum")
+    .groupBy("country")
+    .agg({"partial_sum": "sum"})
+)
+
+# 2. 극단적 조인 Skew 수동 Salting: 큰 테이블엔 0~15 랜덤 salt, 작은 테이블엔 0~15 explode 복제
+large_salted = large_df.withColumn("salt", floor(rand() * SALT_FACTOR).cast("int"))
+small_exploded = small_df.withColumn("salt", explode(array([lit(i) for i in range(SALT_FACTOR)])))
+joined_df = large_salted.join(small_exploded, ["join_key", "salt"])
+```
+
+### 14.2 `delta.targetFileSize` 튜닝 & `spark.databricks.delta.retentionDurationCheck.enabled` 함정
+
+- **`delta.targetFileSize` 튜닝**: `OPTIMIZE` 및 `optimizeWrite` 가 생성하는 목표 Parquet 파일 크기는 테이블 크기에 따라 자동 조절(보통 256MB~1GB)되지만, 동시 `UPDATE`/`MERGE` 가 매우 빈번하고 포인트 룩업이 많은 테이블에서는 `ALTER TABLE tbl SET TBLPROPERTIES ('delta.targetFileSize' = '128mb')` 처럼 파일 크기를 적정 수준으로 낮춰 쓰기 재작성 범위를 줄일 수 있습니다.
+- **`retentionDurationCheck.enabled = false` 의 치명적 위험성**:
+  - Delta Lake는 실수로 최근 파일을 지워 실행 중인 스트리밍/배치 리더가 깨지는 것을 막기 위해 `VACUUM ... RETAIN 0 HOURS` (7일 = 168시간 미만) 실행을 **기본 차단**합니다.
+  - 간혹 비용 절감이나 즉각 삭제를 위해 `spark.conf.set("spark.databricks.delta.retentionDurationCheck.enabled", "false")` 후 `VACUUM tbl RETAIN 0 HOURS` 를 실행하는 경우가 있는데, **동시에 다른 Job이 이 테이블을 읽고 있거나 쓰기 트랜잭션이 커밋 중이라면, 아직 커밋 전이거나 참조 중인 Parquet 파일까지 삭제되어 데이터 영구 손실 및 `FileNotFoundException` 테이블 손상**을 초래할 수 있습니다!
+  - 따라서 운영 환경에서는 절대 `retentionDurationCheck` 를 끄지 말고, 긴급한 물리 데이터 삭제가 필요하면 `REORG TABLE ... APPLY (PURGE)` 후 최소 안전 유예 시간(예: 진행 중인 최장 Job 시간 이상)을 확보하거나 **Predictive Optimization** 에 위임하는 것이 원칙입니다.
+
+---
+
+## 15. Delta Lake 3.x / 4.0 상호운용성 (`UniForm`) · Column Mapping · 프로토콜 버전 관리
+
+### 15.1 Delta Universal Format (`UniForm`): Iceberg / Hudi 클라이언트 무복제 읽기
+
+조직 내 일부 팀이 Snowflake, Trino, BigQuery 등 **Apache Iceberg** 또는 **Apache Hudi** 리더만을 지원하는 경우에도 데이터를 복제해 두 벌로 유지할 필요가 없습니다. **Delta Lake UniForm** 을 활성화하면 Delta Lake가 커밋할 때마다 경량 Iceberg/Hudi 메타데이터를 `_delta_log` 옆에 비동기로 자동 생성해 **단일 Parquet 데이터 파일 복사본**을 모든 엔진이 동시에 읽을 수 있습니다.
+
+```sql
+-- 기존 또는 신규 Delta 테이블에 Iceberg 호환 UniForm 활성화 (Column Mapping 필수 선행!)
+CREATE TABLE prod.gold.shared_metrics (
+  metric_id STRING,
+  metric_date DATE,
+  val DOUBLE
+)
+TBLPROPERTIES (
+  'delta.columnMapping.mode' = 'name',
+  'delta.enableIcebergCompatV2' = 'true',
+  'delta.universalFormat.enabledFormats' = 'iceberg'
+);
+```
+
+- **주의사항**: UniForm을 켜려면 `delta.columnMapping.mode = 'name'` 과 `delta.enableIcebergCompatV2 = 'true'` 가 필수입니다. 또한 외부 Iceberg 클라이언트는 **읽기 전용(Read-Only)** 으로만 소비하고 쓰기는 Unity Catalog/Delta Lake로 일원화하는 것이 표준 아키텍처입니다.
+
+### 15.2 Column Mapping (`RENAME` / `DROP COLUMN`) & Table Features 프로토콜 업그레이드
+
+기본적으로 Parquet 파일은 컬럼 이름(`name`) 기반으로 저장되어 있어, Delta 테이블에서 **`ALTER TABLE ... DROP COLUMN`** 이나 **`RENAME COLUMN`** 을 실행하면 과거 Parquet 파일을 모두 다시 쓰지 않는 한 스키마 불일치가 발생합니다. 이를 논리적 메타데이터 변경만으로 0초 만에 처리하려면 **Column Mapping** 을 활성화해야 합니다.
+
+```sql
+-- Column Mapping 활성화 후 데이터 재작성 없이 즉시 컬럼 이름 변경 및 삭제
+ALTER TABLE prod.silver.orders SET TBLPROPERTIES (
+  'delta.columnMapping.mode' = 'name',
+  'delta.minReaderVersion' = '2',
+  'delta.minWriterVersion' = '5'
+);
+
+ALTER TABLE prod.silver.orders RENAME COLUMN cust_nm TO customer_name;
+ALTER TABLE prod.silver.orders DROP COLUMN legacy_temp_flag;
+```
+
+- **Table Features & `DROP FEATURE` 주의**: Deletion Vectors, Liquid Clustering, Column Mapping, Type Widening 같은 최신 기능을 켜면 테이블 프로토콜 버전(`minReaderVersion`/`minWriterVersion`)이 업그레이드되며, 구형 오픈소스 Spark 리더는 해당 테이블을 읽지 못할 수 있습니다. 구형 리더와 호환이 다시 필요해진 경우 **`ALTER TABLE tbl DROP FEATURE deletionVectors;`** 명령으로 해당 기능을 안전하게 비활성화하고(내부적으로 자동 데이터 정화 수행) 프로토콜 호환성을 낮출 수 있습니다.

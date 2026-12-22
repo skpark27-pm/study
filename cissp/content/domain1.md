@@ -286,3 +286,126 @@ ISC2 회원은 시험 및 실무 윤리 딜레마에서 **반드시 아래 번�
 8. **Data Owner vs Custodian**: 데이터베이스 백업 스크립트 오류로 복구가 실패했을 때 **운영 책임(Responsibility)** 은 Custodian에게 있으나, **최종 책임(Accountability)** 은 여전히 Data Owner(경영진)에게 있습니다.
 9. **Trade Secret vs Patent**: 소스코드나 알고리즘을 외부에 **공개하지 않고 영구적으로 독점**하려면 Patent(20년 후 공개/만료)나 Copyright(표현만 보호)가 아니라 **Trade Secret(영업비밀)** + NDA로 보호해야 합니다.
 10. **보안 문서 계층**: "모든 서버에 TLS 1.3 이상을 적용해야 한다"는 구체적·강제적 기술 기준은 Policy가 아니라 **Standard**이며, "클라우드 구축 시 2FA 적용을 권장한다"는 선택적 권고는 **Guideline**입니다.
+
+
+---
+
+## 11. 보안 거버넌스 프레임워크 심화: COBIT · SABSA · TOGAF · PCI-DSS & GDPR 실전 매핑
+
+CISSP Domain 1에서는 보안이 기술 부서의 고립된 활동이 아니라 **비즈니스 목표(Business Objectives)를 가능하게 하는 거버넌스 기능**임을 검증합니다.
+
+### 11.1 4대 엔터프라이즈 거버넌스·아키텍처 프레임워크 비교
+
+| 프레임워크 | 핵심 초점 및 철학 | CISSP 시험 출제 포인트 |
+| :--- | :--- | :--- |
+| **COBIT (ISACA)** | IT 거버넌스와 경영(Management)을 분리하고 비즈니스 목표와 IT 프로세스를 정렬 | 거버넌스("평가·지시·모니터링", EDM)와 관리("계획·구축·실행·모니터링", PBRM)의 명확한 역할 분리 |
+| **SABSA** | **비즈니스 요구사항에서 출발하는 리스크 기반 보안 아키텍처** (6계층: Contextual → Conceptual → Logical → Physical → Component → Operational) | "기술 솔루션을 먼저 고르지 않고 비즈니스 속성(Business Attributes)부터 도출하는 톱다운(Top-Down) 보안 아키텍처" |
+| **TOGAF (ADM)** | 전사 엔터프라이즈 아키텍처(EA) 개발 방법론 (Business · Data · Application · Technology 계층) | IT 아키텍처 변경 수명주기(ADM) 전 단계에 보안을 내재화 |
+| **COSO** | 전사적 내부 통제(Internal Control) 및 사기 방지, 재무 보고 신뢰성 프레임워크 | SOX 컴플라이언스 및 경영진의 내부 통제 환경 평가 기준 |
+
+### 11.2 GDPR & PCI-DSS 실무 거버넌스 핵심 통제
+
+* **GDPR (EU 일반 개인정보보호법)**:
+  * **72시간 침해 통지 의무**: 개인정보 침해 인지 후 지체 없이, 늦어도 **72시간 이내**에 감독기관(Supervisory Authority)에 보고해야 하며, 정보주체에게 고위험이 예상되면 당사자에게도 통지해야 합니다.
+  * **정보주체 권리(DSR)**: 열람권, 정정권, **삭제권(Right to Erasure / Forgotten)**, 처리 제한권, 데이터 이동권(Data Portability). 백업·아카이브에 담긴 데이터 삭제 요청 시 `Crypto-shredding`(키 파기)이 현실적 해법이 됩니다.
+  * **DPIA (Data Protection Impact Assessment)**: 대규모 민감정보 처리나 신기술(AI 프로파일링) 도입 전 필수 수행하는 개인정보 영향평가.
+* **PCI-DSS v4.0 (지불카드 산업 보안 표준)**:
+  * **CDE(Cardholder Data Environment) 범위 축소(Scope Reduction)**: 모든 기업 서버를 PCI-DSS 감사를 받게 하는 대신, 네트워크 망분리(Segmentation), **Tokenization**, P2PE(Point-to-Point Encryption)를 적용해 카드번호(PAN)가 저장·처리·전송되는 영역만 격리하는 것이 최우선 전략입니다.
+
+---
+
+## 12. 인력 보안(Personnel Security) · 사회공학 방어 & 비우호적 퇴직(Hostile Termination) 플레이북
+
+기술적 방화벽보다 사람의 실수와 악의적 내부자(Insider Threat)가 조직에 훨씬 치명적인 리스크를 가합니다.
+
+### 12.1 고용 수명주기 4단계 보안 통제
+
+1. **채용 전 (Pre-Employment Screening)**:
+   * 지원자의 동의 하에 경력·학력·신원 조회(Background Check) 수행, 이해충돌 확인, 권한 수준이 높은 직무(시스템 관리자, 보안팀)일수록 더 엄격한 검증(Vetting) 적용.
+2. **온보딩 및 재직 중 (Onboarding & Ongoing)**:
+   * **NDA(비밀유지협약)** 및 **AUP(허용 가능 사용 정책)** 서명 의무화.
+   * **직무 분리(Separation of Duties, SoD)** 로 단일 인원이 사기를 완결하지 못하게 차단(예: 개발자 ≠ 프로덕션 배포 승인자, 발주자 ≠ 대금 지급 승인자).
+   * **최소 권한(Least Privilege)** + 정기적 **접근권한 재인증(Access Recertification)** + **강제 휴가(Mandatory Vacation) 및 직무 순환(Job Rotation)** 으로 은닉된 횡령·백도어 적발.
+3. **퇴직 및 직무 이동 (Termination & Transfer)**:
+   * **우호적 퇴직(Friendly Termination)**: 사전 고지, 인수인계, 자산 반납, 퇴직 면담(Exit Interview), 계정 비활성화.
+   * **비우호적 해고(Hostile / Involuntary Termination) 필수 순서**:
+     1. 인사팀 통보 **직전 또는 동시**에 IT/보안팀이 모든 계정(AD, VPN, Cloud, SSO, 배지 출입권한)을 **즉시 비활성화(Disable, 감사 추적 보존을 위해 Delete 금지!)**.
+     2. 통보 즉시 보안/인사 담당자가 동석해 **사내 시스템 접근을 차단**한 상태에서 회사 노트북·토큰·출입증 회수 및 에스코트 퇴장.
+     3. 공유 계정·서비스 비밀번호·API 키 교체 및 퇴직 전 대량 파일 다운로드/외부 메일 전송 DLP 로그 사후 감사.
+
+---
+
+## 13. 자산 보안(Domain 2) 실전 아키텍처 Lab: 데이터 분류 · DLP · 프라이버시 공학
+
+### 13.1 정부/군사(Military) vs 민간/상업(Commercial) 데이터 분류 4계층
+
+| 보안 등급 | 정부 · 군사 분류 (Government/Military) | 민간 · 기업 분류 (Commercial/Private) | 필수 처리 및 폐기 기준 |
+| :--- | :--- | :--- | :--- |
+| **최고 기밀** | **Top Secret** (국가 안보에 극도로 중대한 피해) | **Confidential / Proprietary / Restricted** (영업비밀, M&A, 소스코드, PII) | 저장·전송 암호화(AES-256), MFA + JIT 접근, 폐기 시 Purge/Destroy |
+| **기밀** | **Secret** (국가 안보에 중대한 피해) | **Private** (인사/급여, 의료·개인정보 등 내부 한정 민감 정보) | 부서 내 최소 권한 접근, DLP 외부 반출 차단 |
+| **대외비** | **Confidential** (국가 안보에 피해) | **Sensitive / Internal Use Only** (사내 매뉴얼, 조직도) | 외부 공개 금지, 사내 인증 사용자 열람 |
+| **공개** | **Unclassified** (공개 가능) | **Public** (마케팅 자료, 공식 홈페이지) | 무결성(변조 방지) 중심 보호 |
+
+### 13.2 DLP(Data Loss Prevention) 3대 배치 유형 & 프라이버시 강화 기술(PET)
+
+* **DLP 3계층 배치**:
+  * **Network DLP**: 게이트웨이/프록시에서 SMTP, HTTP/S(TLS 복호화 시), FTP 아웃바운드 트래픽의 정규식·키워드·문서 핑거프린트 검사.
+  * **Endpoint DLP**: 노트북 OS 에이전트가 USB 저장장치 복사, 화면 캡처, 클립보드, 인쇄, 로컬 암호화 전 단계를 직접 통제 (**Network DLP가 못 보는 오프라인 반출 및 TLS 우회 차단 가능!**).
+  * **Storage / Cloud DLP (CASB)**: 파일 서버, SharePoint, S3, Google Drive에 저장된 Resting Data를 주기적 스캔해 과도하게 공유된 민감 파일 자동 격리.
+* **데이터 비식별화 구분**:
+  * **Pseudonymization (가명화)**: 직접 식별자를 토큰/가명으로 치환하되 별도 매핑 테이블로 **재식별 가능** (GDPR상 여전히 개인정보로 분류되나 안전조치 인정).
+  * **Anonymization (익명화)**: 매핑 키를 파기하거나 일반화/노이즈 추가로 **영구적으로 재식별 불가능**하게 처리 (GDPR 적용 제외).
+
+---
+
+## 14. BIA · 복구 사이트 4종 비교 & 정량 리스크 투자 ROI(CBA) 계산 Lab
+
+### 14.1 재해 복구 사이트(Recovery Sites) 4종 트레이드오프 비교
+
+| 사이트 유형 | 구축 준비 상태 | RTO (복구 목표 시간) | 비용 | 시험 핵심 판단 포인트 |
+| :--- | :--- | :--- | :--- | :--- |
+| **Hot Site** | 서버·네트워크·OS·실시간/준실시간 데이터 복제 완료 | **수 분 ~ 수 시간** | 매우 높음 | 금융 거래·의료·전자상거래처럼 **MTD가 극도로 짧은** 핵심 업무 |
+| **Warm Site** | 전력·공조·랙·서버 하드웨어 구비, 데이터 백업은 미적재 | **수 시간 ~ 수 일** | 중간 | 백업 미디어/클라우드 스냅샷 복원 시간이 허용되는 업무 |
+| **Cold Site** | 건물·전력·공조·통신 배선만 확보(장비 없음) | **수 주 ~ 수 개월** | 낮음 | 비용 최소화가 최우선이며 장기간 수작업 대체 가능한 비핵심 업무 |
+| **Mobile / Cloud DR** | 트레일러 모듈형 또는 클라우드 IaC 온디맨드 프로비저닝 | **수 분 ~ 수 일** (구성 따라 다름) | 사용량 기반 탄력적 | 물리적 임대 고정비를 줄이고 대규모 재해 시 빠른 탄력 복구 |
+
+### 14.2 정량적 리스크 & 보안 통제 비용편익분석(CBA: Cost-Benefit Analysis) Lab
+
+**실전 계산 문제**:
+* 한 전자상거래 기업의 웹 애플리케이션 자산 가치(`AV`) = `$500,000`.
+* 랜섬웨어/SQLi 침해 시 한 번에 자산 가치의 `40%`가 손실됨 (`EF = 0.40`).
+* 현재 통제 미비 상태에서 이 공격은 **2년에 1번** 발생함 (`ARO = 0.5`).
+* 연간 `$35,000` 비용이 드는 차세대 WAF + RASP 솔루션(`ACS = $35,000`)을 도입하면 발생 빈도가 **10년에 1번** (`ARO_after = 0.1`)으로 감소합니다. 이 통제를 도입해야 하는가?
+
+**단계별 풀이**:
+1. **도입 전 SLE**: $SLE = AV \times EF = \$500,000 \times 0.40 = \$200,000$.
+2. **도입 전 ALE (`ALE_before`)**: $ALE_{\text{before}} = SLE \times ARO_{\text{before}} = \$200,000 \times 0.5 = \$100,000/\text{년}$.
+3. **도입 후 ALE (`ALE_after`)**: $ALE_{\text{after}} = \$200,000 \times 0.1 = \$20,000/\text{년}$.
+4. **비용편익분석 (`CBA`)**:
+   $$CBA = ALE_{\text{before}} - ALE_{\text{after}} - ACS = \$100,000 - \$20,000 - \$35,000 = +\$45,000/\text{년}$$
+* **결론**: 매년 `$45,000`의 순리스크 감소 편익(`CBA > 0`)이 발생하므로 **도입하는 것이 경제적으로 정당화**됩니다! (단, 만약 `CBA < 0`이더라도 법적 규제 준수나 인명 안전 문제라면 경영진 수용 또는 규제 준수 차원에서 도입할 수 있음을 기억하세요.)
+
+
+---
+
+## 15. ISC2 윤리 강령 4대 규범(Canons) & 거버넌스·리스크·연속성 통합 체크리스트
+
+CISSP 시험에서 기술적 선택지보다 우선하는 최상위 기준 중 하나가 **ISC2 Code of Ethics 4대 규범(우선순위 순서 포함!)** 입니다.
+
+### 15.1 ISC2 Code of Ethics 4대 규범 우선순위 (순서 암기 필수!)
+
+1. **Protect society, the common good, necessary public trust and confidence, and the infrastructure.** (사회, 공익, 공공 신뢰 및 인프라 보호 — **최우선!**)
+2. **Act honorably, honestly, justly, responsibly, and legally.** (명예롭고 정직하며 공정하고 책임감 있고 적법하게 행동)
+3. **Provide diligent and competent service to principals.** (고용주·의뢰인에게 성실하고 유능한 서비스 제공)
+4. **Advance and protect the profession.** (정보보안 전문직의 발전 및 명예 보호)
+
+> **시험 충돌 해결 원칙**: 3번(회사·상사 이익)과 1번(사회·공익·안전)이 충돌하거나, 4번(동료 전문가 보호)과 2번(법적·정직 의무)이 충돌할 경우 **반드시 상위 번호(1 > 2 > 3 > 4)를 우선**해야 합니다! 예: 상사가 개인정보 대규모 유출을 은폐하라고 지시하면 3번보다 1·2번을 따라 거부 및 적법한 보고 절차를 밟아야 합니다.
+
+### 15.2 Domain 1 & 2 고빈출 판단 기준 최종 요약
+
+| 판단 주제 | 시험에서 자주 틀리는 함정 | 올바른 CISSP 관리자 판단 |
+| :--- | :--- | :--- |
+| **문서 계층 순서** | Guideline이 Standard보다 강제력이 있다고 착각 | **Policy (최상위 전략) → Standard (강제 기술 기준) → Baseline (최소 보안 수준) → Guideline (권고) → Procedure (단계별 절차)** |
+| **리스크 소유자 vs 관리 책임** | CISO나 보안팀이 모든 비즈니스 리스크를 수용·서명함 | **비즈니스 오너(Senior Management / Risk Owner)** 만이 Residual Risk 수용 여부를 최종 결정·서명 가능 |
+| **BCP vs DRP 범위** | BCP를 IT 서버 백업 복구 계획으로 축소 해석 | **BCP**는 재해 중에도 핵심 비즈니스 업무를 지속하기 위한 전사 전략; **DRP**는 IT/시스템을 정상 상태로 복구하는 하위 기술 계획 |
+| **데이터 소유자 vs 관리자** | DB 관리자(DBA)가 데이터 분류 등급을 결정함 | **Data Owner (임원/비즈니스 리더)** 가 분류·보존 기간을 결정하고, **Data Custodian (IT/DBA)** 은 그 기준에 따라 백업·암호화·접근통제를 구현 |

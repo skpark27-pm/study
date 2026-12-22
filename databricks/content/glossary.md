@@ -401,3 +401,219 @@
 - **동작 원리**: 파일 내 특정 행만 찾아 읽을 때 전체 Parquet 로우 그룹을 읽지 않고 인덱스 기반 선별 읽기(Selective Scan)와 병렬 프리페칭(Prefetching)을 수행해 `MERGE`, `UPDATE`, 포인트 룩업 속도를 크게 높입니다.
 - **실무 예시**: Deletion Vectors + Photon + Predictive I/O가 결합된 Serverless SQL Warehouse에서 대용량 테이블 조건 조회.
 - **시험 함정**: Predictive Optimization(백그라운드 `OPTIMIZE`/`VACUUM` 자동화)과 이름이 유사하지만, **Predictive I/O** 는 **실제 쿼리 실행 시 스토리지 읽기/스캔을 가속하는 런타임 엔진 기능**입니다.
+
+---
+
+## 8. Databricks 플랫폼 아키텍처, 스트리밍 내부 & 반정형 최적화
+
+### 63. Control Plane vs Compute Plane (Classic vs Serverless)
+- **핵심 정의**: Databricks 플랫폼에서 관리 UI·메타데이터 서비스(Control Plane)와 실제 Spark/Photon 연산 노드(Compute Plane)를 분리한 아키텍처.
+- **동작 원리**: **Classic Compute Plane** 은 고객의 AWS VPC/Azure VNet 내부 VM에서 실행되고, **Serverless Compute Plane** 은 Databricks가 관리하는 격리 컨테이너 풀에서 수 초 내 즉시 기동되며, 두 경우 모두 영구 데이터 파일은 고객 스토리지에만 남습니다.
+- **실무 예시**: 민감한 금융 데이터라도 Control Plane에는 쿼리 결과나 원천 Parquet 파일이 저장되지 않음.
+- **시험 함정**: Serverless 컴퓨트 사용 시에도 고객 데이터는 Databricks 계정에 영구 저장되지 않고 작업 종료 시 즉시 소멸됩니다.
+
+### 64. Driver vs Executor 메모리 구조 & OOM 방지
+- **핵심 정의**: Spark 클러스터에서 실행 계획을 조율하는 단일 **Driver JVM** 과 실제 데이터를 병렬 처리하는 다수 **Executor JVM** 의 메모리 역할 구분.
+- **동작 원리**: Driver 메모리는 Execution/DAG 관리 및 `collect()`·`broadcast()` 집결에 쓰이고, Executor 메모리는 Execution(셔플/정렬)과 Storage(캐시) 영역을 공유하며 Python UDF 실행 시 별도 OS 프로세스(`memoryOverhead`)를 소모합니다.
+- **실무 예시**: 50GB 테이블에 `.toPandas()` 나 `.collect()` 를 호출하면 Executor가 아닌 **Driver OOM** 으로 클러스터가 다운됨.
+- **시험 함정**: 대용량 데이터 결과를 확인할 때는 `collect()` 대신 `limit(100)` 이나 `.write` 분산 저장을 사용해야 합니다.
+
+### 65. DBU (Databricks Unit) & Photon 과금 체계
+- **핵심 정의**: Databricks 플랫폼에서 컴퓨트 사용량을 측정·청구하는 정규화된 초 단위 처리 역량 지표.
+- **동작 원리**: 워크로드 유형(All-Purpose, Job Compute, Serverless, SQL Warehouse)과 Photon 엔진 활성화 여부에 따라 시간당 DBU 소비율이 다르며, 실제 클라우드 비용은 **(DBU 사용량 × SKU 단가) + 클라우드 인프라 VM/스토리지 비용**으로 계산됩니다.
+- **실무 예시**: 동일 시간 실행 시 Job Compute의 DBU 단가가 All-Purpose Compute보다 훨씬 저렴해 프로덕션 배치 비용을 크게 절감.
+- **시험 함정**: Photon을 켜면 시간당 DBU 단가는 올라가지만 쿼리 실행 시간이 3~5배 빨라져 **총 DBU 및 클라우드 VM 비용은 오히려 감소**하는 경우가 많습니다.
+
+### 66. SQL Warehouse IWM (Intelligent Workload Management) & 채널
+- **핵심 정의**: Serverless SQL Warehouse에서 AI 기반으로 쿼리 메모리/동시성 부하를 예측해 클러스터 스케일링과 큐잉을 자동 조절하는 엔진.
+- **동작 원리**: 들어오는 SQL 쿼리의 예상 리소스 소비량을 분석해 소형·대형 쿼리를 효율적으로 배치하고 필요 시 수 초 만에 추가 클러스터를 확장합니다.
+- **실무 예시**: 월요일 오전 9시 수백 명의 BI 사용자가 동시에 대시보드를 열어도 `Current` 채널의 Serverless Warehouse가 지연 없이 응답.
+- **시험 함정**: 신규 SQL 기능이나 최신 DBR/Photon 패치를 검증할 때는 `Preview` 채널을 테스트하고 프로덕션에는 안정화된 `Current` 채널을 사용합니다.
+
+### 67. `cloudFiles.schemaEvolutionMode` 4대 모드 비교
+- **핵심 정의**: Auto Loader(`cloudFiles`)가 수집 중 소스 파일에서 새로운 컬럼이나 타입 변화를 만났을 때 대응하는 4가지 전략.
+- **동작 원리**: `addNewColumns`(스키마 자동 확장 후 재시작), `rescue`(타겟 스키마 유지, `_rescued_data` 에 저장), `failOnNewColumns`(즉시 실패 중단), `none`(신규 컬럼 조용히 무시) 중 선택합니다.
+- **실무 예시**: `.option("cloudFiles.schemaEvolutionMode", "rescue")` 로 Bronze 테이블 스키마 오염 방지.
+- **시험 함정**: `addNewColumns` 를 쓸 때 Delta 싱크에 `.option("mergeSchema", "true")` 가 없으면 타겟 테이블 쓰기 단계에서 Schema Enforcement 에러가 날 수 있습니다.
+
+### 68. Streaming Trigger 심화 (`processingTime` vs `continuous` vs `availableNow`)
+- **핵심 정의**: Structured Streaming 쿼리가 마이크로배치나 연속 에포크를 실행하는 주기와 종료 여부를 결정하는 트리거 옵션.
+- **동작 원리**: `processingTime("30 seconds")` 는 상시 주기 실행, `availableNow=True` 는 가용 백로그를 분할 처리 후 자동 종료, `continuous("1 second")` 는 밀리초 초저지연 연속 태스크 실행(집계/조인 미지원)입니다.
+- **실무 예시**: 1시간마다 도는 증분 배치 Job에는 비용 효율적인 `trigger(availableNow=True)` 적용.
+- **시험 함정**: `continuous` 트리거는 초저지연이지만 `groupBy` 집계나 복잡한 Stateful 연산을 지원하지 않습니다.
+
+### 69. `spark.sql.shuffle.partitions` 스트리밍 튜닝 (`auto`)
+- **핵심 정의**: 셔플(`groupBy`, `join`) 발생 시 생성되는 파티션 수를 제어하는 핵심 Spark 설정.
+- **동작 원리**: 기본값 `200` 은 소규모 스트리밍 마이크로배치에서 200개의 소파일과 태스크 오버헤드를 유발하므로, Databricks에서는 `"auto"` 설정을 통해 배치 크기별 최적 파티션 수를 동적 선택합니다.
+- **실무 예시**: `spark.conf.set("spark.sql.shuffle.partitions", "auto")`
+- **시험 함정**: 배치 쿼리에서는 AQE가 파티션을 합쳐주지만, 스트리밍 마이크로배치에서는 `auto` 또는 적절한 고정값 지정이 필수입니다.
+
+### 70. `VARIANT` Data Type (DBR 15.3+ 반정형 JSON 가속)
+- **핵심 정의**: 스키마가 유동적인 반정형 JSON 데이터를 바이너리 컬럼형 인코딩으로 저장해 고속 조회하는 차세대 Delta 데이터 타입.
+- **동작 원리**: `parse_json()` 으로 JSON 문자열을 `VARIANT` 로 변환해 저장하고, 콜론 경로 탐색(`payload:user.id::STRING`) 또는 `variant_get()` 으로 파싱 CPU 오버헤드 없이 즉시 필드를 추출합니다.
+- **실무 예시**: `CREATE TABLE t (id STRING, payload VARIANT); SELECT payload:amount::DOUBLE FROM t;`
+- **시험 함정**: 기존 `STRING` 컬럼에 `get_json_object()` 를 반복 쓰는 것보다 훨씬 빠르며, `STRUCT` 처럼 고정 스키마 변경 부담도 없습니다.
+
+### 71. Higher-Order Functions (`TRANSFORM` / `FILTER` / `AGGREGATE`)
+- **핵심 정의**: 배열(`ARRAY`) 컬럼 요소를 `explode` 로 행 폭증시키지 않고 람다 표현식으로 인메모리에서 직접 변환·필터링·축약하는 Spark SQL 함수군.
+- **동작 원리**: `TRANSFORM(arr, x -> ...)` 은 요소 변환, `FILTER(arr, x -> ...)` 은 조건 필터링, `AGGREGATE(arr, init, (acc, x) -> ...)` 는 단일 값 집계를 셔플 없이 처리합니다.
+- **실무 예시**: `SELECT AGGREGATE(items, 0.0, (acc, i) -> acc + i.price * i.qty) FROM orders;`
+- **시험 함정**: 단순 배열 내 계산을 위해 `explode` 후 다시 `groupBy` 를 호출하는 것은 불필요한 셔플 병목을 유발하는 안티패턴입니다.
+
+### 72. `explode` vs `explode_outer` & `schema_of_json`
+- **핵심 정의**: 중첩 JSON 배열을 행으로 펼칠 때 `NULL`/빈 배열 처리 방식을 결정하는 함수와 샘플 JSON에서 DDL을 추출하는 함수.
+- **동작 원리**: `explode()` 는 배열이 `NULL` 이거나 비어 있으면 부모 행을 삭제(Drop)하지만, `explode_outer()` (SQL `LATERAL VIEW OUTER`)는 부모 행을 유지하고 `NULL` 로 채웁니다. `schema_of_json()` 은 샘플 문자열의 StructType DDL을 자동 추론합니다.
+- **실무 예시**: `df.withColumn("item", explode_outer(col("items")))`
+- **시험 함정**: 주문 내역 중 옵션/쿠폰 배열이 비어 있는 정상 주문 데이터가 결과에서 통째로 사라졌다면 `explode` 대신 **`explode_outer`** 를 써야 합니다.
+
+### 73. `StreamingQuery.lastProgress` & Input vs Processing Rate
+- **핵심 정의**: 실행 중인 Structured Streaming 마이크로배치의 처리 행 수, 단계별 지연 시간, 유입/처리 속도를 실시간 진단하는 메트릭 객체.
+- **동작 원리**: `inputRowsPerSecond` (데이터 유입 속도)보다 `processedRowsPerSecond` (클러스터 처리 속도)가 계속 낮으면 백로그가 무한 적체됩니다.
+- **실무 예시**: `query.lastProgress["durationMs"]["addBatch"]` 를 확인해 싱크 쓰기 병목 진단.
+- **시험 함정**: 스트리밍 지연이 커질 때는 `getBatch`(소스 파일 리스팅)인지 `addBatch`(변환/MERGE 쓰기)인지 먼저 분리 진단해야 합니다.
+
+### 74. Lakeflow Connect (Managed SaaS/RDBMS CDC 수집)
+- **핵심 정의**: 외부 운영 DB(PostgreSQL, SQL Server, Oracle, MySQL)와 SaaS(Salesforce, Workday)의 변경 데이터를 커스텀 코드 없이 증분 수집하는 네이티브 관리형 커넥터.
+- **동작 원리**: 초기 스냅샷 후 DB 트랜잭션 로그(WAL/Binlog/Change Tracking)나 SaaS 증분 API를 통해 `INSERT`/`UPDATE`/`DELETE` 를 자동 캡처하고 Unity Catalog Delta 테이블로 동기화합니다.
+- **실무 예시**: PostgreSQL 주문 테이블을 별도 Debezium/Kafka 클러스터 구축 없이 Lakeflow Connect 파이프라인으로 Bronze에 CDC 동기화.
+- **시험 함정**: 파일 기반 수집은 Auto Loader, 외부 운영 DB/SaaS의 관리형 CDC 복제는 **Lakeflow Connect** 가 최신 정답입니다.
+
+---
+
+## 9. Delta Lake 유지보수 · Lakeflow 오케스트레이션 & DABs 심화
+
+### 75. Delta Log Checkpoint & V2 Checkpoints (Sidecar Files)
+- **핵심 정의**: `_delta_log` JSON 파일이 누적될 때 빠른 테이블 상태 복원을 위해 주기적으로 생성하는 Parquet 요약 스냅샷 및 대용량 확장 규격.
+- **동작 원리**: 기본 10커밋(`delta.checkpointInterval = 10`)마다 `.checkpoint.parquet` 를 생성하며, **V2 Checkpoints** 는 거대한 파일 목록을 `_sidecars/*.parquet` 으로 분산 저장해 초대형 테이블의 Driver 부하를 제거합니다.
+- **실무 예시**: 수천만 파일 규모의 Liquid Clustering 테이블에 V2 Checkpoints 자동 적용.
+- **시험 함정**: `_delta_log` 체크포인트는 Spark의 파일 메타데이터 읽기 속도를 높일 뿐, 과거 데이터 파일을 물리 삭제하는 `VACUUM` 과는 무관합니다.
+
+### 76. `REORG TABLE ... APPLY (PURGE)` (Deletion Vector 물리 정리)
+- **핵심 정의**: Deletion Vectors(MoR)로 논리 삭제 표시만 되어 있는 행들을 실제 Parquet 파일에서 물리적으로 제거해 새 파일로 재작성하는 명령어.
+- **동작 원리**: `DELETE` 직후에는 `.bin` 비트맵만 기록되므로 GDPR/개인정보 파기 요건을 충족하려면 `REORG TABLE ... APPLY (PURGE)` 로 해당 데이터 파일만 가볍게 재작성한 뒤 `VACUUM` 으로 구 파일을 지워야 합니다.
+- **실무 예시**: `REORG TABLE prod.silver.users APPLY (PURGE); VACUUM prod.silver.users RETAIN 168 HOURS;`
+- **시험 함정**: 단순 `DELETE` 만으로는 스토리지 내 기존 Parquet 파일의 바이트가 즉시 사라지지 않으므로 물리 파기를 위해서는 `REORG ... APPLY (PURGE)` + `VACUUM` 조합이 필수입니다.
+
+### 77. `ANALYZE TABLE COMPUTE STATISTICS` (CBO 통계 수집)
+- **핵심 정의**: Spark Cost-Based Optimizer(CBO)가 최적의 다중 조인 순서와 Broadcast 여부를 판단할 수 있도록 테이블·컬럼 통계를 카탈로그에 수집하는 명령어.
+- **동작 원리**: 테이블 전체 행 수·바이트 크기와 컬럼별 고유값 수(NDV), 최소/최대값, NULL 비율을 계산해 Unity Catalog 메타데이터에 기록합니다.
+- **실무 예시**: `ANALYZE TABLE prod.silver.orders COMPUTE STATISTICS FOR COLUMNS customer_id, store_id;`
+- **시험 함정**: `ANALYZE TABLE` 은 쿼리 실행 전 정적 계획(CBO)을 돕고, AQE는 쿼리 실행 중 동적 통계를 활용하므로 상호 보완 관계입니다.
+
+### 78. `REPLACE WHERE` (원자적 조건부 덮어쓰기)
+- **핵심 정의**: Delta 테이블 전체를 덮어쓰지 않고 특정 날짜나 조건에 해당하는 부분 데이터만 단일 ACID 트랜잭션으로 안전하게 교체하는 쓰기 옵션.
+- **동작 원리**: 지정된 `replaceWhere` 조건절에 맞는 기존 행 삭제와 신규 DataFrame 삽입을 한 번의 `_delta_log` 커밋으로 원자적 처리하며, 조건 밖 데이터가 섞여 있으면 실패해 사고를 막습니다.
+- **실무 예시**: `df.write.mode("overwrite").option("replaceWhere", "dt = '2026-10-15'").saveAsTable("prod.silver.sales")`
+- **시험 함정**: 파티션 컬럼이 아닌 일반 컬럼 조건에도 사용할 수 있으며, 실패 시 중간 상태가 노출되지 않습니다.
+
+### 79. Delta Universal Format (`UniForm`) & Column Mapping
+- **핵심 정의**: 단일 Delta Lake 테이블을 데이터 복제 없이 Apache Iceberg 또는 Hudi 클라이언트가 그대로 읽을 수 있게 메타데이터를 자동 병행 생성하는 기능.
+- **동작 원리**: `delta.columnMapping.mode = 'name'` 활성화 후 `delta.universalFormat.enabledFormats = 'iceberg'` 를 설정하면 커밋마다 Iceberg 메타데이터가 비동기 생성됩니다.
+- **실무 예시**: Databricks에서 관리하는 Gold 테이블을 Snowflake/Trino에서 Iceberg 카탈로그로 직접 읽기 전용 조회.
+- **시험 함정**: `ALTER TABLE ... DROP COLUMN` 이나 `RENAME COLUMN` 을 데이터 재작성 없이 수행할 때도 **`delta.columnMapping.mode = 'name'`** 이 선행되어야 합니다.
+
+### 80. `dp.read_stream` (`dlt.read_stream`) vs `dp.read` (`dlt.read`) vs `spark.readStream`
+- **핵심 정의**: Lakeflow Declarative Pipelines 내부에서 업스트림 데이터를 스트리밍 또는 배치 스냅샷으로 읽을 때 사용하는 3가지 API 구분.
+- **동작 원리**: `dp.read_stream()` / `dp.read()` 는 동일 파이프라인 내 테이블을 읽어 DAG 리니지 그래프를 자동 연결하고, 외부 UC 테이블을 스트리밍으로 읽을 때는 `spark.readStream.table()` (SQL `STREAM(uc_table)`)을 사용합니다.
+- **실무 예시**: Stream-Static 조인 시 스트림 팩트는 `dp.read_stream("orders")`, 정적 차원은 `dp.read("dim_users")` 사용.
+- **시험 함정**: 파이프라인 내부 테이블을 `dp.read_stream` 으로 읽을 때 업스트림에 `UPDATE`/`DELETE` 가 발생하면 기본 Append-Only 제약으로 실패합니다.
+
+### 81. AUTO CDC 고급 옵션 (`TRACK HISTORY ON` · `APPLY AS DELETE WHEN` · Tie-breaking)
+- **핵심 정의**: Lakeflow `AUTO CDC` (`APPLY CHANGES INTO`)에서 동시 타임스탬프 충돌 해결, 삭제 반영, SCD Type 2 이력 추적 컬럼 범위를 정밀 제어하는 옵션.
+- **동작 원리**: `SEQUENCE BY STRUCT(ts, lsn)` 로 타이브레이킹을 수행하고, `APPLY AS DELETE WHEN op = 'D'` 로 삭제를 처리하며, `TRACK HISTORY ON (col1, col2)` 지정 컬럼 외 변경은 새 버전 행을 만들지 않고 제자리 덮어쓰기합니다.
+- **실무 예시**: 고객 등급(`tier`) 변경 시에만 SCD 2 이력 행을 생성하고 마지막 접속 IP 변경은 기존 행 업데이트.
+- **시험 함정**: `EXCEPT COLUMN LIST` 를 쓰면 `op_type` 같은 CDC 제어 컬럼이 최종 타겟 스키마에 불필요하게 남지 않도록 제외할 수 있습니다.
+
+### 82. Lakeflow Quarantine 패턴 & Event Log SQL 감사
+- **핵심 정의**: `EXPECT ... ON VIOLATION DROP ROW` 로 버려지는 불량 레코드를 별도 격리 테이블에 보존하고(`Quarantine`), 파이프라인 품질 메트릭을 `event_log` SQL로 분석하는 운영 패턴.
+- **동작 원리**: 정상 규칙(`is_valid`)을 만족하는 행은 Silver로, 위반(`NOT is_valid`) 행만 별도 Quarantine 테이블로 분기 스트리밍해 데이터 엔지니어가 사후 원인 분석 후 재처리(Replay)할 수 있게 합니다.
+- **실무 예시**: `details:flow_progress.data_quality.expectations` JSON을 `event_log` 테이블에서 SQL로 추출해 실패율 모니터링.
+- **시험 함정**: Lakeflow 기본 `DROP ROW` 는 자동으로 Quarantine 테이블을 만들어 주지 않으므로, 별도 출력 테이블 분기 로직을 명시적으로 작성해야 합니다.
+
+### 83. `If/else` 조건 분기 & `Run Job` 모듈화 태스크
+- **핵심 정의**: Lakeflow Jobs DAG 내에서 런타임 값에 따라 실행 경로를 동적으로 갈라주거나(`If/else`), 별도의 공통 Job을 서브루틴처럼 호출(`Run Job`)하는 제어 태스크.
+- **동작 원리**: `If/else` 태스크는 `taskValues` 또는 Job 파라미터 조건식을 평가해 True/False 하위 태스크를 선택 실행하며, `Run Job` 은 재사용 가능한 독립 Job(예: 공통 품질 검사)을 마스터 파이프라인에 통합합니다.
+- **실무 예시**: 전처리 건수가 0건이면 `If/else` 로 Gold 집계 태스크를 건너뛰어 불필요한 컴퓨트 과금 방지.
+- **시험 함정**: 다중 환경 반복 병렬 실행은 `For Each`, 조건에 따른 경로 분기는 `If/else`, 공통 서브 파이프라인 호출은 `Run Job` 입니다.
+
+### 84. `File Arrival Trigger` vs `Table Update Trigger`
+- **핵심 정의**: 고정 Cron 시간 스케줄 대신 스토리지 파일 도착 또는 Delta 테이블 커밋 이벤트에 반응해 Lakeflow Job을 자동 기동하는 이벤트 기반 트리거.
+- **동작 원리**: **File Arrival** 은 UC Volume/External Location 경로를 감시(`wait_after_last_change_seconds` 로 묶음 처리)하고, **Table Update** 는 선행 UC 테이블(들)에 새 커밋이 완료되는 즉시 다운스트림 Job을 실행(`ALL_UPDATED` / `ANY_UPDATED`)합니다.
+- **실무 예시**: 서로 다른 팀이 관리하는 두 Silver 테이블이 모두 갱신되면 Gold 보고서 Job을 자동 실행(`Table Update` + `ALL_UPDATED`).
+- **시험 함정**: `File Arrival` 트리거는 쿨다운(`min_time_between_triggers_seconds`) 설정으로 파일이 1초마다 도착할 때 Job이 수백 번 폭주하는 것을 막아야 합니다.
+
+### 85. Cluster Policies · `max_concurrent_runs` & DABs `presets`
+- **핵심 정의**: 클러스터 사양·자동 종료를 JSON 정책으로 통제하고(Cluster Policies), Job 중복 실행을 방지(`max_concurrent_runs`)하며, DABs 환경별 기본 동작(`presets`)을 일괄 적용하는 거버넌스 체계.
+- **동작 원리**: `max_concurrent_runs: 1` 은 이전 배치가 끝나기 전에 다음 스케줄 배치가 겹쳐 동시 쓰기 충돌이 나는 것을 막고, DABs `mode: development` 는 `trigger_pause_status: PAUSED` 프리셋으로 개발 환경 스케줄 자동 실행을 차단합니다.
+- **실무 예시**: `Cluster Policy` 로 개발용 클러스터의 최대 워커 수를 4대로 제한하고 `autotermination_minutes` 최대 30분 강제.
+- **시험 함정**: 프로덕션 Job에는 `timeout_seconds` 와 `health.rules` 를 함께 설정해야 무한 행(Hang) 상태에서의 과금을 방어할 수 있습니다.
+
+---
+
+## 10. Unity Catalog 보안 심화 · 네트워크(NCC) · System Tables FinOps
+
+### 86. Row Filter (`SET ROW FILTER`) & Column Mask (`SET MASK`)
+- **핵심 정의**: 별도의 Dynamic View를 만들지 않고 Unity Catalog 테이블 자체에 직접 SQL UDF 보안 정책을 바인딩하는 네이티브 세밀한 접근 제어(FGAC).
+- **동작 원리**: `ALTER TABLE ... SET ROW FILTER fn ON (col)` 과 `ALTER COLUMN ... SET MASK fn` 을 적용하면 원본 테이블 조회 시 실행 엔진이 사용자 그룹에 따라 자동으로 행을 거르거나 컬럼 값을 마스킹합니다.
+- **실무 예시**: `IS_ACCOUNT_GROUP_MEMBER('kr_hr')` 가 거짓이면 급여 컬럼을 `'***'` 로 반환하는 마스킹 함수 적용.
+- **시험 함정**: Row Filter / Column Mask는 레거시 `hive_metastore` 나 `No Isolation` 클러스터에서 동작하지 않으며, **Standard(Shared) 또는 Dedicated/Serverless 컴퓨트**가 필수입니다.
+
+### 87. Managed Volumes vs External Volumes (`DROP VOLUME`)
+- **핵심 정의**: 비정형 파일을 관리하는 Unity Catalog Volume의 스토리지 소유권 및 삭제 시 동작 구분.
+- **동작 원리**: **Managed Volume** 은 UC 관리 스토리지에 생성되며 `DROP VOLUME` 시 내부 파일도 함께 삭제되지만, **External Volume** 은 지정된 외부 클라우드 버킷(`LOCATION`)을 매핑하며 `DROP VOLUME` 시 메타데이터만 지워지고 실제 파일은 보존됩니다.
+- **실무 예시**: 외부 파트너 SFTP 버킷 연동에는 `CREATE EXTERNAL VOLUME`, 파이프라인 체크포인트 저장에는 `Managed Volume` 사용.
+- **시험 함정**: `/Volumes/<catalog>/<schema>/<volume>/...` 경로는 Spark API뿐 아니라 `pandas`, `open()`, `dbutils.fs` 에서도 표준 POSIX 경로로 동일하게 접근할 수 있습니다.
+
+### 88. Workspace-Catalog Binding (환경 격리 & Isolation Mode)
+- **핵심 정의**: Account 레벨 Metastore에 존재하는 특정 Catalog를 지정된 워크스페이스(예: `prod_workspace`)에서만 접근 가능하도록 논리적으로 결속하는 보안 격리 기능.
+- **동작 원리**: Catalog의 Isolation Mode를 **`ISOLATED`** 로 전환하면 바인딩된 워크스페이스 목록에 없는 다른 워크스페이스(예: `dev_workspace`)에서는 설령 권한이 있는 사용자라도 해당 카탈로그가 아예 보이거나 조회되지 않습니다.
+- **실무 예시**: `prod_catalog` 를 `prod_workspace` 에만 Read-Write 바인딩하고 `dev_workspace` 에서는 차단(또는 `READ_ONLY` 바인딩).
+- **시험 함정**: 동일한 계정의 Metastore를 공유할 때 개발 워크스페이스에서 운영 테이블에 실수로 쓰기 작업을 하는 사고를 막는 핵심 통제 장치입니다.
+
+### 89. `SHOW GRANTS` & Catalog-to-Table Privilege Inheritance
+- **핵심 정의**: Unity Catalog에서 상위 객체에 부여한 권한이 하위 모든 객체로 내려가는 권한 상속 모델과, 유효 권한을 감사하는 SQL 명령어.
+- **동작 원리**: `GRANT SELECT ON CATALOG prod TO auditors` 를 실행하면 `prod` 아래 모든 스키마와 향후 생성될 테이블까지 자동 상속되며, `SHOW GRANTS ON TABLE ...` 또는 `SHOW GRANTS TO <principal>` 로 실제 적용된 권한 출처를 추적합니다.
+- **실무 예시**: 감사팀에 전체 읽기 권한을 줄 때 개별 테이블 수백 개 대신 카탈로그/스키마 단위 상속 권한 부여.
+- **시험 함정**: Unity Catalog 권한 모델에서 상위 객체 권한을 취소(`REVOKE`)하지 않는 한 하위 테이블에서 단독으로 상속 권한을 `DENY` 로 덮어쓸 수 없으므로(Explicit Deny 미지원), 권한 설계 시 최소 권한(Least Privilege) 계층에서 부여해야 합니다.
+
+### 90. OAuth 2.0 M2M 인증 & Databricks Secrets (`secret()` 함수)
+- **핵심 정의**: 비인간 자동화 주체(Service Principal)의 단기 토큰 인증 표준(OAuth M2M)과 외부 접속 비밀번호를 암호화 보관하는 Secrets 관리 체계.
+- **동작 원리**: CI/CD 도구는 `DATABRICKS_CLIENT_ID`·`SECRET` 으로 OAuth M2M 토큰을 동적 발급받고, SQL/노트북 내 외부 DB 비밀번호는 `dbutils.secrets.get()` 또는 SQL `secret('scope', 'key')` 로 참조하며 화면 출력 시 `[REDACTED]` 로 자동 가려집니다.
+- **실무 예시**: Lakehouse Federation `CREATE CONNECTION` 에서 `password secret('pg-scope', 'pg_pass')` 사용.
+- **시험 함정**: 노트북 코드에 API 키나 클라우드 키를 평문으로 넣으면 Git에 유출되므로 반드시 **Databricks Secrets** 또는 **Storage Credential** 을 써야 합니다.
+
+### 91. Network Connectivity Configuration (NCC) & Serverless Egress
+- **핵심 정의**: Databricks 관리 계정에서 실행되는 Serverless Compute가 고객의 사설 VPC/VNet DB나 방화벽 보호 스토리지로 안전하게 아웃바운드(Egress) 연결하기 위한 계정 레벨 네트워크 설정.
+- **동작 원리**: Account Console에서 NCC를 생성해 워크스페이스에 연결하면, **Private Endpoint Rules(PrivateLink)** 로 사설망 직결 통신을 하거나 **고정 Egress Public IP** 목록을 방화벽 화이트리스트에 등록할 수 있습니다.
+- **실무 예시**: Serverless SQL Warehouse에서 사내 방화벽 뒤의 Azure SQL / AWS RDS에 Lakehouse Federation으로 안전 접속.
+- **시험 함정**: **IP Access Lists** 는 워크스페이스로 **들어오는(Ingress)** 사용자 접속을 제한하고, **NCC** 는 Serverless 컴퓨트에서 고객 리소스로 **나가는(Egress)** 연결을 제어합니다.
+
+### 92. IP Access Lists & PrivateLink (Ingress 네트워크 보안)
+- **핵심 정의**: 허용된 사내 VPN 및 CI/CD IP 대역에서만 Databricks 웹 UI와 REST API 접근을 허용하고(IP Access Lists), 퍼블릭 인터넷 노출 자체를 차단하는(PrivateLink) 인바운드 보안 계층.
+- **동작 원리**: Account/Workspace 레벨에서 `ALLOW` 목록 외의 모든 IP 요청을 403으로 거부하며, 클라우드 백본 전용 Front-end/Back-end PrivateLink와 결합해 제로 트러스트 네트워크를 구축합니다.
+- **실무 예시**: 퇴근 후 외부 카페 공용 와이파이에서 회사 Databricks 워크스페이스 로그인 및 API 토큰 호출 차단.
+- **시험 함정**: GitHub Actions 등 클라우드 CI Runner에서 DABs를 배포할 때는 해당 Runner IP 또는 OIDC/Private Runner를 IP Access List에 포함해야 차단되지 않습니다.
+
+### 93. `system.billing.usage` & `system.billing.list_prices` (FinOps 원가 조인)
+- **핵심 정의**: 워크스페이스별 실제 DBU 소비량(`usage`)과 SKU별 공식 단가(`list_prices`)를 결합해 부서·Job·Warehouse 단위 비용(Chargeback)을 산출하는 System Tables.
+- **동작 원리**: `sku_name`, `cloud`, 그리고 `usage_end_time` 이 `price_start_time` 과 `price_end_time` 사이인 조건으로 두 테이블을 조인한 뒤 `usage_quantity * pricing.default` 를 합산합니다.
+- **실무 예시**: `custom_tags['cost_center']` 별로 월간 Serverless vs Job Compute 비용 대시보드 구축.
+- **시험 함정**: `system.billing.usage` 테이블 단독으로는 달러 단가 컬럼이 없으므로 반드시 `system.billing.list_prices` 와 유효 기간 조인이 필요합니다.
+
+### 94. `system.access.audit` & `system.access.table_lineage` / `column_lineage`
+- **핵심 정의**: 누가 언제 어떤 테이블과 API를 호출했는지 기록하는 보안 감사 로그(`audit`)와 데이터 흐름을 컬럼 단위까지 자동 추적하는 계보 테이블(`table_lineage` / `column_lineage`).
+- **동작 원리**: Unity Catalog를 경유하는 모든 쿼리, 권한 변경, 토큰 발급 이력이 `audit` 에 남으며, SQL/PySpark/Lakeflow 실행 계획에서 추출된 소스→타겟 관계가 `column_lineage` 에 자동 축적됩니다.
+- **실무 예시**: 원천 테이블의 PII 컬럼 스키마 변경 전 `column_lineage` 를 조회해 영향받는 모든 Gold 뷰와 대시보드 사전 파악.
+- **시험 함정**: Legacy `hive_metastore` 에서 실행된 쿼리나 `No Isolation Shared` 클러스터 작업은 Unity Catalog 컬럼 계보가 추적되지 않습니다.
+
+### 95. `system.lakeflow.job_run_timeline` & `system.query.history`
+- **핵심 정의**: Lakeflow Jobs의 실행 성공/실패·소요 시간 이력(`job_run_timeline`)과 SQL/Serverless 쿼리의 실행 시간·스캔량·디스크 스필(`query.history`)을 추적하는 운영 관측 테이블.
+- **동작 원리**: 별도 에이전트 설치 없이 모든 Job과 SQL Warehouse 실행 메트릭이 자동 적재되어 SLA 위반 Job이나 메모리 부족으로 `spilled_local_bytes > 0` 인 병목 쿼리를 SQL로 즉시 색출합니다.
+- **실무 예시**: 지난 7일간 실행 시간이 2배 이상 급증한 야간 배치 Job과 디스크 스필 상위 10개 쿼리 자동 알림.
+- **시험 함정**: `system.query.history` 에서 `spilled_local_bytes` 가 크다면 클러스터 메모리 부족이나 데이터 스큐로 인해 디스크 I/O가 발생 중임을 의미합니다.
+
+### 96. Databricks Clean Rooms & Marketplace
+- **핵심 정의**: 서로의 민감한 원천 데이터를 직접 노출하거나 복제하지 않고 다자간 공동 분석·ML 학습을 수행하는 협업 환경(**Clean Rooms**)과 데이터·AI 자산 유통 허브(**Marketplace**).
+- **동작 원리**: Delta Sharing과 격리된 Serverless 컴퓨트를 기반으로, 참여 기업들이 사전에 합의·승인된 SQL/노트북 분석 코드만 실행하고 집계 결과만 받아가며 원천 행은 절대 열람할 수 없습니다.
+- **실무 예시**: 카드사와 이커머스 기업이 고객 개인정보를 공유하지 않은 채 교집합 구매 전환율 분석.
+- **시험 함정**: 단순 일방향 라이브 데이터 제공은 **Delta Sharing**, 원천을 서로 숨긴 채 공동 연산 결과만 공유하는 프라이버시 협업은 **Clean Rooms** 입니다.

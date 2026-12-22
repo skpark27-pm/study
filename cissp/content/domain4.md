@@ -235,3 +235,139 @@
 8. **Polyinstantiation 목적**: DB에서 동일한 Primary Key를 가진 행을 보안 등급별로 중복 유지하는 이유는 성능 향상이 아니라 **Inference(추론) 공격으로 인한 상위 등급 정보 유출 방지**입니다.
 9. **TOCTOU / Race Condition**: "파일 존재 여부나 잔액을 확인(Check)한 직후 실제 처리(Use)하기 전 짧은 틈을 노려 값을 바꾸는 공격"은 **TOCTOU (Race Condition)** 이며, **원자적 락(Atomic Locking)** 으로 방어합니다.
 10. **Code Signing 타임스탬프**: "코드 서명용 인증서가 1년 뒤 만료되더라도 과거에 정상 배포된 실행 파일이 계속 신뢰받기 위해 필수적인 요소"는 **Trusted Timestamping (TSA 서명)** 입니다.
+
+
+---
+
+## 11. 물리적 보안 & 전력 보호 · 화재 진압(NFPA) · 환경 통제 (Domain 3 & 7)
+
+CISSP 시험은 물리적 보안과 환경 통제에서 **"인명 안전(Human Life / Safety)이 항상 데이터와 장비보다 최우선"** 이라는 절대 원칙을 전제로 세부 기술 사양을 묻습니다.
+
+### 11.1 전력 이상 현상(Power Anomalies) 7종 완벽 구별표
+
+| 용어 | 의미 (단기 vs 장기 / 저전압 vs 고전압) | 대응 장비 |
+| :--- | :--- | :--- |
+| **Blackout** | 완전한 장기 전력 상실 (정전) | UPS(단기 버퍼) + 디젤 발전기(Generator, 장기) |
+| **Fault** | 순간적인 완전 전력 상실 | UPS |
+| **Brownout** | 장시간 지속되는 전압 저하 (전력 부족 시 전력사 의도적 감압 등) | Line Conditioner (전압 조정기) / UPS |
+| **Sag (Dip)** | 순간적(밀리초~수 초) 전압 저하 | UPS / Line Conditioner |
+| **Surge** | 장시간 지속되는 고전압 (과전압) | Surge Protector / Line Conditioner |
+| **Spike** | 순간적(밀리초 단위) 고전압 급등 (낙뢰, 대형 모터 기동) | Surge Suppressor |
+| **Inrush Current** | 전원 투입 순간 장비가 끌어당기는 초기 돌입 전류 | Soft-start 회로 / 순차 전원 투입(PDU) |
+
+### 11.2 화재 분류(NFPA) 및 데이터센터 소화 시스템 비교
+
+* **화재 등급**: **Class A**(일반 가연물: 목재/종이 — 물/소다산), **Class B**(유류/가연성 액체 — CO2/분말/Halon 대체제), **Class C**(전기 화재 — **비전도성 가스/분말, 절대 물 사용 금지!**), **Class D**(가연성 금속 — 전용 건조 분말), **Class K**(주방 식용유).
+* **스프링클러 4종**:
+  * **Wet Pipe**: 배관에 항상 물이 차 있음 (동파 없는 일반 사무실, 오작동 시 즉시 침수).
+  * **Dry Pipe**: 배관에 압축 공기가 차 있고 밸브 개방 후 물 유입 (동파 위험 주차장/냉동창고, 지연 반응).
+  * **Deluge (일제 살수식)**: 모든 헤드가 항상 열려 있어 밸브 개방 시 전 구역 동시 살수 (화학 공장/격납고, **데이터센터 절대 금지!**).
+  * **Pre-action (준비작동식 — 데이터센터 표준!)**: 열/연기 감지기 1차 작동으로 배관에 물을 채운 뒤, 스프링클러 헤드 퓨즈가 녹아야 비로소 살수(실수로 배관 충격 시 침수 방지 + **지연 시간 동안 수동 전원 차단/가스 소화 기회 확보**).
+* **가스계 청정 소화제(Clean Agents)**: 과거 `Halon 1301`은 오존층 파괴로 금지되었으며, 현재 **FM-200(HFC-227ea)**, **Inergen(질소+아르곤+CO2)**, **Novec 1230** 등을 사용합니다. (**주의**: CO2 가스 소화는 산소를 급격히 고갈시켜 **인명 질식 위험**이 있으므로 사람이 상주하는 데이터센터에는 금지되거나 대피 알람 및 지연 방출 타이머가 필수입니다!)
+* **HVAC 환경 통제**: 데이터센터 적정 상대 습도는 **40%~60%** (40% 미만 시 **ESD 정전기 손상**, 60% 초과 시 **결로·부식** 발생). 또한 외부 먼지·연기 유입을 막기 위해 서버실은 **양압(Positive Pressure)** 을 유지합니다.
+
+---
+
+## 12. 침해 사고 대응(IR) 7단계 · 포렌식 수집 & 증거 법적 허용성 (Domain 7)
+
+### 12.1 ISC2 사고 대응 7단계 vs NIST SP 800-61 매핑
+
+1. **Detection (탐지)** → 2. **Response (초기 대응·격리)** → 3. **Mitigation (피해 완화·확산 차단)** → 4. **Reporting (내·외부 법적 보고)** → 5. **Recovery (백업 복구·정상화)** → 6. **Remediation (근본 원인 패치·재발 방지)** → 7. **Lessons Learned (사후 검토·플레이북 갱신)**.
+
+### 12.2 디지털 포렌식 증거 허용성(Admissibility) & 수집 원칙
+
+* **하드웨어 쓰기 방지기 (Write Blocker)**: 디스크 이미징 시 원본 드라이브의 메타데이터(MACB 타임스탬프)가 단 1바이트도 변경되지 않도록 차단.
+* **Bit-Stream Image (Raw Image)**: 삭제된 파일이 남은 **Unallocated Space(미할당 공간)** 와 **Slack Space(클러스터 잔여 공간)** 까지 물리 섹터 단위로 1:1 복제하고 **SHA-256 해시**로 무결성을 입증합니다. (일반 OS 파일 복사는 메타데이터를 훼손하므로 포렌식 증거 불가!)
+* **증거 법칙 3대 시험 개념**:
+  * **Best Evidence Rule**: 원본 증거가 최우선이나, 원본과 비트 단위로 동일함을 해시로 입증한 포렌식 복제본도 원본과 동등한 효력을 인정받음.
+  * **Hearsay Rule & Business Records Exception**: 시스템이 생성한 자동 로그나 직원이 진술한 기록은 원칙적으로 전문(Hearsay) 배제 대상이지만, **정규 업무 과정(Regular Course of Business)에서 일관되게 자동 수집되고 무결성이 입증된 로그**는 예외적으로 법정 증거로 채택됩니다.
+  * **Chain of Custody (연계 보관성)**: 증거 수집 시각·수집자·보관 장소·이관 서명 이력이 단 한 순간도 끊기지 않고 문서화되어야 합니다.
+
+---
+
+## 13. SDLC 보안 심화(Domain 8): 메모리 보호 · API/LLM OWASP & 공급망 보안(SLSA)
+
+### 13.1 OS 및 컴파일러 메모리 손상 방어 4중 계층
+
+| 방어 메커니즘 | 차단 대상 공격 | 동작 원리 |
+| :--- | :--- | :--- |
+| **Stack Canary** | Stack Buffer Overflow (Return Address 덮어쓰기) | 함수 프롤로그에서 복귀 주소 직전에 무작위 카나리아 값을 심고, 함수 종료 전 변조 여부를 검사해 변조 시 즉시 프로세스 중단 |
+| **DEP / NX (Data Execution Prevention)** | 스택/힙에 삽입한 셸코드 직접 실행 | 데이터 영역(Stack, Heap) 페이지에 실행 권한(X) 비트를 제거해 CPU가 데이터 영역의 명령어를 실행하지 못하게 차단 |
+| **ASLR (Address Space Layout Randomization)** | 고정 주소를 노린 ROP(Return-Oriented Programming) 공격 | 프로세스 실행 시마다 스택, 힙, 공유 라이브러리(libc)의 메모리 배치 주소를 무작위화 |
+| **CFI (Control Flow Integrity)** | 간접 분기/함수 포인터 변조를 통한 임의 코드 실행 | 실행 흐름이 컴파일 시점에 생성된 유효한 제어 흐름 그래프(CFG) 내의 대상으로만 점프하도록 강제 |
+
+### 13.2 현대 API / LLM 보안 (OWASP) 및 소프트웨어 공급망(SLSA)
+
+* **OWASP API Security Top 10 핵심**:
+  * **API1 — BOLA (Broken Object Level Authorization, IDOR)**: `/api/orders/1001`을 `1002`로 바꾸었을 때 타인 주문이 조회되는 취약점 → **모든 객체 조회 엔드포인트에서 현재 로그인 사용자의 소유권(Ownership) 검증** 필수.
+  * **API3 — BOPLA (Broken Object Property Level Authorization)**: API 응답에 불필요한 내부 속성(`isAdmin`, `passwordHash`)이 노출되거나, 요청 본문에 `{"role": "admin"}`을 끼워 넣어 권한을 상승시키는 **Mass Assignment** 취약점 → 허용된 필드만 명시적으로 매핑하는 DTO/Schema Allowlist 적용.
+* **OWASP Top 10 for LLM Applications 핵심**:
+  * **LLM01 — Prompt Injection (Direct / Indirect)**: 외부 웹페이지·PDF 요약 시 숨겨진 악성 프롬프트가 모델의 시스템 지침을 탈취해 내부 도구 호출이나 데이터 유출 유발 → 권한 분리, 출력 검증, Human-in-the-Loop 적용.
+  * **LLM03 — Training Data Poisoning**: 학습/파인튜닝 데이터에 편향되거나 백도어가 심어진 샘플을 주입 → 신뢰할 수 있는 데이터 출처(Provenance) 검증 및 모델 평가(Red Teaming).
+* **SLSA (Supply-chain Levels for Software Artifacts)**: 소스 코드 변조부터 CI/CD 빌드 파이프라인 탈취(예: SolarWinds 사태)까지 막기 위한 4단계 프레임워크로, **격리된 일회성 빌드 환경(Ephemeral Builder), 서명된 Provenance(빌드 출처 증명), SBOM 자동 생성, Reproducible Builds(재현 가능 빌드)** 를 요구합니다.
+
+---
+
+## 14. CISSP 시험 최종 관리자 시나리오 종합 모의 Lab 4선
+
+CISSP 시험에서는 **"당신이 기술 엔지니어가 아니라 보안 관리자(Risk Advisor / CISO)라면 가장 먼저 또는 최우선으로 무엇을 해야 하는가?"** 를 묻습니다.
+
+1. **시나리오 1 (가용성 위협 vs 기밀성 위협 vs 인명 안전)**:
+   * *문제*: 데이터센터에 화재 경보가 울렸고 동시에 침입 탐지 시스템(IDS)이 외부 랜섬웨어 통신을 경보했습니다. 가장 먼저 할 일은?
+   * *정답*: **즉각 건물 내 모든 인원의 대피(Life Safety First)** 를 확인·지휘한 후, 비상 전력 차단 및 DR/IR 절차를 가동합니다.
+2. **시나리오 2 (감사 결과 치명적 취약점 100건 발견)**:
+   * *문제*: 모의해킹 보고서에 High/Critical 취약점이 100건 보고되었으나 개발팀 인력이 부족합니다. 무엇을 기준으로 수정 순서를 정할까?
+   * *정답*: CVSS Base 점수만 보고 무작정 고치지 않고, **자산의 비즈니스 중요도·위협 노출도(인터넷 접점 여부)·보상 통제 존재 여부를 반영한 리스크 분석(Environmental Score / Business Impact)** 기준으로 우선순위를 결정합니다.
+3. **시나리오 3 (신규 SaaS 도입 시 비즈니스 부서의 속도 압박)**:
+   * *문제*: 마케팅 팀장이 "경쟁사보다 빨리 출시해야 하니 보안 검토 없이 오늘 바로 고객 DB를 연동해 SaaS를 쓰겠다"고 요구합니다.
+   * *정답*: 무조건 기술적으로 차단만 하거나("No" 부서) 그냥 통과시키지 말고, **위험 평가(Risk Assessment)를 신속히 수행해 잠재 손실과 보상 통제를 정량화한 뒤, 최종 위험 수용 권한을 가진 경영진(Senior Management / Risk Owner)이 서명 결정(Risk Acceptance)** 하도록 조언합니다.
+4. **시나리오 4 (포렌식 조사 중 범인의 내부 서버 연결 발견)**:
+   * *문제*: 직원이 기밀 설계도를 외부로 유출하려던 흔적을 실시간 탐지했습니다. 법적 기소(Prosecution)를 목표로 할 때 최우선 고려사항은?
+   * *정답*: 서버를 즉시 재부팅하거나 포맷하지 말고(메모리 휘발성 증거 및 훼손 방지), **Chain of Custody를 엄격히 유지하며 법률 자문(Legal Counsel)과 협의해 증거 보존(Legal Hold) 및 RFC 3227 휘발성 순서대로 이미지를 수집**합니다.
+
+
+---
+
+## 15. SecOps · 포렌식 · SDLC 보안 실전 트러블슈팅 & 마스터 비교표 (Domain 7 & 8 총정리)
+
+Domain 7(보안 운영)과 Domain 8(소프트웨어 개발 보안)은 시험 직전까지 헷갈리기 쉬운 운영 절차와 개발 보안 용어들이 집중되어 있습니다.
+
+### 15.1 백업 전략 4종 및 복구 속도 vs 저장 효율 비교
+
+| 백업 유형 | 아카이브 비트(Archive Bit) 초기화 여부 | 백업 속도 & 용량 | 복구(Restore) 시 필요한 테이프/파일 수 |
+| :--- | :--- | :--- | :--- |
+| **Full Backup (전체)** | **초기화(Clear) 함** | 가장 느림 · 가장 큼 | **1개** (최신 Full 백업본만으로 즉시 복구 — 복구 가장 빠름!) |
+| **Incremental (증분)** | **초기화(Clear) 함** | **가장 빠름 · 가장 작음** | **Full 1개 + 장애 직전까지 모든 Incremental 전부** (중간 1개 손상 시 이후 복구 불가, 복구 가장 느림) |
+| **Differential (차등)** | **초기화 안 함(Keep)** | 중간 (매일 누적 증가) | **Full 1개 + 가장 최신 Differential 1개** (총 2개!) |
+| **Synthetic Full (합성 전체)** | 백업 서버가 기존 Full + Incremental을 오프라인 결합해 새 Full 생성 | 프로덕션 네트워크 부하 최소화 | **1개** (Synthetic Full 단일 복구 — 현대 엔터프라이즈 표준) |
+
+### 15.2 위협 모델링(Threat Modeling) & SDLC 개발 방법론 보안 통합표
+
+| 영역 / 기법 | 핵심 구조 및 원리 | CISSP 시험 출제 포인트 |
+| :--- | :--- | :--- |
+| **STRIDE (위협 분류)** | **S**poofing(인증) · **T**ampering(무결성) · **R**epudiation(부인방지) · **I**nformation Disclosure(기밀성) · **D**oS(가용성) · **E**levation of Privilege(인가) | 위협 유형과 대응 보안 속성 1:1 매칭 (예: Spoofing ↔ Authentication, Tampering ↔ Integrity) |
+| **DREAD vs PASTA** | **DREAD**: 5개 항목 점수 합산 위험 등급화(주관성 문제로 MS 폐기)<br>**PASTA**: **공격자 관점 + 비즈니스 영향**을 결합한 7단계 리스크 중심 모델링 | "비즈니스 목표와 공격 시뮬레이션을 연결하는 7단계 위협 모델링" → **PASTA** |
+| **SAMM vs BSIMM** | **OWASP SAMM**: 우리 조직이 따라야 할 **처방적(Prescriptive)** 성숙도 개선 로드맵<br>**BSIMM**: 실제 수백 개 기업의 보안 관행을 관찰한 **기술적(Descriptive)** 벤치마크 | "현재 타 기업 대비 우리 위치 벤치마킹" → **BSIMM**; "단계별 구현 가이드" → **SAMM** |
+| **보안 테스트 위치 (Shift-Left)** | 요구사항(Misuse Cases/위협모델링) → 코딩(IDE Linter/SAST) → 빌드(SCA/컨테이너 스캔) → 테스트(DAST/IAST/Fuzzing) → 운영(RASP/WAF/Bug Bounty) | 결함 수정 비용은 요구사항·설계 단계 대비 운영 단계에서 **수십~수백 배 증가**하므로 **초기 단계(Shift-Left) 내재화**가 핵심 |
+| **변경 관리(Change Management)** | 요청 → 영향/보안 분석 → **CAB 승인** → 테스트/백아웃 계획 → 배포 → 사후 검증(PIR) | 긴급 보안 패치(Emergency Change)라도 사후 CAB 검토 및 문서화(`Change Log`)는 절대 생략 불가 |
+
+
+---
+
+## 16. 컨테이너/서버리스 런타임 보안 · 패치 관리 SLA & AI/LLM 거버넌스 운영 체크리스트 (Domain 7 & 8)
+
+### 16.1 취약점 패치 관리(Patch Management) 5단계 & 긴급 예외 처리
+
+1. **자산 식별 및 우선순위 평가**: CMDB/인벤토리 기반으로 자산 노출도(Internet-facing 여부) + 데이터 중요도 + 익스플로잇 활성 여부(KEV/EPSS/CVSS Environmental) 평가.
+2. **패치 획득 및 무결성 검증**: 벤더 공식 저장소에서 다운로드 후 **디지털 서명 및 SHA-256 해시 검증**(공급망 트로이목마 방지).
+3. **샌드박스/스테이징 테스트**: 프로덕션과 동일한 테스트 환경에서 호환성·성능 저하·업무 앱 충돌 여부 사전 검증.
+4. **롤링 배포 및 백아웃(Backout/Rollback) 계획**: Canary/Blue-Green 방식으로 순차 배포하고 장애 시 즉시 복구 가능한 스냅샷 확보.
+5. **검증 스캔(Verification Scan) 및 문서화**: 패치 적용 후 재스캔하여 취약점이 실제로 제거되었는지 확인(`Change Log` 종결).
+
+> **시험 함정 — 패치 적용이 불가능한 레거시/OT 장비 발견 시**: "무조건 가동을 멈추고 OS를 강제 업그레이드한다"는 오답입니다! 대신 **가상 패치(Virtual Patching: IPS/WAF 시그니처 차단), 네트워크 격리(Microsegmentation), 서비스 불필요 포트 차단** 같은 **보상 통제(Compensating Control)** 를 적용하고 Risk Owner의 승인을 받아야 합니다.
+
+### 16.2 클라우드 네이티브(컨테이너/IaC) DevSecOps 핵심 통제 4원칙
+
+* **Immutable Infrastructure (불변 인프라)**: 운영 중인 컨테이너/VM에 SSH로 들어가 직접 패치하거나 설정을 수정하지 않고, **이미지를 새로 빌드·스캔·서명(Cosign)한 뒤 교체 배포**하여 Configuration Drift(설정 편차)와 런타임 변조를 원천 차단합니다.
+* **Non-Root Container & Read-Only RootFS**: 컨테이너가 `UID 0(root)`로 실행되거나 호스트 네임스페이스(`--privileged`, `hostNetwork`)를 공유하면 컨테이너 탈출 시 호스트 전체가 장악되므로, **최소 권한 Linux Capabilities(`DROP ALL`) + 읽기 전용 루트 파일시스템**을 강제합니다.
+* **IaC (Terraform/CloudFormation) 사전 스캔**: 클라우드 리소스가 배포되기 전 Git PR 단계에서 `tfsec`/`Checkov` 등으로 퍼블릭 S3, `0.0.0.0/0` SSH 허용, 비암호화 RDS 설정을 사전 차단합니다.

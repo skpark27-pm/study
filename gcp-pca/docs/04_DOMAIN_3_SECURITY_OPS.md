@@ -293,3 +293,144 @@ gcloud kms keys add-iam-policy-binding bq-cmek-key \
 1. **증거 보존 (포렌식)**: 침해 의심 VM을 즉시 삭제하지 말고 **Stateful Disk Snapshot 생성** 후 전용 포렌식 프로젝트로 복사 + 메모리 덤프 확보.
 2. **격리 (Containment)**: VM에서 외부 IP 제거 및 **인그레스/이그레스 전체 차단 방화벽 태그** 적용(연결 즉시 절단), SA 키 유출 시 해당 키 즉시 `disable` 및 IAM Deny 적용.
 3. **원인 분석 & 복구**: Cloud Audit Logs(`Data Access` 포함) + VPC Flow Logs를 BigQuery로 쿼리해 횡적 이동(Lateral Movement) 범위 파악 → 검증된 Golden Image(Artifact Registry 서명본)로 클린 재배포.
+---
+
+## 13. 소프트웨어 공급망 보안(SLSA Level 3) · Assured Workloads · Access Transparency
+
+규제 산업(금융, 공공, 의료)과 보안 성숙도가 높은 엔터프라이즈는 단순 IAM 통제를 넘어 **빌드 공급망 무결성(SLSA)**, **데이터 주권 경계(Assured Workloads)**, 그리고 **클라우드 제공자 직원의 접근까지 감사·승인하는 통제(Access Transparency / Approval)** 를 요구합니다.
+
+### 13.1 공급망 보안 & 데이터 주권 4대 서비스 아키텍처
+
+| 서비스 / 기능 | 해결하는 보안·규제 문제 | 시험 출제 핵심 포인트 |
+| :--- | :--- | :--- |
+| **Cloud Build + Artifact Registry + Binary Authorization (SLSA Level 3)** | 소스 코드 변조, 취약한 오픈소스 이미지, 비인가 컨테이너의 프로덕션 GKE/Cloud Run 배포 차단 | Cloud Build가 **암호화 서명(Provenance & Attestation)** 생성 → Artifact Registry 자동 CVE 스캔 → Binary Authorization이 서명 없는 Pod 실행 원천 거부! |
+| **Assured Workloads** | HIPAA, FedRAMP, EU Data Boundary, 한국 데이터 레지던시 등 엄격한 규정 준수 | 프로젝트/폴더 생성 시 지정하면 **리전 제한 Org Policy, CMEK, 지원 인력 국적 제한**이 자동으로 강제 구성됨 |
+| **Access Transparency** | Google Cloud 엔지니어가 장애 지원 등의 목적으로 고객 데이터/메타데이터에 접근했는지 사후 감사 | 거의 실시간으로 Cloud Logging에 *"누가, 언제, 어떤 티켓 번호로 접근했는지"* 불변 로그 기록 |
+| **Access Approval** | Google 지원 인력이 고객 리소스에 접근하기 **직전에 고객 관리자의 명시적 암호화 승인** 요구 | *"Google 직원조차 고객 승인 없이는 지원 티켓 중에도 시스템에 접속 불가하게 하라"* → **Access Approval**! |
+
+### 13.2 Confidential Space (다자간 데이터 클린룸) & CMEK 직무 분리 CLI
+
+```bash
+# 1. Access Approval을 폴더/프로젝트 레벨에서 활성화 (모든 GCE/GCS/BigQuery 서비스 대상)
+gcloud access-approval settings update \
+  --project=prod-regulated-core \
+  --enrolled_services=all \
+  --notification_emails=secops-approvers@acme.com
+
+# 2. Binary Authorization 연속 검증(Continuous Validation) + Dry-Run 점검 후 강제 적용
+gcloud container binauthz policy export > binauthz-policy.yaml
+# 정책 내 evaluationMode: ALWAYS_DENY 또는 REQUIRE_ATTESTATION 확인 후 import
+```
+
+* **Confidential Space**: 서로 데이터를 직접 공유할 수 없는 두 기업(예: 은행과 핀테크/병원과 제약사)이 각자의 암호화된 데이터를 **Confidential VM(TEE)** 클린룸 안에 올려 승인된 컨테이너 코드만 합산 분석(AI 학습/사기 탐지)을 실행하고 결과만 돌려받는 기밀 컴퓨팅 아키텍처입니다.
+
+---
+
+## 14. SRE 프로덕션 관측성 (PromQL/MQL · Multi-Burn-Rate SLO) & FinOps 거버넌스 Lab
+
+### 14.1 Error Budget Burn Rate 경보 전략 (Google SRE Book 표준)
+
+단순히 `CPU > 80%` 같은 원인 기반 경보(Cause-based Alerting)는 알람 피로를 유발합니다. GCP Cloud Monitoring은 **SLO(예: 30일간 99.9% 가용성 = Error Budget 43.2분)** 를 선언하고, **Error Budget 소진 속도(Burn Rate)** 로 경보를 울립니다.
+
+```yaml
+# Cloud Monitoring SLO Alerting 정책 핵심 개념 (Multi-Window Burn Rate)
+# - 긴급 페이지(PagerDuty/Slack P1): 1시간 동안 Error Budget의 2% 이상을 소진 (Burn Rate >= 14.4x)
+# - 일반 티켓(Jira P2): 24시간 동안 Error Budget의 5% 이상을 소진 (Burn Rate >= 2.0x)
+```
+
+### 14.2 BigQuery Billing Export SQL + Cloud Monitoring Managed Prometheus
+
+```sql
+-- Cloud Billing BigQuery Export: 이번 달 전사 프로젝트별 & 서비스별 비용 Top 10 및 CUD 할인 반영 순비용(Net Cost) 조회
+SELECT
+  project.id AS project_id,
+  service.description AS service_name,
+  ROUND(SUM(cost), 2) AS gross_cost_usd,
+  ROUND(SUM(IFNULL((SELECT SUM(c.amount) FROM UNNEST(credits) AS c), 0)), 2) AS total_credits_usd,
+  ROUND(SUM(cost) + SUM(IFNULL((SELECT SUM(c.amount) FROM UNNEST(credits) AS c), 0)), 2) AS net_cost_usd
+FROM `billing-admin-proj.finops_export.gcp_billing_export_v1_012345_ABCDEF_678901`
+WHERE invoice.month = '202612'
+GROUP BY 1, 2
+HAVING net_cost_usd > 10
+ORDER BY net_cost_usd DESC
+LIMIT 10;
+```
+
+* **Google Cloud Managed Service for Prometheus (GMP)**: GKE/GCE에서 기존 오픈소스 Prometheus 설정과 PromQL 대시보드(Grafana)를 수정 없이 그대로 사용하면서, TSDB 저장과 고가용성 샤딩은 Cloud Monitoring이 완전 관리형으로 처리합니다.
+
+### 14.3 Domain 3 보안 · SRE · FinOps 시험 최다 출제 함정 8선
+
+1. **Cloud Billing Budget 알림을 $1,000으로 설정하면 비용이 $1,000을 넘을 때 자동으로 리소스가 꺼지는가?** → **아니다!** Budgets는 기본적으로 **알림(이메일/Pub/Sub)만 발송**합니다. 자동 차단이 필요하면 Pub/Sub → Cloud Run Function으로 결제 계정 연결 해제 또는 GCE/API 비활성화 코드를 직접 연결해야 합니다(단, 프로덕션 장애 주의!).
+2. **Admin Activity Audit Logs vs Data Access Audit Logs**: Admin Activity(VM 생성, IAM 변경)는 **항상 켜져 있고 무료**이며 끌 수 없습니다. 반면 Data Access(BigQuery `SELECT`, GCS 객체 읽기)는 기본 꺼져 있으며 활성화 시 **로그 수집 비용이 크게 발생**합니다.
+3. **IAM Deny Policy vs Organization Policy**: 특정 사용자/그룹의 특정 IAM 권한(`storage.buckets.delete`)을 막는 것은 **IAM Deny Policy**, 리소스 설정 자체(외부 IP 금지, 리전 제한, SA 키 생성 금지)를 막는 것은 **Organization Policy**!
+4. **CMEK 키 삭제/비활성화 시 영향**: 해당 KMS 키로 암호화된 BigQuery 테이블이나 Cloud Storage 객체는 즉시 **복호화 불가(접근 차단)** 상태가 됩니다(KMS 키 버전은 즉시 완전 삭제가 아니라 최소 24시간~30일 `DESTROY_SCHEDULED` 유예 기간 후 파기).
+5. **Cloud Deploy Canary 배포 중 승격(Promote) 전 자동 검증**: `verify: true` 설정으로 Skaffold 통합 테스트 컨테이너를 실행한 뒤 승인 게이트를 통과하면 다음 타겟(`prod`)으로 진행합니다.
+6. **GKE Autopilot에서 `DaemonSet`으로 커널 파라미터(`sysctl`)를 수정하거나 호스트 네트워크 특권 접근을 요구함**: → Autopilot은 보안상 특권 컨테이너/호스트 수정을 차단하므로 **GKE Standard** 선택!
+7. **Compute Engine에서 CPU/메모리 사용률이 낮은 VM을 자동으로 찾아 비용을 줄이려면?**: → **Active Assist / Recommender** (`Idle VM Recommender`, `Machine Type Recommender`, `CUD Recommender`).
+8. **무중단 Blue/Green 배포 후 치명적 버그 발견 시 가장 빠른 롤백 방법은?**: → 트래픽 가중치(ALB Backend Service / Cloud Run Traffic Split / DNS)를 즉시 `Blue: 100%`로 되돌리는 것 (재빌드/재배포보다 수십 배 빠름!).
+---
+
+## 15. Config Controller (IaC 거버넌스) · Cloud Deploy 다단계 파이프라인 & FinOps CUD Sharing Lab
+
+대규모 GCP 조직에서는 개별 개발자가 콘솔에서 리소스를 클릭해 만들지 못하도록 **GitOps + Terraform/Config Controller** 로 인프라를 선언적으로 통제하며, 애플리케이션 배포 역시 표준화된 승격 파이프라인으로 자동화합니다.
+
+### 15.1 Cloud Deploy Canary + Skaffold + Verification Lab
+
+```yaml
+# clouddeploy.yaml — dev(자동) → staging(자동+검증) → prod(Canary 25%→100% + 수동 승인)
+apiVersion: deploy.cloud.google.com/v1
+kind: DeliveryPipeline
+metadata:
+  name: payments-api-pipeline
+serialPipeline:
+  stages:
+  - targetId: gke-dev
+    profiles: [dev]
+  - targetId: gke-staging
+    profiles: [staging]
+    strategy:
+      standard:
+        verify: true # 배포 직후 통합 테스트 컨테이너 자동 실행
+  - targetId: gke-prod
+    profiles: [prod]
+    strategy:
+      canary:
+        runtimeConfig:
+          kubernetes:
+            gatewayServiceMesh:
+              httpRoute: payments-route
+              service: payments-svc
+              deployment: payments-deploy
+        canaryDeployment:
+          percentages: [25]
+          verify: true # 25% 카나리 트래픽에서 에러율/지연 검증 통과 후에만 100% 승격!
+```
+
+### 15.2 GCP FinOps 3대 비용 통제 & CUD Sharing 아키텍처 심화
+
+| FinOps 도구 / 전략 | 동작 원리 | 실무 및 시험 최적 적용 포인트 |
+| :--- | :--- | :--- |
+| **Spend-Based (Flexible) CUD** | 특정 머신 패밀리/리전에 묶이지 않고 **시간당 달러 약정액**을 지불 (GCE, Cloud Run, GKE Autopilot, Cloud SQL까지 통합 커버!) | 프로젝트별 머신 타입(N2→C3→GKE Autopilot)이 자주 바뀌는 동적 조직에 최적 (1년 28%, 3년 46% 할인) |
+| **Resource-Based CUD + CUD Sharing** | 특정 리전 + 머신 패밀리의 vCPU/RAM 약정 (최대 57~70% 할인). Billing Account에서 **Discount Sharing ON** 시 남는 약정이 타 프로젝트에 자동 적용! | 24/7 상시 가동 코어 GKE/DB 클러스터에 적용해 최대 할인 확보 |
+| **Cloud Storage Autoclass + Recommender** | 30/90/365일 미접근 객체를 자동으로 Nearline→Coldline→Archive로 내리고, 재접근 시 무료로 Standard 승격 (Early Deletion/Retrieval 수수료 면제!) | 접근 패턴 예측이 불가능한 수억 개 사용자 업로드/미디어 객체 버킷 |
+
+```bash
+# Billing Account 수준의 Unattended Project / Idle VM 추천 목록 일괄 조회
+gcloud recommender recommendations list \
+  --project=prod-core-01 \
+  --location=asia-northeast3-a \
+  --recommender=google.compute.instance.IdleResourceRecommender \
+  --format="table(name,description,primaryImpact.costProjection.cost)"
+```
+### 15.3 Cloud Profiler · Cloud Trace · Cloud Error Reporting 분산 관측성 실전
+* **Cloud Trace**: 마이크로서비스 간 분산 요청(HTTP/gRPC)의 스팬(Span)별 지연시간을 워터폴 그래프로 시각화해 어느 하위 서비스나 DB 쿼리가 P99 레이턴시 병목인지 즉시 식별합니다(OpenTelemetry 표준 지원).
+* **Cloud Profiler**: 프로덕션 환경에서 CPU 오버헤드 **0.5% 미만**으로 연속(Continuous) 프로파일링을 수행해 코드의 어느 함수·라인에서 CPU와 힙 메모리가 과다 소모되는지 플레임 그래프(Flame Graph)로 보여줍니다.
+* **Cloud Error Reporting**: Cloud Logging에 쌓이는 수많은 스택 트레이스를 자동 그룹화해 중복 알람을 줄이고, 신규 배포 직후 처음 등장한 예외(New Error) 발생 시 즉시 Slack/이메일로 통지합니다.
+* **Config Sync vs Config Controller**: Git 저장소의 K8s YAML/정책을 다수 GKE 클러스터에 동기화하는 GitOps 엔진이 **Config Sync**이며, GCP 프로젝트·VPC·IAM 리소스 자체를 KRM(Kubernetes Resource Model)으로 선언·조율하는 관리형 컨트롤 플레인이 **Config Controller**입니다.
+### 15.4 GCP 마이그레이션 전략 6R & Transfer Appliance vs Storage Transfer Service 심화
+* **Storage Transfer Service (STS)**: AWS S3, Azure Blob, HTTP URL 또는 타 GCS 버킷에서 대용량 객체 데이터를 **네트워크를 통해 서버리스 병렬 전송**할 때 사용하며, 온프레미스 파일시스템(POSIX/SMB) 전송은 **STS for On-Premises** 에이전트를 설치해 TLS로 암호화 이관합니다.
+* **Transfer Appliance**: 1Gbps 회선 기준으로 100TB~1PB 데이터를 옮기는 데 몇 주가 걸리는 저속 네트워크 환경에서 Google이 배송하는 암호화(CMEK 지원) 물리 스토리지 어플라이언스를 이용해 오프라인 택배로 일괄 이관합니다.
+* **Migrate to Virtual Machines vs Migrate to Containers**: 온프레미스 VMware vSphere/AWS EC2 VM을 최소 수정으로 GCE로 옮기는 Lift & Shift는 **Migrate to Virtual Machines**, 기존 VM 위 Stateless 웹/Java 앱을 컨테이너 이미지와 Dockerfile로 자동 변환해 GKE Autopilot/Cloud Run으로 현대화(Modernize)할 때는 **Migrate to Containers**를 선택합니다.
+### 15.5 Backup and DR Service vs Persistent Disk Snapshots
+* **Google Cloud Backup and DR Service**: GCE VM, Cloud SQL, SAP HANA, Oracle, VMware 엔진을 중앙 Management Console에서 정책 기반으로 백업하고 **Backup Vault의 Immutable & Indelible(삭제 불가) 잠금**으로 랜섬웨어를 방어하며 즉시 마운트 복구(Instant Mount)를 제공합니다.
+* **Standard Persistent Disk Snapshots**: 증분식(Incremental) 블록 스냅샷을 GCS 멀티리전/리전에 저렴하게 저장하며, 운영 중 무중단 백업 및 타 리전 복제에 적합합니다.
