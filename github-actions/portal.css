@@ -1087,3 +1087,148 @@ body {
   .chapter-meta-bar, .auto-chapter-toc, .code-copy-btn { display: none !important; }
   .table-scroll-wrap { overflow: visible !important; }
 }
+
+/* === UI/UX Overflow & Button Integrity Patch === */
+.portal-header {
+  gap: 0.75rem 1.25rem;
+  flex-wrap: wrap;
+}
+.header-left {
+  min-width: 0;
+  flex: 1 1 320px;
+}
+.title-group {
+  min-width: 0;
+  flex: 1;
+}
+.title-group h1 {
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+  line-height: 1.3;
+}
+.portal-subtitle {
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+.badge-k8s {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  flex-shrink: 0;
+  line-height: 1.2;
+}
+.header-right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  flex-shrink: 0;
+}
+.server-status-box {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.btn-print-book,
+.highlight-cbt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.38rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+  line-height: 1.25;
+  max-width: 100%;
+}
+.portal-nav {
+  position: static;
+  top: auto;
+}
+.nav-tab {
+  flex-shrink: 0;
+  line-height: 1.25;
+}
+.cbt-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+  color: #ffffff;
+  padding: 1.1rem 1.5rem;
+  border-radius: 12px 12px 0 0;
+  border: 1px solid var(--border-color);
+  border-bottom: none;
+}
+.cbt-toolbar-info {
+  min-width: 0;
+  flex: 1 1 280px;
+}
+.cbt-toolbar-info h2 {
+  font-size: 1.12rem;
+  font-weight: 700;
+  margin: 0;
+  color: #f8fafc;
+  overflow-wrap: anywhere;
+  line-height: 1.3;
+}
+.cbt-toolbar-info p {
+  font-size: 0.82rem;
+  color: #cbd5e1;
+  margin-top: 0.25rem;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+.cbt-toolbar .btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+  padding: 0.55rem 1rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-decoration: none;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+.cbt-toolbar .btn-outline:hover {
+  background: rgba(255, 255, 255, 0.24);
+  transform: translateY(-1px);
+}
+.auto-toc-chip,
+.toc-chip {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+  text-align: left;
+  line-height: 1.35;
+}
+.meta-pill {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.meta-cbt-btn {
+  white-space: nowrap;
+  flex-shrink: 0;
+  line-height: 1.25;
+}
+@media (max-width: 768px) {
+  .header-right {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
+@media (max-width: 520px) {
+  .server-status-box {
+    display: none;
+  }
+}

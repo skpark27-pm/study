@@ -1085,3 +1085,68 @@ body {
     flex-wrap: wrap;
   }
 }
+
+/* === CBT UI Button & Overflow Integrity Patch === */
+.app-header {
+  gap: 0.6rem 1rem;
+  flex-wrap: wrap;
+}
+.k8s-badge {
+  white-space: nowrap;
+  flex-shrink: 0;
+  line-height: 1.2;
+}
+.exam-title {
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.header-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  flex-shrink: 0;
+}
+.btn {
+  white-space: nowrap;
+  flex-shrink: 0;
+  max-width: 100%;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.btn-lg,
+.btn-large,
+.btn-block {
+  white-space: normal;
+  text-align: center;
+}
+.option-btn {
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+.badge,
+.badge-primary,
+.badge-domain,
+.badge-subtopic,
+.feedback-concept {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+  line-height: 1.35;
+}
+.select-group label {
+  display: block;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+  line-height: 1.5;
+}
+.question-footer {
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.cbt-cert-btn {
+  min-width: 0;
+  max-width: 100%;
+}

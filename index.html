@@ -94,7 +94,6 @@
     .filter-bar {
       display: flex;
       flex-wrap: wrap;
-      flex-wrap: balance;
       align-items: safe center;
       gap: 0.5rem;
       margin-block-end: 1.65rem;
@@ -110,6 +109,9 @@
       font-family: inherit;
       font-size: 0.84rem;
       font-weight: 700;
+      line-height: 1.25;
+      white-space: nowrap;
+      max-inline-size: 100%;
       padding: 0.45rem 0.9rem;
       border-radius: 9999px;
       cursor: pointer;
@@ -193,7 +195,7 @@
       gap: 1.15rem;
     }
 
-    /* 3:2 Aspect Ratio Semantic Card */
+    /* Flexible Semantic Card (prevents footer button clipping) */
     .track-card {
       container: track-card / inline-size;
       position: relative;
@@ -203,7 +205,10 @@
       border-radius: 14px;
       padding: 1.15rem 1.2rem 1.05rem;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-      aspect-ratio: 3 / 2;
+      min-block-size: 224px;
+      height: 100%;
+      min-inline-size: 0;
+      overflow: hidden;
       display: grid;
       grid-template-rows: auto 1fr auto;
       gap: 0.65rem;
@@ -233,7 +238,10 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
+      row-gap: 0.3rem;
       gap: 0.5rem;
+      min-inline-size: 0;
     }
 
     .vendor-badge {
@@ -245,6 +253,9 @@
       color: var(--badge-fg, var(--k8s-dark));
       letter-spacing: 0.03em;
       white-space: nowrap;
+      max-inline-size: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .path-code {
@@ -255,6 +266,7 @@
       padding: 0.12rem 0.46rem;
       border-radius: 9999px;
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .track-card h3 {
@@ -263,6 +275,8 @@
       color: var(--navy);
       line-height: 1.3;
       letter-spacing: -0.015em;
+      overflow-wrap: anywhere;
+      word-break: keep-all;
     }
 
     .track-card a.card-link {
@@ -294,9 +308,9 @@
     }
 
     .track-card > footer {
-      display: flex;
-      align-items: center;
-      gap: 0.42rem;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.4rem;
       padding-block-start: 0.35rem;
     }
 
@@ -307,17 +321,22 @@
     }
 
     .btn {
-      flex: 1 1 0;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      min-inline-size: 0;
+      max-inline-size: 100%;
       min-block-size: 34px;
-      padding: 0.36rem 0.55rem;
+      padding: 0.42rem 0.35rem;
       border-radius: 8px;
-      font-size: 0.79rem;
+      font-size: clamp(0.73rem, 3.1cqi, 0.8rem);
       font-weight: 700;
+      line-height: 1.2;
+      text-align: center;
       text-decoration: none;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       transition: filter 0.15s ease, background-color 0.15s ease;
     }
 
@@ -369,8 +388,7 @@
         grid-template-columns: 1fr;
       }
       .track-card {
-        aspect-ratio: auto;
-        min-block-size: 195px;
+        min-block-size: auto;
       }
     }
   </style>
