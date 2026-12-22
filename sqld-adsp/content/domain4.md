@@ -84,3 +84,26 @@ $$\text{F1-Score} = 2 \times \frac{\text{Precision} \times \text{Recall}}{\text{
 ### 5.2 분석 과제 발굴: 하향식(Top-Down) vs 상향식(Bottom-Up)
 - **하향식 접근법**: 문제가 명확히 정의된 상태에서 해법 탐색 (**문제 탐색 → 문제 정의 → 해결방안 탐색 → 타당성 검토**).
 - **상향식 접근법**: 사물이 정의되지 않은 상태에서 데이터 자체에서 인사이트를 도출 (**비지도 학습**, 디자인 사고의 **발산(Divergence)** 단계와 결합하여 **프로토타이핑**으로 검증).
+
+
+---
+
+## 5. 실전 SQLD 계층형 질의 · PIVOT · 정규표현식 & ADsP R/Python 데이터 전처리
+
+```sql
+-- Oracle 계층형 질의(Hierarchical Query) 핵심 키워드 5종
+SELECT
+    LEVEL AS depth,
+    LPAD(' ', (LEVEL - 1) * 2) || emp_name AS org_chart,
+    CONNECT_BY_ROOT emp_name AS ceo_name,       -- 최상위 루트 행 값
+    CONNECT_BY_ISLEAF AS is_leaf,               -- 말단 노드 여부 (1 or 0)
+    SYS_CONNECT_BY_PATH(emp_name, ' > ') AS path
+FROM employees
+START WITH manager_id IS NULL                   -- 루트 조건
+CONNECT BY PRIOR emp_id = manager_id            -- PRIOR 자식 = 부모 (순방향: Top-Down!)
+ORDER SIBLINGS BY salary DESC;                  -- 계층 트리 구조를 깨지 않고 형제 노드만 정렬!
+```
+
+### ADsP 결측치(Missing Value) & 이상치(Outlier) 처리 4대 기법
+- **결측치**: 단순 삭제(Listwise/Pairwise — 데이터 손실 주의), 평균/중앙값/최빈값 대체(이상치 많으면 **중앙값**), 회귀/KNN/MICE 다중 대치(Multiple Imputation).
+- **이상치**: **ESD (평균 $\pm 3\sigma$)**, **IQR (사분위수 범위: $Q_1 - 1.5 \times IQR$ 미만 또는 $Q_3 + 1.5 \times IQR$ 초과)**, **군집/밀도 기반(DBSCAN 노이즈)**.

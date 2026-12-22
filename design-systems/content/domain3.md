@@ -101,3 +101,13 @@ figma.connect(
 3. **Controlled & Uncontrolled 동시 지원**: `value` + `onChange`와 `defaultValue`를 모두 지원해 사용 편의성 극대화.
 4. **Accessible by Default**: 컴포넌트 내부에 `aria-expanded`, `aria-controls`, 포커스 링, 키보드 네비게이션을 기본 내장.
 5. **Semantic Versioning (SemVer) + Deprecation Codemod**: Breaking Change(`MAJOR` 업데이트) 시 최소 1개 마이너 버전 동안 `@deprecated` 경고와 자동 마이그레이션 스크립트(Codemod) 제공.
+
+
+---
+
+## 6. 실전 Design Systems 심화: CSS Architecture · Container Queries · Visual Regression Testing
+
+### 6.1 모던 CSS 디자인 시스템 아키텍처
+- **Cascade Layers (`@layer tokens, reset, base, components, utilities;`)**: CSS 우선순위(Specificity) 충돌을 원천 제거해 컴포넌트 스타일이 유틸리티 클래스나 오버라이드에 예측 가능하게 동작하도록 계층화.
+- **Container Queries (`@container`)**: 뷰포트 크기가 아닌 **부모 카드/사이드바 컨테이너 너비**에 따라 컴포넌트 스스로 레이아웃(가로형 ↔ 세로형)을 전환하는 진정한 모듈형 반응형 컴포넌트 구현.
+- **Visual Regression Testing (Chromatic / Playwright)**: Storybook 모든 스토리의 픽셀 스냅샷을 PR마다 자동 비교해 의도치 않은 여백·색상·폰트 깨짐을 배포 전 100% 차단합니다.

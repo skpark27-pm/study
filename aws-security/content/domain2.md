@@ -142,3 +142,17 @@ aws guardduty enable-organization-admin-account \
 
 ### 5.2 VPC Flow Logs vs DNS Query Logs vs Route 53 Resolver DNS Firewall
 - **C2 (Command & Control) 비콘 탐지**: VPC Flow Logs는 IP/포트만 기록하므로, 악성 도메인(`c2.evil-dga.com`) 질의를 탐지·차단하려면 **Route 53 Resolver Query Logging + DNS Firewall** + **GuardDuty** 조합이 필수입니다.
+
+
+---
+
+## 6. 실전 SCS-C02 데이터 보호 · TLS · KMS · Secrets 관리 심화
+
+### 6.1 KMS Key Deletion (7~30일 대기) & Import Key Material 위험성
+- **ScheduleKeyDeletion**: KMS CMK를 실수로 삭제할 때를 대비해 최소 **7일 ~ 최대 30일** 의 대기 기간(`PendingDeletion`)을 강제합니다. 대기 기간 중에는 즉시 복구(`CancelKeyDeletion`)가 가능하지만, 대기 기간이 끝나 키가 영구 삭제되면 **그 키로 암호화된 모든 S3/EBS/RDS 데이터는 영원히 복호화 불가**입니다!
+- **Imported Key Material**: 고객이 직접 생성한 키 물질을 KMS에 업로드한 경우 AWS가 내구성 백업을 보장하지 않으므로, **원본 키 물질을 안전한 온프레미스 HSM에 별도 보관**해야 합니다. (또한 KMS 리전 장애나 삭제 시 재업로드 가능).
+
+### 6.2 ACM (AWS Certificate Manager) vs IAM Server Certificate vs CloudHSM
+- **ACM**: ALB/CloudFront/API Gateway용 TLS 인증서 무료 발급 및 **자동 갱신** (단, CloudFront용 인증서는 반드시 **`us-east-1`** 에서 발급!).
+- **ACM Private CA**: 사내 mTLS, IoT, Kubernetes pod 간 사설 PKI 구축 (AWS RAM으로 전사 계정 공유).
+- **CloudHSM**: 단일 테넌트(Single-Tenant) FIPS 140-3 Level 3 물리 HSM — **SSL Offloading, Oracle TDE, Windows CA 연동** 등 표준 PKCS#11/JCE/CNG 인터페이스가 직접 필요할 때 사용.

@@ -149,3 +149,25 @@ aws ec2 create-snapshot \
 3. **증거 보전**: EBS 스냅샷 생성 및 별도 Forensic 보안 계정으로 암호화 복사.
 4. **자격증명 무효화**: 연결된 IAM Instance Profile 분리 + `aws:TokenIssueTime` 기반 기존 STS 세션 일괄 폐기(`AWSRevokeOlderSessions`).
 5. **메모리 덤프 & 분석**: SSM Run Command(네트워크 격리 전 VPC Endpoint 경유) 또는 포렌식 VPC에서 디스크/메모리 분석 수행.
+
+
+---
+
+## 6. 실전 SCS-C02 탐지·사고 대응 심화: GuardDuty · Inspector · Detective · Security Hub 통합 플레이북
+
+### 6.1 위협 탐지 5대 서비스 역할 경계 & 시험 오답 함정
+| 서비스 | 분석 데이터 소스 | 탐지 대상 | 시험 핵심 함정 |
+| :--- | :--- | :--- | :--- |
+| **Amazon GuardDuty** | CloudTrail, VPC Flow Logs, DNS Logs, EKS Audit, S3 Data, RDS Login | **실시간 악성 행위·침해 징후** (암호화폐 채굴, C2 통신, 비정상 IAM 호출) | 에이전트 설치 불필요 (단, EKS Runtime/EC2 Runtime Monitoring은 선택적 에이전트 활용) |
+| **Amazon Inspector** | EC2 SSM Agent/에이전트리스 스냅샷, ECR 이미지, Lambda 코드 | **알려진 CVE 취약점 & 네트워크 도달 가능성** | 실시간 침입 탐지(IDS)가 아니라 **취약점 스캐닝(Vulnerability Management)** 도구! |
+| **Amazon Detective** | GuardDuty + CloudTrail + VPC Flow Logs 자동 수집·그래프화 | **근본 원인(Root Cause) 시각화 조사** | 알람을 생성하는 도구가 아니라 GuardDuty 경보 발생 후 **사후 포렌식/상관분석 도구**! |
+| **Amazon Macie** | S3 버킷 메타데이터 및 객체 샘플링/전체 스캔 | **PII(주민번호·카드·비밀키) 노출** 및 퍼블릭/비암호화 버킷 | RDS/DynamoDB 내부 데이터는 스캔하지 않음 (**S3 전용!**) |
+| **AWS Security Hub** | GuardDuty, Inspector, Macie, Config, Firewall Manager, 서드파티 | **전사 보안 태세(CSPM) 통합 점수 & ASFF 정규화** | 자체 스캔 엔진이 아니라 **여러 보안 도구의 Finding 집계 허브** |
+
+### 6.2 EC2/IAM 자격증명 유출(Credential Exfiltration) 자동 대응 Step Functions 런북
+1. GuardDuty가 `UnauthorizedAccess:IAMUser/InstanceCredentialExfiltration.OutsideAWS` 탐지 (EC2 IMDS에서 탈취된 임시 자격증명이 외부 IP에서 사용됨!).
+2. EventBridge → Step Functions / Lambda 트리거:
+   - ① 해당 IAM Role에 **`AWSRevokeOlderSessions` 인라인 거부 정책**(`aws:TokenIssueTime < 현재시각`) 즉시 부착해 탈취된 토큰 무효화.
+   - ② EC2 인스턴스의 Security Group을 **Quarantine SG** 로 교체.
+   - ③ **IMDSv2 강제 (`HttpTokens: required`)** 로 재발 방지.
+   - ④ EBS 스냅샷 생성 및 Forensic 계정으로 복사.

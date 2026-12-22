@@ -112,3 +112,14 @@ gcloud compute ssh private-backend-vm \
 - 온프레미스(`corp.internal`) ↔ GCP Shared VPC 간 양방향 DNS 해석 시:
   1. **Inbound Server Policy** (VPC 설정): 온프렘 DNS 서버가 GCP Private Zone을 질의할 수 있는 Forwarder IP 생성.
   2. **Outbound Forwarding Zone**: GCP VM이 `corp.internal`을 질의하면 Cloud Router(Interconnect/HA VPN)를 타고 온프렘 DNS로 전달 (`35.199.192.0/19` 대역을 온프렘 방화벽에서 허용 필수!).
+
+
+---
+
+## 7. 실전 GCP PCA 멀티 클라우드 · 하이브리드 DNS · Anthos / GKE Enterprise 심화
+
+### 7.1 GKE Enterprise (구 Anthos) 멀티 클라우드 & 온프레미스 통합 아키텍처
+- **Fleet (Hub)**: GCP GKE, AWS EKS(Anthos on AWS), Azure AKS(Anthos on Azure), 온프레미스 VMware 클러스터를 단일 논리 Fleet으로 묶어 일관된 정책과 관측성을 제공합니다.
+- **Config Sync (GitOps)**: 모든 클러스터의 RBAC, Namespace, NetworkPolicy를 Git 저장소에서 자동 동기화.
+- **Policy Controller (OPA Gatekeeper 기반)**: 클러스터 전체에 Pod 보안 정책(루트 컨테이너 금지, 허용된 Artifact Registry 이미지만 배포)을 Admission 단계에서 강제.
+- **Cloud Service Mesh (Anthos Service Mesh)**: Istio 기반 관리형 mTLS 암호화, 트래픽 분할, 분산 트레이싱.

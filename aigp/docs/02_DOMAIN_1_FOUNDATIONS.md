@@ -79,3 +79,16 @@
 - **Do**: 데이터 품질 관리, 제3자 AI 공급자(Vendor) 실사, AI System Impact Assessment (AIIA) 실행.
 - **Check**: 내부 감사, KPI/KRI 모니터링(드리프트, 오탐률), 경영진 검토(Management Review).
 - **Act**: 부적합(Nonconformity) 시정 조치 및 지속적 개선.
+
+
+---
+
+## 5. 실전 AIGP AI 공급망(Vendor) 실사 · 데이터 거버넌스 · 워터마킹 심화
+
+### 5.1 서드파티 AI 벤더(Vendor) 조달 실사(Due Diligence) 6대 체크리스트
+1. **데이터 사용 정책**: 고객 프롬프트/업로드 데이터가 벤더의 기반 모델 재학습에 사용되는지 여부(Zero-Data-Retention 계약 확인).
+2. **지적재산권(IP) 면책**: AI 출력물에 대한 저작권 침해 소송 시 벤더의 배상 책임(Copyright Indemnity) 포함 여부.
+3. **사전 적합성 평가(Conformity / Audit)**: SOC 2 Type II, ISO/IEC 42001 인증, 모델 카드(Model Card) 및 레드팀 테스트 결과 제공 여부.
+4. **보안 및 사고 통지 SLA**: 중대 데이터 유출 또는 AI 모델 결함 발견 시 고객 통지 기한(예: 24~48시간 이내).
+5. **하위 처리자(Sub-processors) 투명성**: 오픈소스/서드파티 API 재호출 구조 및 데이터 국외 이전(Cross-Border Transfer: SCCs 등) 경로 공개.
+6. **해지 및 데이터 파기(Exit Strategy)**: 계약 종료 시 Fine-tuning 가중치 및 임베딩 벡터 완전 삭제 증명.

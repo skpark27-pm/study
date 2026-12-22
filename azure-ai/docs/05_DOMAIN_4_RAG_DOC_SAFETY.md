@@ -97,3 +97,16 @@ results = search_client.search(
 
 ### 6.2 Prompt Caching & Reasoning Token 비용 관리
 - Azure OpenAI는 **1,024토큰 이상의 공통 프리픽스(시스템 프롬프트 + Few-shot 예시)** 에 대해 자동 **Prompt Caching (50% 입력 토큰 할인)** 을 제공합니다. 따라서 정적 지시문은 항상 메시지 배열의 **가장 앞(System Prompt)** 에 배치하고, 동적 사용자 질문/날짜는 맨 뒤에 두어야 캐시 히트율이 극대화됩니다!
+
+
+---
+
+## 5. 실전 Microsoft Foundry Prompt Flow · RAG 청킹 & Document Intelligence 심화
+
+### 5.1 Azure AI Document Intelligence 모델 선택 매트릭스
+| 모델 유형 | 지원 문서 | 출력 결과 | 시험 선택 기준 |
+| :--- | :--- | :--- | :--- |
+| **Read** | 일반 스캔 PDF, 이미지 | 텍스트 라인, 단어, 언어 감지 | 단순 대량 OCR 텍스트 추출만 필요할 때 |
+| **Layout** | 다단 PDF, 보고서, 표 포함 문서 | 텍스트 + **표(Tables) + 선택 마크 + 마크다운 구조** | **RAG 파이프라인용 문서 파싱(Chunking) 표준!** |
+| **Prebuilt** | 영수증, 송장(Invoice), 신분증(ID), 명함, W-2 | 사전 학습된 표준 키-값 필드 자동 추출 | 별도 라벨링 없이 즉시 영수증/송장 처리 시 |
+| **Custom Extraction / Classification** | 사내 고유 양식(보험 청구서, 선하증권 등) | 5~10장 샘플 라벨링으로 커스텀 필드 추출 | Prebuilt에 없는 기업 고유 서식 처리 시 |

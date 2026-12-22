@@ -97,3 +97,18 @@
 - **Biba (무결성 — 데이터 변조 방지)**: *Simple Integrity Axiom* (**No Read Down**) + *\*-Integrity Axiom* (**No Write Up**) → 신뢰도 낮은 입력 오염 차단.
 - **Clark-Wilson (상업 무결성)**: 잘 정의된 트랜잭션(Well-Formed Transactions) + **직무 분리(Separation of Duties)**.
 - **Brewer-Nash (Chinese Wall)**: 이해상충(Conflict of Interest) 방지 — A은행 데이터를 열람한 컨설턴트는 경쟁사 B은행 데이터 접근 즉시 차단.
+
+
+---
+
+## 6. 실전 CISSP 8대 도메인 핵심 심화: 위험 관리 · 자산 보안 · IAM · 소프트웨어 보안
+
+### 6.1 CISSP 8대 도메인 시험 핵심 결정 원칙 8선
+1. **인명 안전(Human Life & Safety) 최우선**: 어떤 자산·데이터·가용성보다 사람의 생명과 안전이 항상 1순위입니다.
+2. **비즈니스 정렬(Business Alignment)**: 보안 통제의 비용은 보호하려는 자산의 가치(ALE)를 절대 초과할 수 없습니다(Cost-Benefit Analysis).
+3. **데이터 분류 & 소유권**: **Data Owner** (임원/사업부장)가 분류 등급(Top Secret / Confidential / Public)을 결정하고, **Data Custodian** (IT/보안팀)이 백업·암호화·접근통제를 구현합니다.
+4. **Due Care vs Due Diligence**: **Due Diligence** 는 위험을 조사·평가·정책 수립하는 것(Thinking/Planning), **Due Care** 는 그 정책을 실제로 이행·패치·유지하는 것(Doing/Acting)입니다.
+5. **물리적 보안**: **CPTED** (조명, 조경, 울타리), **Dry Pipe** vs **Pre-Action** 스프링클러(서버실은 오작동 방지를 위해 **Pre-Action** 또는 **Clean Agent FM-200/Inergen** 가스 소화기 사용!).
+6. **소프트웨어 보안 (SDLC)**: 입력값 검증(Allowlist 우선), 파라미터화 쿼리(Prepared Statements — SQLi 근본 방어), 메모리 안전(ASLR, DEP/NX, Bounds Checking — Buffer Overflow 방어).
+7. **가상화 & 클라우드 보안**: VM Escape 방어, 컨테이너 이미지 서명·최소 권한, **CASB** (Shadow IT 탐지 & DLP).
+8. **보안 거버넌스 문서 계층**: **Policy** (경영진 고수준 의무) → **Standard** (구체적 기술 기준, 예: AES-256) → **Procedure** (단계별 실행 매뉴얼) → **Baseline** (최소 보안 설정) → **Guideline** (권고 사항, 선택적).

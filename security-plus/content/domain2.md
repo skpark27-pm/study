@@ -87,3 +87,20 @@
 | **SHA-256 / SHA-3 / Argon2id** | 해시 / KDF | 무결성 검증(SHA-256), 비밀번호 저장(**Argon2id / bcrypt** — 솔트+메모리 하드) | **MD5, SHA-1** 충돌 취약점으로 폐기 |
 | **Kerberos (Port 88)** | 티켓 기반 SSO | AS → **TGT** 발급 → TGS → **Service Ticket** (시간 동기화 NTP 5분 필수!) | Pass-the-Ticket / Golden Ticket 공격 주의 |
 | **SAML 2.0 vs OIDC vs OAuth 2.0** | 연합 인증/인가 | **SAML**(XML 기업 SSO), **OAuth 2.0**(인가 Authorization), **OIDC**(OAuth 위 JWT 인증 Layer) | OAuth 2.0 단독은 인증(Authentication) 프로토콜이 아님! |
+
+
+---
+
+## 6. 실전 Security+ (SY0-701) 5대 도메인 핵심 실무 & 시험 대비 총정리
+
+### 6.1 주요 공격 유형별 1:1 방어 통제 매핑표 (SY0-701 최다 출제)
+| 공격 기법 | 동작 원리 | 가장 효과적인 방어 통제 |
+| :--- | :--- | :--- |
+| **SQL Injection (SQLi)** | 사용자 입력에 SQL 구문 삽입 | **Parameterized Queries / Prepared Statements** + 최소 권한 DB 계정 |
+| **XSS (Stored / Reflected)** | 악성 JS 스크립트 실행으로 세션 쿠키 탈취 | **Output Encoding (HTML Escaping)** + **CSP (Content Security Policy)** + `HttpOnly` 쿠키 |
+| **CSRF (Cross-Site Request Forgery)** | 인증된 사용자 브라우저로 위조 요청 전송 | **Anti-CSRF Token** + **`SameSite=Strict/Lax` 쿠키** |
+| **ARP Poisoning / Spoofing** | 가짜 MAC 주소 응답으로 LAN 트래픽 가로채기(MitM) | **DAI (Dynamic ARP Inspection)** + DHCP Snooping |
+| **DNS Poisoning / Hijacking** | 위조된 DNS 레코드로 피싱 사이트 유도 | **DNSSEC** (DNS 응답 전자서명 검증) + DoH/DoT |
+| **BGP Hijacking** | 악성 AS가 타사 IP 프리픽스 광고 | **RPKI (Resource Public Key Infrastructure)** |
+| **Pass-the-Hash / Kerberoasting** | NTLM 해시 재사용 / 서비스 티켓(TGS) 오프라인 크래킹 | **Credential Guard**, gMSA (긴 무작위 비밀번호), **AES 암호화 강제 (RC4 비활성화)** |
+| **Supply Chain Attack (SolarWinds형)** | 빌드 파이프라인/오픈소스 패키지 변조 | **SBOM 검증**, 코드 서명, 해시(SHA-256) 검증, **Zero Trust 네트워크 분리** |

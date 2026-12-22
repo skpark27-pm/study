@@ -76,3 +76,17 @@ RETURN CASE WHEN is_account_group_member('pii_authorized') THEN ssn ELSE '***-**
 
 ### 5.2 System Tables (`system.billing.usage`, `system.access.audit`, `system.lineage`)
 - Unity Catalog가 자동 적재하는 시스템 테이블을 SQL로 조회해 **클러스터별 DBU 비용 추적, 테이블 접근 감사, 컬럼 단위 데이터 계보(Column-Level Lineage)** 를 별도 서드파티 툴 없이 즉시 구축합니다.
+
+
+---
+
+## 5. 실전 Databricks Workflows · Delta Lake Vacuum/Optimize · Photon 엔진 심화
+
+### 5.1 Photon Engine & Predictive Optimization
+- **Photon Engine**: Apache Spark의 JVM 기반 실행 엔진을 **C++ 네이티브 벡터화(Vectorized) 실행 엔진**으로 대체해 SQL/DataFrame 집계를 추가 코드 수정 없이 **2~8배 가속**합니다 (단, Python UDF가 많으면 JVM/Python 직렬화 병목이 남으므로 내장 Spark SQL 함수 우선 사용!).
+- **Predictive Optimization (Unity Catalog Managed Tables)**: 개발자가 수동으로 `OPTIMIZE` (소형 파일 1GB 병합)와 `VACUUM` (오래된 미참조 파일 삭제) 스케줄을 돌리지 않아도 Databricks AI가 테이블 접근 패턴을 학습해 **자동으로 Compaction, Liquid Clustering, Vacuum을 실행**합니다.
+
+### 5.2 Structured Streaming Trigger 4종 비교
+- `processingTime="10 seconds"`: 고정 마이크로 배치 주기 실행.
+- `availableNow=True`: 현재까지 쌓인 모든 미처리 파일을 여러 배치로 쪼개어 **전부 처리한 뒤 클러스터를 자동 종료** (비용 최적화된 증분 배치의 정석!).
+- `continuous="1 second"`: 1ms~수 ms 초저지연 연속 처리(지원 연산 제한적).

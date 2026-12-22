@@ -64,3 +64,20 @@
 1. **On-Demand (종량제)**: 입력/출력 토큰 수만큼 과금. 초기 MVP, 변동이 큰 트래픽, 실험 단계에 최적.
 2. **Batch Inference (배치 추론)**: 대량의 비실시간 작업(야간 문서 수만 건 요약·분류)을 S3로 일괄 처리하며 **On-Demand 대비 최대 50% 저렴**.
 3. **Provisioned Throughput (프로비저닝된 처리량)**: 전용 모델 유닛(MU)을 시간/1개월/6개월 예약. **24/7 대규모 상시 트래픽의 지연 SLA 보장** 및 **커스텀 Fine-Tuning 모델 서빙**에 필수.
+
+
+---
+
+## 5. 실전 LLM 추론 · 토큰 · 어텐션 & 파인튜닝 전략 심화 (AIF-C01)
+
+### 5.1 Transformer 아키텍처 핵심 4단계 흐름
+1. **Tokenization & Embeddings**: 텍스트를 서브워드 토큰(BPE 등, 약 4영문자/1~2한글자 = 1토큰)으로 쪼개고 고차원 의미 벡터로 변환.
+2. **Positional Encoding + Self-Attention**: 문장 내 단어 위치 정보와 모든 토큰 쌍의 문맥 연관성(Query·Key·Value 행렬 연산)을 병렬 계산.
+3. **Feed-Forward Network & Softmax**: 다음 토큰 후보 어휘 전체에 대한 확률 분포 산출.
+4. **Decoding (`temperature`, `top_p`, `top_k`)**: 확률 분포에서 다음 토큰을 1개씩 순차 생성(Auto-regressive).
+
+### 5.2 Fine-Tuning vs Continued Pre-training vs RAG 시험 결정 표
+- **프롬프트만 수정 (Prompt Engineering)**: 비용 \$0, 가장 먼저 시도.
+- **RAG (Knowledge Bases)**: 최신 사내 문서, 규정, 제품 매뉴얼 반영 + 출처 인용 + 환각 감소.
+- **Continued Pre-training (CPT)**: 방대한 **비라벨 도메인 문서**(예: 사내 수만 건의 의료/법률 논문)를 비지도 학습으로 추가 학습해 모델의 도메인 언어 이해력 자체를 높일 때 사용.
+- **Instruction Fine-Tuning (SFT)**: 라벨된 `(Prompt, Completion)` 쌍으로 특정 출력 형식·어조·분류 작업 정확도를 높일 때 사용 (**새 사실 지식 주입용 아님!**).

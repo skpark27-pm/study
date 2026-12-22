@@ -150,3 +150,20 @@ jobs:
 
 ### GitHub Actions 디버그 로깅 활성화
 - 리포지토리 Secrets/Variables에 **`ACTIONS_STEP_DEBUG = true`** 및 **`ACTIONS_RUNNER_DEBUG = true`** 를 설정하거나 UI에서 *Re-run jobs → Enable debug logging* 을 체크하면 러너 내부 환경변수·컨텍스트 평가·캐시 키 매칭 상세 로그를 확인할 수 있습니다.
+
+
+---
+
+## 6. 실전 GitHub Actions 고급 워크플로우 패턴: 모노레포 · 환경 변수 우선순위 · API/Webhook
+
+### 6.1 GitHub Actions 환경 변수 & 컨텍스트 우선순위 규칙
+1. **환경 변수 덮어쓰기 순서** (아래로 갈수록 우선순위 높음):
+   - Workflow 최상단 `env:` → Job `env:` → Step `env:` → `$GITHUB_ENV` 동적 쓰기.
+2. **Variables (`vars.*`) & Secrets (`secrets.*`) 스코프 우선순위**:
+   - Organization 수준 → Repository 수준 → **Environment 수준 (최우선!)**.
+3. **모노레포(Monorepo) CI/CD 최적화 3대 기법**:
+   - `on.push.paths` / `dorny/paths-filter` 로 변경된 서비스만 빌드·테스트.
+   - `actions/cache` 키에 `hashFiles('services/api/package-lock.json')` 처럼 서비스별 락파일 해시 지정.
+   - `concurrency: group: ${{ github.workflow }}-${{ github.ref }}` 로 중복 PR 빌드 자동 취소 (`cancel-in-progress: true`).
+4. **GitHub Actions REST API & Webhook**:
+   - 외부 시스템에서 워크플로우를 프로그래밍 방식으로 실행하려면 `POST /repos/{owner}/{repo}/actions/workflows/{workflow_id}/dispatches` 또는 `repository_dispatch` 이벤트(`event_type`, `client_payload`)를 호출합니다.

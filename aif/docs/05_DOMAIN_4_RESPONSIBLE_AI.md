@@ -55,3 +55,14 @@
 2. **Model Quality Drift**: 실제 정답(Ground Truth) 확보 후 정확도·F1·RMSE 하락 감지.
 3. **Bias Drift**: 시간 경과에 따른 공정성 편향 지표 악화 (Clarify 연동).
 4. **Feature Attribution Drift**: 모델 예측에 영향을 미치는 SHAP 피처 중요도 순위 변화 (Clarify 연동).
+
+
+---
+
+## 5. 실전 책임 있는 AI (Responsible AI) 편향 탐지 · SHAP 설명 가능성 & SageMaker Clarify
+
+### 5.1 AI 편향(Bias)의 4가지 주요 원인과 완화 기법
+1. **Selection / Sampling Bias**: 학습 데이터가 실제 모집단을 대표하지 못함 (예: 특정 연령대/지역 데이터만 수집) → 층화 샘플링(Stratified Sampling) 및 데이터 증강.
+2. **Historical Bias**: 과거 사회의 불평등이 데이터에 그대로 반영됨 → **SageMaker Clarify** 로 사전 학습 편향(Pre-training Bias: `CI`, `DPL`) 및 사후 편향(Post-training Bias: `DPPL`, `DI`) 정량 측정.
+3. **Measurement Bias**: 부정확한 대리 변수(Proxy Variable, 예: 우편번호가 인종/소득의 대리 변수로 작동) 사용 → 민감 속성 및 대리 피처 제거/공정성 제약 적용.
+4. **Confirmation / Automation Bias**: 인간 검토자가 AI 예측을 무비판적으로 수용함 → **Amazon A2I** 에서 신뢰도 점수와 SHAP 설명 근거를 함께 제시해 비판적 검토 유도.

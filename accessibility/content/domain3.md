@@ -66,3 +66,16 @@
 | **Accordion** | 버튼(`aria-expanded`, `aria-controls`)을 **`<h2~h4>` 헤딩 내부에** 배치 | `Enter`/`Space` 토글 (헤딩 자체가 버튼이 아니라 헤딩 안에 `<button>` 배치!) |
 | **Combobox / Autocomplete** | `<input role="combobox" aria-expanded aria-controls aria-activedescendant>` | `Down/Up` 옵션 탐색(포커스는 input 유지!), `Enter` 선택, `Esc` 닫기 |
 | **Tooltip** | `role="tooltip"` + 트리거 요소에 `aria-describedby` | 마우스 호버뿐 아니라 **키보드 `Focus` 시에도 표시**, **`Esc` 키로 즉시 닫힘 (WCAG 1.4.13!)** |
+
+
+---
+
+## 6. 실전 WCAG 2.2 AA/AAA 심화: 명도 대비 · 미디어 · 인지 접근성 체크리스트
+
+| WCAG 기준 | 최소 요구 수치 / 규칙 | 실무 구현 및 검증 포인트 |
+| :--- | :--- | :--- |
+| **1.4.3 Contrast (Minimum, AA)** | 일반 텍스트 **`4.5:1`** / 큰 텍스트(18pt 또는 14pt Bold) **`3:1`** | 플레이스홀더(`::placeholder`)와 비활성(Disabled) 외 에러 문구도 반드시 `4.5:1` 준수! |
+| **1.4.11 Non-text Contrast (AA)** | UI 컴포넌트 경계선(Input 테두리, 버튼, 체크박스, 포커스 링), 아이콘, 차트 **`3:1`** | 연한 회색(`#e2e8f0`) Input 테두리는 흰 배경 대비 `1.3:1`로 **불합격** → `#64748b`/`#767676` 이상 사용! |
+| **1.4.1 Use of Color (A)** | 색상만으로 정보 전달 금지 (빨간 테두리만 표시 X) | 에러 아이콘 + 텍스트 메시지, 차트는 패턴/라벨 병행 |
+| **2.4.7 & 2.4.11 Focus Visible / Not Obscured** | 키보드 포커스 링 명확히 표시 (`:focus-visible`) + Sticky 헤더에 가리지 않음 | `outline: none` 단독 사용 **절대 금지!** `scroll-margin-top` 설정 |
+| **1.2.2 Captions & 1.2.5 Audio Description** | 영상 자막(Captions) + 시각 정보 음성 해설(Audio Description) | 자동 생성 자막은 오탈자 검수 후 제공 필수 |
