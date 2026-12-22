@@ -209,3 +209,85 @@
 - **핵심 정의**: 2026년 7월 신 ECO에서 크게 강화된 **AI 활용 프로젝트의 윤리·데이터 거버넌스** 및 **환경·사회·지배구조(ESG) 지속가능성** 관리입니다.
 - **동작 원리**: AI 모델 편향성·개인정보·설명 가능성 리스크를 Risk Register에 반영하고, 탄소 발자국·자원 효율·사회적 책임을 프로젝트 가치 평가에 포함합니다.
 - **실전/시험 함정**: AI가 생성한 일정이나 리스크 분석 결과라도 **최종 검증과 의사결정 책임은 전적으로 PM과 인간 전문가**에게 있습니다.
+
+
+---
+
+## 5. PMP · PMBOK 8th · Agile 심화 핵심 용어 25선 (63개 완결판)
+
+### Work Breakdown Structure (WBS) & WBS Dictionary
+- **핵심 정의**: 프로젝트의 모든 인도물을 계층적으로 분해한 트리 구조(`WBS`)와 각 작업 패키지(Work Package)의 상세 명세를 담은 보조 문서(`WBS Dictionary`)입니다.
+- **동작 원리**: **100% Rule** 에 따라 하위 레벨의 합이 정확히 상위 범위 전체를 포괄해야 하며, `WBS` 에 없는 작업은 프로젝트 범위 밖입니다.
+
+### Scope Creep vs Gold Plating
+- **핵심 정의**: 공식 변경 통제 없이 고객 요구가 야금야금 늘어나는 **Scope Creep** 과, 고객이 요청하지도 않은 기능을 팀이 임의로 추가하는 **Gold Plating** 입니다.
+- **실전/시험 함정**: 두 현상 모두 일정 지연과 결함 리스크를 높이므로 반드시 **Integrated Change Control (CCB)** 로 통제해야 합니다.
+
+### Precedence Diagramming Method (PDM: FS · SS · FF · SF)
+- **핵심 정의**: 활동 간 논리적 선후행 관계를 화살표로 표현하는 네트워크 다이어그램 기법입니다 (`FS` 기본, `SS` 동시 시작, `FF` 동시 종료, `SF` 시작-종료).
+
+### Lead vs Lag
+- **핵심 정의**: 후행 활동을 선행 활동 완료 전에 앞당겨 시작하는 **Lead (`-`)** 와, 선행 활동 완료 후 의도적으로 기다리는 대기 시간 **Lag (`+`)** 입니다.
+
+### Three-Point Estimating (PERT: Beta vs Triangular)
+- **핵심 정의**: 낙관($O$), 최빈($M$), 비관($P$) 3가지 추정치로 기대 기간을 산출하는 기법으로, 기본 Beta 분포는 $(O + 4M + P) / 6$, 표준편차는 $(P - O) / 6$ 입니다.
+
+### Analogous vs Parametric vs Bottom-Up Estimating
+- **핵심 정의**: 과거 유사 프로젝트 기반의 빠르고 저렴한 **Analogous**, 통계 단가 모델 기반 **Parametric**, 그리고 Work Package 단위 합산으로 가장 정확하지만 시간이 오래 걸리는 **Bottom-Up** 추정입니다.
+
+### Communication Channels Formula ($N(N-1)/2$)
+- **핵심 정의**: $N$명의 이해관계자가 참여할 때 잠재적 의사소통 경로의 총수를 계산하는 공식입니다. 인원이 늘수록 복잡도가 제곱에 비례해 증가함을 보여줍니다.
+
+### Push vs Pull vs Interactive Communication
+- **핵심 정의**: 일방향 발송(**Push**: 이메일/공지), 수신자가 필요시 조회(**Pull**: 위키/인트라넷), 실시간 쌍방향 피드백(**Interactive**: 회의/화상 — 가장 효과적)의 3가지 소통 방식입니다.
+
+### Maslow · Herzberg · McGregor (X/Y) · Vroom Motivation Theories
+- **핵심 정의**: 팀원 동기부여의 4대 고전 이론으로, 특히 **Herzberg** 의 위생 요인(급여/환경 — 불만 예방) vs 동기 요인(성취/인정 — 성과 촉진) 구분이 시험에 빈출됩니다.
+
+### Hersey-Blanchard Situational Leadership
+- **핵심 정의**: 팀원의 역량과 의지 수준에 따라 리더십을 `Directing → Coaching → Supporting → Delegating` 으로 유연하게 전환하는 모델입니다.
+
+### Quality Audit vs Control Quality (QA vs QC)
+- **핵심 정의**: 작업 프로세스 자체가 표준을 따르는지 점검하는 예방 활동 **Quality Audit (Manage Quality / QA)** 과, 완성된 인도물의 결함 여부를 검사하는 **Control Quality (QC)** 입니다.
+
+### Control Chart & Rule of Seven
+- **핵심 정의**: 프로세스 산출물이 상/하한 관리선(UCL/LCL) 내에서 안정적인지 감시하는 관리도입니다. 한계선 안이라도 **연속 7개 점이 평균 한쪽에 치우치면(`Rule of 7`)** 비정상 변이(Assignable Cause)로 간주하고 조사해야 합니다.
+
+### Pareto Chart (80/20 Rule)
+- **핵심 정의**: 결함 유형을 빈도순 막대와 누적 비율 선으로 그려, **전체 문제의 80%를 일으키는 핵심 원인 20%에 개선 자원을 집중**하게 돕는 도구입니다.
+
+### Make-or-Buy Analysis
+- **핵심 정의**: 특정 부품이나 소프트웨어를 사내에서 직접 개발(Make)할지 외부 업체에 발주(Buy)할지 초기 비용과 유지보수 비용(TCO), 핵심 역량 여부를 비교해 결정하는 조달 기법입니다.
+
+### Bidder Conference (입찰 설명회)
+- **핵심 정의**: 제안서(RFP) 마감 전 모든 잠재 입찰자에게 **동일한 질의응답과 정보**를 공정하게 제공하기 위해 개최하는 공식 회의입니다 (특정 업체 편애 금지!).
+
+### Qualified Seller List & Source Selection Criteria
+- **핵심 정의**: 사전 심사를 통과한 적격 공급업체 목록과, 가격 외에 기술 역량·재무 건전성·레퍼런스 등 입찰 평가 가중치 기준입니다.
+
+### Claims Administration & ADR (Mediation / Arbitration)
+- **핵심 정의**: 조달 계약 변경/보상 분쟁을 관리하는 절차로, 당사자 **협상(Negotiation)** 이 최우선이며 결렬 시 **대체적 분쟁 해결(ADR: 조정/중재)**, 최후에 소송으로 갑니다.
+
+### Assumption Log & Issue Log & Change Log
+- **핵심 정의**: 초기 가정·제약 사항을 기록·검증하는 **Assumption Log**, 현재 발생한 문제를 추적하는 **Issue Log**, 모든 변경 요청의 승인/반려 이력을 관리하는 **Change Log** 입니다.
+
+### Information Radiator (정보 방열기)
+- **핵심 정의**: 팀원과 이해관계자가 지나가면서 한눈에 진행 상태·병목·리스크를 파악할 수 있도록 공개 배치한 물리적/디지털 보드(Kanban Board, Burn-up Chart, Impediment Board)입니다.
+
+### Planning Poker & Fibonacci Sequence
+- **핵심 정의**: 앵커링 편향(Anchoring Bias)을 막기 위해 팀원 전체가 피보나치 수열 카드를 **동시에 공개**하고 근거를 토론하며 스토리 포인트를 합의하는 애자일 추정 기법입니다.
+
+### INVEST Criteria for User Stories
+- **핵심 정의**: 좋은 사용자 스토리가 갖추어야 할 6대 조건(**Independent, Negotiable, Valuable, Estimable, Small, Testable**)입니다.
+
+### Cumulative Flow Diagram (CFD)
+- **핵심 정의**: 애자일/칸반에서 각 워크플로우 단계별 누적 작업량 추이를 면적 그래프로 표시해 **WIP, Cycle Time, 그리고 대역 폭이 넓어지는 병목 구간**을 즉시 탐지하는 차트입니다.
+
+### SAFe (Scaled Agile Framework) & Scrum of Scrums
+- **핵심 정의**: 수십~수백 명의 대규모 조직에 애자일을 확장 적용할 때 팀 간 의존성을 조율하는 메타 회의(**Scrum of Scrums**)와 분기 단위 PI Planning 기반 프레임워크(**SAFe**)입니다.
+
+### ADKAR Change Management Model
+- **핵심 정의**: 개인과 조직이 새로운 시스템/프로세스를 성공적으로 수용하도록 이끄는 5단계 변화 관리 모델(**Awareness → Desire → Knowledge → Ability → Reinforcement**)입니다.
+
+### PMI Talent Triangle (Ways of Working · Power Skills · Business Acumen)
+- **핵심 정의**: 현대 프로젝트 관리자가 갖추어야 할 3대 핵심 역량 축으로, **작업 방식(Predictive/Agile/Hybrid)**, **파워 스킬(리더십/소통/공감)**, **비즈니스 통찰력(전략/가치/ESG)** 을 의미합니다.
