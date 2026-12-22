@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="960" height="460" role="img" aria-label="AWS AIB-C01: Responsible AI Governance &amp; CAF-AI Transformation">
+  <defs>
+    <linearGradient id="hdr" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#b45309"/></linearGradient>
+  </defs>
+  <rect x="0" y="0" width="960" height="460" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <rect x="0" y="0" width="960" height="74" rx="14" fill="url(#hdr)"/>
+  <rect x="0" y="54" width="960" height="20" fill="url(#hdr)"/>
+  <text x="28" y="34" font-family="Inter, Noto Sans KR, sans-serif" font-size="20" font-weight="800" fill="#ffffff">AWS AIB-C01: Responsible AI Governance &amp; CAF-AI Transformation</text>
+  <text x="28" y="58" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="500" fill="#cbd5e1">D3 책임감 있는 AI·리스크 완화·글로벌 규제 준수 · D4 AWS CAF-AI 준비도·변화관리·CoE 전사 확산</text>
+  <rect x="24.0" y="92" width="216.0" height="346" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="24.0" y="92" width="216.0" height="42" rx="12" fill="#fffbeb"/>
+  <rect x="24.0" y="122" width="216.0" height="12" fill="#fffbeb"/>
+  <text x="38.0" y="112" font-family="Inter, Noto Sans KR, sans-serif" font-size="10.5" font-weight="800" fill="#b45309">MITIGATION CONTROLS</text>
+  <text x="38.0" y="128" font-family="Inter, Noto Sans KR, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">1. AI Risk &amp; Safety (D3)</text>
+  <rect x="36.0" y="146.0" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="146.0" width="4" height="62.5" rx="2" fill="#b45309"/>
+  <text x="48.0" y="168.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Hallucination &amp; Drift</text>
+  <text x="48.0" y="187.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">RAG 근거화 · 출력 검증 · 성능 저하 감시</text>
+  <rect x="36.0" y="218.5" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="218.5" width="4" height="62.5" rx="2" fill="#b45309"/>
+  <text x="48.0" y="240.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Bias · Fairness · Privacy</text>
+  <text x="48.0" y="259.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">편향 감사 · PII 비식별화 · 저작권/IP 보호</text>
+  <rect x="36.0" y="291.0" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="291.0" width="4" height="62.5" rx="2" fill="#b45309"/>
+  <text x="48.0" y="313.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Shadow AI 통제</text>
+  <text x="48.0" y="332.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">비승인 도구 차단 + 안전한 사내 대안 제공</text>
+  <rect x="36.0" y="363.5" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="363.5" width="4" height="62.5" rx="2" fill="#b45309"/>
+  <text x="48.0" y="385.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">HITL &amp; Guardrails</text>
+  <text x="48.0" y="404.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">인간 최종 승인 · Bedrock Guardrails 개념</text>
+  <text x="243.0" y="265.0" font-family="Inter, sans-serif" font-size="16" font-weight="800" fill="#b45309">→</text>
+  <rect x="256.0" y="92" width="216.0" height="346" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="256.0" y="92" width="216.0" height="42" rx="12" fill="#fffbeb"/>
+  <rect x="256.0" y="122" width="216.0" height="12" fill="#fffbeb"/>
+  <text x="270.0" y="112" font-family="Inter, Noto Sans KR, sans-serif" font-size="10.5" font-weight="800" fill="#b45309">GOVERNANCE FRAMEWORKS</text>
+  <text x="270.0" y="128" font-family="Inter, Noto Sans KR, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">2. Global Compliance</text>
+  <rect x="268.0" y="146.0" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="268.0" y="146.0" width="4" height="62.5" rx="2" fill="#b45309"/>
+  <text x="280.0" y="168.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">ISO/IEC 42001 (AIMS)</text>
+  <text x="280.0" y="187.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">기업 AI 경영시스템 국제 표준·내부 감사</text>
+  <rect x="268.0" y="218.5" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="268.0" y="218.5" width="4" height="62.5" rx="2" fill="#b45309"/>
+  <text x="280.0" y="240.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">NIST AI RMF 4단계</text>
+  <text x="280.0" y="259.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">Govern · Map · Measure · Manage 리스크 루프</text>
+  <rect x="268.0" y="291.0" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="268.0" y="291.0" width="4" height="62.5" rx="2" fill="#b45309"/>
+  <text x="280.0" y="313.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">EU AI Act 위험 등급</text>
+  <text x="280.0" y="332.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">금지 · 고위험 · 제한적 · 최소 위험 규제 대응</text>
+  <rect x="268.0" y="363.5" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="268.0" y="363.5" width="4" height="62.5" rx="2" fill="#b45309"/>
+  <text x="280.0" y="385.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Third-Party Vendor Risk</text>
+  <text x="280.0" y="404.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">외부 AI 계약 · 학습 미사용(Zero Retention) 조항</text>
+  <text x="475.0" y="265.0" font-family="Inter, sans-serif" font-size="16" font-weight="800" fill="#b45309">→</text>
+  <rect x="488.0" y="92" width="216.0" height="346" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="488.0" y="92" width="216.0" height="42" rx="12" fill="#fffbeb"/>
+  <rect x="488.0" y="122" width="216.0" height="12" fill="#fffbeb"/>
+  <text x="502.0" y="112" font-family="Inter, Noto Sans KR, sans-serif" font-size="10.5" font-weight="800" fill="#b45309">6 PERSPECTIVES</text>
+  <text x="502.0" y="128" font-family="Inter, Noto Sans KR, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">3. CAF-AI Readiness (D4)</text>
+  <rect x="500.0" y="146.0" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="500.0" y="146.0" width="4" height="62.5" rx="2" fill="#b45309"/>
+  <text x="512.0" y="168.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Business · People</text>
+  <text x="512.0" y="187.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">전략 목표·인재 역량·AI 리터러시 교육 체계</text>
+  <rect x="500.0" y="218.5" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="500.0" y="218.5" width="4" height="62.5" rx="2" fill="#b45309"/>
+  <text x="512.0" y="240.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Governance · Security</text>
+  <text x="512.0" y="259.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">정책·윤리 위원회·데이터 접근 통제 성숙도</text>
+  <rect x="500.0" y="291.0" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="500.0" y="291.0" width="4" height="62.5" rx="2" fill="#b45309"/>
+  <text x="512.0" y="313.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Platform · Operations</text>
+  <text x="512.0" y="332.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">확장 가능 데이터 파이프라인·FinOps·모니터링</text>
+  <rect x="500.0" y="363.5" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="500.0" y="363.5" width="4" height="62.5" rx="2" fill="#b45309"/>
+  <text x="512.0" y="385.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Maturity Gap Assessment</text>
+  <text x="512.0" y="404.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">현재 수준(As-Is) 진단 → 단계별 로드맵 수립</text>
+  <text x="707.0" y="265.0" font-family="Inter, sans-serif" font-size="16" font-weight="800" fill="#b45309">→</text>
+  <rect x="720.0" y="92" width="216.0" height="346" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="720.0" y="92" width="216.0" height="42" rx="12" fill="#fffbeb"/>
+  <rect x="720.0" y="122" width="216.0" height="12" fill="#fffbeb"/>
+  <text x="734.0" y="112" font-family="Inter, Noto Sans KR, sans-serif" font-size="10.5" font-weight="800" fill="#b45309">CHANGE &amp; COE MODEL</text>
+  <text x="734.0" y="128" font-family="Inter, Noto Sans KR, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">4. Enterprise Scaling</text>
+  <rect x="732.0" y="146.0" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="732.0" y="146.0" width="4" height="62.5" rx="2" fill="#b45309"/>
+  <text x="744.0" y="168.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Executive Sponsorship</text>
+  <text x="744.0" y="187.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">경영진 스폰서십 · 명확한 의사결정 책임자</text>
+  <rect x="732.0" y="218.5" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="732.0" y="218.5" width="4" height="62.5" rx="2" fill="#b45309"/>
+  <text x="744.0" y="240.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">AI Champions 네트워크</text>
+  <text x="744.0" y="259.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">현업 부서별 선도자 육성 · 모범 사례 전파</text>
+  <rect x="732.0" y="291.0" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="732.0" y="291.0" width="4" height="62.5" rx="2" fill="#b45309"/>
+  <text x="744.0" y="313.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">ADKAR / Kotter 변화관리</text>
+  <text x="744.0" y="332.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">저항 해소 · 심리적 안전감 · 보상 체계 연동</text>
+  <rect x="732.0" y="363.5" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="732.0" y="363.5" width="4" height="62.5" rx="2" fill="#b45309"/>
+  <text x="744.0" y="385.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">AI Center of Excellence</text>
+  <text x="744.0" y="404.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">가드레일·재사용 템플릿으로 PoC→전사 확장</text>
+</svg>
