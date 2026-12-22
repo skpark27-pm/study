@@ -145,3 +145,148 @@ WHEN MATCHED THEN UPDATE SET *
 WHEN NOT MATCHED AND source.op != 'DELETE' THEN INSERT *;
 ```
 > **🎯 시험 함정**: `MERGE INTO` 실행 시 **소스(`source`) 테이블에 동일한 조인 키(`customer_id`) 행이 2개 이상 중복 존재하면 Delta Lake는 `UnsupportedOperationException: Cannot perform Merge as multiple source rows matched` 오류로 실패**합니다! 반드시 `ROW_NUMBER()` 또는 `dropDuplicates()` 로 중복을 제거한 뒤 병합해야 합니다.
+
+---
+
+## 7. Data Skipping, Z-Order에서 Liquid Clustering 전환 및 Shallow/Deep Clone
+
+### 7.1 Delta Lake Data Skipping & 파일 통계(`min/max/nullCount`)
+
+Delta Lake는 모든 `.parquet` 파일이 추가될 때마다 `_delta_log/*.json` 의 `add` 액션 내부에 각 컬럼(기본 선두 32개 컬럼, `delta.dataSkippingNumIndexedCols` 로 조정)의 **`minValues`, `maxValues`, `nullCount`** 통계를 기록합니다.
+
+- **동작 원리**: `WHERE order_date = '2026-11-10'` 쿼리가 들어오면 Spark는 데이터 파일을 열기 전에 `_delta_log` 의 통계만 먼저 읽어 `'2026-11-10'` 이 `[min, max]` 범위에 포함되지 않는 Parquet 파일은 아예 읽지 않고 건너뜁니다(**File Pruning / Data Skipping**).
+- **함정**: 긴 문자열이나 UUID 컬럼 뒤에 주요 필터 컬럼이 33번째 이후에 위치하면 통계가 수집되지 않아 Data Skipping이 동작하지 않습니다! 주요 필터·클러스터링 컬럼은 **테이블 스키마의 앞쪽 32개 컬럼 내**에 배치하거나 `delta.dataSkippingStatsColumns` 로 명시해야 합니다.
+
+### 7.2 `SHALLOW CLONE` vs `DEEP CLONE`
+
+| 구분 | `DEEP CLONE` | `SHALLOW CLONE` |
+| :--- | :--- | :--- |
+| **복사 대상** | `_delta_log` + **실제 Parquet 데이터 파일 전체 복사** | `_delta_log` **메타데이터만 복사** (원본 Parquet 파일을 그대로 참조) |
+| **스토리지 비용 / 속도** | 원본 크기만큼 스토리지 2배 소비, 복사 시간 소요 | **추가 스토리지 거의 0**, 수 초 내 즉시 생성 |
+| **원본 `VACUUM` 영향** | 원본과 완전히 독립적이므로 원본이 `VACUUM`/`DROP` 되어도 안전 | **원본 테이블에서 `VACUUM` 으로 참조 파일이 삭제되면 Clone 테이블 조회 실패!** |
+| **주요 활용처** | 운영 데이터 재해 복구(DR) 백업, 타 리전/계정 마이그레이션 | QA/개발 환경에서 수 TB 운영 테이블 대상 **무비용 즉시 테스트·실험** |
+
+```sql
+-- 개발/스테이징 테스트용 무비용 즉시 복제 (원본 영향 없음)
+CREATE OR REPLACE TABLE dev.silver.orders_test
+SHALLOW CLONE prod.silver.orders VERSION AS OF 42;
+
+-- 운영 마이그레이션/백업용 완전 독립 복제 (이후 재실행 시 변경분만 증분 동기화!)
+CREATE OR REPLACE TABLE backup.silver.orders_dr
+DEEP CLONE prod.silver.orders;
+```
+
+---
+
+## 8. Spark 실행 최적화: AQE · Broadcast Join · Dynamic File Pruning & Skew
+
+### 8.1 Adaptive Query Execution (AQE) 3대 런타임 최적화
+
+Databricks Runtime에서는 **AQE(`spark.sql.adaptive.enabled = true`)** 가 기본 활성화되어, 쿼리 실행 중 각 Stage가 끝날 때마다 실제 셔플 출력 크기와 행 수를 측정해 실행 계획을 동적으로 재작성합니다.
+
+1. **Coalescing Post-Shuffle Partitions**: 기본 `spark.sql.shuffle.partitions = 200` 으로 인해 작은 데이터에도 200개의 빈/소형 태스크와 소파일이 생기는 문제를 런타임에 적절한 파티션 수로 자동 병합합니다.
+2. **Dynamically Switching Join Strategies**: 초기 통계상 커 보였던 테이블이 필터링 후 브로드캐스트 임계치(`spark.sql.autoBroadcastJoinThreshold`, 기본 10MB) 이하로 작아지면 Sort-Merge Join을 **Broadcast Hash Join** 으로 자동 전환해 셔플을 제거합니다.
+3. **Optimizing Skew Joins**: 특정 키(`customer_id = NULL` 또는 대형 거래처 1곳)에 데이터가 90% 몰려 199개 태스크는 1초 만에 끝나고 1개 태스크만 2시간 도는 **Data Skew(데이터 편향)** 를 감지하면, 편향된 파티션을 작은 조각들로 자동 분할(Split)해 병렬 처리합니다.
+
+### 8.2 Dynamic File Pruning (DFP) & 조인 최적화 SQL Lab
+
+- **Dynamic File Pruning (DFP)**: 조인 대상이 되는 작은 차원 테이블(`dim_store WHERE country = 'KR'`)의 필터 결과를 런타임에 큰 Fact 테이블(`fact_sales`)로 푸시다운하여, 관련된 Fact Parquet 파일만 선택적으로 읽게 만듭니다(Z-Order/Liquid Clustering과 결합 시 극대화된 성능).
+
+```python
+from pyspark.sql.functions import broadcast
+
+# 명시적 Broadcast 힌트 + AQE 상태 확인 및 불필요한 파이썬 UDF 대신 Spark 내장 함수 사용
+fact_df = spark.table("prod.silver.sales_fact")
+dim_df = spark.table("prod.silver.store_dim").filter("country = 'KR'")
+
+# 작은 차원 테이블을 모든 Executor에 복제하여 Shuffle 완전 제거
+result_df = fact_df.join(broadcast(dim_df), on="store_id", how="inner")
+```
+
+> **🎯 실전/시험 함정**: 대용량 조인에서 한쪽 테이블을 강제 `broadcast()` 했는데 실제 크기가 Executor 드라이버/워커 메모리를 초과하면 **`OutOfMemoryError` 또는 `BroadcastExchange` 타임아웃(300초)** 으로 실패합니다. 또한 `SELECT *` 후 `count()` 만 하는 대신 필요한 컬럼만 먼저 프로젝션(`select`)하는 것이 Delta 컬럼형 스토리지 I/O를 줄이는 기본입니다.
+
+---
+
+## 9. Change Data Feed (CDF) & Row-Level Concurrency 트랜잭션 충돌 해결
+
+### 9.1 Change Data Feed (`table_changes`) 실전 활용
+
+Silver 테이블에서 매일 1%의 행만 `UPDATE`/`DELETE` 되는데, 이를 읽는 다운스트림 Gold 테이블이 매번 Silver 전체 10억 행을 다시 읽으면 막대한 비용이 듭니다. **CDF** 를 켜면 변경된 1%의 행과 변경 타입(`_change_type`: `insert`, `update_preimage`, `update_postimage`, `delete`)만 증분 조회할 수 있습니다.
+
+```sql
+-- 1. 기존 테이블에 CDF 활성화
+ALTER TABLE prod.silver.orders SET TBLPROPERTIES (delta.enableChangeDataFeed = true);
+
+-- 2. 버전 10 ~ 15 사이의 행 단위 변경 이력만 배치 조회
+SELECT order_id, amount, _change_type, _commit_version, _commit_timestamp
+FROM table_changes('prod.silver.orders', 10, 15)
+WHERE _change_type IN ('insert', 'update_postimage', 'delete');
+```
+
+### 9.2 Delta Lake 동시성 충돌(Concurrency Exceptions) 진단 및 해결 매트릭스
+
+| 예외(Exception) 유형 | 발생 원인 | 해결 방법 |
+| :--- | :--- | :--- |
+| **`ConcurrentAppendException`** | 두 스트림/배치가 동시에 데이터를 추가하거나, 한쪽이 읽은 조건 범위(파티션)에 다른 쪽이 `INSERT` 함 | **Liquid Clustering + Deletion Vectors (Row-level Concurrency)** 활성화, 또는 작업 간 격리된 파티션/조건(`REPLACE WHERE`) 사용 |
+| **`ConcurrentDeleteReadException`** | 내가 읽고 있던 파일을 다른 동시 작업(`OPTIMIZE` 제외, `DELETE`/`OVERWRITE`)이 삭제함 | `OPTIMIZE` 는 낙관적 충돌에서 안전하나 동시 `DELETE`/`MERGE` 스케줄 겹침 회피 |
+| **`MetadataChangedException`** | 두 작업이 동시에 `ALTER TABLE` / 스키마 진화(`mergeSchema`) 수행 | DDL/스키마 변경 작업 직렬화(Workflows DAG 의존성 연결) |
+| **`ConcurrentTransactionException`** | 동일 스트리밍 체크포인트로 두 개의 스트림 인스턴스가 동시 실행됨 | Lakeflow Jobs `Max Concurrent Runs = 1` 설정으로 중복 실행 차단 |
+
+---
+
+## 10. Spark UI 진단 및 Delta 성능 트러블슈팅 플레이북
+
+1. **Small File Problem (소파일 병목)**: 스트리밍 마이크로배치가 10초마다 10KB짜리 파일을 쏟아내어 쿼리 메타데이터 오버헤드가 커진 경우 → **`delta.autoOptimize.optimizeWrite = true` (쓰기 시 128MB 병합)** + **Predictive Optimization (`OPTIMIZE` 자동 실행)** + **Liquid Clustering (`CLUSTER BY`)** 조합 적용.
+2. **Python UDF 병목 (Photon 미가속)**: Photon 엔진이 켜진 클러스터에서도 쿼리가 느릴 때 Spark UI의 Physical Plan에 **`BatchEvalPython`** 이 보인다면 일반 Python Row-by-Row UDF 때문에 JVM↔Python 직렬화가 발생 중인 것입니다 → Spark 내장 SQL 함수(`expr`, `regexp_extract`) 또는 **Pandas/Arrow Vectorized UDF** 로 교체해야 Photon/벡터화 가속이 살아납니다.
+3. **Table Bloat (스토리지 비용 폭증)**: `MERGE`/`UPDATE` 를 매일 돌렸더니 실제 유효 데이터는 100GB인데 S3 버킷 용량이 5TB로 불어남 → 과거 버전 미참조 파일이 삭제되지 않은 것이므로 **`VACUUM tbl RETAIN 168 HOURS`** (또는 Predictive Optimization 활성화)로 오래된 스냅샷 파일 정리.
+4. **Schema Enforcement 에러 (`AnalysisException`)**: 업스트림 스키마에 새 컬럼이 추가되어 적재가 실패할 때, 무작정 `overwriteSchema` 를 쓰면 기존 데이터가 날아가므로 **`.option("mergeSchema", "true")`** (`append` 또는 `MERGE WITH SCHEMA EVOLUTION`)를 사용해야 기존 컬럼과 데이터를 보존하면서 신규 컬럼을 추가합니다.
+
+---
+
+## 11. Delta Lake 고급 SQL 패턴: `MERGE WITH SCHEMA EVOLUTION` · `REPLACE WHERE` · `DESCRIBE` 진단 Lab
+
+### 11.1 `REPLACE WHERE` 로 특정 날짜/영역만 원자적 덮어쓰기
+
+일별 배치 파이프라인이 실패해 2026년 10월 15일 데이터만 재처리해야 할 때, `INSERT OVERWRITE` 전체나 `DELETE + INSERT` 2단계 트랜잭션을 쓰면 중간에 빈 데이터가 보일 수 있습니다. `replaceWhere` 는 **단일 ACID 커밋**으로 조건에 맞는 기존 행 삭제와 신규 행 삽입을 원자적으로 처리합니다.
+
+```python
+# 특정 일자(order_date = '2026-10-15') 범위만 단일 ACID 트랜잭션으로 안전 재적재
+(
+    reprocessed_df.write
+    .format("delta")
+    .mode("overwrite")
+    .option("replaceWhere", "order_date = '2026-10-15'")
+    .saveAsTable("prod.silver.orders")
+)
+```
+
+```sql
+-- Delta Lake 3.x / DBR 15.x+: MERGE 실행 중 소스 신규 컬럼 자동 병합 (WITH SCHEMA EVOLUTION)
+MERGE WITH SCHEMA EVOLUTION INTO prod.silver.customers AS t
+USING prod.bronze.customers_stage AS s
+ON t.customer_id = s.customer_id
+WHEN MATCHED THEN UPDATE SET *
+WHEN NOT MATCHED THEN INSERT *;
+
+-- 테이블 물리적 파일 수, 크기, 클러스터링 상태, Deletion Vector 적용 여부 종합 진단
+DESCRIBE DETAIL prod.silver.customers;
+DESCRIBE HISTORY prod.silver.customers LIMIT 10;
+```
+
+### 11.2 Delta 테이블 레이아웃 선택 최종 결정 매트릭스
+
+| 테이블 특성 및 워크로드 | 선택할 레이아웃 전략 | 핵심 이유 |
+| :--- | :--- | :--- |
+| 대부분의 신규 Silver / Gold 대용량 테이블 (특히 쿼리 필터가 자주 바뀌거나 카디널리티가 높은 경우) | **Liquid Clustering (`CLUSTER BY AUTO` 또는 `CLUSTER BY (col1, col2)`)** | 소파일/스큐 문제 없음, 증분 클러스터링, 키 변경 시 테이블 재작성 불필요 |
+| 외부 오픈소스 엔진(Presto/Trino 구버전) 호환을 위해 물리적 폴더 구조 분리가 꼭 필요한 경우 | **Hive Partitioning (`PARTITIONED BY (dt)`)** — 단, 파티션당 최소 1GB 이상 보장되는 저카디널리티 컬럼만! | `user_id` 나 `timestamp` 로 파티셔닝하면 수백만 개 소파일로 클러스터 마비 |
+| 빈번한 단건 `UPDATE` / `DELETE` / `MERGE` 가 발생하는 CDC 테이블 | **Deletion Vectors + Row-level Concurrency** | Copy-on-Write 쓰기 증폭 제거 및 동시 쓰기 충돌(`ConcurrentAppendException`) 최소화 |
+| 100GB 이하의 작거나 중간 크기 차원/마스터 테이블 | **별도 파티셔닝 없이 Delta 기본 관리 + Predictive Optimization** | 과도한 파티셔닝은 오히려 파일을 쪼개 Data Skipping 효율만 떨어뜨림 |
+
+### 11.3 Delta Lake 스토리지 관리 & 격리 수준(Isolation Level) 심화
+
+- **WriteSerializable vs Serializable 격리 수준**: Delta Lake의 기본 쓰기 격리 수준은 **`WriteSerializable`** 입니다. 이 모드에서는 동시 실행되는 두 `INSERT` 또는 서로 다른 조건의 `UPDATE`/`DELETE` 가 논리적 직렬화가 가능하면 충돌 없이 커밋을 허용합니다. 만약 감사 로그나 은행 원장처럼 엄격한 직렬성(Read-after-Write까지 100% 직렬)이 요구되면 `ALTER TABLE tbl SET TBLPROPERTIES ('delta.isolationLevel' = 'Serializable')` 로 상향할 수 있습니다(동시성 감소).
+- **Delta Log Retention vs File Retention**:
+  - `delta.deletedFileRetentionDuration` (기본 `interval 7 days`): `VACUUM` 이 삭제하지 않고 보존하는 오래된 데이터 파일(.parquet) 기간.
+  - `delta.logRetentionDuration` (기본 `interval 30 days`): `_delta_log/*.json` 트랜잭션 로그가 자동 정리되기 전까지 보존되는 기간.
+  - *함정*: `logRetentionDuration` 이 30일이더라도 `VACUUM` 으로 7일 이전 Parquet 파일을 지웠다면 8일 전 버전 Time Travel은 실패합니다! 장기 Time Travel이 필요하면 두 속성을 함께 늘려야 합니다.
+- **Z-Order vs Liquid Clustering 실전 마이그레이션**: 기존에 `PARTITIONED BY (dt)` 로 생성된 테이블에는 바로 `ALTER TABLE ... CLUSTER BY` 를 적용할 수 없습니다(`PARTITIONED BY` 와 `CLUSTER BY` 는 상호 배타적). 반면 파티션이 없는 기존 Z-Order 테이블은 `ALTER TABLE tbl CLUSTER BY (col1, col2)` 한 줄로 즉시 Liquid Clustering으로 전환할 수 있으며, 파티션 테이블은 `CREATE OR REPLACE TABLE ... CLUSTER BY (...) AS SELECT * FROM ...` 로 마이그레이션합니다.

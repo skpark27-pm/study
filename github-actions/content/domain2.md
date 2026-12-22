@@ -167,3 +167,164 @@ jobs:
    - `concurrency: group: ${{ github.workflow }}-${{ github.ref }}` 로 중복 PR 빌드 자동 취소 (`cancel-in-progress: true`).
 4. **GitHub Actions REST API & Webhook**:
    - 외부 시스템에서 워크플로우를 프로그래밍 방식으로 실행하려면 `POST /repos/{owner}/{repo}/actions/workflows/{workflow_id}/dispatches` 또는 `repository_dispatch` 이벤트(`event_type`, `client_payload`)를 호출합니다.
+
+---
+
+## 7. Reusable Workflow 고급 설계: `outputs`, `secrets` 명시 매핑 & 버전 전략
+
+### 7.1 Reusable Workflow 내부 정의(`workflow_call`)와 `outputs` 반환
+
+Reusable Workflow가 계산한 이미지 다이제스트나 배포 URL을 호출자(Caller) 워크플로우의 후속 Job으로 돌려줄 때는 **Step Output → Job Output → Workflow Output** 3단계 매핑을 구성합니다.
+
+```yaml
+# 호출받는 재사용 워크플로우: .github/workflows/reusable-build.yml
+name: Reusable Container Build
+on:
+  workflow_call:
+    inputs:
+      service_name:
+        type: string
+        required: true
+    secrets:
+      REGISTRY_TOKEN:
+        required: true
+    outputs:
+      image_digest:
+        description: "Built OCI image sha256 digest"
+        value: ${{ jobs.build.outputs.digest }} # 호출된 Job의 outputs를 Workflow 출력으로 노출
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    outputs:
+      digest: ${{ steps.push.outputs.digest }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - id: push
+        env:
+          TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+        run: echo "digest=sha256:abc123def456" >> "$GITHUB_OUTPUT"
+```
+
+```yaml
+# 호출자(Caller) 워크플로우에서 재사용 워크플로우의 outputs 참조
+jobs:
+  build-app:
+    uses: my-org/platform-ci/.github/workflows/reusable-build.yml@<40-char-sha>
+    with:
+      service_name: checkout-api
+    secrets:
+      REGISTRY_TOKEN: ${{ secrets.GHCR_PAT }}
+
+  notify-deploy:
+    needs: build-app
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo "Ready to deploy ${{ needs.build-app.outputs.image_digest }}"
+```
+
+### 7.2 엔터프라이즈 중앙 관리형 워크플로우 vs 템플릿 비교
+
+- **Reusable Workflow (`workflow_call`)**: 로직 변경 시 중앙 리포지토리 1곳만 수정하면 전사 수백 개 리포지토리에 즉시 반영(또는 SHA PR로 제어 배포). 단, 호출자 리포지토리가 해당 중앙 리포지토리 접근 권한을 가져야 함(**Internal/Private 리포 간 공유 시 Enterprise Settings → Actions → Access 설정 필수!**).
+- **Starter Workflow (`.github/.github/workflow-templates/`)**: 조직의 `.github` 리포지토리에 템플릿(`.yml` + `.properties.json`)을 두면 개발자가 *Actions → New workflow* 를 누를 때 회사 표준 템플릿이 추천됩니다. 복사 이후에는 독립적이므로 팀별 커스터마이징이 자유롭습니다.
+
+---
+
+## 8. 커스텀 JavaScript / Docker / Composite Action 제작 심화 Lab
+
+### 8.1 Composite Action (`action.yml`) 실전 작성 규격
+
+```yaml
+# .github/actions/setup-node-and-lint/action.yml
+name: "Setup Node & Run Standard Lint"
+description: "Composite action with mandatory shell and tool caching"
+inputs:
+  node-version:
+    description: "Node.js version"
+    required: false
+    default: "22"
+  working-directory:
+    required: false
+    default: "."
+outputs:
+  lint-status:
+    description: "Result of lint execution"
+    value: ${{ steps.run-lint.outcome }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      with:
+        node-version: ${{ inputs.node-version }}
+        cache: "npm"
+
+    - id: run-lint
+      shell: bash   # Composite Action의 모든 run: 스텝에는 shell: 지정이 필수!
+      working-directory: ${{ inputs.working-directory }}
+      run: |
+        npm ci --ignore-scripts
+        npm run lint
+```
+
+### 8.2 JavaScript Action (`@actions/core`, `@actions/github`) 핵심 구조
+
+- **`action.yml`**: `runs.using: 'node20'` (또는 최신 `node24`), `runs.main: 'dist/index.js'`, 선택적 `runs.pre` / `runs.post` (캐시 저장·정리 훅).
+- **번들링 필수**: Node.js 액션은 `node_modules` 를 통째로 커밋하지 않고 `@vercel/ncc` 또는 `esbuild` 로 단일 `dist/index.js` 파일로 번들링해 커밋해야 러너 다운로드 속도와 실행 안정성이 보장됩니다.
+- **표준 SDK**:
+  - `core.getInput('token', { required: true })` / `core.setSecret(token)` (동적 시크릿 마스킹)
+  - `core.setOutput('digest', val)` / `core.setFailed(err.message)`
+  - `core.summary.addHeading('Report').addTable([...]).write()`
+
+### 8.3 Docker Container Action 주의사항 (`ENTRYPOINT` & 작업 경로)
+
+```dockerfile
+FROM alpine:3.20
+RUN apk add --no-cache curl jq bash
+COPY entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+ENTRYPOINT ["/entrypoint.sh"]
+```
+- **작업 디렉토리(`GITHUB_WORKSPACE`)**: Docker Action 실행 시 러너는 호스트의 `$GITHUB_WORKSPACE` 를 컨테이너 내부 `/github/workspace` 로 볼륨 마운트하고 `WORKDIR` 을 해당 경로로 지정합니다. 따라서 Dockerfile 내부에 별도 `WORKDIR` 을 덮어쓰거나 하드코딩된 로컬 경로를 가정하면 리포지토리 파일을 읽지 못합니다.
+- **출력 기록**: Docker 컨테이너 내부에서도 `$GITHUB_OUTPUT` 과 `$GITHUB_ENV` 경로가 환경변수로 마운트되므로 동일하게 `echo "key=val" >> "$GITHUB_OUTPUT"` 으로 값을 반환할 수 있습니다.
+
+---
+
+## 9. 캐싱 전략, Artifact v4 격리 및 BuildKit 캐시 심화
+
+### 9.1 `actions/setup-*` 내장 캐시 vs `actions/cache` 직접 제어
+
+| 상황 | 권장 방식 | 이유 |
+| :--- | :--- | :--- |
+| 단일 언어 표준 프로젝트 (Node `npm/pnpm`, Python `pip/uv`, Go, Java `gradle/maven`) | **`actions/setup-node` 등의 `cache:` 파라미터** | 별도 `actions/cache` 스텝과 `hashFiles()` 를 수동 작성할 필요 없이 OS·아키텍처·락파일 해시 키를 자동 생성 |
+| 모노레포 다중 경로, Rust Cargo 세분화, Playwright 브라우저 바이너리 캐싱 | **`actions/cache` 직접 선언** | `path:` 다중 디렉토리 지정 및 `restore-keys` 세밀한 폴백 체인 제어 가능 |
+| Docker 레이어 캐싱 (`docker/build-push-action`) | **`cache-from: type=gha` & `cache-to: type=gha,mode=max`** | GitHub Actions Cache API 백엔드에 OCI 빌드 레이어를 직접 저장·복원(별도 레지스트리 불필요) |
+
+### 9.2 Artifact v4 (`upload-artifact` / `download-artifact`) 핵심 변화
+
+1. **불변성(Immutability)과 속도 향상**: v4부터는 동일 이름의 아티팩트에 여러 Job이 덮어쓰기 업로드를 할 수 없습니다(`merge-multiple: true` 옵션으로 다운로드 시 병합). 매트릭스 빌드처럼 여러 Job이 업로드할 때는 `name: dist-${{ matrix.os }}` 처럼 **고유한 이름**을 붙여야 충돌(`409 Conflict`)을 피할 수 있습니다.
+2. **Cross-Run / Cross-Repo 다운로드**: `actions/download-artifact@v4` 에 `run-id:` 와 `github-token:` 을 넘기면 `workflow_run` 후속 워크플로우에서 선행 워크플로우가 생성한 아티팩트를 직접 내려받을 수 있습니다.
+3. **압축 레벨 조정**: 이미 압축된 바이너리·Docker tar 파일은 `compression-level: 0` 으로 설정하면 불필요한 CPU 압축 시간을 대폭 단축할 수 있습니다.
+
+---
+
+## 10. Domain 2 트러블슈팅 플레이북 & 시험 함정
+
+| 장애 / 오류 메시지 | 근본 원인 | 해결 조치 |
+| :--- | :--- | :--- |
+| `Error: Invalid composite action: 'shell' is required for run steps` | Composite `action.yml` 내 `run:` 스텝에 `shell:` 미기재 | 모든 `run:` 스텝에 `shell: bash` (또는 `pwsh`) 명시 |
+| `Cache not found` 후 매번 풀 설치, 그런데 Post-Job에서 캐시가 저장되지 않음 | 앞선 테스트 Step이 실패해 Job이 `failure` 로 종료되면서 기본 Post-cache 업로드가 스킵됨 | `actions/cache/restore` 로 복원하고 `actions/cache/save` 를 `if: always()` 와 함께 분리 배치 |
+| `services: postgres` 연결 시 첫 번째 마이그레이션 Step에서 `ECONNREFUSED 127.0.0.1:5432` 간헐적 발생 | DB 컨테이너가 부팅만 되고 TCP 리스닝 준비 전 Step 시작 | `services.<name>.options` 에 `--health-cmd pg_isready --health-interval 10s --health-retries 5` 추가 |
+| `workflow_call` 호출 시 `Caller` 에 설정된 `env:` 값이 `Called` 워크플로우에서 빈 문자열로 나옴 | Reusable Workflow는 호출자의 `env:` 컨텍스트를 **상속하지 않음** | `with:` (`inputs`) 로 명시적 전달하거나 Called 워크플로우 내부에 `env:` 재선언 |
+| 매트릭스 Job들이 `upload-artifact` 호출 시 `Failed to CreateArtifact: Conflict` 에러 발생 | Artifact v4에서 모든 매트릭스 Job이 동일한 `name: build-output` 으로 동시 업로드 시도 | `name: build-output-${{ matrix.os }}-${{ matrix.arch }}` 로 고유화 후 후속 Job에서 `pattern: build-output-*` 및 `merge-multiple: true` 로 일괄 다운로드 |
+
+---
+
+## 11. 로컬 개발 검증(`act`), 액션 배포 모델 및 모노레포 최적화 심화
+
+### 11.1 워크플로우 로컬 테스트와 버전 관리(Major Tag Floating vs Commit SHA)
+
+- **액션 배포 및 버전 전략**: 커스텀 액션을 사내/퍼블릭에 배포할 때 제작자는 `v1.2.3` 시맨틱 버전 태그와 함께 이동 가능한 주 버전 태그(`v1`)를 관리하는 것이 관례입니다. 그러나 **소비자(워크플로우 작성자)** 관점에서는 항상 불변의 40자리 SHA(`@<sha> # v1.2.3`)로 고정해 공급망 변조를 차단해야 합니다.
+- **내부 Organization Action 공유**: Private 또는 Internal 리포지토리에 있는 Composite/JS 액션을 같은 조직 내 다른 리포지토리에서 `uses: my-org/shared-actions/setup@main` 형태로 호출하려면, 해당 액션 리포지토리의 *Settings → Actions → General → Access* 에서 **"Accessible from repositories in the 'my-org' organization"** 을 반드시 활성화해야 합니다.
+- **로컬 실행 한계 이해**: `nektos/act` 같은 로컬 시뮬레이터는 Docker 컨테이너 위에서 기본 `run:` 과 일부 액션을 빠르게 테스트할 수 있지만, GitHub OIDC 토큰 발급, Environment Protection Rules, `GITHUB_STEP_SUMMARY` UI, Larger Runner 등은 실제 GitHub 인프라에서만 정확히 동작하므로 전용 테스트 브랜치/워크플로우(`workflow_dispatch`) 검증과 병행해야 합니다.

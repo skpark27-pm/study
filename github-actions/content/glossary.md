@@ -277,3 +277,148 @@
 - **핵심 정의**: 별도 액션 패키지나 JS 프로젝트를 만들지 않고 워크플로우 YAML 안에서 직접 Node.js Octokit API 스크립트를 실행하는 공식 액션입니다.
 - **동작 원리**: 사전 인증된 `github`(Octokit 클라이언트)와 `context` 객체가 자동 주입되어 PR 코멘트 작성, 라벨 부착, 릴리스 노트를 몇 줄의 JS로 처리합니다.
 - **실전/시험 함정**: `script:` 내부에서 `${{ github.event.issue.title }}` 같은 외부 입력을 문자열 보간하면 **JavaScript Injection**이 발생하므로 반드시 `context.payload` 객체나 `env:`를 통해 안전하게 읽어야 합니다.
+
+---
+
+## 6. 표현식 함수 · 컨텍스트 & 고급 제어 (Expressions, Contexts & Flow)
+
+### `github.ref` vs `github.ref_name` vs `github.head_ref`
+- **핵심 정의**: 워크플로우 실행을 트리거한 Git 참조(브랜치/태그/PR)를 나타내는 3가지 GitHub 컨텍스트 속성입니다.
+- **동작 원리**: `github.ref` 는 전체 경로(`refs/heads/main`, `refs/tags/v1.0`, `refs/pull/42/merge`)를 반환하고, `github.ref_name` 은 짧은 이름(`main`, `v1.0`)을 반환합니다. `github.head_ref` 와 `github.base_ref` 는 오직 **PR 이벤트**에서만 값이 채워집니다.
+- **실전 예시**: `if: github.ref == 'refs/heads/main'` 또는 `if: startsWith(github.ref, 'refs/tags/v')`
+- **실전/시험 함정**: `push` 이벤트에서 `${{ github.head_ref }}` 를 참조하면 항상 빈 문자열(`""`)이 되므로, 브랜치 이름은 `github.ref_name` 으로 읽어야 합니다.
+
+### `fromJSON()` & `toJSON()`
+- **핵심 정의**: JSON 문자열을 표현식 객체/배열로 파싱하거나(`fromJSON`), 컨텍스트 객체를 디버깅용 JSON 문자열로 직렬화(`toJSON`)하는 내장 함수입니다.
+- **동작 원리**: 이전 Job의 `$GITHUB_OUTPUT` 에 문자열 형태로 넘긴 배열(`'["api","web"]'`)을 다음 Job의 `strategy.matrix` 에서 `fromJSON(needs.plan.outputs.services)` 로 변환해 동적 매트릭스를 생성합니다.
+- **실전 예시**: `run: echo '${{ toJSON(github.event) }}'` 로 전체 이벤트 페이로드 구조를 로그로 확인.
+- **실전/시험 함정**: `fromJSON` 에 빈 문자열이나 잘못된 JSON이 전달되면 워크플로우가 즉시 실패하므로 선행 Job에서 최소 `[]` 를 보장해야 합니다.
+
+### `outcome` vs `conclusion` (Step 상태)
+- **핵심 정의**: 각 Step이 종료된 직후의 실제 성공/실패 여부(`outcome`)와 `continue-on-error` 설정을 반영한 최종 판정(`conclusion`)의 차이입니다.
+- **동작 원리**: `continue-on-error: true` 인 Step이 exit code 1로 종료하면 `steps.<id>.outcome` 은 `'failure'` 이지만, `steps.<id>.conclusion` 은 `'success'` 가 되어 후속 단계와 Job 전체가 계속 진행됩니다.
+- **실전 예시**: `if: steps.security_scan.outcome == 'failure'` 로 비차단 스캔 실패 시에만 Slack 경고 발송.
+- **실전/시험 함정**: `continue-on-error: true` 로 설정된 Step의 실패 여부를 후속 Step에서 감지하려면 `conclusion` 이 아니라 반드시 **`outcome`** 을 확인해야 합니다.
+
+### `merge_group` (Merge Queue 이벤트)
+- **핵심 정의**: GitHub Merge Queue가 대기열에 있는 여러 PR을 가상의 임시 브랜치로 묶어 최종 CI를 검증할 때 발생시키는 워크플로우 트리거입니다.
+- **동작 원리**: `on: merge_group: types: [checks_requested]` 를 선언하면 대기열 병합 직전 상태의 코드에 대해 모든 필수 테스트가 다시 실행됩니다.
+- **실전 예시**: `on: { pull_request: { branches: [main] }, merge_group: { types: [checks_requested] } }`
+- **실전/시험 함정**: 리포지토리에서 Merge Queue를 켰는데 워크플로우 YAML에 `merge_group:` 이 없으면 PR이 큐에서 무한 대기합니다.
+
+### `repository_dispatch`
+- **핵심 정의**: GitHub 외부 시스템(Jira, Slack, 사내 백오피스)이 REST API(`POST /repos/{owner}/{repo}/dispatches`)를 호출해 워크플로우를 실행하는 외부 웹훅 트리거입니다.
+- **동작 원리**: `event_type` 이름으로 워크플로우의 `types:` 필터와 매칭하고, `client_payload` JSON 데이터를 `${{ github.event.client_payload.* }}` 로 전달받습니다.
+- **실전 예시**: `on: { repository_dispatch: { types: [trigger-e2e] } }`
+- **실전/시험 함정**: `repository_dispatch` 는 항상 리포지토리의 **기본 브랜치(`main`)** 에 있는 워크플로우 파일만 실행할 수 있습니다.
+
+### `actions/checkout` (`fetch-depth` & `persist-credentials`)
+- **핵심 정의**: 워크플로우 작업 공간(`$GITHUB_WORKSPACE`)으로 소스 코드를 내려받는 공식 1순위 액션과 핵심 보안/성능 옵션입니다.
+- **동작 원리**: 기본값 `fetch-depth: 1` 은 최신 커밋만 얕게(Shallow) 복제해 속도를 높이고, `persist-credentials: true`(기본)는 `.git/config` 에 `GITHUB_TOKEN` 을 기록해 둡니다.
+- **실전 예시**: 전체 Git 이력 분석(SonarQube/변경분 diff) 시 `fetch-depth: 0`, 비신뢰 코드 실행 시 `persist-credentials: false`.
+- **실전/시험 함정**: `git diff HEAD~1` 이나 `git describe --tags` 가 실패한다면 기본 `fetch-depth: 1` 때문이므로 `fetch-depth: 0` 으로 변경해야 합니다.
+
+### `concurrency` Pending Queue (1 Active + 1 Pending)
+- **핵심 정의**: 동일 `concurrency.group` 에 여러 실행 요청이 동시에 몰릴 때 GitHub Actions가 대기열을 관리하는 내부 규칙입니다.
+- **동작 원리**: 그룹당 **최대 1개 실행 중(In Progress)** 과 **최대 1개 대기 중(Pending)** 슬롯만 허용합니다. 대기 슬롯이 찬 상태에서 새 실행이 오면 기존 Pending 실행은 자동 취소되고 최신 실행으로 교체됩니다.
+- **실전 예시**: `cancel-in-progress: false` 설정 시 3번째 커밋이 들어오면 2번째 대기 빌드는 취소되고 1번째(실행 중) 완료 후 3번째만 실행됩니다.
+- **실전/시험 함정**: `cancel-in-progress: false` 가 모든 과거 커밋을 하나도 빠짐없이 순차 실행한다고 착각하기 쉬우나, 실제로는 **가장 최신 1개 대기 슬롯만 유지**합니다.
+
+### Fan-In Gate Job Pattern (매트릭스 Required Check 패턴)
+- **핵심 정의**: 동적 매트릭스(`strategy.matrix`)나 `paths` 필터 때문에 체크 이름이 수시로 바뀌는 환경에서 Branch Protection이 깨지지 않게 하는 단일 게이트 Job 설계 패턴입니다.
+- **동작 원리**: 매트릭스 Job을 `needs:` 로 묶은 마지막 집계 Job(`if: always()`)을 두고 `needs.<matrix>.result` 를 검증한 뒤, 이 단일 Job 이름만 Branch Protection의 Required Status Check로 등록합니다.
+- **실전 예시**: `if: always() && (needs.test.result == 'success' || needs.test.result == 'skipped')`
+- **실전/시험 함정**: `paths` 필터로 스킵될 수 있는 워크플로우의 Job을 Required Check로 직접 지정하면 문서만 고친 PR이 영구히 병합 불가 상태에 빠집니다.
+
+### `container:` (Job Container Execution)
+- **핵심 정의**: 러너 호스트 VM OS 위에서 직접 실행하는 대신, 지정한 Docker 이미지(예: `node:22-alpine`, `ghcr.io/org/ci:latest`) 내부에서 Job의 모든 Step을 실행하는 키워드입니다.
+- **동작 원리**: 러너가 해당 컨테이너를 띄우고 `$GITHUB_WORKSPACE` 를 볼륨 마운트하며, `services:` 컨테이너와 같은 Docker 사용자 정의 브리지 네트워크로 연결해 호스트명(`postgres`) 직접 통신을 지원합니다.
+- **실전 예시**: `container: { image: mcr.microsoft.com/playwright:v1.48.0-noble }`
+- **실전/시험 함정**: Docker Container Action과 마찬가지로 `container:` 키워드는 **Linux 러너**에서만 지원되며(macOS/Windows 미지원), Alpine 이미지 등 `tar`/`node` 가 없는 이미지는 액션 실행 시 호환성 오류가 날 수 있습니다.
+
+### `defaults.run` (`shell` & `working-directory`)
+- **핵심 정의**: 워크플로우 또는 Job 전체의 모든 `run:` 스텝에 공통 기본 셸과 작업 디렉토리를 일괄 지정하는 설정 블록입니다.
+- **동작 원리**: 모노레포 하위 디렉토리(`services/billing`)에서 수십 개의 `run:` 명령을 실행할 때 매 Step마다 `cd` 나 `working-directory:` 를 반복하지 않게 합니다.
+- **실전 예시**: `defaults: { run: { shell: bash, working-directory: services/billing } }`
+- **실전/시험 함정**: `defaults.run` 은 오직 `run:` 스텝에만 적용되며, **`uses:` 로 호출하는 액션 내부나 Reusable Workflow(`workflow_call`)에는 상속되지 않습니다.**
+
+---
+
+## 7. 보안 · 거버넌스 · GHAS & 엔터프라이즈 인프라 심화
+
+### CodeQL & SARIF (`security-events: write`)
+- **핵심 정의**: 소스코드의 시맨틱 데이터 흐름을 분석해 취약점을 찾는 GitHub 네이티브 SAST 엔진(CodeQL)과 표준 정적 분석 결과 교환 포맷(SARIF).
+- **동작 원리**: `github/codeql-action` 으로 코드를 DB화해 쿼리를 실행하거나, Trivy/Semgrep 같은 서드파티 스캐너가 출력한 `.sarif` 파일을 `upload-sarif` 액션으로 GitHub Security 탭(Code Scanning)에 통합 표시합니다.
+- **실전 예시**: PR diff에서 새로 추가된 SQLi 취약점을 라인별 어노테이션으로 즉시 경고하고 병합 차단.
+- **실전/시험 함정**: 워크플로우에서 SARIF 결과를 업로드하려면 반드시 `permissions: security-events: write` 권한이 필요합니다.
+
+### Dependency Review Action (`actions/dependency-review-action`)
+- **핵심 정의**: PR에서 새로 추가되거나 버전이 올라간 오픈소스 의존성 패키지의 알려진 취약점(CVE)과 금지된 라이선스(GPL 등)를 병합 전에 검사하는 공식 액션입니다.
+- **동작 원리**: 베이스 브랜치와 PR 헤드 브랜치의 Dependency Graph 스냅샷을 비교해 **이번 PR에서 새롭게 유입된 위험 패키지**만 정확히 차단합니다.
+- **실전 예시**: `fail-on-severity: high` 및 `deny-licenses: GPL-3.0, AGPL-3.0` 설정으로 취약/라이선스 위반 패키지 PR 자동 실패 처리.
+- **실전/시험 함정**: 리포지토리 설정에서 **Dependency graph** 기능이 활성화되어 있어야 정상 동작합니다.
+
+### Secret Scanning & Push Protection
+- **핵심 정의**: 코드 저장소 내 노출된 API 키·클라우드 시크릿을 탐지(Secret Scanning)하고, 아예 `git push` 단계에서 원격 저장소 반영 자체를 차단(Push Protection)하는 GHAS 핵심 기능입니다.
+- **동작 원리**: GitHub가 파트너사(AWS, Azure, GCP, Stripe 등)와 협력해 정의한 정규식·엔트로피 패턴과 일치하는 비밀 키가 푸시 패킷에 감지되면 `GH013: Repository rule violations found` 에러로 푸시를 거절합니다.
+- **실전/시험 함정**: 이미 커밋·푸시되어 히스토리에 한 번이라도 올라간 시크릿은 `git commit --amend` 로 지워도 원격 캐시/포크에 남아 있을 수 있으므로 **반드시 해당 키를 즉시 폐기(Revoke) 및 재발급(Rotate)** 해야 합니다.
+
+### Repository Rulesets (vs Legacy Branch Protection)
+- **핵심 정의**: 브랜치와 태그(`v*`) 보호 규칙, 커밋 서명 강제, 필수 상태 체크, 선형 히스토리 등을 조직/리포지토리 단위로 계층 적용하는 차세대 거버넌스 모델입니다.
+- **동작 원리**: 여러 Ruleset이 동시에 중첩 적용(가장 엄격한 규칙 우선)되며, 운영 적용 전 **Evaluate Mode** 로 실제 차단 영향을 시뮬레이션할 수 있습니다.
+- **실전 예시**: 조직 내 모든 리포지토리의 `main` 브랜치와 `v*` 릴리스 태그에 Force-push 금지 및 Signed Commits 강제.
+- **실전/시험 함정**: 기존 Branch Protection은 단일 리포 내 브랜치당 1개 패턴만 적용 가능했으나, Rulesets는 **조직 단위 중앙 강제 및 태그 보호**까지 지원합니다.
+
+### Custom Deployment Protection Rules
+- **핵심 정의**: Environment 배포 전 기본 리뷰어 승인 외에 Datadog, ServiceNow, Honeycomb 같은 외부 시스템 API를 검증 게이트로 연결하는 기능입니다.
+- **동작 원리**: GitHub App이 `deployment_protection_rule` Webhook을 수신해 외부 헬스/티켓 상태를 확인한 뒤 GitHub API로 `approved` 또는 `rejected` 콜백을 보냅니다.
+- **실전 예시**: 프로덕션 배포 직전 Datadog에 P1 인시던트가 열려 있으면 자동으로 배포를 보류.
+- **실전/시험 함정**: 외부 보호 규칙이 응답하지 않으면 타임아웃까지 배포 Job이 `Waiting` 상태로 대기합니다.
+
+### JIT (Just-In-Time) Ephemeral Self-Hosted Runner
+- **핵심 정의**: 클라우드 VM이나 컨테이너 오케스트레이터가 REST API로 **단일 Job 1회 실행 후 자동 만료되는 일회용 Self-Hosted 러너 설정(JIT Config)** 을 동적 생성하는 방식입니다.
+- **동작 원리**: 사전 등록된 장기 러너 대신 `generate-jitconfig` API로 얻은 인코딩 설정 문자열을 `./run.sh --jitconfig <encoded>` 에 전달해 기동하고, Job 종료 즉시 인스턴스를 삭제합니다.
+- **실전 예시**: AWS EC2 Auto Scaling 또는 Lambda Webhook으로 Job 요청 시마다 새 MicroVM 생성 후 폐기.
+- **실전/시험 함정**: 장기 실행형 Self-Hosted 러너에 비해 교차 오염(Cross-job Contamination)과 자격증명 잔류 위험을 원천 제거합니다.
+
+### `ACTIONS_STEP_DEBUG` & `ACTIONS_RUNNER_DEBUG`
+- **핵심 정의**: 워크플로우 실패 원인 파악을 위해 러너 내부 진단 로그와 Step 디버그 메시지를 활성화하는 특수 환경/시크릿 플래그입니다.
+- **동작 원리**: 리포지토리 Secrets/Variables에 두 값을 `true` 로 등록하거나 UI에서 *Re-run jobs → Enable debug logging* 을 선택하면 API 호출, 캐시 키 해시 과정, 컨텍스트 평가 세부 내역이 출력됩니다.
+- **실전 예시**: `actions/cache` 가 왜 미스(Miss)가 나는지 정확한 키 문자열과 브랜치 스코프 로그 확인.
+- **실전/시험 함정**: 디버그 로그 활성화 시 평소보다 훨씬 방대한 내부 상태가 출력되므로 문제 해결 후에는 전역 변수를 반드시 비활성화해야 합니다.
+
+### `GITHUB_STEP_SUMMARY` & Job Summary Markdown
+- **핵심 정의**: 각 Step에서 생성한 마크다운 보고서를 Actions 실행 요약 페이지 상단에 시각적 표·배지·요약으로 렌더링하는 특수 파일 환경변수입니다.
+- **동작 원리**: Step 스크립트에서 `echo "### Test Passed" >> "$GITHUB_STEP_SUMMARY"` 처럼 append하면 GitHub UI가 Job 종료 시 자동으로 HTML 마크다운 카드로 표시합니다.
+- **실전 예시**: Terraform Plan 변경 리소스 요약(`+3 to add, ~1 to change`) 또는 pytest 커버리지 표 출력.
+- **실전/시험 함정**: Step당 최대 **1MB**, Job당 최대 **20개 Step 요약**으로 크기가 제한되므로 대용량 테스트 결과 전체는 `upload-artifact` 로 저장해야 합니다.
+
+### Runner OS Billing Multipliers & `timeout-minutes`
+- **핵심 정의**: GitHub-Hosted 러너의 OS별 분당 요금 가중치와 무한 대기 과금을 막기 위한 Job 시간 상한 설정입니다.
+- **동작 원리**: 기본 Linux 러너(1x) 대비 Windows는 **2배**, macOS는 **10배** 의 분(Minutes)을 차감합니다. 모든 Job의 기본 `timeout-minutes` 는 **360분(6시간)** 입니다.
+- **실전 예시**: iOS 빌드용 `macos-latest` Job에는 반드시 `timeout-minutes: 25` 와 선행 Linux 린트(`needs: lint`)를 걸어 불필요한 10x 과금을 방지.
+- **실전/시험 함정**: 테스트 무한 루프(Hang)가 걸린 macOS Job에 타임아웃을 안 걸면 1회 실행에 **360 × 10 = 3,600분** 치 요금이 소진됩니다.
+
+### `actions/cache/restore` & `actions/cache/save`
+- **핵심 정의**: 기본 `actions/cache` 의 복원과 저장 단계를 별도 Step으로 분리해 세밀하게 제어하는 하위 액션입니다.
+- **동작 원리**: Job 초반에 `restore` 로 캐시를 내려받고, 테스트 실패 시에도 부분 컴파일 캐시를 남기고 싶을 때 `if: always()` 조건과 함께 `save` 를 명시적으로 실행합니다.
+- **실전 예시**: 30분짜리 C++/Rust 빌드 중 25분 차에 테스트가 실패해도 컴파일된 아티팩트를 캐시에 보존.
+- **실전/시험 함정**: 일반 `actions/cache` 는 **Job이 `success` 로 끝난 경우에만** Post-step에서 캐시를 업로드합니다.
+
+### Organization Actions Policy (`SHA Pinning` 강제)
+- **핵심 정의**: 조직/엔터프라이즈 관리자가 소속 모든 리포지토리에서 허용할 서드파티 액션 범위와 버전 고정 규칙을 일괄 강제하는 보안 정책입니다.
+- **동작 원리**: *Require actions to be pinned to a full-length commit SHA* 정책을 활성화하면 `@v4` 나 `@main` 처럼 가변 참조를 사용한 워크플로우는 실행 시점에 즉시 차단됩니다.
+- **실전 예시**: `actions/*`, `aws-actions/*` 만 화이트리스트에 등록하고 40자리 SHA 핀닝 강제.
+- **실전/시험 함정**: Local Action(`./.github/actions/my-action`)과 동일 조직 내부의 일부 설정 예외를 제외하면 외부 퍼블릭 액션은 모두 40자리 SHA가 필요합니다.
+
+### Attestation Verification (`gh attestation verify`) & Sigstore
+- **핵심 정의**: 빌드 시점에 생성된 SLSA 출처 증명서(Attestation)가 실제 신뢰할 수 있는 리포지토리·워크플로우·커밋에서 서명되었는지 배포/소비 측에서 암호학적으로 검증하는 절차입니다.
+- **동작 원리**: Sigstore Rekor 투명성 로그와 Fulcio 단기 인증서를 기반으로 서명된 OCI 아티팩트/바이너리의 다이제스트를 검증합니다.
+- **실전 예시**: 프로덕션 K8s 배포 전 `gh attestation verify oci://ghcr.io/org/app@sha256:... --owner org` 통과 필수화.
+- **실전/시험 함정**: 검증 대상이 변조되지 않았음을 입증하려면 반드시 **태그(`:v1.0`)가 아닌 불변 `@sha256:` 다이제스트**를 대상으로 검증해야 합니다.
+
+### GitHub-Hosted Private Networking (Azure VNet / Static IP)
+- **핵심 정의**: Self-Hosted 러너 서버를 직접 구축·패치하지 않고도 GitHub-Hosted 러너를 사내 프라이빗 네트워크나 고정 IP 방화벽 정책에 통합하는 엔터프라이즈 기능입니다.
+- **동작 원리**: Azure Virtual Network에 NIC를 주입(Azure Private Networking)하거나 Enterprise Larger Runners에 전용 고정 IP 대역을 할당해 사내 리소스 접근을 허용합니다.
+- **실전 예시**: 클라우드 인프라 팀 인력 없이 GitHub-Hosted 러너에서 사내 Private EKS/RDS 엔드포인트로 안전하게 마이그레이션 실행.
+- **실전/시험 함정**: 고정 IP 및 VNet 주입 기능은 무료 기본 2-core 러너가 아니라 **Enterprise Cloud / Larger Runners** 환경에서 제공됩니다.

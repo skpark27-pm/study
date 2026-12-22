@@ -71,6 +71,7 @@ function enhanceDoc(container, tabId) {
       openLightbox(img.getAttribute('src'), cap);
     });
   });
+  enhanceTextbookUX(container, tabId);
   if (tabId === 'glossary') {
     updateGlossaryCount(container);
   }
@@ -278,4 +279,83 @@ async function hydrateInlineSelectableSvgs(container) {
       console.warn('Inline SVG hydrate skipped:', src, err);
     }
   }));
+}
+
+/* === Auto Textbook UX Enhancements (TOC, Reading Stats, Code Copy, Table Scroll) === */
+function enhanceTextbookUX(container, tabId) {
+  if (!container || container.dataset.uxEnhanced === tabId) return;
+  container.dataset.uxEnhanced = tabId;
+
+  // 1. Wrap tables in responsive horizontal scroll wrapper
+  container.querySelectorAll('table').forEach(tbl => {
+    if (tbl.parentElement && tbl.parentElement.classList.contains('table-scroll-wrap')) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'table-scroll-wrap';
+    tbl.parentNode.insertBefore(wrap, tbl);
+    wrap.appendChild(tbl);
+  });
+
+  // 2. Add one-click copy button to code blocks
+  container.querySelectorAll('pre').forEach(pre => {
+    if (pre.querySelector('.code-copy-btn')) return;
+    pre.style.position = 'relative';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'code-copy-btn';
+    btn.textContent = '📋 복사';
+    btn.addEventListener('click', () => {
+      const code = pre.querySelector('code')?.innerText || pre.innerText;
+      navigator.clipboard?.writeText(code).then(() => {
+        btn.textContent = '✅ 복사됨';
+        setTimeout(() => { btn.textContent = '📋 복사'; }, 1500);
+      });
+    });
+    pre.appendChild(btn);
+  });
+
+  // 3. Inject Reading Stats + Auto Chapter TOC chips
+  const h1 = container.querySelector('h1');
+  const h2s = Array.from(container.querySelectorAll('h2'));
+  const h3Count = container.querySelectorAll('h3').length;
+  const textLen = (container.innerText || '').replace(/\s+/g, '').length;
+  const readMins = Math.max(1, Math.round(textLen / 450));
+
+  if (h1 && !container.querySelector('.chapter-meta-bar')) {
+    const meta = document.createElement('div');
+    meta.className = 'chapter-meta-bar';
+    meta.innerHTML = `
+      <span class="meta-pill">📚 약 ${textLen.toLocaleString()}자</span>
+      <span class="meta-pill">⏱️ 예상 학습 ${readMins}분</span>
+      <span class="meta-pill">📑 ${h2s.length}개 섹션 · ${h3Count}개 세부 항목</span>
+      <button type="button" class="meta-cbt-btn" onclick="switchTab('cbt')">💻 실전 CBT 바로가기 →</button>
+    `;
+    h1.insertAdjacentElement('afterend', meta);
+
+    if (h2s.length >= 2) {
+      const toc = document.createElement('nav');
+      toc.className = 'auto-chapter-toc';
+      toc.setAttribute('aria-label', '챕터 목차');
+      const title = document.createElement('div');
+      title.className = 'auto-toc-title';
+      title.textContent = '🧭 이 챕터 바로가기';
+      toc.appendChild(title);
+      const chips = document.createElement('div');
+      chips.className = 'auto-toc-chips';
+      h2s.forEach((h2, i) => {
+        const id = `${tabId}-sec-${i + 1}`;
+        h2.id = id;
+        const a = document.createElement('a');
+        a.href = `#${id}`;
+        a.className = 'auto-toc-chip';
+        a.textContent = h2.textContent.trim();
+        a.addEventListener('click', (e) => {
+          e.preventDefault();
+          h2.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+        chips.appendChild(a);
+      });
+      toc.appendChild(chips);
+      meta.insertAdjacentElement('afterend', toc);
+    }
+  }
 }

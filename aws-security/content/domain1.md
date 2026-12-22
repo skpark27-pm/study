@@ -171,3 +171,200 @@ aws ec2 create-snapshot \
    - ② EC2 인스턴스의 Security Group을 **Quarantine SG** 로 교체.
    - ③ **IMDSv2 강제 (`HttpTokens: required`)** 로 재발 방지.
    - ④ EBS 스냅샷 생성 및 Forensic 계정으로 복사.
+
+---
+
+## 7. 멀티 계정 GuardDuty 위임 아키텍처 & 확장 보호 이벤트 패턴
+
+### 7.1 AWS Organizations 기반 GuardDuty 위임 관리자(Delegated Administrator) 구성
+대규모 멀티 계정 환경에서는 Management Account가 아닌 **Security Tooling 계정**을 Delegated Administrator로 지정하여 모든 멤버 계정의 위협 탐지를 중앙 집중화합니다.
+
+1. **초기 위임 및 자동 활성화(`AutoEnableOrganizationMembers`)**: 조직에 신규 계정이 편입되는 즉시 GuardDuty가 활성화되며, **EKS Audit/Runtime Monitoring, S3 Protection, Malware Protection for S3, RDS Protection, Lambda Protection** 보호 플랜을 조직 차원에서 일괄 제어합니다.
+2. **Suppression Rules(억제 규칙) & Threat Intelligence Sets**: 정상적인 취약점 스캐너 IP나 특정 테스트 계정에서 발생하는 반복 오탐을 필터링하기 위해 `AutoArchive` 조건을 설정하고, 자체 수집한 IOC(악성 IP/도메인)를 S3에 업로드해 `ThreatIntelSet`으로 등록합니다.
+
+```bash
+# 1. Security Tooling 계정(111122223333)을 GuardDuty 위임 관리자로 지정 (Management Account에서 실행)
+aws guardduty enable-organization-admin-account --admin-account-id 111122223333
+
+# 2. 위임 관리자 계정에서 조직 전체 신규 멤버 자동 활성화 및 확장 보호 기능(Runtime/RDS/Lambda) 일괄 활성화
+aws guardduty update-organization-configuration \
+  --detector-id 12abc34d567e8fa901bc2d34e56789f0 \
+  --auto-enable-organization-members ALL \
+  --features '[
+    {"Name": "S3_DATA_EVENTS", "AutoEnable": "ALL"},
+    {"Name": "EKS_AUDIT_LOGS", "AutoEnable": "ALL"},
+    {"Name": "RUNTIME_MONITORING", "AutoEnable": "ALL", "AdditionalConfiguration": [{"Name": "EKS_ADDON_MANAGEMENT", "AutoEnable": "ALL"}, {"Name": "ECS_FARGATE_AGENT_MANAGEMENT", "AutoEnable": "ALL"}]},
+    {"Name": "RDS_LOGIN_EVENTS", "AutoEnable": "ALL"},
+    {"Name": "LAMBDA_NETWORK_LOGS", "AutoEnable": "ALL"}
+  ]'
+```
+
+### 7.2 GuardDuty Malware Protection for S3 & Runtime/RDS EventBridge 패턴
+S3에 악성 파일이 업로드되거나 컨테이너(EKS/ECS)에서 리버스 셸/권한 상승이 발생하면 EventBridge 규칙이 즉시 격리 워크플로우를 실행해야 합니다.
+
+```json
+{
+  "source": ["aws.guardduty"],
+  "detail-type": [
+    "GuardDuty Finding",
+    "GuardDuty Malware Protection Object Scan Result"
+  ],
+  "detail": {
+    "severity": [{ "numeric": [">=", 7.0] }],
+    "type": [
+      { "prefix": "Execution:Runtime/" },
+      { "prefix": "PrivilegeEscalation:Runtime/" },
+      { "prefix": "CredentialAccess:RDS/" },
+      { "prefix": "Object:S3/MaliciousFile" }
+    ]
+  }
+}
+```
+> **S3 Malware Protection 자동 격리 패턴**: 버킷에 태그(`GuardDutyMalwareScanStatus = THREATS_FOUND`)가 부착되면 S3 버킷 정책에서 해당 태그가 붙은 객체에 대한 `s3:GetObject`를 명시적으로 `Deny`하거나, EventBridge가 Lambda를 호출해 객체를 격리 버킷(Quarantine Bucket)으로 이동시킵니다.
+
+---
+
+## 8. Security Hub ASFF 스키마, Custom Insights 및 자동 교정(Remediation)
+
+### 8.1 ASFF(AWS Security Finding Format) 구조 해부
+Security Hub로 유입되는 모든 경보는 표준 JSON 스키마인 **ASFF**로 정규화됩니다. 자동화 룰과 EventBridge 라우팅을 설계할 때 핵심 필드를 정확히 파악해야 합니다.
+
+```json
+{
+  "SchemaVersion": "2018-10-08",
+  "Id": "arn:aws:securityhub:ap-northeast-2:222233334444:finding/1234",
+  "ProductArn": "arn:aws:securityhub:ap-northeast-2::product/aws/guardduty",
+  "AwsAccountId": "222233334444",
+  "Types": ["TTPs/Initial Access/UnauthorizedAccess:IAMUser-InstanceCredentialExfiltration.OutsideAWS"],
+  "Severity": { "Label": "HIGH", "Normalized": 70 },
+  "Compliance": { "Status": "FAILED" },
+  "Workflow": { "Status": "NEW" },
+  "RecordState": "ACTIVE",
+  "Resources": [
+    {
+      "Type": "AwsIamRole",
+      "Id": "arn:aws:iam::222233334444:role/EC2AppRole",
+      "Tags": { "Env": "Prod", "Owner": "Platform" }
+    }
+  ]
+}
+```
+
+### 8.2 Custom Insights · Automation Rules · Step Functions/SSM 자동 교정
+1. **Cross-Region Aggregation**: `Finding Aggregator`를 통해 모든 리전의 Security Hub 결과를 단일 홈 리전(예: `ap-northeast-2`)으로 집중시킨 뒤, **Custom Insights**(`GroupByAttribute: ResourceId` 또는 `AwsAccountId`)로 공격이 집중된 계정/리소스를 즉시 식별합니다.
+2. **Automation Rules vs Custom Actions**:
+   - **Automation Rules**: 이벤트 수신 시 조건(`Severity.Label == "LOW"` AND `ResourceTags["Env"] == "Sandbox"`)에 따라 `Workflow.Status`를 `SUPPRESSED`로 변경하거나 심각도를 상향(`Prod` 태그 시 `CRITICAL`)하는 코드리스 규칙입니다.
+   - **Custom Actions**: 보안 분석가가 콘솔에서 특정 Finding을 선택해 수동으로 격리 플레이북을 실행할 때 EventBridge에 `Security Hub Findings - Custom Action` 이벤트를 발행합니다.
+3. **자동 교정 런북(EventBridge → Step Functions / SSM Automation)**:
+   - `EventBridge`가 `Security Hub Findings - Imported` 이벤트(`Workflow.Status == "NEW"`, `Compliance.Status == "FAILED"`)를 수신합니다.
+   - **Step Functions** 또는 **AWS Systems Manager Automation(`AWS-DisablePublicAccessForS3Bucket` 등)**이 대상 계정의 Cross-Account 교정 Role을 `sts:AssumeRole`로 수임하여 리소스를 교정하고, 완료 후 `securityhub:BatchUpdateFindings` API를 호출해 `Workflow.Status`를 `RESOLVED`로 갱신합니다.
+
+---
+
+## 9. Amazon Detective 행동 그래프(Behavior Graph) 조사 및 포렌식 쿼리
+
+### 9.1 Amazon Detective 근본 원인 분석(RCA) 워크플로우
+GuardDuty나 Security Hub에서 경보가 발생했을 때 "공격자가 처음 어떻게 들어왔고(Initial Access), 이후 어떤 리소스로 수평 이동(Lateral Movement)했는가"를 추적하기 위해 Detective의 **Behavior Graph**를 사용합니다.
+
+1. **Scope Time(조사 시간 창) 설정**: GuardDuty Finding 발생 시점을 기준으로 전후 맥락(예: 최초 의심 API 호출 24시간 전~현재)을 Scope Time으로 지정합니다.
+2. **Entity Profile 전환 추적**:
+   - **IAM Role / User Profile**: 침해된 역할이 호출한 API 성공/실패 비율, 평소 사용하지 않던 리전·IP·User-Agent(`kali`, `boto3` 등) 급증 여부(`Newly Observed Geolocations/ASNs`)를 확인합니다.
+   - **EC2 Instance Profile**: **VPC Flow Volume** 차트에서 비정상적인 대량 아웃바운드 전송(Data Exfiltration) 또는 특정 포트 스캐닝 스파이크를 시간축으로 대조합니다.
+   - **EKS Audit Finding Group**: Kubernetes Pod에서 `exec` 진입 후 `ClusterRoleBinding` 생성 등 연관 Finding들을 하나의 **Finding Group**으로 묶어 공격 킬체인 전체를 재구성합니다.
+
+### 9.2 CloudTrail Lake SQL 포렌식 쿼리 & 무결성 검증
+S3 + Athena 파티션 구성 없이 **CloudTrail Lake Event Data Store(EDS)**에 직접 Presto SQL을 실행해 침해 흔적을 추적합니다.
+
+```sql
+-- 1. 특정 시간대 외부 IP에서 IAM 자격증명으로 권한 상승/백도어 생성 시도 탐지
+SELECT
+    eventTime,
+    awsRegion,
+    userIdentity.arn AS actor_arn,
+    sourceIPAddress,
+    userAgent,
+    eventSource,
+    eventName,
+    errorCode,
+    requestParameters
+FROM <EVENT_DATA_STORE_ID>
+WHERE eventTime BETWEEN '2026-12-17 00:00:00' AND '2026-12-17 12:00:00'
+  AND eventName IN (
+    'CreateAccessKey', 'AttachUserPolicy', 'AttachRolePolicy',
+    'PutRolePolicy', 'CreateUser', 'UpdateAssumeRolePolicy',
+    'ConsoleLogin', 'StopLogging', 'DeleteTrail'
+  )
+ORDER BY eventTime DESC;
+
+-- 2. S3 대량 객체 다운로드(유출 의심) 상위 호출자 집계 (Data Events 활성화 시)
+SELECT
+    userIdentity.arn,
+    sourceIPAddress,
+    COUNT(*) AS get_count
+FROM <EVENT_DATA_STORE_ID>
+WHERE eventSource = 's3.amazonaws.com'
+  AND eventName = 'GetObject'
+  AND eventTime >= '2026-12-17 00:00:00'
+GROUP BY userIdentity.arn, sourceIPAddress
+HAVING COUNT(*) > 500
+ORDER BY get_count DESC;
+```
+
+법적 증거 제출(Chain of Custody)을 위해 기존 CloudTrail S3 로그가 위변조되지 않았는지 Digest 파일의 SHA-256 해시와 RSA 서명을 검증해야 합니다.
+
+```bash
+# CloudTrail 로그 무결성 검증 (지정 기간 내 삭제·변조된 로그 파일이 있으면 INVALID 출력)
+aws cloudtrail validate-logs \
+  --trail-arn arn:aws:cloudtrail:ap-northeast-2:111122223333:trail/OrgSecurityTrail \
+  --start-time 2026-12-17T00:00:00Z \
+  --end-time 2026-12-17T12:00:00Z \
+  --verbose
+```
+
+---
+
+## 10. 심화 침해 대응 플레이북: 메모리 캡처 · 포렌식 계정 이관 · S3 랜섬웨어 복구
+
+### 10.1 무중단 메모리 캡처 및 Cross-Account 암호화 스냅샷 이관
+침해된 EC2의 RAM에는 파일리스 악성코드, 평문 C2 명령, 복호화 키가 남아 있으므로 **인스턴스를 중지(Stop)하거나 종료(Terminate)하기 전에** 메모리와 디스크를 확보해야 합니다.
+
+1. **격리 이전/특수 엔드포인트 경유 메모리 수집**:
+   - 격리용 Security Group 적용 시에도 **SSM Interface Endpoints(`ssm`, `ssmmessages`, `ec2messages`) 및 S3 Gateway Endpoint**로 향하는 443 아웃바운드만 제한적으로 허용하는 전용 `sg-forensic-quarantine`을 사용하면, 외부 인터넷 차단 상태에서도 SSM Run Command로 **AVML** 또는 **LiME**을 실행해 RAM 덤프를 포렌식 S3 버킷으로 직접 전송할 수 있습니다.
+2. **EBS 스냅샷 Cross-Account 이관(KMS 암호화 고려)**:
+   - EBS 볼륨이 **AWS Managed Key(`aws/ebs`)**로 암호화된 경우 타 계정(Forensics 계정)과 직접 공유가 불가능합니다.
+   - 반드시 원본 계정에서 스냅샷 생성 → **Customer Managed Key(CMK)**로 `copy-snapshot` 재암호화 → CMK Key Policy에 Forensics 계정의 `kms:CreateGrant`, `kms:Decrypt` 허용 → `modify-snapshot-attribute`로 공유 순서를 밟아야 합니다.
+
+```bash
+# 1. AWS Managed Key 볼륨의 스냅샷을 CMK로 재암호화 복사 (타 계정 공유 전 필수 단계)
+aws ec2 copy-snapshot \
+  --source-region ap-northeast-2 \
+  --source-snapshot-id snap-0123456789abcdef0 \
+  --encrypted \
+  --kms-key-id arn:aws:kms:ap-northeast-2:222233334444:key/mrk-forensic-cmk \
+  --description "Re-encrypted with CMK for Forensics account sharing"
+
+# 2. 재암호화된 스냅샷을 Forensics 계정(999988887777)에 공유
+aws ec2 modify-snapshot-attribute \
+  --snapshot-id snap-0fedcba9876543210 \
+  --attribute createVolumePermission \
+  --operation-type add \
+  --user-ids 999988887777
+```
+
+### 10.2 S3 랜섬웨어(무단 암호화·대량 삭제) 대응 및 복구 절차
+공격자가 탈취한 IAM 자격 증명으로 S3 버킷 객체를 자신의 KMS 키로 덮어쓰거나(`PutObject` / `CopyObject`) 대량 삭제(`DeleteObject`)하는 시나리오가 자주 출제됩니다.
+
+1. **즉시 차단 (Containment)**:
+   - 탈취된 IAM Role에는 `AWSRevokeOlderSessions`(`aws:TokenIssueTime`)를 연결하고, IAM User의 Access Key는 즉시 비활성화합니다.
+   - S3 버킷 정책에 **조직 외부 KMS 키(`kms:KeyId`) 사용을 거부**하거나, 사건 조사 중 쓰기 작업(`s3:PutObject`, `s3:DeleteObject`)을 임시 차단하는 Explicit Deny를 적용합니다.
+2. **S3 Versioning & Object Lock 기반 복구**:
+   - **Object Lock(Compliance Mode)**이 켜져 있었다면 공격자조차 보존 기간 내 기존 버전을 영구 삭제(`DeleteObject` with `VersionId`)할 수 없습니다.
+   - **S3 Versioning**이 활성화된 경우 `DeleteObject`는 실제 객체를 지우지 않고 **Delete Marker**만 추가합니다. 따라서 공격 시점 이후 생성된 Delete Marker 또는 공격자가 덮어쓴 악성 최신 버전을 제거하면 직전 정상 버전으로 즉시 복원됩니다.
+   - 수백만 개 객체의 대량 복구는 **S3 Batch Operations** 또는 **S3 Inventory + Lambda**로 Delete Marker를 일괄 삭제합니다.
+
+> **🎯 실전/시험 함정 — 사고 대응(IR) 고난도 오답 패턴 4선**
+> 1. **CloudTrail 로깅이 비활성화되었을 때 과거 API 추적이 가능한가?**: GuardDuty는 자체 백엔드 스트림으로 동작하지만, **CloudTrail이 꺼져 있던 시간대의 감사 로그 자체는 복구 불가**입니다. 따라서 Organization Trail에 `StopLogging`/`DeleteTrail`을 차단하는 **SCP**를 사전에 걸어두는 것이 Preparation 단계의 핵심입니다.
+> 2. **EBS 암호화 볼륨 스냅샷 공유 실패**: 스냅샷을 `aws/ebs` 기본 키로 암호화해둔 상태에서 Forensics 계정에 `modify-snapshot-attribute`를 호출하면 실패합니다. 반드시 **CMK로 복사(재암호화)** 후 CMK 권한을 함께 부여해야 합니다.
+> 3. **Stateful Security Group의 함정**: 침해된 EC2의 SG에서 아웃바운드 규칙을 삭제해도, **삭제 직전 이미 수립되어 있던 TCP 세션(예: 공격자 C2와 연결된 리버스 셸)**은 Stateful 추적 테이블에 남아 잠시 유지될 수 있습니다. 즉시 연결을 끊으려면 **SG 자체를 완전히 교체(Replace)**하거나 NACL에 명시적 `Deny`를 추가해야 합니다.
+> 4. **Amazon Detective 사전 활성화 함정**: 침해 사고가 **이미 발생한 뒤**에 Amazon Detective를 처음 활성화하면 과거 30일 전 CloudTrail/VPC Flow 로그를 소급해 그래프를 그려주지 않습니다. Detective는 활성화 시점 이후 데이터만 수집·상관분석합니다.
+

@@ -180,3 +180,157 @@ jobs:
           subject-digest: ${{ steps.build.outputs.digest }}
           push-to-registry: true
 ```
+
+---
+
+## 6. 이벤트 페이로드, 스케줄링(`cron`) 및 Merge Queue 심화
+
+### 6.1 `schedule` (`cron`) 동작 특성과 운영 제약사항
+
+GitHub Actions의 `schedule:` 트리거는 POSIX `cron` 문법(UTC 기준)을 사용하지만, 분산 스케줄러 특성상 **정확한 정각 보장이 아닌 지연(Delay)** 이 발생할 수 있습니다.
+
+- **UTC 기준 및 최소 간격**: 모든 스케줄은 **UTC(협정 세계시)** 로 동작합니다(한국 KST = UTC+9, 예: KST 오전 09:00 실행은 `0 0 * * *`). 최소 실행 주기는 **5분(`*/5 * * * *`)** 입니다.
+- **정각 트래픽 스파이크와 지터(Jitter)**: 매시 정각(`0 * * * *`)이나 자정(`0 0 * * *`)에는 전 세계 수백만 개 워크플로우가 동시에 큐에 들어가므로 10~40분 이상 지연되거나 드물게 실행이 누락될 수 있습니다. 실무에서는 `17 3 * * *` 처럼 **비정각 분(Off-peak Minute)** 을 지정합니다.
+- **기본 브랜치 전용 & 60일 비활성 자동 중지**: `schedule` 워크플로우는 오직 **기본 브랜치(`main`)** 의 최신 커밋에서만 스케줄링됩니다. 또한 퍼블릭 리포지토리에서 **60일 동안 커밋 활동이 없으면** 예약된 워크플로우가 자동으로 비활성화(Disable)됩니다.
+
+### 6.2 `merge_group` 이벤트와 GitHub Merge Queue 통합
+
+대규모 팀에서 여러 PR이 동시에 통과한 뒤 순차 병합할 때 발생하는 **논리적 충돌(Semantic Conflict — PR A와 PR B가 각각 통과했지만 합치면 테스트가 깨지는 문제)** 을 막기 위해 GitHub Merge Queue를 사용합니다.
+
+```yaml
+on:
+  pull_request:
+    branches: [main]
+  merge_group:
+    types: [checks_requested] # Merge Queue가 임시 병합 그룹(gh-readonly-queue/...) 생성 시 트리거!
+```
+
+- **필수 규칙**: Merge Queue가 활성화된 리포지토리에서 워크플로우의 `on:` 에 `pull_request:` 만 있고 `merge_group:` 이 누락되면, PR을 "Merge when ready" 대기열에 넣은 뒤 **Required Status Check가 영원히 Pending 상태**로 대기합니다.
+
+### 6.3 `workflow_dispatch` vs `repository_dispatch` vs `check_run` 비교 매트릭스
+
+| 이벤트 | 트리거 주체 | 실행 대상 브랜치 | 페이로드 크기 / 입력 방식 | 실전 활용 시나리오 |
+| :--- | :--- | :--- | :--- | :--- |
+| **`workflow_dispatch`** | GitHub UI / `gh workflow run` / REST API | 사용자가 선택한 임의의 브랜치·태그 | `inputs:` 최대 10개 (`string`, `choice`, `boolean`, `environment`) | 운영자 수동 롤백, 특정 환경 핫픽스 배포 |
+| **`repository_dispatch`** | 외부 시스템 Webhook / REST API | **항상 기본 브랜치(`main`)** | `event_type` + 자유 JSON `client_payload` (최대 10개 최상위 키) | Jira 티켓 상태 변경, CMS 발행, 외부 모니터링 알림 기반 자동 CI |
+| **`workflow_run`** | 선행 워크플로우의 상태 변화(`completed`/`requested`) | **기본 브랜치(`main`)** | 선행 실행 객체(`github.event.workflow_run`) + 아티팩트 다운로드 | 포크 PR(`pull_request`) 결과를 권한 분리 후 안전하게 코멘트/배포 |
+
+---
+
+## 7. 표현식 엔진, 컨텍스트 우선순위 및 동적 매트릭스(Fan-Out / Fan-In)
+
+### 7.1 GitHub Actions 컨텍스트 7대 핵심 객체
+
+표현식(`${{ ... }}`) 내부에서는 문자열(`'single quotes'`), 불리언, 숫자, 객체 접근(`.` 또는 `['key']`)을 지원합니다.
+
+1. **`github`**: 이벤트 정보(`github.event_name`, `github.ref`, `github.sha`, `github.actor`, `github.repository`, `github.run_id`, `github.run_attempt`).
+   - *주의*: `github.ref` 는 브랜치일 때 `refs/heads/main`, 태그일 때 `refs/tags/v1.0.0`, PR일 때 `refs/pull/42/merge` 입니다. 짧은 브랜치명만 얻으려면 `github.ref_name` (`main`) 또는 PR의 경우 `github.head_ref` 를 씁니다.
+2. **`env` & `vars` & `secrets`**:
+   - **`vars.*`**: 조직/리포/환경 변수(평문 설정값, `if:` 조건식에서도 사용 가능).
+   - **`secrets.*`**: 암호화된 비밀값(**Job 레벨 `if:` 조건식에서는 직접 참조 불가**!).
+3. **`runner`**: 실행 중인 러너 정보(`runner.os` = `Linux`/`Windows`/`macOS`, `runner.arch` = `X64`/`ARM64`, `runner.temp`).
+4. **`strategy` & `matrix`**: 현재 매트릭스 조합 값(`matrix.node`) 및 `strategy.job-index`, `strategy.job-total`.
+5. **`needs` & `steps`**: 선행 Job의 출력/결과(`needs.build.result`, `needs.build.outputs.tag`) 및 동일 Job 내 이전 Step 출력(`steps.meta.outputs.version`, `steps.test.outcome` vs `conclusion`).
+
+### 7.2 표현식 내장 함수와 Fan-Out / Fan-In 실전 YAML Lab
+
+- **`contains(search, item)` / `startsWith()` / `endsWith()`**: 대소문자 구분 없이 문자열이나 배열 포함 여부 검사(예: `contains(github.event.pull_request.labels.*.name, 'deploy-preview')`).
+- **`format('Hello {0} {1}', a, b)`**: 문자열 템플릿 조립.
+- **`fromJSON()` / `toJSON()`**: 동적 문자열 JSON을 배열·객체로 파싱해 `strategy.matrix` 에 주입할 때 필수!
+
+```yaml
+# 실전 Fan-Out (동적 테스트 샤딩) -> Fan-In (최종 집계 게이트) 패턴
+name: Dynamic Sharded Testing
+on: [pull_request]
+
+jobs:
+  plan-shards:
+    runs-on: ubuntu-24.04
+    outputs:
+      shards: ${{ steps.calc.outputs.shards }}
+    steps:
+      - id: calc
+        run: |
+          # 테스트 수에 따라 동적으로 샤드 배열 생성 (예: [1, 2, 3, 4])
+          echo 'shards=[1,2,3,4]' >> "$GITHUB_OUTPUT"
+
+  run-tests:
+    needs: plan-shards
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan-shards.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - run: echo "Running test shard ${{ matrix.shard }} of ${{ strategy.job-total }}"
+
+  test-summary-gate:
+    # Fan-In 패턴: Branch Protection의 Required Status Check를 매트릭스 개별 Job이 아닌 단일 게이트 Job으로 고정!
+    needs: run-tests
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Verify all matrix shards succeeded
+        run: |
+          if [[ "${{ needs.run-tests.result }}" != "success" ]]; then
+            echo "::error::One or more test shards failed or were cancelled (${{ needs.run-tests.result }})"
+            exit 1
+          fi
+          echo "All shards passed!" >> "$GITHUB_STEP_SUMMARY"
+```
+
+> **🎯 실전/시험 함정**: 매트릭스 Job(`run-tests (1)`, `run-tests (2)`) 자체를 GitHub Branch Protection의 **Required Status Check** 로 직접 걸어두면, 매트릭스 개수가 동적으로 변하거나 `paths-filter` 로 건너뛰어질 때 PR 병합이 막힙니다. 항상 위처럼 **`test-summary-gate` 단일 집계 Job(`if: always()`)** 을 두고 이 Job 1개만 Required Check로 등록하는 것이 엔터프라이즈 정석입니다!
+
+---
+
+## 8. `actions/checkout` 심화, Step 상태(`outcome` vs `conclusion`) 및 `gh` CLI 트러블슈팅
+
+### 8.1 `actions/checkout` 필수 옵션 4가지
+
+| 옵션 | 기본값 | 동작 및 실무 주의사항 |
+| :--- | :---: | :--- |
+| **`fetch-depth`** | `1` (Shallow Clone) | 마지막 커밋 1개만 가져와 고속화. `git log`, SonarQube, Semantic Release, 변경 파일 diff 비교 시 **`0` (전체 히스토리)** 지정 필수! |
+| **`persist-credentials`** | `true` | `.git/config` 에 `GITHUB_TOKEN` 을 저장해 후속 `git push` 가능. 단, 신뢰할 수 없는 서드파티 테스트 도구를 실행할 때는 **`false`** 로 꺼서 토큰 유출 차단 |
+| **`submodules`** | `false` | `true` 또는 `'recursive'` 지정 시 `.gitmodules` 서브모듈까지 체크아웃(Private 서브모듈은 별도 `token:` 또는 SSH 키 필요) |
+| **`sparse-checkout`** | - | 거대한 모노레포에서 특정 디렉토리(`services/billing`)만 부분 체크아웃해 클론 시간 및 디스크 절약 |
+
+### 8.2 Step의 `outcome` vs `conclusion` 차이
+
+```yaml
+- id: lint
+  continue-on-error: true
+  run: npm run lint   # exit code 1 로 실패했다고 가정
+- run: |
+    echo "outcome=${{ steps.lint.outcome }}"         # 출력: failure (실제 종료 상태)
+    echo "conclusion=${{ steps.lint.conclusion }}"   # 출력: success (continue-on-error 반영 후 최종 판정!)
+```
+
+### 8.3 `gh` CLI 실전 워크플로우 운영 & 디버깅 Playbook
+
+```bash
+# 1. 수동 워크플로우 실행 및 입력값 전달
+gh workflow run release.yml -f target_env=production -f dry_run=false --ref main
+
+# 2. 최근 실행 목록 확인 및 실시간 진행 상황 Watch
+gh run list --workflow=ci.yml --limit 10
+gh run watch <run-id> --exit-status
+
+# 3. 실패한 Step의 로그만 즉시 필터링하여 터미널에서 확인
+gh run view <run-id> --log-failed
+
+# 4. 실패한 Job만 재실행 (전체 성공 Job은 건너뛰어 시간·비용 절약) 또는 디버그 모드 재실행
+gh run rerun <run-id> --failed
+gh run rerun <run-id> --debug
+```
+
+---
+
+## 9. Domain 1 고빈출 시험 함정 & 의사결정 체크리스트
+
+1. **이벤트 미트리거 장애 진단 1순위**: `on.push` 또는 `on.pull_request` 로 워크플로우를 작성했는데 실행조차 안 된다면 ① YAML 문법 오류(인덴테이션/콜론), ② `paths:` / `branches:` 필터 불일치, ③ 커밋 메시지에 `[skip ci]` 포함, ④ 기본 `GITHUB_TOKEN` 으로 생성한 커밋/PR의 재귀 방지 차단을 순서대로 확인합니다.
+2. **`paths:` 와 `paths-ignore:` 동시 사용 불가**: 동일 이벤트 아래에 두 키를 같이 쓰면 워크플로우 파싱 실패가 발생합니다. 제외할 경로는 `paths:` 배열 안에 `!docs/**` 부정 패턴을 사용하세요.
+3. **`if:` 표현식 내 `${{ }}` 생략 규칙**: `if:` 조건식에서는 `${{ ... }}` 를 생략할 수 있지만(`if: github.ref == 'refs/heads/main'`), **부정/논리 연산자(`!`)로 시작하는 표현식을 YAML 값으로 쓸 때**는 YAML 태그 문법 충돌을 막기 위해 반드시 `${{ !cancelled() }}` 처럼 감싸거나 따옴표로 묶어야 합니다.
+4. **Job `outputs` 와 민감 정보**: `outputs` 는 워크플로우 메타데이터와 로그/API를 통해 누구나 볼 수 있으므로, **시크릿 값이나 마스킹 대상 토큰을 절대 `$GITHUB_OUTPUT` 에 기록하지 마세요** (GitHub Actions 러너가 시크릿 값을 감지하면 `outputs` 전달 자체를 자동 차단/비움 처리합니다!).
+5. **Re-run Jobs 동작 범위**: *Re-run failed jobs* 는 실패한 Job과 그 Job에 의존하는 후속(`needs:`) Job만 다시 실행하며, 이미 성공한 선행 Job의 `outputs` 와 캐시는 기존 실행 상태를 그대로 재사용합니다. 단, 동일한 `GITHUB_RUN_NUMBER` 는 유지되고 `GITHUB_RUN_ATTEMPT` 만 `1` 에서 `2` 로 증가합니다.
+6. **Workflow Run & Retention Limits**: 하나의 워크플로우는 최대 **256개 Job**(매트릭스 포함)을 생성할 수 있고, 각 Job은 최대 6시간(360분) 실행 가능합니다. 워크플로우 실행 이력과 로그는 기본 **90일** 보관(리포/조직 설정으로 최대 400일 조정 가능)되며, 6시간이 넘는 장시간 작업은 자가 호스팅 러너 또는 다중 Job 분할로 설계해야 합니다.

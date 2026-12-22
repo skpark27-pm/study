@@ -156,3 +156,206 @@ aws guardduty enable-organization-admin-account \
 - **ACM**: ALB/CloudFront/API Gateway용 TLS 인증서 무료 발급 및 **자동 갱신** (단, CloudFront용 인증서는 반드시 **`us-east-1`** 에서 발급!).
 - **ACM Private CA**: 사내 mTLS, IoT, Kubernetes pod 간 사설 PKI 구축 (AWS RAM으로 전사 계정 공유).
 - **CloudHSM**: 단일 테넌트(Single-Tenant) FIPS 140-3 Level 3 물리 HSM — **SSL Offloading, Oracle TDE, Windows CA 연동** 등 표준 PKCS#11/JCE/CNG 인터페이스가 직접 필요할 때 사용.
+
+---
+
+## 7. IAM 정책 평가 로직 완전 해부 (Cross-Account · VPC Endpoint · 예외 규칙)
+
+### 7.1 전체 정책 평가 파이프라인 (6중 교집합 + 명시적 거부)
+AWS IAM이 요청의 허용 여부를 결정할 때는 아래 모든 경계를 통과해야 하며, **어느 단계에서든 Explicit Deny가 발견되면 즉시 `Deny`로 종료**됩니다.
+
+```text
+[요청 수신]
+   │
+   ▼
+(1) Explicit Deny 존재 여부 확인 (Identity / Resource / SCP / RCP / VPC Endpoint / Boundary / Session)
+   ├─ 있음 ──▶ [최종 DENY]
+   ▼ 없음
+(2) Organizations SCP 평가 (호출자가 멤버 계정 주체인 경우 Allow 필요)
+(3) Organizations RCP 평가 (대상 리소스가 조직 내 지원 리소스인 경우 Allow 필요)
+(4) VPC Endpoint Policy 평가 (VPC Endpoint를 경유한 요청인 경우 Allow 필요)
+(5) IAM Permissions Boundary 평가 (주체에 Boundary가 연결된 경우 Allow 필요)
+(6) Session Policy 평가 (sts:AssumeRole / GetFederationToken 시 전달된 경우 Allow 필요)
+   │  ※ (2)~(6) 중 하나라도 연결되어 있는데 Allow가 없으면 Implicit Deny → [최종 DENY]
+   ▼ 모두 통과
+(7) Identity-based Policy & Resource-based Policy 최종 평가
+   ├─ 동일 계정(Same-Account): Identity Allow  OR  Resource Allow ──▶ [최종 ALLOW]
+   │    (단, KMS CMK는 Key Policy에 :root 위임이 없으면 Identity Allow 무효)
+   └─ 교차 계정(Cross-Account): Identity Allow  AND Resource Allow ──▶ [최종 ALLOW]
+```
+
+### 7.2 교차 계정(Cross-Account) 평가의 2가지 유형 비교
+시험에서 가장 많이 헷갈리는 부분은 **"직접 리소스 호출" vs "Role 수임(`sts:AssumeRole`)"**의 차이입니다.
+
+| 방식 | 동작 흐름 | Identity Policy 평가 주체 | Resource Policy 필요 여부 |
+| :--- | :--- | :--- | :--- |
+| **리소스 기반 직접 접근**<br>(S3, SQS, SNS, KMS, Lambda) | 계정 A의 Role이 계정 B의 S3 버킷 직접 호출 | 계정 A Role의 Identity Policy (`Allow s3:GetObject`) | **필수** (계정 B 버킷 정책에서 계정 A Role 허용) |
+| **IAM Role 수임 접근**<br>(`sts:AssumeRole`) | 계정 A의 Role이 계정 B의 Role을 수임해 STS 토큰 획득 후 S3 호출 | ① 계정 A Role: `sts:AssumeRole` 허용<br>② 계정 B Role: S3 접근 허용 | 계정 B S3 버킷 정책 불필요 (수임 후에는 **계정 B 내부 동일 계정 접근**이 됨!) |
+
+> **예외 규칙**: **Service-Linked Role(서비스 연결 역할)**은 AWS 서비스가 고객 대신 관리 작업을 수행할 때 사용하며, Organizations **SCP 및 RCP의 영향을 받지 않습니다.** 또한 IAM User/Role이 아닌 **Account Root User**는 Identity Policy로 제한할 수 없지만, **SCP와 RCP(멤버 계정인 경우), Resource Policy의 Explicit Deny**로는 제어됩니다.
+
+---
+
+## 8. 실전 IAM 조건 키(Condition Keys) 및 ABAC JSON 심화
+
+### 8.1 데이터 경계(Data Perimeter)와 네트워크·서비스 경로 조건 키
+단순 IP 제한(`aws:SourceIp`)은 AWS 서비스(CloudTrail, Athena, Lambda 등)가 백엔드에서 고객 대신 요청을 보낼 때 실패합니다. 이를 구분하는 조건 키 조합이 `SCS-C03`의 핵심입니다.
+
+| 조건 키 | 의미 및 용도 | 실전 활용 및 주의사항 |
+| :--- | :--- | :--- |
+| **`aws:PrincipalOrgID`** | 요청 주체가 속한 AWS Organizations ID (`o-xxxx`) | 조직 외부 계정의 접근 차단 (RCP 및 리소스 정책 핵심) |
+| **`aws:ResourceOrgID`** | 접근 대상 리소스가 속한 AWS Organizations ID | 직원이 외부 계정의 S3 버킷으로 데이터 유출 방지 (SCP / VPC Endpoint Policy) |
+| **`aws:SourceIp`** | 요청자의 공인 IP CIDR | 사내 VPN/프록시 IP 외 차단. **단, AWS 서비스 대리 호출 시 실패하므로 `aws:ViaAWSService` 예외 필수** |
+| **`aws:ViaAWSService`** | AWS 서비스가 사용자를 대신해 요청을 전달했는지 여부 (`true`/`false`) | `aws:SourceIp` 차단 시 Athena·CloudFormation 등의 정상 위임 호출 허용 |
+| **`aws:CalledVia`** | 요청을 전달한 AWS 서비스 체인 목록 (예: `["athena.amazonaws.com"]`) | 특정 서비스(Athena)를 경유한 S3 접근만 허용하고 직접 콘솔/CLI 다운로드 차단 |
+| **`aws:RequestedRegion`** | API 요청이 향한 리전 | 서울(`ap-northeast-2`) 및 버지니아(`us-east-1`) 외 리소스 생성 차단 SCP. **단, 글로벌 서비스(`iam`, `sts`, `cloudfront`, `route53`) 예외 처리 필수!** |
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "DenyNonCorporateIPUnlessViaAWSServiceOrVpcEndpoint",
+      "Effect": "Deny",
+      "Action": "*",
+      "Resource": "*",
+      "Condition": {
+        "NotIpAddress": {
+          "aws:SourceIp": ["203.0.113.0/24"]
+        },
+        "StringNotEquals": {
+          "aws:SourceVpce": "vpce-0123456789abcdef0"
+        },
+        "Bool": {
+          "aws:ViaAWSService": "false"
+        }
+      }
+    },
+    {
+      "Sid": "AllowOnlyViaAthenaOrGlue",
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": "arn:aws:s3:::corp-datalake-raw/*",
+      "Condition": {
+        "ForAnyValue:StringEquals": {
+          "aws:CalledVia": ["athena.amazonaws.com", "glue.amazonaws.com"]
+        }
+      }
+    }
+  ]
+}
+```
+> **중요 문법 포인트 (`*IfExists` vs 일반 연산자)**: 조건 키가 요청 컨텍스트에 존재하지 않을 때(예: 글로벌 요청이나 익명 요청), 일반 `StringNotEquals`는 `false`로 평가되어 Deny가 작동하지 않을 수 있습니다. 따라서 **차단(Deny) 정책에서는 `StringNotEqualsIfExists`**, **다중 값 컨텍스트 키(`aws:CalledVia`, `aws:TagKeys`)에는 `ForAllValues:` / `ForAnyValue:`** 접두사를 정확히 구분해야 합니다. *(단, `ForAllValues:`는 키가 빈 집합일 때 `true`가 되므로 Allow 문에서는 반드시 `Null` 체크를 병행해야 합니다!)*
+
+### 8.2 ABAC(Attribute-Based Access Control) 완전한 JSON 워크스루
+팀이 100개로 늘어나도 정책 1개로 모든 리소스를 격리하는 ABAC 패턴에서는 **"생성 시 태그 강제" + "태그 일치 접근" + "태그 임의 변경 차단"**의 3박자가 모두 갖춰져야 안전합니다.
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AllowEC2ActionsMatchingPrincipalTag",
+      "Effect": "Allow",
+      "Action": ["ec2:StartInstances", "ec2:StopInstances", "ec2:TerminateInstances"],
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "aws:ResourceTag/Project": "${aws:PrincipalTag/Project}",
+          "aws:ResourceTag/Env": "${aws:PrincipalTag/Env}"
+        }
+      }
+    },
+    {
+      "Sid": "RequireMatchingTagOnRunInstances",
+      "Effect": "Allow",
+      "Action": "ec2:RunInstances",
+      "Resource": "arn:aws:ec2:*:*:instance/*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestTag/Project": "${aws:PrincipalTag/Project}"
+        },
+        "ForAllValues:StringEquals": {
+          "aws:TagKeys": ["Project", "Env", "Name"]
+        }
+      }
+    },
+    {
+      "Sid": "DenyTagModificationByDevelopers",
+      "Effect": "Deny",
+      "Action": ["ec2:CreateTags", "ec2:DeleteTags"],
+      "Resource": "*",
+      "Condition": {
+        "StringNotEquals": {
+          "ec2:CreateAction": "RunInstances"
+        }
+      }
+    }
+  ]
+}
+```
+
+---
+
+## 9. IAM Access Analyzer 심화: Custom Policy Checks & 최소 권한 파이프라인
+
+기존 External Access(외부 공유 탐지)와 Unused Access(미사용 역할·키 탐지)를 넘어, `SCS-C03`에서는 **CI/CD 배포 파이프라인에서 위험한 IAM 정책 변경을 사전 차단**하는 기능이 중요합니다.
+
+| IAM Access Analyzer API / 기능 | 동작 시점 | 핵심 역할 및 시험 시나리오 |
+| :--- | :---: | :--- |
+| **`ValidatePolicy`** | 정적 검사 | IAM 문법 오류, 보안 경고(`OverlyPermissive`), 모범 사례 위반 검사 (100+ 체크 룰) |
+| **`CheckAccessNotGranted`** | **CI/CD 배포 전** | 제안된 정책이 `s3:DeleteBucket`, `iam:PassRole` 등 **금지된 고위험 액션**을 허용하는지 검증해 비준수 시 빌드 실패 |
+| **`CheckNoNewAccess`** | **CI/CD 배포 전** | 신규 버전의 정책이 기존 기준선(Reference Policy) 대비 **새로운 추가 권한을 부여하지 않는지** 수학적으로 비교 검증 |
+| **`CheckNoPublicAccess`** | **CI/CD 배포 전** | S3 버킷 정책, KMS 키 정책 등 리소스 정책이 퍼블릭 접근을 허용하게 되는지 사전 차단 |
+| **`StartPolicyGeneration`** | 사후 리팩토링 | 최대 **90일간의 CloudTrail 로그**를 분석해 실제로 호출한 API와 리소스만 담은 최소 권한 JSON 정책 자동 생성 |
+
+```bash
+# CI/CD 게이트: 신규 IAM 정책(new_policy.json)이 기존 정책(baseline.json)보다 권한을 확대하지 않는지 검증
+aws accessanalyzer check-no-new-access \
+  --new-policy-document file://new_policy.json \
+  --existing-policy-document file://baseline.json \
+  --policy-type IDENTITY_POLICY
+# 출력 "result": "FAIL" 이면 신규 권한이 추가된 것이므로 파이프라인 중단!
+```
+
+---
+
+## 10. STS 보안 패턴 & OIDC / SAML 2.0 자격 증명 연합 트러블슈팅
+
+### 10.1 GitHub Actions OIDC (`AssumeRoleWithWebIdentity`) 및 Role Chaining 제약
+1. **OIDC Trust Policy 모범 사례**: GitHub Actions, EKS IRSA, Google/Okta OIDC 연동 시 반드시 **`aud`(Audience)**와 **`sub`(Subject)** 조건을 구체화해야 합니다. 만약 `token.actions.githubusercontent.com:sub` 조건 없이 `StringEquals`로 `aud: sts.amazonaws.com`만 넣으면 **전 세계 모든 GitHub 저장소가 내 AWS Role을 수임**할 수 있는 치명적 취약점이 발생합니다!
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": {
+        "Federated": "arn:aws:iam::111122223333:oidc-provider/token.actions.githubusercontent.com"
+      },
+      "Action": "sts:AssumeRoleWithWebIdentity",
+      "Condition": {
+        "StringEquals": {
+          "token.actions.githubusercontent.com:aud": "sts.amazonaws.com"
+        },
+        "StringLike": {
+          "token.actions.githubusercontent.com:sub": "repo:my-org/prod-infra:ref:refs/heads/main"
+        }
+      }
+    }
+  ]
+}
+```
+2. **Role Chaining 최대 세션 시간(1시간 하드 캡)**: Role A에서 Role B를 `sts:AssumeRole`로 연쇄 수임(Role Chaining)할 때는, Role B의 `MaxSessionDuration`이 12시간으로 설정되어 있더라도 **무조건 최대 1시간(3,600초)으로 강제 제한**됩니다. (장기 배치 작업이 1시간 뒤 `ExpiredToken`으로 실패하는 대표 원인!)
+
+### 10.2 SAML 2.0 연합 인증 및 Session Tags 트러블슈팅 체크리스트
+- **`InvalidIdentityToken` / `Signature validation failed`**: IdP(Okta/ADFS)의 SAML 메타데이터 인증서가 만료되었거나 교체되었는데 AWS IAM SAML Provider의 메타데이터 XML을 갱신하지 않았을 때 발생합니다.
+- **SAML Assertion Attribute 매핑 오류**: `https://aws.amazon.com/SAML/Attributes/Role` 속성에 `<RoleARN>,<ProviderARN>` 쉼표 구분 형식이 정확히 포함되어야 하며, **ABAC용 Session Tag**를 전달하려면 `https://aws.amazon.com/SAML/Attributes/PrincipalTag:Project` 속성과 함께 Trust Policy에 **`sts:TagSession`** 액션이 반드시 허용되어 있어야 합니다.
+- **`sts:SourceIdentity` 감사 추적**: 연합 사용자가 Role을 수임할 때 IdP 원본 사용자 ID를 `sts:SourceIdentity`에 기록해 두면, 이후 여러 계정을 건너뛰어 Role Chaining을 하더라도 **모든 CloudTrail 로그에 최초 실제 사용자 ID가 영구 보존**됩니다.
+
+> **🎯 실전/시험 함정 — IAM & 연합 인증 고난도 오답 패턴**
+> 1. **KMS 키 정책에서 `:root` 제거의 비극**: AdministratorAccess를 가진 IAM Admin이라도 KMS Key Policy에 `arn:aws:iam::<account>:root` 위임 문장이 없으면 해당 키를 관리·사용할 수 없습니다. (단, 키가 완전히 잠겼을 때 Root User가 아닌 AWS Support로도 일부 복구 제한 발생)
+> 2. **OIDC Trust Policy에서 `sub` 누락**: `sts:AssumeRoleWithWebIdentity` 설정 시 `aud`만 검증하고 `sub`(저장소/브랜치/네임스페이스) 조건을 빠뜨리면 동일 OIDC 제공자를 쓰는 타인 계정이 Role을 수임할 수 있습니다.
+> 3. **Role Chaining 1시간 제한**: `MaxSessionDuration=43200`(12시간)을 설정해도 Role → Role 연쇄 수임 시 `DurationSeconds > 3600`을 요청하면 `ValidationError`가 발생합니다.
+> 4. **IAM User Access Key vs IAM Roles Anywhere**: 온프레미스 서버나 레거시 장비가 장기 AWS Access Key 없이 인증해야 할 때, 사설 PKI(ACM Private CA 등)의 **X.509 인증서를 STS 임시 자격 증명으로 교환**해 주는 서비스는 **`IAM Roles Anywhere`**입니다.
+

@@ -226,3 +226,162 @@
 
 ### 9.5 Amazon Bedrock Provisioned Throughput vs On-Demand vs Batch Inference
 - **핵심 정의**: 토큰당 종량제 **On-Demand**, 대량·고정 지연시간 SLA 또는 커스텀(Fine-tuned) 모델 서빙용 시간당 약정 **Provisioned Throughput**, 그리고 비동기 대용량 일괄 처리 시 **On-Demand 대비 50% 할인**되는 **Batch Inference**입니다.
+
+
+---
+
+## 제10장. ML 알고리즘 · 피처 엔지니어링 · MLOps 심화
+
+### 10.1 XGBoost & Gradient Boosted Trees (정형 데이터 최강자)
+- **핵심 정의**: 다수의 약한 결정 트리(Decision Tree)를 순차적으로 학습시키며 이전 트리의 잔차(Residual Error)를 다음 트리가 보완하는 앙상블 부스팅 알고리즘입니다.
+- **동작 메커니즘**: 정형 표(Tabular) 데이터에서 결측치 자동 처리, 비선형 상호작용 포착, L1/L2 정규화를 통해 LLM이나 순수 딥러닝보다 훨씬 적은 비용과 짧은 지연시간으로 최고 정확도를 냅니다.
+- **실전 예시**: 고객 이탈(Churn) 예측, 신용 스코어링, 사기 탐지 CSV 데이터를 Amazon SageMaker 내장 XGBoost 컨테이너 또는 SageMaker Autopilot으로 학습합니다.
+- **실전/시험 함정**: 표 형식 수치 데이터 예측에 거대 LLM(Bedrock)을 미세조정하려 하면 비용·지연이 폭증하고 정확도가 떨어집니다. 정형 예측은 항상 **전통 ML(XGBoost/LightGBM/Autopilot)** 이 정답입니다.
+
+### 10.2 K-Means Clustering & PCA (비지도 세그먼테이션과 차원 축소)
+- **핵심 정의**: 정답 레이블 없이 데이터 간 거리 기반으로 $K$개 군집을 묶는 **K-Means**와, 상관된 고차원 피처를 분산이 최대화되는 직교 주성분으로 압축하는 **PCA(주성분 분석)** 입니다.
+- **동작 메커니즘**: K-Means는 중심점(Centroid) 초기화 후 할당·갱신을 반복하며, PCA는 공분산 행렬의 고유벡터로 차원을 줄여 학습 속도 향상 및 다중공선성을 제거합니다.
+- **실전 예시**: 이커머스 구매 이력으로 RFM 고객 세그먼트를 자동 군집화하거나, 수백 개 센서 피처를 PCA로 20차원으로 압축해 이상 탐지 모델에 투입합니다.
+- **실전/시험 함정**: K-Means는 사전 레이블이 없을 때 쓰는 **비지도 학습**이므로 "이미 5개 등급으로 분류된 이력으로 신규 고객 등급을 예측"하는 문제에는 지도 학습(분류)을 써야 합니다.
+
+### 10.3 Feature Store (Offline vs Online Store & Training-Serving Skew)
+- **핵심 정의**: ML 학습과 실시간 추론에 동일한 피처 변환 로직과 값을 중앙에서 일관되게 제공하는 **Amazon SageMaker Feature Store** 저장소입니다.
+- **동작 메커니즘**: 대용량 배치 학습 조회용 **Offline Store(S3/Parquet + Athena)** 와, 실시간 밀리초 추론 조회용 **Online Store(저지연 키-값 DB)** 로 이원화되어 자동 동기화됩니다.
+- **실전 예시**: "최근 30분간 동일 카드 결제 횟수" 피처를 스트리밍으로 Online Store에 적재해 추론 시 5ms 내에 조회하고, 동일 이력을 Offline Store에 축적해 모델 재학습에 재사용합니다.
+- **실전/시험 함정**: 학습 파이프라인과 추론 서버가 피처 계산 코드를 따로 구현해 정확도가 급락하는 **Training-Serving Skew**를 막기 위해 Feature Store를 도입합니다.
+
+### 10.4 Hyperparameter Tuning (Grid vs Random vs Bayesian Optimization)
+- **핵심 정의**: 모델이 학습 중 스스로 배우지 못하고 개발자가 사전에 설정해야 하는 하이퍼파라미터(`learning_rate`, `max_depth`, `batch_size`)의 최적 조합을 탐색하는 전략입니다.
+- **동작 메커니즘**: **Grid Search**는 모든 격자를 전수 탐색해 차원이 커지면 비용이 폭증하고, **Random Search**는 무작위 샘플링으로 효율적이며, **Bayesian Optimization(SageMaker AMT 기본값)** 은 이전 시도 결과를 확률 모델(가우시안 프로세스)에 반영해 다음 유망 지점을 지능적으로 탐색합니다.
+- **실전 예시**: SageMaker Automatic Model Tuning(AMT)으로 `validation:auc` 목표 지표를 최대화하는 XGBoost 하이퍼파라미터를 최소 학습 잡 횟수로 탐색합니다.
+- **실전/시험 함정**: 하이퍼파라미터 튜닝을 **테스트 세트(Test Set)** 로 수행하면 테스트 데이터가 모델 선택에 누출(Data Leakage)되므로 반드시 **검증 세트(Validation Set)** 를 사용해야 합니다.
+
+### 10.5 SageMaker Pipelines & Model Registry (MLOps 승인 게이트)
+- **핵심 정의**: 데이터 전처리–학습–평가–조건부 등록을 코드 기반 DAG로 자동화하는 **SageMaker Pipelines**와, 모델 아티팩트·계보·승인 상태(`PendingManualApproval` → `Approved`)를 관리하는 **Model Registry**입니다.
+- **동작 메커니즘**: 평가 단계(`ConditionStep`)에서 정확도·F1이 기준치를 넘은 모델만 Model Registry에 신규 버전으로 등록하고, EventBridge 규칙이 승인 이벤트를 감지해 프로덕션 엔드포인트 배포 파이프라인을 트리거합니다.
+- **실전 예시**: 매주 신규 거래 데이터를 자동 학습한 뒤, 기존 운영 모델보다 F1이 2% 이상 높고 Clarify 편향 기준을 통과한 경우에만 배포 승인 요청을 보냅니다.
+- **실전/시험 함정**: 수동 노트북 실행으로 모델을 S3에 덮어쓰면 재현성·감사 추적이 불가능하므로, 엔터프라이즈 환경에서는 **Model Registry + Pipelines** 가 필수입니다.
+
+### 10.6 Class Imbalance 대응 (SMOTE · Class Weights · Threshold Tuning)
+- **핵심 정의**: 사기 거래(0.1%) vs 정상 거래(99.9%)처럼 한 클래스가 극단적으로 적을 때 모델이 다수 클래스만 찍어버리는 편향 현상을 교정하는 기법입니다.
+- **동작 메커니즘**: ① 소수 클래스 합성 증강(**SMOTE**), ② 다수 클래스 언더샘플링, ③ 손실 함수에 소수 클래스 오분류 가중치(**Class Weights / `scale_pos_weight`**) 부여, ④ 예측 확률 임계치(`0.5` → `0.15`) 조정으로 Precision/Recall을 제어합니다.
+- **실전 예시**: 암 진단 모델에서 미탐(FN)을 줄이기 위해 `scale_pos_weight`를 높이고 분류 임계치를 낮춰 Recall 98%를 확보합니다.
+- **실전/시험 함정**: 불균형 데이터에서 **Accuracy(정확도)** 를 KPI로 삼는 것은 대표적 함정입니다. 반드시 **Recall, Precision, F1-Score, PR-AUC** 를 사용해야 합니다.
+
+### 10.7 Transfer Learning & Catastrophic Forgetting (전이 학습과 치명적 망각)
+- **핵심 정의**: 대규모 범용 데이터로 이미 학습된 신경망의 초기 층 표현력을 재사용해 소량 도메인 데이터에 빠르게 적응시키는 **전이 학습(Transfer Learning)** 과, 이 과정에서 기존 일반 능력이 급격히 훼손되는 **치명적 망각(Catastrophic Forgetting)** 현상입니다.
+- **동작 메커니즘**: 하위 가중치를 동결(Freeze)하고 상위 헤드나 소형 어댑터(**PEFT/LoRA**)만 낮은 학습률로 미세조정하며, 기존 일반 데이터와 도메인 데이터를 일정 비율 혼합(Replay)해 망각을 억제합니다.
+- **실전 예시**: SageMaker JumpStart의 사전학습 비전 모델을 X-ray 500장으로 전이 학습할 때 백본 가중치를 동결하고 분류 헤드만 학습합니다.
+- **실전/시험 함정**: LLM 전체 가중치(Full Fine-Tuning)를 좁은 사내 FAQ 데이터로 과도하게 학습하면 기존 코딩·추론·안전 정렬 능력까지 붕괴하는 **Catastrophic Forgetting** 이 발생합니다.
+
+### 10.8 AWS DeepRacer & SageMaker RL (보상 함수와 탐색-활용 딜레마)
+- **핵심 정의**: 에이전트가 환경 상태를 관측해 행동(Action)을 수행하고 누적 보상(Reward)을 최대화하도록 정책을 학습하는 **강화 학습(Reinforcement Learning)** 입니다.
+- **동작 메커니즘**: 이미 좋은 보상을 준 행동을 반복하는 **활용(Exploitation)** 과 더 나은 전략을 찾기 위한 무작위 시도 **탐색(Exploration)** 사이의 균형($\epsilon$-greedy)을 맞추며 정책을 업데이트합니다.
+- **실전 예시**: 트랙 중앙선 유지 시 높은 보상을 주고 이탈 시 페널티를 주는 보상 함수(Reward Function)로 자율주행 차량 제어 정책을 학습합니다.
+- **실전/시험 함정**: 보상 함수 설계가 허술하면 에이전트가 의도와 다른 편법으로 점수만 올리는 **보상 해킹(Reward Hacking)** 이 발생합니다(예: 제자리 맴돌기).
+
+---
+
+## 제11장. LLM 아키텍처 · 추론 최적화 · 에이전트 심화
+
+### 11.1 KV Cache & Prefill vs Decode (TTFT와 TPOT 최적화)
+- **핵심 정의**: LLM 추론을 입력 프롬프트를 한 번에 병렬 인코딩하는 **Prefill(TTFT 결정)** 단계와, 토큰을 하나씩 순차 생성하는 **Decode(TPOT 결정)** 단계로 나누고, 이전 토큰의 Key/Value 행렬을 재사용하는 **KV Cache** 메커니즘입니다.
+- **동작 메커니즘**: Decode 단계에서 매 토큰마다 전체 이전 문맥의 Attention Key/Value를 다시 계산하면 $O(N^2)$ 연산이 발생하므로 GPU HBM 메모리에 KV를 캐싱해 연산을 선형화합니다.
+- **실전 예시**: 긴 시스템 프롬프트를 수천 번 반복 호출할 때 **Prompt Caching** 을 켜면 Prefill 연산과 입력 토큰 비용을 최대 90%까지 절감할 수 있습니다.
+- **실전/시험 함정**: 출력 토큰(`max_tokens`)이 길어질수록 KV Cache 메모리 점유율이 증가해 배치 크기(동시 처리량)가 급감합니다. 실시간 챗봇 SLA에서는 평균 응답 시간보다 **TTFT(첫 토큰 지연)** 가 체감 속도를 좌우합니다.
+
+### 11.2 Quantization (FP16 · INT8 · INT4 / AWQ · GPTQ)
+- **핵심 정의**: 신경망 가중치와 활성화 값의 수치 정밀도를 32/16비트 부동소수점(`FP32/BF16/FP16`)에서 8비트/4비트 정수(`INT8/INT4`)로 압축해 메모리 대역폭과 GPU 비용을 줄이는 경량화 기법입니다.
+- **동작 메커니즘**: 70B 파라미터 모델은 FP16 기준 약 140GB VRAM이 필요해 고가 멀티 GPU가 필수이지만, INT4 양자화 시 약 35~40GB로 줄어 단일 고메모리 GPU(`g5/g6` 인스턴스)에서도 서빙 가능해집니다.
+- **실전 예시**: SageMaker JumpStart에서 Llama 70B를 AWQ INT4 양자화 컨테이너로 배포해 추론 인스턴스 비용을 60% 이상 절감합니다.
+- **실전/시험 함정**: 과도한 저비트 양자화(예: INT2/INT4)는 단순 요약에서는 티가 나지 않더라도 **정교한 수학 추론·코딩·다국어 뉘앙스** 에서 정확도가 급락할 수 있으므로 반드시 Evals 회귀 검증이 필요합니다.
+
+### 11.3 Speculative Decoding & Prompt Caching
+- **핵심 정의**: 작고 빠른 **초안 모델(Draft Model)** 이 여러 토큰을 먼저 추측 생성하고 큰 **타깃 모델(Target Model)** 이 한 번의 병렬 Forward Pass로 검증·수락해 출력 품질 손실 없이 생성 속도를 2~3배 높이는 **Speculative Decoding**과, 반복 접두사를 서버 메모리에 유지하는 **Prompt Caching**입니다.
+- **동작 메커니즘**: Speculative Decoding은 큰 모델의 확률 분포를 수학적으로 보존하므로 품질 저하가 전혀 없으며, Prompt Caching은 1,024토큰 이상의 정적 지시문·사내 매뉴얼 프리픽스를 캐시 히트시켜 지연과 비용을 동시에 낮춥니다.
+- **실전 예시**: Bedrock에서 15,000토큰 분량의 사내 법률 가이드라인을 System Prompt에 두고 `cachePoint` 를 지정해 질의당 입력 과금을 90% 절감합니다.
+- **실전/시험 함정**: Prompt Caching은 **정확히 동일한 접두사(Prefix)** 일 때만 히트하므로, 동적 타임스탬프나 사용자 이름을 프롬프트 맨 앞에 두면 캐시가 매번 무효화됩니다!
+
+### 11.4 Mixture of Experts (MoE) & Model Distillation (모델 증류)
+- **핵심 정의**: 추론 시 전체 파라미터 중 라우터가 선택한 일부 전문가 서브네트워크(Experts)만 활성화해 연산 효율을 높이는 **MoE** 아키텍처와, 대형 교사 모델(Teacher)의 추론 능력을 소형 학생 모델(Student)에 전이하는 **Model Distillation(지식 증류)** 입니다.
+- **동작 메커니즘**: MoE는 총 파라미터 수가 커도 토큰당 활성 파라미터(Active Parameters)가 작아 추론 속도가 빠르며, Amazon Bedrock **Model Distillation** 은 대형 모델이 생성한 합성 정답 데이터로 경량 모델(예: Nova Micro/Lite)을 미세조정합니다.
+- **실전 예시**: 복잡한 분류·추출 태스크를 Claude Sonnet/Nova Pro 수준 품질로 유지하면서 비용과 지연을 70% 이상 줄이기 위해 경량 모델로 증류합니다.
+- **실전/시험 함정**: MoE 모델은 연산량(FLOPs)은 적지만 **전체 가중치를 모두 VRAM에 올려야 하므로** 메모리 요구량 자체는 총 파라미터 수에 비례합니다.
+
+### 11.5 ReAct (Reasoning + Acting) & Tool Use (Function Calling)
+- **핵심 정의**: LLM이 스스로 사고 과정(**Thought**)을 생성한 뒤 외부 도구를 호출(**Action**)하고, 그 결과(**Observation**)를 다시 문맥에 반영해 최종 답을 도출하는 반복 추론 루프(**ReAct**)와 구조화된 도구 호출 규격(**Tool Use**)입니다.
+- **동작 메커니즘**: Bedrock `converse` API에 `toolConfig` JSON 스키마를 전달하면 모델이 `toolUse` 블록을 반환하고, 애플리케이션 또는 Bedrock Agents(Lambda)가 실제 API를 실행한 후 `toolResult` 를 돌려보냅니다.
+- **실전 예시**: 고객이 "내 주문 8821 배송지 변경해줘"라고 요청하면 에이전트가 ① 주문 조회 API 호출 → ② 출고 전 상태 확인 → ③ 배송지 변경 API 호출 순서로 자율 실행합니다.
+- **실전/시험 함정**: LLM이 직접 외부 DB를 수정하는 것이 아니라 **호출할 함수명과 인자 JSON만 생성**합니다. 따라서 DB 쓰기/결제 같은 고위험 Tool 실행 직전에는 반드시 결정론적 권한 검증과 인간 승인(HITL)을 두어야 합니다.
+
+### 11.6 Bedrock Flows vs Bedrock Agents (결정론적 워크플로우 vs 자율 에이전트)
+- **핵심 정의**: 노코드/코드 기반 DAG로 정해진 분기·루프·Knowledge Base·Lambda를 고정 순서대로 연결하는 **Amazon Bedrock Flows**와, LLM이 목표 달성을 위해 도구 호출 순서를 동적으로 결정하는 **Amazon Bedrock Agents**의 아키텍처 구분입니다.
+- **동작 메커니즘**: Bedrock Flows는 입력 분류 → 조건 분기 → 번역 → 검증처럼 **예측 가능한 감사·SLA가 필요한 고정 파이프라인**을 실행하고, Bedrock Agents는 다변량 질문에 ReAct 루프로 동적 계획을 세웁니다.
+- **실전 예시**: 계약서 접수 → Textract 파싱 → 조항 분류 → 리스크 요약 같은 정형 파이프라인은 **Bedrock Flows**, 자유 대화형 사내 IT/HR 문제 해결 도우미는 **Bedrock Agents** 를 선택합니다.
+- **실전/시험 함정**: 순서가 명확히 정해진 고정 워크플로우에 자율 ReAct 에이전트를 쓰면 불필요한 추론 루프로 지연시간·토큰 비용·비결정적 오류가 폭증합니다.
+
+### 11.7 Hybrid Search (BM25 + Dense Vector) & RRF · Reranking
+- **핵심 정의**: 의미 기반 밀집 벡터 검색(Dense Vector)과 정확한 어휘 매칭 키워드 검색(BM25)을 병행하고, **RRF(Reciprocal Rank Fusion)** 로 순위를 통합한 뒤 교차 인코더(**Reranker**)로 최종 Top-K를 정밀 재정렬하는 고성능 RAG 검색 파이프라인입니다.
+- **동작 메커니즘**: 벡터 검색만 쓰면 에러 코드(`ERR_409_CONFLICT`), 모델 번호, 약어 매칭에 실패하고, BM25만 쓰면 동의어·의역 질의를 못 찾습니다. 두 결과를 RRF로 결합 후 Cohere Rerank / Amazon Rerank 모델이 질문-문서 쌍을 깊이 비교해 순위를 재조정합니다.
+- **실전 예시**: Bedrock Knowledge Bases에서 OpenSearch Serverless 백엔드에 `overrideSearchType: 'HYBRID'` 와 Reranking 구성을 적용해 기술 문서 검색 정확도를 끌어올립니다.
+- **실전/시험 함정**: `top_k=5` 로 1차 벡터 검색만 수행하면 관련 청크가 순위 밖으로 밀려나기 쉬우므로, 1차로 20~50개를 넉넉히 회수한 뒤 **Reranker로 Top-5를 압축**하는 2단계 검색이 정석입니다.
+
+### 11.8 Multimodal Embeddings & Late Fusion vs Early Fusion
+- **핵심 정의**: 텍스트·이미지·오디오·비디오 등 이기종 데이터를 공통 벡터 공간에 매핑하는 **멀티모달 임베딩(Amazon Titan Multimodal Embeddings / Nova Multimodal)** 과, 모달리티를 결합하는 **Early Fusion vs Late Fusion** 전략입니다.
+- **동작 메커니즘**: **Early Fusion**은 초기 토큰/피처 수준에서 통합해 모달리티 간 미세 상호작용을 포착하고, **Late Fusion**은 각 모달리티별 모델 출력을 마지막 단계에서 결합해 모듈성과 장애 격리에 유리합니다.
+- **실전 예시**: 고객이 촬영한 고장 난 가전제품 사진과 증상 설명 텍스트를 Titan Multimodal Embeddings로 벡터화해 유사 수리 매뉴얼 이미지를 즉시 검색합니다.
+- **실전/시험 함정**: 이미지 내 깨알 같은 영수증 표/글자를 추출해야 할 때는 멀티모달 임베딩으로 뭉뚱그리기보다 **Amazon Textract** 로 구조화 추출 후 텍스트 RAG에 넣는 편이 정확도가 월등합니다.
+
+---
+
+## 제12장. AWS AI 서비스 · Responsible AI · 보안 거버넌스 심화
+
+### 12.1 Amazon Bedrock Automated Reasoning Checks (형식 논리 검증)
+- **핵심 정의**: LLM의 확률적 생성에 의존하지 않고, 기업의 정책·규정·약관 문서를 **수학적 형식 논리(Formal Logic / SMT Solver)** 규칙으로 변환해 AI 응답이 규정과 모순되지 않는지 검증하는 Bedrock Guardrails의 결정론적 안전 기능입니다.
+- **동작 메커니즘**: HR 휴가 규정·대출 자격 요건 PDF를 업로드하면 변수와 논리 규칙(Automated Reasoning Policy)을 추출하고, 추론 시 사용자 질문·LLM 응답을 논리식으로 번역해 `VALID`, `INVALID`, `SATISFIABLE` 등 수학적 검증 결과와 반례를 반환합니다.
+- **실전 예시**: "근속 1년 미만 계약직의 육아휴직 급여 신청 가능 여부" 응답이 사내 공식 인사 규정에 100% 부합하는지 검증하고, 위반 시 수정 근거와 함께 재생성합니다.
+- **실전/시험 함정**: RAG 문서가 잘 검색되어도 LLM이 숫자 조건(`이상` vs `초과`)을 거꾸로 해석하는 논리 오류가 발생할 수 있습니다. 단순 유사도 검증인 **Contextual Grounding** 과 달리 **논리적 정합성** 검증은 **Automated Reasoning Checks** 가 담당합니다.
+
+### 12.2 Amazon Bedrock Cross-Region Inference (CRIS / Inference Profiles)
+- **핵심 정의**: 단일 리전의 트래픽 급증이나 스로틀링(`ThrottlingException`) 시 미리 지정된 권역(예: `us.*`, `eu.*`, `apac.*`) 내 여러 AWS 리전으로 추론 요청을 자동 분산 라우팅해 처리량과 가용성을 높이는 **Cross-Region Inference Profile** 입니다.
+- **동작 메커니즘**: 추가 비용 없이(소스 리전 단가 기준) 트래픽 피크를 타 리전의 유휴 용량으로 넘기며, 데이터는 저장되지 않고 전송 중 암호화(TLS)되어 지정된 지리적 경계(예: EU 내 리전들) 안에서만 처리됩니다.
+- **실전 예시**: 서울 리전(`ap-northeast-2`)에서 신규 서비스 오픈으로 TPS가 급증할 때 `apac.anthropic.claude-*` Inference Profile을 호출해 429 오류 없이 무중단 처리합니다.
+- **실전/시험 함정**: 특정 단일 국가/단일 리전 밖으로 일시적인 추론 트래픽 이동조차 법적으로 금지된 초엄격 데이터 주권 환경에서는 CRIS 대신 단일 리전 **Provisioned Throughput** 을 사용해야 합니다.
+
+### 12.3 Amazon Comprehend Custom Classification & Custom Entity Recognition
+- **핵심 정의**: 사전 정의된 일반 감성·개체명(인물·장소)을 넘어, 기업 고유의 문서 카테고리(계약서/청구서/민원)와 도메인 고유 엔티티(사내 부품 코드, 증권 종목 코드, 보험 특약명)를 학습하는 **Comprehend 커스텀 NLP 기능**입니다.
+- **동작 메커니즘**: 레이블된 학습 문서를 S3에 올리면 별도 딥러닝 코드 없이 AutoML 기반으로 커스텀 모델을 학습하며, 실시간 엔드포인트 또는 비동기 배치 분석으로 추론합니다.
+- **실전 예시**: 수만 건의 고객센터 이메일을 `환불요청`, `배송지연`, `결제오류` 로 자동 라우팅하고 사내 주문번호 포맷(`ORD-2026-XXXX`)을 정확히 마스킹합니다.
+- **실전/시험 함정**: 레이블이 고정된 수만 건의 정형 텍스트 분류를 매번 비싼 LLM 프롬프트로 돌리면 비용이 10~50배 증가합니다. 대량 고속 분류/NER은 **Comprehend Custom** 이 비용·지연 면에서 압도적입니다.
+
+### 12.4 Amazon Kendra vs Bedrock Knowledge Bases (엔터프라이즈 검색 선택)
+- **핵심 정의**: 40여 종 사내 데이터 소스 커넥터와 문서 ACL 기반 키워드/FAQ/시맨틱 검색을 제공하는 지능형 엔터프라이즈 검색 엔진 **Amazon Kendra**와, 벡터 청킹·임베딩·LLM 답변 생성을 통합한 **Bedrock Knowledge Bases** 의 역할 비교입니다.
+- **동작 메커니즘**: Kendra는 사내 SharePoint·Confluence·ServiceNow 등의 ACL 권한을 자동 동기화하며, Bedrock Knowledge Bases의 리트리버(Retriever) 백엔드로 Kendra GenAI Index를 직접 연결해 하이브리드 시너지를 낼 수도 있습니다.
+- **실전 예시**: 별도 벡터 파이프라인 구축 없이 10개 이상의 레거시 사내 시스템 권한(ACL)을 유지한 채 검색·Q&A를 빠르게 통합할 때 Kendra를 선택합니다.
+- **실전/시험 함정**: 단순 문서 링크 목록 검색만 원하면 Kendra, S3 문서 기반으로 커스텀 청킹·Reranking·Guardrails까지 붙인 생성형 Q&A 앱을 구축하려면 **Bedrock Knowledge Bases** 가 표준입니다.
+
+### 12.5 Prompt Leaking & Membership Inference & Model Extraction
+- **핵심 정의**: AI 모델과 프롬프트를 겨냥한 대표 3대 추론기/탈취 공격입니다.
+  - **Prompt Leaking**: 시스템 프롬프트에 숨겨진 기업 비즈니스 로직이나 비밀 지시문을 뽑아내는 공격.
+  - **Membership Inference**: 특정 개인 레코드가 해당 모델의 학습 데이터에 포함되었는지 여부를 출력 확률 분포 차이로 역추적하는 프라이버시 공격.
+  - **Model Extraction (Model Stealing)**: 대량의 API 질의를 반복해 응답 패턴을 모방한 복제 모델을 학습시키는 지식재산권 탈취 공격.
+- **실전 예시**: API 게이트웨이 Rate Limiting, 출력 토큰 확률(Logprobs) 비공개, 차등 프라이버시(DP), Guardrails Prompt Attack 필터로 다층 방어합니다.
+- **실전/시험 함정**: "시스템 프롬프트에 API 키나 비밀 비밀번호를 적어두면 안전하다"는 것은 치명적 오해입니다. Prompt Leaking으로 언제든 노출될 수 있으므로 비밀 정보는 절대 프롬프트에 넣지 않습니다.
+
+### 12.6 Differential Privacy & Synthetic Data in SageMaker
+- **핵심 정의**: 통계 결과나 모델 학습 시 수학적으로 제어된 노이즈($\epsilon$)를 주입해 개별 레코드 식별을 막는 **차등 프라이버시(Differential Privacy)** 와, 실제 개인정보 없이 통계적 분포만 모사해 생성하는 **합성 데이터(Synthetic Data)** 입니다.
+- **동작 메커니즘**: 프라이버시 예산 $\epsilon$(Epsilon)이 작을수록 프라이버시 보호가 강해지지만 모델 유용성(정확도)이 다소 감소하는 트레이드오프가 존재합니다.
+- **실전 예시**: 희귀 질환 환자 데이터가 부족하거나 GDPR 규제로 원본 의료 데이터를 외부 연구팀에 줄 수 없을 때 차등 프라이버시가 적용된 합성 데이터셋을 생성해 공유합니다.
+- **실전/시험 함정**: 단순 **가명화(Pseudonymization, 이름→해시 치환)** 는 보조 데이터와 결합 시 재식별되므로 법적 개인정보에서 제외되지 않습니다. 또한 합성 데이터 생성 모델이 과적합되면 실제 환자 레코드를 그대로 암기·복제할 수 있어 과적합 점검이 필수입니다.
+
+### 12.7 AWS PrivateLink (`bedrock-runtime`) & KMS CMK Envelope Encryption
+- **핵심 정의**: VPC 내부의 애플리케이션이 인터넷 게이트웨이(IGW)나 NAT 게이트웨이를 전혀 거치지 않고 AWS 사설 백본 네트워크를 통해 Amazon Bedrock API를 호출하는 **Interface VPC Endpoint(PrivateLink)** 와, 고객 관리형 키(**KMS CMK**) 기반 봉투 암호화입니다.
+- **동작 메커니즘**: VPC 엔드포인트 정책(Endpoint Policy)과 보안 그룹으로 인가된 특정 IAM 역할과 특정 Guardrail ID만 호출 가능하도록 네트워크 경계 제어를 추가합니다.
+- **실전 예시**: 금융권 망분리 VPC 내부의 Lambda/ECS 백엔드가 `com.amazonaws.ap-northeast-2.bedrock-runtime` 엔드포인트로만 통신하고, Knowledge Base 벡터와 S3 데이터는 모두 고객 CMK로 암호화합니다.
+- **실전/시험 함정**: 공용 인터넷 경로를 타지 않았다고 해서 IAM/KMS 통제가 면제되는 것은 아닙니다. PrivateLink는 **네트워크 전송 경로 격리**, KMS CMK는 **저장 데이터 암호화 및 키 회수 통제** 로 역할이 다릅니다.
+
+### 12.8 SageMaker Neo & Edge Manager (엣지 추론 컴파일)
+- **핵심 정의**: 학습된 PyTorch/TensorFlow/XGBoost 모델을 ARM·Intel·NVIDIA Jetson 등 다양한 엣지 하드웨어 아키텍처에 맞게 최적화 컴파일해 추론 속도를 높이고 크기를 줄이는 **SageMaker Neo** 와, 다수 엣지 디바이스의 모델 배포·텔레메트리를 관리하는 **Edge Manager** 입니다.
+- **동작 메커니즘**: 프레임워크 종속 런타임을 제거하고 타깃 칩셋 명령어에 맞춰 연산 그래프를 융합(Operator Fusion)·최적화해 클라우드 대비 초저지연·오프라인 엣지 추론을 구현합니다.
+- **실전 예시**: 스마트 팩토리 라인의 산업용 카메라(엣지 디바이스)에서 네트워크 지연 없이 10ms 이내에 불량품을 판별하기 위해 SageMaker Neo로 컴파일된 비전 모델을 배포합니다.
+- **실전/시험 함정**: 클라우드 중앙 서버에서 초거대 LLM(70B+)을 서빙할 때는 SageMaker Neo가 아니라 **vLLM / LMI(Large Model Inference) 컨테이너 + Inferentia2/GPU** 를 사용합니다.

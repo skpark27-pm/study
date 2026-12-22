@@ -231,3 +231,175 @@
 - **작동 원리/규칙**: 작업 중에는 라이브러리에 영향을 주지 않으며, Review & Merge 단계에서 변경된 노드 Diff를 시각적으로 비교해 충돌을 해결합니다.
 - **실무 예시**: `feat/button-v2-tokens` 브랜치에서 2주간 토큰 리팩토링 및 QA 완료 후 Main으로 머지 및 Publish.
 - **흔한 함정**: 여러 디자이너가 Main 라이브러리 파일에서 직접 동시 편집하다가 실수로 Publish해 전사 제품 파일이 깨지는 것.
+
+---
+
+## 5. 확장 토큰 · 모던 CSS · 컴포넌트 API · 거버넌스 심화 용어 (37~64)
+
+### 37. OKLCH Color Space
+- **핵심 정의**: 인간의 눈이 느끼는 명도(**L**ightness), 채도(**C**hroma), 색상각(**H**ue)을 지각적으로 균일(Perceptually Uniform)하게 표현하는 현대 CSS Color 4 색공간입니다.
+- **작동 원리/규칙**: 기존 HSL과 달리 같은 `L=60%` 값을 유지한 채 Hue(파랑↔노랑↔초록)를 바꿔도 체감 밝기와 명도 대비가 일정하게 유지되며 Display-P3 광색역까지 지원합니다.
+- **실무 예시**: `oklch(62% 0.21 255)`를 기반으로 Lightness 단계만 일정 간격으로 증감해 접근성이 보장된 12단계 브랜드 팔레트 생성.
+- **흔한 함정**: 구형 브라우저·PDF 출력 폴백 없이 `oklch()`만 단독 선언하거나, sRGB 범위를 초과하는 극단적 Chroma를 써서 색상이 클리핑(Clipping)되는 것.
+
+### 38. APCA (Accessible Perceptual Contrast Algorithm)
+- **핵심 정의**: WCAG 2.x의 단순 휘도 비율(4.5:1) 한계를 보완하기 위해 WCAG 3.0 초안에서 제안된 지각 기반 명도 대비 알고리즘입니다.
+- **작동 원리/규칙**: 텍스트 크기, 굵기(Font Weight), 그리고 **극성(Polarity: 밝은 배경 위 어두운 글자 vs 다크모드 어두운 배경 위 밝은 글자)**의 차이를 반영해 `-108 ~ +106` 사이의 `Lc` 점수를 산출합니다.
+- **실무 예시**: 본문 16px 일반 텍스트는 최소 `Lc 75`, 큰 제목은 `Lc 45` 이상을 목표로 디자인 토큰 쌍을 검증.
+- **흔한 함정**: 현재 법적 규제(EU EAA, ADA, KWCAG 2.2)는 여전히 **WCAG 2.x(4.5:1 / 3:1)** 기준이므로, 법적 감사용 테스트를 APCA만으로 대체하는 것.
+
+### 39. Magic Number Contrast Scale (마법의 숫자 대비 척도)
+- **핵심 정의**: USWDS와 Radix Colors 등에서 채택한 설계 기법으로, 0~1000(또는 1~12) 팔레트 단계 간의 **인덱스 차이만으로 WCAG 대비 통과 여부를 즉시 판별**하게 만든 팔레트 규격입니다.
+- **작동 원리/규칙**: 두 토큰의 스텝 차이가 `400` 이상이면 최소 `3:1`(UI/큰 글씨), `500` 이상이면 최소 `4.5:1`(일반 텍스트), `700` 이상이면 `7:1`(AAA)을 보장하도록 각 스텝의 명도를 고정합니다.
+- **실무 예시**: `gray-50` 배경 위에 `gray-600` 텍스트를 쓰면(`600 - 50 = 550 >= 500`) 별도 대비 계산기 없이도 AA 통과 확신.
+- **흔한 함정**: 특정 브랜드 색상(예: 형광 노랑)만 예외적으로 스텝 명도 규칙을 깨고 수동 보정해 Magic Number 신뢰도를 무너뜨리는 것.
+
+### 40. Density Mode (밀도 모드: Compact / Comfortable / Spacious)
+- **핵심 정의**: 동일한 컴포넌트 구조를 유지한 채 여백(Padding), 간격(Gap), 컨트롤 높이(Control Height), 폰트 크기를 토큰 Mode로 일괄 조절하는 기법입니다.
+- **작동 원리/규칙**: Figma Variables의 Number 컬렉션과 CSS `[data-density="compact"]`를 연결해 B2B 데이터 테이블(고밀도)과 모바일 터치 화면(저밀도)을 하나의 컴포넌트로 지원합니다.
+- **실무 예시**: `button.height`를 Comfortable(`40px`)에서 Compact(`32px`)로 전환해 관리자 테이블 한 화면 표시 행 수 30% 증가.
+- **흔한 함정**: Compact 모드에서 버튼 높이를 `20px`까지 줄여 WCAG `2.5.8`(24×24px 최소 타깃) 기준을 위반하는 것.
+
+### 41. Cascade Layers (`@layer`)
+- **핵심 정의**: CSS 스타일시트 선언 시 선택자 명시도(Specificity) 계산에 앞서 **계층(Layer) 자체의 우선순위**를 명시적으로 정의하는 모던 CSS 표준 기능입니다.
+- **작동 원리/규칙**: `@layer reset, tokens, base, components, utilities;` 순서로 선언하면, 뒤쪽 레이어의 단일 클래스가 앞쪽 레이어의 복잡한 ID/속성 선택자를 깔끔하게 이깁니다.
+- **실무 예시**: 외부 프로젝트의 레거시 CSS와 디자인 시스템 `.ds-btn`이 충돌할 때 `@layer` 분리로 `!important` 남용 근절.
+- **흔한 함정**: `@layer` 바깥에 작성된(Unlayered) 일반 CSS는 **모든 `@layer` 스타일보다 항상 우선순위가 높다**는 규칙을 몰라 의도치 않게 컴포넌트 스타일이 덮여버리는 것.
+
+### 42. Container Queries (`@container`)
+- **핵심 정의**: 브라우저 전체 화면 크기(`@media`)가 아니라 **컴포넌트를 감싸는 부모 컨테이너의 실제 너비/높이**에 따라 내부 레이아웃을 스스로 바꾸는 CSS 표준입니다.
+- **작동 원리/규칙**: 부모 요소에 `container-type: inline-size`를 지정하고 자식이 `@container (min-width: 400px)`로 반응하므로, 사이드바(좁음)와 메인 영역(넓음) 어디에 놓아도 카드가 깨지지 않습니다.
+- **실무 예시**: 동일한 `<ProductCard>` 컴포넌트가 좁은 추천 위젯에서는 세로형으로, 넓은 장바구니 영역에서는 가로형으로 자동 변환.
+- **흔한 함정**: `container-type: inline-size`가 적용된 부모는 자식의 크기에 따라 부모 너비가 결정되지 않도록 격리(Containment)되므로, `width: fit-content` 요소에 잘못 걸면 너비가 `0`으로 찌그러지는 현상.
+
+### 43. CSS Logical Properties (`inline` / `block`)
+- **핵심 정의**: 물리적 방향(`left`, `right`, `top`, `bottom`) 대신 글쓰기 방향과 흐름에 기반한 논리적 축(`inline-start`, `inline-end`, `block-start`, `block-end`)을 사용하는 CSS 속성군입니다.
+- **작동 원리/규칙**: `padding-left` 대신 `padding-inline-start`를 사용하면 아랍어·히브리어(`dir="rtl"`) 전환 시 여백과 테두리 위치가 자동으로 좌우 반전됩니다.
+- **실무 예시**: `margin-inline: auto; padding-block: var(--ds-space-3); border-inline-start: 3px solid var(--ds-border-brand);`.
+- **흔한 함정**: `padding-inline`을 쓰면서 `border-radius: 4px 0 0 4px` 같은 물리적 모서리 속성을 남겨 RTL에서 모서리가 반대로 깎이는 것(`border-start-start-radius` 사용 필수).
+
+### 44. `asChild` / Polymorphic Component Pattern
+- **핵심 정의**: 디자인 시스템 컴포넌트의 시각적 스타일과 동작은 유지하면서, 실제 렌더링되는 HTML 태그(`<a>`, `<button>`, React Router `<Link>`)는 부모가 전달한 자식 요소로 대체하는 합성 패턴입니다.
+- **작동 원리/규칙**: `<Button asChild><a href="/home">홈</a></Button>`처럼 사용하면 `Slot` 유틸리티가 `Button`의 `className`, `ref`, 이벤트 핸들러를 `<a>`에 병합해 불필요한 DOM 래퍼와 중첩 인터랙티브 요소를 막습니다.
+- **실무 예시**: 버튼 모양을 가진 외부 이동 링크를 `<button><a href="...">`로 잘못 중첩하지 않고 시맨틱 `<a class="ds-btn">`으로 렌더링.
+- **흔한 함정**: `asChild`를 받는 커스텀 자식 컴포넌트가 `ref`와 `...props`를 내부 DOM에 전달하지 않아 툴팁 위치 계산이나 클릭 핸들러가 먹통이 되는 것.
+
+### 45. Compound Component Pattern (합성 컴포넌트 패턴)
+- **핵심 정의**: 하나의 컴포넌트에 수십 개의 props를 나열하는 대신, `<Tabs>`, `<Tabs.List>`, `<Tabs.Trigger>`, `<Tabs.Content>`처럼 역할을 나눈 하위 컴포넌트들이 React Context로 상태를 공유하며 조립되는 패턴입니다.
+- **작동 원리/규칙**: 소비자가 마크업 순서와 중간 데코레이션 요소를 자유롭게 배치할 수 있으면서도 상태·접근성 ID 연결은 부모 Context가 자동 관리합니다.
+- **실무 예시**: `<Card><Card.Media /><Card.Header /><Card.Footer /></Card>` 구조에서 필요에 따라 `Media`를 빼거나 순서를 쉽게 변경.
+- **흔한 함정**: Sub-component를 부모 `<Tabs>` 밖에서 단독 호출했을 때 Context가 `undefined`여도 명확한 개발자 에러 메시지를 던지지 않는 것.
+
+### 46. Controlled vs Uncontrolled Component
+- **핵심 정의**: **Controlled**는 부모 컴포넌트가 `value`와 `onChange`로 상태를 외부 제어하는 방식이고, **Uncontrolled**는 컴포넌트 자신이 내부 상태(`defaultValue`)를 스스로 관리하는 방식입니다.
+- **작동 원리/규칙**: 우수한 디자인 시스템 컴포넌트(`useControllableState` 훅 활용)는 단순 폼에서는 `defaultValue`로 편하게 쓰고, 복잡한 검증이 필요할 땐 `value`+`onChange`로 제어할 수 있게 양쪽을 모두 지원합니다.
+- **실무 예시**: `<Accordion defaultValue="item-1">` (자율 동작)과 `<Accordion value={tab} onValueChange={setTab}>` (외부 제어) 동시 지원.
+- **흔한 함정**: 한 컴포넌트 인스턴스의 생명주기 중간에 `value`가 `undefined`에서 문자열로 바뀌며 React의 Uncontrolled→Controlled 전환 경고를 유발하는 것.
+
+### 47. Zero-Runtime CSS (Vanilla Extract / Tailwind v4 / StyleX)
+- **핵심 정의**: JavaScript가 브라우저에서 실행될 때 동적으로 `<style>` 태그를 계산해 삽입하는 런타임 CSS-in-JS와 달리, **빌드 타임에 순수 정적 CSS 파일만 추출**하는 아키텍처입니다.
+- **작동 원리/규칙**: React Server Components(RSC) 환경에서 별도 `'use client'` 래퍼 없이 동작하며, 스타일 직렬화 비용을 없애 Core Web Vitals(INP, LCP)를 크게 개선합니다.
+- **실무 예시**: Vanilla Extract(`.css.ts`)로 타입 안전한 디자인 토큰 Contract를 만들고 빌드 시 15KB 정적 CSS 번들만 출력.
+- **흔한 함정**: Zero-Runtime 도구를 도입해 놓고 인라인 `style={{ color: dynamicProp }}`으로 수십 개 속성을 덮어써 CSS 변수 기반 최적화 이점을 잃는 것.
+
+### 48. Storybook CSF 3.0 & Play Function
+- **핵심 정의**: Storybook의 최신 **Component Story Format 3.0** 객체 문법과, 스토리 렌더링 직후 실제 사용자 클릭·키보드 입력·단언(Assertion)을 자동 실행하는 `play` 함수 테스트 기능입니다.
+- **작동 원리/규칙**: UI 문서(Story)와 인터랙션 테스트(Interaction Test), 접근성 감사(`addon-a11y`), 시각 회귀 스냅샷(Chromatic)이 하나의 파일로 통합됩니다.
+- **실무 예시**: `Modal` 스토리의 `play` 함수에서 열기 버튼 클릭 → `Esc` 키 입력 → 트리거 버튼으로 포커스 복귀까지 자동 검증.
+- **흔한 함정**: Storybook을 단순 디자이너 구경용 카탈로그로만 쓰고, CI 파이프라인에서 `test-storybook` 실행을 연동하지 않는 것.
+
+### 49. Tokens Studio for Figma
+- **핵심 정의**: Figma의 기본 Variables 기능을 확장해 DTCG JSON 호환, Git(GitHub/GitLab) 양방향 직접 동기화, 수학적 스케일 수식(`{space.base} * 2`), 복합 토큰(Typography/Shadow) 관리를 지원하는 대표적인 서드파티 플러그인입니다.
+- **작동 원리/규칙**: Figma 캔버스와 Git 레포지토리의 `tokens.json`을 직접 PR로 연결하므로 Style Dictionary v4 파이프라인의 표준 입구 역할을 합니다.
+- **실무 예시**: 디자이너가 Tokens Studio에서 `brand.primary`를 변경하고 `Push to GitHub` 클릭 → 자동으로 Style Dictionary 빌드 PR 생성.
+- **흔한 함정**: Figma 네이티브 Variables와 Tokens Studio 동기화 방향(누가 SSoT인가)을 정하지 않고 양쪽을 임의로 수정해 충돌이 발생하는 것.
+
+### 50. Figma Variables REST API
+- **핵심 정의**: Figma Enterprise(및 연동 환경)에서 Figma 파일 내부의 Variable 컬렉션, Mode, 값, Alias 구조를 외부 서버가 REST API로 읽고 쓸 수 있게 제공하는 공식 API입니다.
+- **작동 원리/규칙**: GitHub Actions 스케줄러나 Webhook이 Figma Variables 상태를 JSON으로 덤프(Pull)하거나, 코드에서 확정된 토큰을 Figma로 역주입(Push)할 때 사용합니다.
+- **실무 예시**: 매주 밤 Git의 `tokens.json`과 Figma Variables API 응답을 비교해 불일치 발생 시 Slack 알림 발송.
+- **흔한 함정**: Variables REST API의 Write 권한이 Enterprise 플랜에만 제공됨을 확인하지 않고 Organization 플랜에서 자동 Push 파이프라인을 설계하는 것.
+
+### 51. Optical Grid & Keylines (아이콘 광학 정렬)
+- **핵심 정의**: 동일한 `24×24px` 캔버스 안에서 원, 정사각형, 삼각형, 가로/세로 직사각형 아이콘이 인간의 눈에 **같은 시각적 크기와 무게**로 보이도록 안내하는 기하학적 가이드라인입니다.
+- **작동 원리/규칙**: 정사각형(`18px`)보다 원형(`20px`)의 지름을 키우고, 재생(▶) 삼각형 버튼은 기하학적 중심보다 살짝 오른쪽으로 옮겨(Optical Centering) 시각적 균형을 맞춥니다.
+- **실무 예시**: 상단 헤더에 홈(집 모양)과 설정(톱니바퀴 원형) 아이콘을 나란히 배치했을 때 크기가 들쭉날쭉해 보이지 않게 Keyline 준수.
+- **흔한 함정**: SVG 아이콘을 수학적 중앙(`align-items: center`)으로만 맞추고 광학 중심(특히 삼각형 Play 아이콘)을 무시해 한쪽으로 쏠려 보이는 것.
+
+### 52. Text Truncation vs Wrapping Strategy
+- **핵심 정의**: 텍스트가 컴포넌트 너비를 초과할 때 말줄임표(`...`)로 자를지(Truncation), 다음 줄로 내릴지(Wrapping) 결정하는 다국어·반응형 UI 규칙입니다.
+- **작동 원리/규칙**: 사용자의 의사결정에 필수적인 문구(버튼 라벨, 에러 메시지, 가격, 제목)는 **Wrapping**, 테이블 셀 ID나 브레드크럼 중간 경로 등 제한된 슬롯은 **Truncation + 툴팁/확장**을 적용합니다.
+- **실무 예시**: 카드 제목은 `max-lines: 2`까지 줄바꿈을 허용한 뒤 초과 시에만 말줄임 처리해 의미 전달력 확보.
+- **흔한 함정**: 버튼 라벨에 `white-space: nowrap; overflow: hidden; text-overflow: ellipsis;`를 걸어 독일어 번역 시 `"주문 확..."`으로 잘리는 치명적 UI 결함.
+
+### 53. Snowflakes & Local Overrides (로컬 특화 UI)
+- **핵심 정의**: 전사 공통 디자인 시스템에 편입하기에는 너무 특수하거나 1회성(마케팅 이벤트, 특정 도메인 차트)이어서, 개별 제품 코드베이스 내부에만 머무는 커스텀 UI 컴포넌트입니다.
+- **작동 원리/규칙**: Rule of Three(3곳 이상 재사용)를 통과하기 전까지는 Snowflake로 유지하되, 내부 색상·간격·폰트만큼은 반드시 시스템의 **Semantic Design Token**을 소비해야 테마·접근성 일관성이 유지됩니다.
+- **실무 예시**: 연말 결산 특별 프로모션 배지를 Core 시스템에 넣지 않고 마케팅 앱 로컬 컴포넌트로 구현하되 `--ds-color-bg-brand` 토큰만 참조.
+- **흔한 함정**: Snowflake가 생길 때마다 시스템 실패로 간주하고 억지로 Core 라이브러리에 편입해 시스템을 비대화시키는 것.
+
+### 54. Domain / Recipe Layer (2계층 도메인 라이브러리)
+- **핵심 정의**: Core 디자인 시스템(`Button`, `Card`, `Input`) 위에서 특정 사업부/도메인(예: 결제, 의료 차트, 물류 지도)에 특화된 조합 패턴을 공유하는 중간 계층 라이브러리입니다.
+- **작동 원리/규칙**: Core Team의 병목을 없애면서(Federated 확장) 도메인 스쿼드 간 중복 개발을 방지하는 Hybrid 거버넌스의 핵심 완충 지대입니다.
+- **실무 예시**: `@company/ui`(Core)의 `Input`과 `Select`를 조합해 `@company/fintech-recipes`에서 `<CurrencyAmountInput>` 제공.
+- **흔한 함정**: Recipe 라이브러리가 Core의 토큰을 무시하고 독자적인 CSS 변수와 디자인 스타일을 만들어 브랜드 일관성이 분열되는 것.
+
+### 55. Design Debt (디자인 부채)
+- **핵심 정의**: 일정 압박이나 거버넌스 부재로 인해 시스템 컴포넌트를 Detach하거나, 구버전 토큰을 방치하거나, 유사한 커스텀 컴포넌트를 중복 생성하면서 누적되는 미래 유지보수 비용입니다.
+- **작동 원리/규칙**: 기술 부채(Tech Debt)와 마찬가지로 이자가 붙어, 추후 다크모드·접근성·리브랜딩을 시도할 때 부채가 쌓인 화면만 수작업으로 전부 고쳐야 하는 병목이 됩니다.
+- **실무 예시**: 3년 전 `Detach`된 결제 모달 12개가 브랜드 컬러 개편 때마다 누락되어 매번 핫픽스 발생.
+- **흔한 함정**: 신규 기능 속도만 쫓고 매 분기 15~20%의 부채 상환(Refactoring/Migration) 스프린트 비중을 할당하지 않는 것.
+
+### 56. AST Code Scanner (`react-scanner`)
+- **핵심 정의**: 정규표현식 검색의 오탐을 피하기 위해 소스 코드를 **AST(추상 구문 트리)**로 파싱하여 디자인 시스템 컴포넌트의 실제 import 횟수, prop 사용 빈도, deprecated 컴포넌트 잔존량을 정밀 집계하는 정적 분석 도구입니다.
+- **작동 원리/규칙**: 전사 레포지토리를 주기적으로 스캔해 팀별·컴포넌트별 **Adoption Rate** 대시보드를 생성하고, 어떤 Prop 조합이 가장 많이/적게 쓰이는지 데이터로 파악합니다.
+- **실무 예시**: 스캔 결과 `<Modal size="xl">`이 전체 모달 중 0.2%만 쓰이고 `<Button>`에 `className` 오버라이드가 40%임을 발견해 API 개선.
+- **흔한 함정**: 코드베이스 스캔 없이 Figma 삽입 통계만 보고 시스템 채택률이 90%라고 경영진에 보고하는 것.
+
+### 57. Custom ESLint Governance Rules
+- **핵심 정의**: 디자인 시스템 팀이 자체 ESLint 플러그인을 제작해 제품 개발자의 IDE와 PR CI 단계에서 **하드코딩된 색상, 금지된 HTML 태그, 폐기 예정 Prop 사용을 실시간 경고/차단**하는 자동화 거버넌스입니다.
+- **작동 원리/규칙**: 코드 리뷰어가 매번 댓글로 "여기 `#2563EB` 대신 토큰 써주세요"라고 달아야 하는 감정적·시간적 소모를 자동화합니다.
+- **실무 예시**: `eslint-plugin-company-ds`가 `color: "#ff0000"` 입력 시 빨간 밑줄과 함께 `var(--ds-color-text-danger)`로 자동 수정(`--fix`) 제안.
+- **흔한 함정**: 기존 레거시 코드 수천 줄에 한꺼번에 `error` 레벨을 켜서 빌드를 마비시키는 것(기존 코드는 `warn` 또는 변경 라인만 검사하는 lint-staged 적용).
+
+### 58. RFC (Request for Comments) Process
+- **핵심 정의**: 디자인 시스템에 새로운 컴포넌트, 토큰 구조 변경, Breaking Change를 도입하기 전 이해관계자들에게 설계 의도와 대안을 공개 문서로 공유해 합의를 도출하는 표준 제안 절차입니다.
+- **작동 원리/규칙**: "누가, 왜 필요한지, 대안은 무엇인지, 접근성과 마이그레이션 비용은 어떠한지"를 비동기 문서로 리뷰함으로써 회의 시간을 줄이고 의사결정 이력을 남깁니다.
+- **실무 예시**: `RFC-042: Combobox 다중 선택 태그 칩 API 제안` 문서를 5일간 전사 개발자·디자이너 채널에 회람 후 승인.
+- **흔한 함정**: 사소한 오타 수정이나 패치 버그 수정에까지 무거운 RFC 승인을 강제해 기여 의욕을 꺾는 것.
+
+### 59. Office Hours & Design System Guild
+- **핵심 정의**: **Office Hours**는 시스템 Core Team이 매주 정기적으로 열어 제품팀의 질문·기여 상담을 실시간으로 받는 창구이고, **Guild**는 각 제품팀 대표자들이 모여 시스템 방향성을 논의하는 수평적 협의체입니다.
+- **작동 원리/규칙**: Hybrid 거버넌스에서 Core Team이 제품 현장과 단절되어 "상아탑 시스템"을 만드는 것을 방지합니다.
+- **실무 예시**: 매주 수요일 오후 2시 30분간의 Office Hours에서 결제팀의 신규 필터 UI를 기존 `Popover + Checkbox` 조합으로 해결하도록 컨설팅.
+- **흔한 함정**: 질문 창구 없이 티켓 시스템(Jira)으로만 거절 통보를 보내 제품팀이 시스템 팀을 "규제 경찰"로 인식하고 우회하게 만드는 것.
+
+### 60. Sub-theming (부분 테마 중첩)
+- **핵심 정의**: 페이지 전체가 라이트 모드이더라도 특정 섹션(예: 어두운 마케팅 배너, 사이드바, 코드 블록) 내부에만 독립적으로 다크 테마나 다른 브랜드 테마를 중첩(Nesting) 적용하는 기법입니다.
+- **작동 원리/규칙**: CSS Custom Properties의 캐스케이드 특성을 이용해 하위 컨테이너에 `<section data-theme="dark">`만 붙이면, 그 안의 모든 `<Button>`과 `<Card>`가 자동으로 다크 토큰을 상속받습니다.
+- **실무 예시**: 라이트 모드 대시보드 좌측에 항상 어두운 네이비 사이드바(`data-theme="dark-brand"`)를 배치하면서 내부 컴포넌트 재작성 불필요.
+- **흔한 함정**: 테마 변수를 `html` 루트에만 정의하고 컴포넌트 CSS에서 `:root` 참조를 가정해 하위 컨테이너 `data-theme` 오버라이드가 먹히지 않는 것.
+
+### 61. Fluid Typography (`clamp()` + `rem`)
+- **핵심 정의**: 미디어 쿼리 중단점(Breakpoint)마다 폰트 크기를 계단식으로 바꾸는 대신, CSS `clamp(min, preferred, max)` 함수를 사용해 화면 너비에 따라 글자 크기가 매끄럽게 연속 확장되도록 하는 타이포그래피 토큰 기법입니다.
+- **작동 원리/규칙**: 선호값(`preferred`)에 반드시 **`vw`와 `rem`을 혼합(`2vw + 1rem`)**해야 사용자가 브라우저 기본 글꼴 크기를 200%로 키웠을 때(`WCAG 1.4.4`) 글자가 정상적으로 함께 커집니다.
+- **실무 예시**: `--ds-font-display: clamp(1.75rem, 2.5vw + 1rem, 3rem);`.
+- **흔한 함정**: `font-size: clamp(24px, 4vw, 48px)`처럼 `rem` 없이 `vw`와 `px`만 써서 브라우저 줌/글꼴 확대 접근성을 깨뜨리는 것.
+
+### 62. Surface Elevation (Dark Mode Luminance Stepping)
+- **핵심 정의**: 다크모드 환경에서 그림자(Drop Shadow)가 잘 보이지 않는 물리적 한계를 극복하기 위해, Z축 높이가 올라갈수록 표면 배경색의 명도(Luminance)를 한 단계씩 밝게 올리는 엘리베이션 규칙입니다.
+- **작동 원리/규칙**: 기저 캔버스(Level 0)가 가장 어둡고, 카드(Level 1), 드롭다운/모달(Level 2~3)로 올라갈수록 미세하게 밝은 회색/슬레이트 톤 + `1px` 테두리를 부여합니다.
+- **실무 예시**: 라이트 모드 `shadow.lg` → 다크 모드 `bg.surface.elevated` (`#1E293B`) + `border.subtle` (`rgba(255,255,255,0.1)`).
+- **흔한 함정**: 다크모드에서도 검은색 `box-shadow`만 남겨두어 모달과 배경 카드의 경계가 구분되지 않는 것.
+
+### 63. `prefers-reduced-motion` Token Override
+- **핵심 정의**: 사용자의 OS 접근성 설정("동작 줄이기")을 감지하는 CSS 미디어 쿼리를 디자인 토큰 레벨에 통합해, 시스템 전체의 애니메이션 지속시간과 이동 거리를 자동으로 축소·비활성화하는 설계입니다.
+- **작동 원리/규칙**: 개별 컴포넌트마다 `@media (prefers-reduced-motion)`을 중복 작성하지 않고, 루트 모션 토큰(`--ds-motion-duration-*`) 자체를 `0ms`로 오버라이드합니다.
+- **실무 예시**: 슬라이드/줌 모달 애니메이션이 OS 설정 연동 시 0ms 즉시 전환 또는 미세한 불투명도 페이드로 대체됨.
+- **흔한 함정**: 모션 토큰을 0ms로 끄려다가 CSS `transitionend` 자바스크립트 이벤트에 의존하던 모달 닫기 로직이 영원히 실행되지 않는 버그.
+
+### 64. Design-to-Code Translation Loss (디자인-코드 번역 손실)
+- **핵심 정의**: 디자이너의 Figma 시안(토큰, 간격, 반응형 의도, 상태 명세)이 개발자의 코드로 옮겨지는 과정에서 정보 누락이나 수동 해석 오류로 인해 원래 의도와 다른 UI가 구현되는 현상입니다.
+- **작동 원리/규칙**: W3C DTCG 토큰 파이프라인(SSoT), Figma Auto Layout ↔ Flexbox 정렬, Code Connect, Figma MCP Server, Visual Regression Testing의 결합으로 번역 손실을 0에 수렴시킵니다.
+- **실무 예시**: 디자이너는 시맨틱 토큰을 썼으나 개발자가 Dev Mode의 Hex 스포이드 값만 보고 하드코딩하여 다크모드에서 깨짐.
+- **흔한 함정**: 번역 손실을 줄이겠다고 매주 수동으로 50페이지짜리 PDF 핸드오프 문서를 작성하며 유지보수 불능 상태에 빠지는 것.

@@ -123,3 +123,222 @@ gcloud compute ssh private-backend-vm \
 - **Config Sync (GitOps)**: 모든 클러스터의 RBAC, Namespace, NetworkPolicy를 Git 저장소에서 자동 동기화.
 - **Policy Controller (OPA Gatekeeper 기반)**: 클러스터 전체에 Pod 보안 정책(루트 컨테이너 금지, 허용된 Artifact Registry 이미지만 배포)을 Admission 단계에서 강제.
 - **Cloud Service Mesh (Anthos Service Mesh)**: Istio 기반 관리형 mTLS 암호화, 트래픽 분할, 분산 트레이싱.
+
+---
+
+## 8. Resource Hierarchy · Organization Policy · IAM 가드레일 심화
+
+엔터프라이즈 랜딩존 설계에서 리소스 계층은 **과금 경계(Billing), 쿼터 경계(Quota), 정책 상속(Inheritance)** 을 동시에 결정합니다.
+
+### 8.1 계층 설계 패턴과 태그 기반 조건부 Organization Policy
+* **기능별(Functional) vs 환경별(Environment) 폴더 구조**:
+  * **환경 최우선(`Org → Prod / Non-Prod / Shared → Team`)**: 프로덕션과 개발 환경의 Org Policy(예: 외부 IP 차단, KMS 강제, 리전 제한)를 폴더 단위로 일괄 분리하기 가장 쉽습니다.
+  * **Shared-Infra 폴더 분리**: Shared VPC의 `Host Project`, 중앙 KMS 프로젝트, 중앙 Logging/SCC Archive 프로젝트는 반드시 별도 `Shared-Infra` 또는 `Security` 폴더에 격리하여 앱 팀의 `Folder Admin` 권한이 네트워크/보안 인프라에 미치지 않도록 **직무 분리(Separation of Duties)** 를 구현합니다.
+* **Organization Policy v2 (Tag 기반 예외 처리)**: 전사 조직에 엄격한 제약(`constraints/compute.vmExternalIpAccess` 전체 차단)을 걸되, 특정 Bastion/NAT 대체 테스트 프로젝트에만 **Resource Manager Tag**(`env=sandbox-external-ok`)를 부착해 예외를 허용할 수 있습니다.
+
+```bash
+# 1. 전사 조직에 서울/도쿄 리전으로만 리소스 생성 제한 (List Constraint)
+gcloud org-policies set-policy - <<'EOF'
+name: organizations/123456789012/policies/gcp.resourceLocations
+spec:
+  rules:
+    - values:
+        allowedValues:
+          - in:asia-northeast3-locations
+          - in:asia-northeast1-locations
+EOF
+
+# 2. Service Account JSON 키 생성 및 외부 IP 할당 전면 차단 (Boolean Constraints)
+gcloud org-policies enable-enforce iam.disableServiceAccountKeyCreation --organization=123456789012
+gcloud org-policies enable-enforce compute.vmExternalIpAccess --organization=123456789012
+gcloud org-policies enable-enforce storage.uniformBucketLevelAccess --organization=123456789012
+```
+
+```hcl
+# Terraform: 특정 태그가 붙은 프로젝트만 외부 IP 허용 (조건부 Org Policy)
+resource "google_org_policy_policy" "restrict_external_ip" {
+  name   = "organizations/123456789012/policies/compute.vmExternalIpAccess"
+  parent = "organizations/123456789012"
+
+  spec {
+    rules {
+      condition {
+        expression  = "resource.matchTag('123456789012/allow_ext_ip', 'true')"
+        title       = "Allow external IP only for tagged sandbox"
+      }
+      allow_all = "TRUE"
+    }
+    rules {
+      deny_all = "TRUE"
+    }
+  }
+}
+```
+
+> **🎯 실전/시험 함정**:
+> 1. **Essential Contacts** 설정 누락: 보안 침해, 결제 오류, 기술 공지 수신자를 Organization/Folder/Project에 카테고리로 지정하지 않으면 알림이 미전송됩니다.
+> 2. **Folder 이동 시 상속 주의**: 프로젝트를 다른 Folder로 옮기면 **기존 Folder에서 상속받던 IAM 권한과 Org Policy가 즉시 소멸하고 새 Folder 정책을 상속**받습니다(장애 유발 요인!).
+> 3. **Custom Organization Policy**: 기본 제공 제약조건 외에 "GKE 노드 풀에서 자동 업그레이드가 꺼진 클러스터 생성 금지" 같은 세밀한 규칙은 CEL 기반 **Custom Constraint**로 작성합니다.
+
+---
+
+## 9. Shared VPC vs VPC Network Peering vs PSC vs NCC 심층 의사결정 매트릭스
+
+대규모 멀티 프로젝트·멀티 조직 환경에서 네트워크 연결 방식 선택은 IP 고갈, 방화벽 통제, 전이성(Transitivity)을 좌우합니다.
+
+### 9.1 4대 VPC 연결 아키텍처 정밀 비교
+
+| 비교 항목 | **Shared VPC** | **VPC Network Peering** | **Private Service Connect (PSC)** | **Network Connectivity Center (NCC)** |
+| :--- | :--- | :--- | :--- | :--- |
+| **관리 경계** | 동일 Organization 내 Host/Service Project | 동일 Org 또는 **서로 다른 Org 간** 독립 VPC | Provider(게시) ↔ Consumer(소비), **Org 경계 무관** | 동일/다수 VPC·Hybrid Spoke를 중앙 Hub로 통합 |
+| **전이적 라우팅 (Transitivity)** | 단일 VPC이므로 내부 완전 통신 | **불가 (Non-Transitive)** — A-B, B-C여도 A-C 불가 | 단방향 L4/L7 서비스 엔드포인트 노출 (비대칭) | **VPC Spokes 간 Full-Mesh 전이 통신 지원!** |
+| **IP 대역(CIDR) 충돌 허용** | 불가 (단일 VPC 내 서브넷 비중복) | **불가** (피어링 양측 서브넷 비중복 필수) | **충돌 허용!** (NAT/Proxy 기반 소비자 VPC IP 매핑) | **불가** (Hub 내 모든 VPC Spoke CIDR 비중복) |
+| **확장 한계 & 규모** | Host VPC당 최대 수천 개 서브넷/VM | VPC당 **최대 25개 Peering** 제한 | VPC당 수천 개 PSC Endpoint 확장 가능 | 수백 개 VPC Spoke 대규모 엔터프라이즈 허브 |
+| **최적 시나리오** | 전사 중앙 네트워크 팀 통제 + 부서별 프로젝트 과금 분리 | M&A/파트너사 **2개 독립 Org 간 1:1** 연결 | **SaaS/관리형 DB(Cloud SQL, AlloyDB)** 를 CIDR 충돌 없이 안전하게 소비 | **10개 이상 VPC + Interconnect/VPN** 을 연결하는 글로벌 허브-스포크 백본 |
+
+### 9.2 Private Service Connect (PSC) 동작 구조와 CLI 구현
+* **PSC Endpoint (Consumer) ↔ Service Attachment (Producer)**:
+  * 기존 **Private Services Access (PSA)** 는 VPC Peering 기반이라 소비자와 Google 관리형 서비스(Cloud SQL) 간 CIDR 예약 충돌 및 Peering 수량 소모 문제가 발생했습니다.
+  * **PSC**는 생산자 VPC의 Internal LB 앞단에 **Service Attachment**를 생성하고, 소비자 VPC에는 소비자 서브넷의 사설 IP 하나를 **PSC Endpoint**로 할당해 단방향으로 안전하게 연결합니다(소비자는 생산자 측 다른 리소스로 역접속 불가!).
+
+```bash
+# [Producer 측] Internal LB를 PSC Service Attachment로 게시 (NAT 서브넷 지정)
+gcloud compute service-attachments create my-saas-attachment \
+  --region=asia-northeast3 \
+  --producer-forwarding-rule=my-internal-lb-fr \
+  --connection-preference=ACCEPT_MANUAL \
+  --consumer-accept-list=consumer-proj-id=10 \
+  --nat-subnets=psc-nat-subnet
+
+# [Consumer 측] 내 VPC 내부 사설 IP를 예약하고 Producer Service Attachment에 연결
+gcloud compute addresses create psc-endpoint-ip \
+  --region=asia-northeast3 \
+  --subnet=app-subnet \
+  --addresses=10.10.5.50
+
+gcloud compute forwarding-rules create psc-to-saas \
+  --region=asia-northeast3 \
+  --network=shared-vpc-prod \
+  --address=psc-endpoint-ip \
+  --target-service-attachment=projects/producer-proj/regions/asia-northeast3/serviceAttachments/my-saas-attachment
+```
+
+> **🎯 실전/시험 함정**: "인수한 두 회사의 VPC IP 대역(`10.0.0.0/16`)이 서로 겹치지만, 한쪽의 API 서버를 다른 쪽에서 사설 IP로 호출해야 한다" → VPC Peering과 NCC는 IP 중첩 시 구성 자체가 불가능하므로 정답은 무조건 **Private Service Connect (PSC)** (또는 L7 Proxy)입니다!
+
+---
+
+## 10. 하이브리드 연결 심화: Dedicated/Partner Interconnect & HA VPN (99.99% SLA)
+
+온프레미스와 Google Cloud 간 하이브리드 네트워크 설계에서는 **가용성(SLA), 대역폭, 암호화, BGP 경로 제어** 4가지를 동시에 만족해야 합니다.
+
+### 10.1 HA VPN 99.99% SLA (2-Interface / 4-Tunnel) & BGP MED 제어
+* **99.99% SLA 필수 조건**:
+  1. Cloud HA VPN Gateway는 자동으로 **2개의 인터페이스(`if0`, `if1`)** 에 서로 다른 공인 IP를 할당받습니다.
+  2. 온프레미스 측에도 **물리적으로 분리된 2대의 Peer VPN Gateway** 를 두고, 각 인터페이스에 터널을 연결해 총 **2개 또는 4개 IPsec 터널**을 구성해야 합니다. (단일 온프렘 장비에 2개 터널을 붙여도 99.99% SLA 미충족 위험!)
+  3. 반드시 **Cloud Router의 동적 BGP 라우팅**을 사용해야 합니다 (정적 라우팅 미지원).
+* **Active-Active vs Active-Passive (MED 우선순위)**:
+  * 기본적으로 동일 MED(Multi-Exit Discriminator) 값을 주면 **ECMP(Equal-Cost Multi-Path)** 로 양쪽 터널에 트래픽이 분산됩니다.
+  * 온프레미스 메인 회선(Primary)과 백업 회선(Secondary)을 나누려면 Cloud Router BGP Peer의 **Advertised Route Priority (MED)** 를 `100`(Primary) vs `200`(Backup)으로 차등 부여합니다(값이 낮을수록 우선!).
+* **Cloud Router Custom Route Advertisement**: 온프레미스 방화벽이 Google API VIP(`199.36.153.4/30` restricted.googleapis.com)로 직접 접근할 수 있도록 Cloud Router에서 커스텀 IP 대역을 광고할 수 있습니다.
+
+```bash
+# 1. 글로벌 동적 라우팅 모드의 VPC 및 Cloud Router 생성 (ASN 65001)
+gcloud compute networks update shared-vpc-prod --bgp-routing-mode=GLOBAL
+gcloud compute routers create cr-seoul-ha \
+  --network=shared-vpc-prod \
+  --region=asia-northeast3 \
+  --asn=65001 \
+  --advertisement-mode=CUSTOM \
+  --set-advertisement-ranges=199.36.153.4/30="Restricted Google APIs"
+
+# 2. HA VPN Gateway & External Peer Gateway(이중화 온프렘) 생성
+gcloud compute vpn-gateways create ha-vpn-gw-seoul \
+  --network=shared-vpc-prod --region=asia-northeast3
+
+gcloud compute external-vpn-gateways create onprem-dual-gw \
+  --interfaces=0=203.0.113.10,1=198.51.100.20
+
+# 3. BGP Peer 추가 (Primary MED=100, Backup MED=200)
+gcloud compute routers add-bgp-peer cr-seoul-ha \
+  --region=asia-northeast3 \
+  --peer-name=peer-primary \
+  --interface=if-tunnel-0 \
+  --peer-ip-address=169.254.1.2 \
+  --peer-asn=65500 \
+  --advertised-route-priority=100
+```
+
+### 10.2 Dedicated Interconnect 99.99% SLA 토폴로지 & 암호화 옵션
+* **99.9% SLA (프로덕션 비권장)**: 동일 Metro 도시(예: 도쿄) 내 1개 Edge Availability Domain에 2개 연결, 또는 2개 Edge Availability Domain에 각 1개(총 2개 연결).
+* **99.99% SLA (엔터프라이즈 표준)**: **서로 다른 2개의 Metro 도시**에 걸쳐 **각 Metro당 2개의 Edge Availability Domain에 총 4개 물리 연결(2×2)** + **Global Dynamic Routing(`--bgp-routing-mode=GLOBAL`)** 활성화 필수!
+* **암호화 보강**: Interconnect는 기본적으로 평문 L2/L3 전송이므로, 금융/국방 규제상 회선 구간 암호화가 필수라면 **MACsec for Cloud Interconnect** (Dedicated 10/100Gbps L2 링크 암호화) 또는 **HA VPN over Cloud Interconnect** (VLAN Attachment 위 사설 IP로 IPsec 터널 구성 — 99.99% SLA + End-to-End L3 암호화)를 사용합니다.
+
+> **🎯 실전/시험 함정**:
+> 1. "비용은 줄이되 **99.99% SLA**와 **전송 중 IPsec 암호화**를 모두 만족하라" → **HA VPN (2개 인터페이스 + 2대 온프렘 게이트웨이 + BGP)**! (Classic VPN은 99.9% SLA로 오답).
+> 2. "VPC의 동적 라우팅 모드가 `REGIONAL`일 때 서울 리전 Interconnect로 들어온 온프렘 트래픽이 미국 리전 서브넷과 통신 가능한가?" → **불가!** 반드시 **`GLOBAL` 동적 라우팅 모드**로 변경해야 타 리전 서브넷 경로가 Cloud Router를 통해 온프렘에 광고됩니다.
+
+---
+
+## 11. Global vs Regional Load Balancing & Cloud Armor WAF/Rate-Limiting 실전
+
+### 11.1 Global vs Regional Application Load Balancer 선택 기준
+* **Global External Application LB (Envoy 기반)**: 단일 **Anycast IPv4/IPv6**로 전 세계 사용자 요청을 가장 가까운 **Google Front End (GFE)** POP에서 SSL 종료한 뒤 백엔드(GCE/GKE/Cloud Run)로 라우팅합니다. 멀티 리전 자동 페일오버, **Cloud CDN**, **Global Cloud Armor**가 필요할 때 1순위 선택입니다.
+* **Regional External Application LB**: 데이터 주권/컴플라이언스(예: EU GDPR 또는 한국 금융 데이터 국외 반출 금지) 때문에 **클라이언트 TLS 종료(SSL Termination)와 트래픽 처리가 반드시 특정 단일 리전 내부에서만 일어나야 할 때** 사용합니다.
+* **Backend Service Capacity Scaler & Outlier Detection**: GKE/MIG 백엔드의 `max-utilization`(예: 0.8)이 차면 Global ALB가 자동으로 다음 가까운 리전으로 **Overflow** 시키며, 5xx 오류가 연속 발생하는 비정상 백엔드 인스턴스를 즉시 격리(Outlier Detection)합니다.
+
+### 11.2 Cloud Armor WAF · Adaptive Protection · Rate-Limiting 실전 CLI
+
+```bash
+# 1. Cloud Armor 보안 정책 생성 + Adaptive Protection(ML 기반 L7 DDoS 자동 탐지) 활성화
+gcloud compute security-policies create prod-waf-policy \
+  --description="Global ALB WAF + Rate Limiting + Geo-blocking"
+gcloud compute security-policies update prod-waf-policy \
+  --enable-layer7-ddos-defense \
+  --layer7-ddos-defense-rule-visibility=STANDARD
+
+# 2. OWASP Top 10 (SQLi / XSS) 사전 구성 WAF 규칙 적용 (False Positive 튜닝용 Sensitivity Level 지정)
+gcloud compute security-policies rules create 1000 \
+  --security-policy=prod-waf-policy \
+  --expression="evaluatePreconfiguredWaf('sqli-v33-stable', {'sensitivity': 2})" \
+  --action=deny-403
+
+# 3. IP 기반 Rate Limiting (분당 100회 초과 시 5분간 429 차단)
+gcloud compute security-policies rules create 2000 \
+  --security-policy=prod-waf-policy \
+  --src-ip-ranges="*" \
+  --action=throttle \
+  --rate-limit-threshold-count=100 \
+  --rate-limit-threshold-interval-sec=60 \
+  --conform-action=allow \
+  --exceed-action=deny-429 \
+  --enforce-on-key=IP
+
+# 4. 특정 국가 차단 (CEL 표현식)
+gcloud compute security-policies rules create 3000 \
+  --security-policy=prod-waf-policy \
+  --expression="origin.region_code == 'KP' || origin.region_code == 'RU'" \
+  --action=deny-403
+```
+
+> **🎯 실전/시험 함정**:
+> * **Load Balancer Health Check 방화벽 규칙 누락**: 모든 프록시형/외부 로드밸런서(ALB, Proxy NLB)는 Google Health Checker 대역인 **`35.191.0.0/16`** 과 **`130.211.0.0/22`** 에서 백엔드 VM/GKE 노드로 들어오는 Ingress 방화벽을 허용해야 합니다! 반면 **Regional External Passthrough NLB**는 `35.191.0.0/16`, `209.85.152.0/22`, `209.85.204.0/22` 대역을 사용합니다.
+
+---
+
+## 12. Cloud DNS Forwarding · Peering · Split-Horizon 트러블슈팅 플레이북
+
+### 12.1 온프레미스 ↔ GCP 양방향 DNS 아키텍처
+1. **GCP → 온프레미스 (`corp.internal`)**: GCP 내 **Outbound Forwarding Zone**을 생성해 온프렘 DNS IP(`10.200.1.53`)를 타겟으로 지정합니다. 이때 Cloud DNS 포워더는 **`35.199.192.0/19`** 소스 IP 대역에서 Interconnect/HA VPN 터널을 통해 온프렘으로 질의를 보냅니다.
+   * **필수 조건**: 온프렘 방화벽에서 `35.199.192.0/19` TCP/UDP 53 인바운드를 허용하고, 온프렘 라우터가 `35.199.192.0/19` 반환 경로를 알도록 Cloud Router에 Custom Route Advertisement로 해당 대역을 광고해야 합니다!
+2. **온프레미스 → GCP (`gcp.internal`)**: GCP VPC에 **Inbound Server Policy**를 켜면 서브넷마다 전용 **Inbound Forwarder IP**가 자동 할당되며, 온프렘 DNS 서버가 `gcp.internal`을 이 IP로 조건부 포워딩합니다.
+3. **DNS Peering 주의점**: Shared VPC가 아닌 피어링된 VPC 간에 Private DNS Zone을 공유하려면 **DNS Peering Zone**을 설정하되, **DNS Peering 역시 비전이적**이므로 허브 VPC에 모든 Forwarding/Private Zone을 집중 배치하는 것이 정석입니다.
+
+### 12.2 네트워크 장애 트러블슈팅 플레이북
+
+| 장애 증상 | 1차 진단 도구 | 근본 원인 및 즉시 해결 조치 |
+| :--- | :--- | :--- |
+| **GCE/GKE → 온프렘 핑/TCP 타임아웃** | **Network Intelligence Center Connectivity Tests** | `REGIONAL` 동적 라우팅 모드, 온프렘 방화벽 미허용, 또는 Cloud Router Custom Advertisement 누락 → `GLOBAL` 모드 전환 및 BGP 상태(`bgp-routes`) 확인 |
+| **프라이빗 VM이 외부 API 호출 시 간헐적 연결 실패** | **Cloud NAT Logs + Monitoring (`nat_allocation_failed`)** | VM당 할당된 NAT 포트(`64`개 기본) 고갈 → Cloud NAT **Dynamic Port Allocation** 활성화 또는 `min-ports-per-vm` 상향 |
+| **온프렘에서 `db.gcp.internal` DNS 해석 불가** | **Cloud DNS Query Logs** | VPC에 **Inbound Server Policy** 미적용 또는 온프렘 DNS 포워더 타겟 IP 오입력 → Inbound Forwarder IP 확인 |
+| **Load Balancer 백엔드 전부 `UNHEALTHY`** | **VPC Firewall Rules Logging** | Google Health Check 소스 대역(`35.191.0.0/16`, `130.211.0.0/22`) Ingress 차단 또는 백엔드 앱 리슨 주소가 `127.0.0.1`(`0.0.0.0` 필요) |
+| **Shared VPC Service Project VM이 생성 불가** | **Cloud Audit Logs** | Host Project가 Service Project에 특정 **Subnet 레벨 IAM(`roles/compute.networkUser`)** 을 부여하지 않음 |

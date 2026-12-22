@@ -149,3 +149,314 @@
   - **TerramEarth**: 전 세계 중장비 IoT 텔레메트리 → **Pub/Sub + Dataflow + BigQuery + BQML**
   - **Helicopter Racing League (HRL)**: 실시간 레이싱 영상 AI 예측 → **Vertex AI + Cloud Run + Global ALB**
   - **Ehrlichkeit / FinTech / Healthcare**: 엄격한 규제·하이브리드 → **VPC-SC + CMEK/EKM + Dedicated Interconnect + Shared VPC**
+
+---
+
+## 제5장. 심화 아키텍처 & 실무 엔지니어링 용어 28선
+
+### 5.1 Organization Policy Service (Boolean/List Constraints & Tag-based Conditions)
+- **정의**: Organization, Folder, Project 계층에 리소스 생성 규칙(리전 제한, 외부 IP 차단, SA 키 발급 금지 등)을 강제하는 중앙 거버넌스 가드레일입니다.
+- **동작 메커니즘**: Boolean(단일 on/off) 또는 List(허용/거부 목록) 제약조건이 하향 상속되며, **Org Policy v2**에서는 Resource Manager **Tag**를 조건식(`resource.matchTag(...)`)으로 걸어 특정 Sandbox 프로젝트만 예외 허용할 수 있습니다.
+- **실전 CLI/설정 예시**:
+  ```bash
+  gcloud org-policies enable-enforce iam.disableServiceAccountKeyCreation --organization=123456789012
+  gcloud org-policies enable-enforce compute.vmExternalIpAccess --organization=123456789012
+  ```
+- **시험 함정**: 하위 Project의 `Owner`라도 상위 Organization/Folder에서 상속된 Organization Policy 제약을 절대 우회하거나 삭제할 수 없습니다.
+
+### 5.2 IAM Deny Policies & Principal Access Boundary (PAB)
+- **정의**: **IAM Deny Policy**는 특정 Principal의 특정 Permission 실행을 조직/폴더/프로젝트 수준에서 무조건 거부하는 정책이며, **PAB**는 Principal이 접근할 수 있는 최대 리소스 경계를 고정하는 정책입니다.
+- **동작 메커니즘**: IAM 정책 평가 시 **Deny Policy가 모든 Allow Policy보다 최우선** 적용됩니다(단, 비상용 `exceptionPrincipals` 지정 가능). PAB는 실수로 타 부서 프로젝트의 Allow 권한을 받더라도 경계 밖 접근을 막아줍니다.
+- **실전 CLI/설정 예시**:
+  ```bash
+  gcloud iam policies create deny-kms-destroy \
+    --attachment-point=cloudresourcemanager.googleapis.com/organizations/123456789012 \
+    --kind=denypolicies --policy-file=deny-kms.json
+  ```
+- **시험 함정**: IAM Allow만으로는 "모든 관리자 포함 예외 없이 특정 API 호출 금지"를 보장할 수 없으므로 반드시 **IAM Deny Policy**를 사용해야 합니다.
+
+### 5.3 IAM Conditions (CEL 기반 시간·리소스·태그 조건부 접근 제어)
+- **정의**: **Common Expression Language (CEL)** 표현식을 IAM Role 바인딩에 첨부해 요청 시간, 리소스 이름 접두사, 리소스 태그, 액세스 레벨이 일치할 때만 권한을 활성화하는 메커니즘입니다.
+- **동작 메커니즘**: 인증된 Principal이 API를 호출할 때마다 IAM 엔진이 CEL 조건식을 실시간 평가하여 `true`일 때만 권한을 승인하며, 만료 시간이 지나면 별도 회수 작업 없이 권한이 자동 소멸합니다.
+- **실전 CLI/설정 예시**:
+  ```bash
+  gcloud projects add-iam-policy-binding prod-proj \
+    --member="user:ops@example.com" --role="roles/compute.admin" \
+    --condition="expression=request.time < timestamp('2026-12-31T09:00:00Z'),title=jit-window"
+  ```
+- **시험 함정**: 상시 권한(Standing Privileges)을 줄이고 외주/임시 점검 인력에게 정해진 시간만 권한을 주라는 문제에서는 **IAM Conditions(`request.time`)** 또는 **PAM(Privileged Access Manager)** 이 정답입니다.
+
+### 5.4 Network Connectivity Center (NCC) & VPC Spoke / Hybrid Spoke
+- **정의**: 다수의 VPC, Cloud Interconnect VLAN Attachment, HA VPN, SD-WAN 라우터 어플라이언스를 중앙 **Hub**에 **Spoke**로 연결해 글로벌 메시/허브-스포크 라우팅을 제공하는 관리형 오케스트레이터입니다.
+- **동작 메커니즘**: 기존 VPC Peering의 비전이적(Non-transitive) 한계와 25개 피어링 제한을 극복하여, Hub에 등록된 **VPC Spokes 간 전이적 사설 통신**과 온프렘-클라우드 간 **Site-to-Site Data Transfer**를 Google 글로벌 백본 위에서 수행합니다.
+- **실전 CLI/설정 예시**:
+  ```bash
+  gcloud network-connectivity hubs create global-enterprise-hub
+  gcloud network-connectivity spokes linked-vpc-network create spoke-prod \
+    --hub=global-enterprise-hub --vpc-network=projects/host-proj/global/networks/vpc-prod --global
+  ```
+- **시험 함정**: NCC Hub 내 모든 VPC Spoke의 서브넷 CIDR은 **절대 중복될 수 없으며**, 2개 이상의 독립 Org 간 소규모 1:1 연결은 VPC Peering이, 10개 이상 VPC/하이브리드 전이 통신은 **NCC**가 정답입니다.
+
+### 5.5 Cloud Router & BGP Custom Route Advertisement (MED · ASN · Graceful Restart)
+- **정의**: VPC와 온프레미스 라우터 간에 BGP(Border Gateway Protocol)로 서브넷 경로를 동적 교환하는 완전 관리형 분산 소프트웨어 라우터입니다.
+- **동작 메커니즘**: **MED(Advertised Route Priority)** 값이 낮을수록 우선 경로로 선택되며, **Custom Route Advertisement**를 통해 기본 서브넷 외에 `199.36.153.4/30`(Restricted Google APIs) 같은 특수 VIP 대역을 온프레미스에 광고할 수 있습니다.
+- **실전 CLI/설정 예시**:
+  ```bash
+  gcloud compute routers update cr-seoul --region=asia-northeast3 \
+    --advertisement-mode=CUSTOM \
+    --set-advertisement-ranges=199.36.153.4/30="RestrictedVIP",35.199.192.0/19="CloudDNS"
+  ```
+- **시험 함정**: Cloud Router는 컨트롤 플레인 BGP 경로 교환만 담당하며 실제 패킷 포워딩 병목이 되지 않습니다. 또한 타 리전 서브넷까지 광고하려면 VPC의 `bgp-routing-mode`가 반드시 **`GLOBAL`** 이어야 합니다.
+
+### 5.6 Cloud CDN & Media CDN (Cache Mode · Signed Cookies · Negative Caching)
+- **정의**: Google 글로벌 에지 POP(100+ 도시)에서 웹 정적 자산(**Cloud CDN**) 또는 대용량 4K/라이브 스트리밍 미디어(**Media CDN**)를 캐싱해 오리진 부하와 Egress 비용을 줄이는 서비스입니다.
+- **동작 메커니즘**: `CACHE_ALL_STATIC` vs `FORCE_CACHE_ALL` 모드를 지원하며, 유료 구독자 전용 콘텐츠 보호 시 **Signed URL / Signed Cookies**로 시간·IP 제한 서명을 검증하고, 오리진 404/500 폭주를 막는 **Negative Caching**을 제공합니다.
+- **실전 CLI/설정 예시**:
+  ```bash
+  gcloud compute backend-buckets create static-cdn-backend \
+    --gcs-bucket-name=my-web-assets --enable-cdn --cache-mode=CACHE_ALL_STATIC
+  ```
+- **시험 함정**: Cloud CDN은 **Global External Application LB** 또는 **Classic Application LB**와만 통합되며, 대규모 영상/게임 패치 배포 등 초고대역폭 미디어 스트리밍은 **Media CDN**이 표준입니다.
+
+### 5.7 Network Intelligence Center (Connectivity Tests · Network Topology · Flow Logs)
+- **정의**: GCP 네트워크의 가시성·진단·성능 모니터링을 통합 제공하는 관제 스위트입니다.
+- **동작 메커니즘**: **Connectivity Tests**는 실제 패킷을 보내지 않고 VPC 방화벽, 라우팅 테이블, BGP, PSC, Peering 구성을 정적 분석해 어느 홉에서 패킷이 Drop되는지 즉시 시각화하며, **Performance Dashboard**는 리전 간 패킷 손실/RTT를 실시간 보여줍니다.
+- **실전 CLI/설정 예시**:
+  ```bash
+  gcloud network-management connectivity-tests create test-vm-to-onprem \
+    --source-instance=projects/p1/zones/asia-northeast3-a/instances/app-1 \
+    --destination-ip-address=10.200.5.10 --destination-port=5432 --protocol=TCP
+  ```
+- **시험 함정**: VM 간 연결이 안 될 때 SSH로 들어가 `tcpdump`를 뜨기 전(특히 공인 IP가 없거나 관리형 DB일 때), **Connectivity Tests**와 **Firewall Rules Logging**이 시험 정답으로 가장 빈출됩니다.
+
+### 5.8 Packet Mirroring & Cloud IDS (Intrusion Detection System)
+- **정의**: **Packet Mirroring**은 특정 서브넷/태그 VM의 인바운드·아웃바운드 전체 패킷(헤더+페이로드)을 복제해 보안 분석기(Collector ILB)로 보내는 기능이며, **Cloud IDS**는 Palo Alto Networks 엔진 기반 관리형 L7 침입 탐지 서비스입니다.
+- **동작 메커니즘**: Packet Mirroring은 프로덕션 트래픽 지연 없이 비동기 복제본을 Collector로 전송하고, Cloud IDS는 VPC 내부 트래픽(East-West)과 인바운드의 악성코드·스파이웨어·C2 통신을 실시간 탐지해 Logging/SCC로 경보합니다.
+- **실전 CLI/설정 예시**:
+  ```bash
+  gcloud compute packet-mirrorings create mirror-prod-app \
+    --region=asia-northeast3 --network=shared-vpc-prod \
+    --collector-ilb=sec-collector-ilb --mirrored-subnets=prod-app-subnet
+  ```
+- **시험 함정**: **VPC Flow Logs**는 메타데이터(5-tuple, 바이트/패킷 수)만 샘플링 기록하지만, 페이로드 수준 L7 심층 패킷 검사(DPI) 및 침입 탐지(IDS)가 필요하면 **Packet Mirroring + Cloud IDS**를 선택합니다.
+
+### 5.9 VPC-Native GKE Cluster (Alias IP Ranges) & Private Cluster
+- **정의**: VPC 서브넷의 **Secondary IP Ranges(Alias IP)** 를 사용해 Pod와 Service에 VPC 네이티브 사설 IP를 직접 할당하는 GKE 네트워크 모드입니다.
+- **동작 메커니즘**: VPC 라우팅 테이블에 노드별 정적 라우트를 추가하는 구형(Route-based) 방식과 달리, Alias IP는 VPC 내에서 1급 라우팅 대상으로 취급되어 **Container-native Load Balancing(NEG)**, PSC, Cloud SQL Private IP 직접 연동이 가능합니다.
+- **실전 CLI/설정 예시**:
+  ```bash
+  gcloud container clusters create priv-gke --region=asia-northeast3 \
+    --enable-ip-alias --enable-private-nodes --master-ipv4-cidr=172.16.0.0/28 \
+    --enable-master-authorized-networks --master-authorized-networks=203.0.113.0/24
+  ```
+- **시험 함정**: Private Cluster에서 노드 외부 인터넷 접속(이미지 Pull 등)이 막혔을 때는 **Cloud NAT**을, Control Plane 접근이 막혔을 때는 **Master Authorized Networks**에 접속 출발지 IP(또는 IAP Bastion)를 추가해야 합니다.
+
+### 5.10 GKE Gateway API vs Ingress & Multi-Cluster Gateway (MCG)
+- **정의**: 쿠버네티스 표준 차세대 L7 트래픽 라우팅 API로, 인프라 관리자용 `GatewayClass`/`Gateway`와 앱 개발자용 `HTTPRoute` 역할을 분리하며, **Multi-Cluster Gateway**로 다중 리전 GKE 클러스터 간 글로벌 트래픽을 분산합니다.
+- **동작 메커니즘**: GKE Fleet(Hub)에 여러 리전의 GKE 클러스터를 등록하고 `MultiClusterService`를 선언하면, `gke-l7-global-external-managed-mc` 컨트롤러가 단일 Global External ALB를 자동 프로비저닝해 지역 장애 시 자동 페일오버합니다.
+- **실전 CLI/설정 예시**:
+  ```yaml
+  apiVersion: gateway.networking.k8s.io/v1beta1
+  kind: Gateway
+  metadata:
+    name: external-http
+  spec:
+    gatewayClassName: gke-l7-global-external-managed-mc
+    listeners:
+      - name: https
+        protocol: HTTPS
+        port: 443
+  ```
+- **시험 함정**: 기존 `Ingress` 오브젝트는 단일 클러스터 범위이며 Canary 가중치 분할이나 멀티클러스터 페일오버가 어렵습니다. **멀티 리전 GKE 클러스터 간 단일 IP 자동 페일오버** 키워드에는 **Multi-Cluster Gateway (MCG)** 가 정답입니다.
+
+### 5.11 GKE Node Auto-Provisioning (NAP) & HPA / VPA
+- **정의**: **NAP**는 Pending 상태의 Pod가 요구하는 CPU/RAM/GPU 스펙에 딱 맞는 **신규 Node Pool 자체를 자동으로 생성·삭제**하는 기능이며, **HPA**는 Pod 복제본 수를, **VPA**는 Pod의 CPU/Memory Requests 값을 자동 조정합니다.
+- **동작 메커니즘**: Cluster Autoscaler가 기존에 정의된 Node Pool 크기만 늘리는 반면, NAP는 워크로드에 최적화된 머신 타입(예: `n2-highmem-16` 또는 T4 GPU 노드풀)을 동적으로 만들어 리소스 낭비를 제거합니다(Autopilot에서는 기본 내장).
+- **실전 CLI/설정 예시**:
+  ```bash
+  gcloud container clusters update prod-gke --region=asia-northeast3 \
+    --enable-autoprovisioning --min-cpu=4 --max-cpu=200 --min-memory=16 --max-memory=800
+  ```
+- **시험 함정**: **HPA와 VPA를 동시에 CPU/Memory 기준으로 설정하면 서로 충돌(Thrashing)** 합니다! VPA는 주로 단일/소수 Stateful Pod에 쓰거나, HPA와 함께 쓸 때는 HPA를 Custom Metrics(QPS)로, VPA를 CPU/Mem Recommendation 모드로 분리합니다.
+
+### 5.12 Cloud Run Direct VPC Egress vs Serverless VPC Access Connector
+- **정의**: 서버리스 Cloud Run 컨테이너가 사내 VPC 내부의 Cloud SQL, Memorystore, Private GKE 서비스에 사설 IP로 접근할 수 있게 연결하는 아키텍처입니다.
+- **동작 메커니즘**: 구형 **Serverless VPC Access Connector**는 별도 `e2-micro`/`f1-micro` VM 프록시 인스턴스(최소 2대 상시 과금!)를 유지해야 했으나, 최신 **Direct VPC Egress**는 별도 프록시 VM 없이 **컨테이너에 VPC 서브넷 IP를 직접 바인딩**해 지연시간과 비용을 모두 제거합니다.
+- **실전 CLI/설정 예시**:
+  ```bash
+  gcloud run deploy api-svc --image=gcr.io/p/api:1 \
+    --network=shared-vpc-prod --subnet=run-subnet --vpc-egress=private-ranges-only
+  ```
+- **시험 함정**: 대량 트래픽에서 VPC Connector 인스턴스 병목이나 상시 VM 비용을 없애려면 **Direct VPC Egress**가 최신 표준이며, 인터넷 트래픽까지 사내 고정 IP(Cloud NAT)를 타게 하려면 `--vpc-egress=all-traffic`을 지정합니다.
+
+### 5.13 Cloud Batch & Sole-Tenant Nodes (BYOL · 물리 격리)
+- **정의**: **Cloud Batch**는 대규모 병렬 HPC/ML/렌더링 배치 작업을 스케줄링해 완료 시 VM을 자동 반납하는 완전 관리형 배치 서비스이며, **Sole-Tenant Nodes**는 물리 호스트 전체를 단일 고객에게 독점 할당하는 GCE 옵션입니다.
+- **동작 메커니즘**: Cloud Batch는 작업 큐와 Spot VM 재시도, GCS FUSE 마운트를 자동화합니다. Sole-Tenant Nodes는 물리 코어 수 기반 기존 상용 SW(Windows/Oracle/SQL Server)의 **BYOL(Bring Your Own License)** 규정과 금융/국방의 물리적 서버 격리 요건을 충족합니다.
+- **실전 CLI/설정 예시**:
+  ```bash
+  gcloud compute sole-tenancy node-groups create oracle-byol-grp \
+    --zone=asia-northeast3-a --node-template=n2-node-tpl --target-size=2 \
+    --maintenance-policy=restart-in-place
+  ```
+- **시험 함정**: 기존 데이터센터의 **코어 기반 Windows/Oracle 영구 라이선스(BYOL)** 를 클라우드에서 그대로 쓰고 싶다면 일반 공유 호스트 VM이 아닌 **Sole-Tenant Nodes**를 사용해야 라이선스 감사를 통과합니다.
+
+### 5.14 Cloud Spanner TrueTime · Interleaved Tables · Bit-Reversed Sequence
+- **정의**: **TrueTime**은 원자시계+GPS로 분산 노드 간 절대 시간 오차를 수 ms 내로 묶는 API이며, **Interleaved Tables**는 부모-자식 행을 디스크 내 물리적으로 인접 저장해 JOIN을 가속하는 스키마 기법입니다.
+- **동작 메커니즘**: Spanner의 키 범위는 **Split** 단위로 서버에 분산되는데, 순차 증가 PK(`1, 2, 3...` 또는 `TIMESTAMP`)를 쓰면 마지막 Split에 쓰기가 집중되어 Hotspotting이 발생합니다. **`bit_reversed_positive` 시퀀스**나 **UUIDv4**를 쓰면 키 값이 전체 Split에 균등 분산됩니다.
+- **실전 CLI/설정 예시**:
+  ```sql
+  CREATE SEQUENCE order_seq OPTIONS (sequence_kind = 'bit_reversed_positive');
+  CREATE TABLE Orders (
+    OrderId INT64 DEFAULT (GET_NEXT_SEQUENCE_VALUE(SEQUENCE order_seq))
+  ) PRIMARY KEY (OrderId);
+  ```
+- **시험 함정**: PK를 UUIDv4로 잘 설계했더라도 **보조 인덱스(Secondary Index)의 첫 번째 컬럼이 `CreatedAt TIMESTAMP` 단조 증가 컬럼**이면 인덱스 테이블에서 똑같이 Hotspotting이 발생합니다!
+
+### 5.15 Cloud Spanner Multi-Region Configurations (`nam3` vs `nam-eur-asia1` & Read-Only Replicas)
+- **정의**: Spanner 인스턴스 생성 시 리전 토폴로지를 결정하는 구성으로, 대륙 내 고가용성(`nam3`, `eur3`)과 대륙 간 글로벌 분산(`nam-eur-asia1`)을 선택할 수 있습니다.
+- **동작 메커니즘**: 쓰기(Read-Write) 트랜잭션은 **Paxos Voting Replicas**의 과반수 합의를 거쳐야 하므로 리전 간 거리가 멀수록 쓰기 지연이 증가합니다. 반면, 사용자 가까운 리전에 **Read-Only Replica**를 두고 **`Stale Read` (`Exact Staleness 15s`)** 를 호출하면 Lock 및 Paxos 왕복 없이 로컬에서 즉시 읽을 수 있습니다.
+- **실전 CLI/설정 예시**:
+  ```bash
+  gcloud spanner instances create global-game-db \
+    --config=nam-eur-asia1 --description="Global Inventory" --processing-units=1000
+  ```
+- **시험 함정**: `nam3`는 단일 리전 전체가 다운되어도 **RPO=0, RTO < 1분(99.999% SLA)** 로 자동 무중단 서비스되지만, 글로벌 유저 읽기 지연까지 줄여야 하면 Read-Only Replica + Stale Read 조합을 선택합니다.
+
+### 5.16 Cloud Storage Dual-Region & Turbo Replication (RPO 15분)
+- **정의**: 사용자가 명시적으로 지정한 **2개의 특정 리전**(예: 서울 `asia-northeast3` + 도쿄 `asia-northeast1`)에 객체를 저장·복제하는 스토리지 위치 유형과 고속 비동기 복제 옵션입니다.
+- **동작 메커니즘**: 일반 Multi-Region(`ASIA`)이나 기본 Dual-Region은 비동기 복제 완료 시간(RPO)을 수치로 보장하지 않지만, **Turbo Replication**을 켜면 새로 기록된 객체의 99.9%가 **15분 이내(RPO ≤ 15분)** 에 보조 리전으로 복제됨을 SLA로 보장합니다.
+- **실전 CLI/설정 예시**:
+  ```bash
+  gcloud storage buckets create gs://fin-dr-vault \
+    --location=asia --placement=asia-northeast3,asia-northeast1 --rpo=ASYNC_TURBO
+  ```
+- **시험 함정**: "데이터 주권상 반드시 지정된 두 도시(예: 프랑크푸르트와 벨기에)에만 데이터를 보관하면서 RPO 15분 이내 복구를 보장하라" → Multi-Region `EU`가 아니라 **Configurable Dual-Region + Turbo Replication (`--rpo=ASYNC_TURBO`)**!
+
+### 5.17 Cloud Storage Object Lifecycle Management · Retention Policy · Bucket Lock
+- **정의**: 객체의 나이·버전 수에 따라 스토리지 클래스를 자동 전환/삭제하는 **Lifecycle**과, 지정된 기간 동안 객체 삭제·수정을 강제 차단(WORM)하는 **Retention Policy Lock**입니다.
+- **동작 메커니즘**: Lifecycle 규칙으로 `30일 경과 시 Nearline`, `90일 경과 시 Coldline`, `비최신 버전 3개 초과 시 삭제`를 자동화할 수 있습니다. Retention Policy에 **`lock-retention-policy`** 를 실행하면 만료 전까지 삭제가 영구 차단됩니다.
+- **실전 CLI/설정 예시**:
+  ```bash
+  gcloud storage buckets update gs://audit-archive --lifecycle-file=lifecycle.json
+  gcloud storage buckets update gs://audit-archive --retention-period=315360000s
+  gcloud storage buckets lock-retention-policy gs://audit-archive
+  ```
+- **시험 함정**: **Bucket Lock은 비가역적(Irreversible)** 이므로 Lock 후에는 프로젝트 Owner나 Google도 보존 기간을 줄이거나 버킷/프로젝트를 삭제할 수 없습니다(테스트 시 주의!).
+
+### 5.18 BigQuery BigLake · Apache Iceberg · Storage Write API
+- **정의**: **BigLake**는 GCS, AWS S3, Azure ADLS에 저장된 오픈 포맷(Parquet, **Apache Iceberg**) 데이터를 BigQuery 내부로 복사하지 않고 통합 쿼리·거버넌스를 적용하는 스토리지 엔진입니다.
+- **동작 메커니즘**: BigLake Connection(Service Account)을 통해 외부 오브젝트에 접근하므로, 데이터 레이크 사용자에게 원천 GCS 버킷 읽기 권한을 주지 않고도 **BigQuery의 Row-Level Security / Column Policy Tags**를 강제합니다. **Storage Write API**는 gRPC 스트리밍으로 구식 `insertAll` 대비 비용 50% 절감 + **Exactly-once** 적재를 제공합니다.
+- **실전 CLI/설정 예시**:
+  ```sql
+  CREATE EXTERNAL TABLE `lakehouse.sales_iceberg`
+  WITH CONNECTION `asia-northeast3.biglake-conn`
+  OPTIONS (format = 'ICEBERG', uris = ['gs://lake-bucket/sales/metadata/v2.metadata.json']);
+  ```
+- **시험 함정**: "GCS에 Parquet/Iceberg 오픈 데이터 레이크를 유지하면서, BigQuery 사용자마다 민감 컬럼 마스킹과 행 수준 접근 제어를 동시에 적용하라" → 기존 External Table(권한 위임 불가)이 아니라 **BigLake Table**이 정답입니다.
+
+### 5.19 BigQuery Materialized Views · BI Engine · Reservations (Slots)
+- **정의**: 반복되는 집계 쿼리를 자동 증분 갱신해 미리 저장하는 **Materialized View(MV)**, Sub-second 대시보드 응답을 위한 인메모리 분석 캐시 **BI Engine**, 그리고 컴퓨팅 슬롯 예약 모델인 **BigQuery Editions/Reservations**입니다.
+- **동작 메커니즘**: 사용자가 원천 테이블을 조회하더라도 **Smart Tuning** 기능이 자동으로 MV에서 결과를 읽어 스캔 바이트와 지연시간을 90%+ 줄입니다. **Editions(Enterprise)** 는 유휴 슬롯을 타 워크로드와 공유(Idle Slot Sharing)하고 스파이크 시 100 슬롯 단위로 자동 확장합니다.
+- **실전 CLI/설정 예시**:
+  ```sql
+  CREATE MATERIALIZED VIEW `dw.daily_revenue_mv`
+  OPTIONS (enable_refresh = true, refresh_interval_minutes = 30) AS
+  SELECT DATE(ts) AS dt, country, SUM(amount) AS total_rev FROM `dw.orders` GROUP BY 1, 2;
+  ```
+- **시험 함정**: Looker Studio 대시보드 100명이 동시에 접속할 때 쿼리 지연(<1초)과 On-Demand 요금 폭탄을 동시에 막으려면 **Materialized View + BI Engine** 조합이 정석입니다.
+
+### 5.20 BigQuery Authorized Views · Row-Level Security · Dataplex Policy Tags
+- **정의**: 원천 테이블 접근 권한 없이 특정 필터링/집계 결과만 공유하는 **Authorized View**, 테이블 행 단위 필터를 거는 **Row-Level Security**, 컬럼 단위 민감 정보 마스킹/차단을 적용하는 **Dataplex Policy Tags**입니다.
+- **동작 메커니즘**: Authorized View/Dataset을 사용하면 분석가에게 원천 데이터셋 권한(`dataViewer`)을 주지 않고도 View가 속한 별도 데이터셋을 통해 제한된 결과만 노출합니다. Column Policy Tags는 `Fine-Grained Reader` 역할이 없는 사용자에게 `SELECT *` 실행 자체를 막거나 마스킹된 값(`****`)을 반환합니다.
+- **실전 CLI/설정 예시**:
+  ```sql
+  CREATE ROW ACCESS POLICY apac_filter ON `dw.customers`
+  GRANT TO ('group:apac-analysts@corp.com') FILTER USING (region = 'APAC');
+  ```
+- **시험 함정**: "외부 파트너에게 BigQuery 원본 테이블 권한을 주지 않고 집계된 특정 컬럼만 SQL로 조회하게 하라" → **Authorized View (또는 Authorized Dataset)** 가 가장 간단하고 표준적인 해법입니다.
+
+### 5.21 Cloud Pub/Sub Dead-Letter Topic · Exactly-Once Delivery · Schema Validation
+- **정의**: 처리 실패 반복 메시지(Poison Pill)를 별도 토픽으로 우회시키는 **Dead-Letter Topic(DLT)**, Ack 기반 중복 수신을 막는 **Exactly-Once Delivery**, 발행 시점에 메시지 포맷을 검증하는 **Pub/Sub Schema**입니다.
+- **동작 메커니즘**: Pull 구독에서 `max-delivery-attempts`(5~100회)를 초과해 Nack/Ack 만료된 메시지는 자동으로 DLT로 이동하며, Schema(Avro/Protobuf)가 연결된 토픽은 규격에 어긋난 JSON/바이너리 발행을 브로커 단에서 즉시 거부(`INVALID_ARGUMENT`)합니다.
+- **실전 CLI/설정 예시**:
+  ```bash
+  gcloud pubsub subscriptions create orders-sub --topic=orders-topic \
+    --enable-exactly-once-delivery --dead-letter-topic=orders-dlt --max-delivery-attempts=5
+  ```
+- **시험 함정**: Pub/Sub에서 **Dead-Letter Topic 사용 시 Pub/Sub Service Agent에게 원본 구독의 `subscriber` 권한과 DLT 토픽의 `publisher` 권한을 모두 부여**해야 메시지가 DLT로 정상 이동합니다!
+
+### 5.22 Cloud Dataflow Watermark · Allowed Lateness · Side Output (Dead-Letter)
+- **정의**: 스트리밍 파이프라인에서 이벤트 시간(Event Time) 진행도를 추정하는 **Watermark**, 워터마크 이후 도착 데이터를 허용하는 **Allowed Lateness**, 그리고 파싱 오류 레코드를 분리하는 **TupleTag Side Output**입니다.
+- **동작 메커니즘**: 모바일/IoT 환경에서 오프라인 지연 데이터가 도착하면 `allowedLateness` 기간 내에서는 해당 Window 상태를 유지해 재집계합니다. JSON 파싱 예외가 발생할 때는 전체 파이프라인 재시도 루프를 막기 위해 **`try-catch` 후 `TupleTag` Side Output**으로 불량 레코드만 GCS/BigQuery 오류 테이블로 분기합니다.
+- **실전 CLI/설정 예시**:
+  ```python
+  # Apache Beam Python SDK: 10분 Fixed Window + 2시간 지연 데이터 허용 + Side Output 분기
+  windowed = events | beam.WindowInto(
+      beam.window.FixedWindows(600),
+      allowed_lateness=7200,
+      accumulation_mode=beam.trigger.AccumulationMode.ACCUMULATING
+  )
+  ```
+- **시험 함정**: Dataflow 스트리밍 작업에서 "스키마 오류 레코드 1건 때문에 워커가 무한 재시도하며 전체 지연이 쌓인다" → **`ParDo`에서 `TupleTag` Side Output을 이용한 Dead-Letter 패턴** 구현!
+
+### 5.23 Security Command Center (SCC) Premium (ETD · CTD · Attack Path Simulation)
+- **정의**: GCP 조직 전체의 자산 취약점, 잘못된 설정, 실시간 위협(Event/Container/VM Threat Detection)을 탐지하고 공격 경로를 시뮬레이션하는 중앙 보안 관제 플랫폼(CNAPP)입니다.
+- **동작 메커니즘**: 에이전트 없이 Control Plane Audit Logs를 분석하는 **Event Threat Detection(ETD)** 과 GKE 노드 커널 eBPF 기반으로 런타임 악성 셸·바이너리를 탐지하는 **Container Threat Detection(CTD)** 이 결합되어, 발견된 고위험 Finding을 **Pub/Sub → Cloud Run** 자동 대응 파이프라인으로 연결합니다.
+- **실전 CLI/설정 예시**:
+  ```bash
+  gcloud scc notifications create critical-findings-notify \
+    --organization=123456789012 --pubsub-topic=projects/sec-proj/topics/scc-alerts \
+    --filter='severity="HIGH" OR severity="CRITICAL"'
+  ```
+- **시험 함정**: GKE 컨테이너 내부에 실행 시점에 몰래 주입된 악성 바이너리나 리버스 셸을 탐지하려면 정적 취약점 스캔(Artifact Analysis)만으로는 불가하며 **SCC Premium의 Container Threat Detection**이 필요합니다.
+
+### 5.24 Secret Manager (자동 순환 · CMEK · Cross-Project Access)
+- **정의**: API 키, DB 비밀번호, TLS 인증서, OAuth 시크릿을 안전하게 저장·버전 관리·감사 추적하는 완전 관리형 비밀 저장소입니다.
+- **동작 메커니즘**: 각 비밀은 **버전(`latest` 또는 명시적 버전 번호)** 으로 관리되며, `rotation-period`가 도래하면 Pub/Sub 토픽으로 이벤트를 발행해 Cloud Run Functions가 DB 비밀번호를 자동 교체하고 새 버전을 등록합니다. Cloud Run/GKE에 환경 변수 또는 볼륨 마운트로 안전하게 주입됩니다.
+- **실전 CLI/설정 예시**:
+  ```bash
+  echo -n "s3cr3t-db-pass" | gcloud secrets create prod-db-pwd --data-file=- \
+    --replication-policy=user-managed --locations=asia-northeast3,asia-northeast1
+  ```
+- **시험 함정**: 환경 변수(`ENV`) 평문 저장이나 KMS로 직접 암복호화 코드를 짜는 것보다, **DB 비밀번호/API 키 관리 문제에서는 항상 `Secret Manager` + 최소 권한 `roles/secretmanager.secretAccessor`** 가 정답입니다.
+
+### 5.25 Cloud Profiler & Cloud Error Reporting
+- **정의**: **Cloud Profiler**는 상시 실행 중인 프로덕션 앱의 CPU 및 메모리 힙 소비를 플레임 그래프(Flame Graph)로 분석하는 저오버헤드 프로파일러이며, **Cloud Error Reporting**은 분산 앱의 예외 스택 트레이스를 자동 집계하는 오류 추적기입니다.
+- **동작 메커니즘**: Cloud Profiler는 통계적 샘플링을 사용해 CPU/메모리 오버헤드를 **0.5% 미만**으로 유지하므로 프로덕션에 상시 활성화할 수 있습니다. Error Reporting은 Cloud Logging의 스택 트레이스를 파싱해 중복 오류를 하나로 묶고 신규 오류 발생 시 즉시 알람을 보냅니다.
+- **실전 CLI/설정 예시**:
+  ```bash
+  # GKE/Cloud Run 앱에서 Profiler 에이전트 활성화 후 Cloud Trace/Profiler API 켜기
+  gcloud services enable cloudprofiler.googleapis.com clouderrorreporting.googleapis.com
+  ```
+- **시험 함정**: "마이크로서비스 간 네트워크/RPC 호출 지연 구간 찾기"는 **Cloud Trace**, "단일 서비스 프로세스 내부에서 CPU를 가장 많이 태우는 특정 함수/메모리 누수 코드 라인 찾기"는 **Cloud Profiler**입니다!
+
+### 5.26 Apigee API Management & API Gateway
+- **정의**: **Apigee**는 엔터프라이즈 풀 라이프사이클 API 관리(수익화, 개발자 포털, OAuth2/SAML 변환, 복합 Rate Limit/Quota, GraphQL/SOAP-to-REST 변환, 분석) 플랫폼이며, **API Gateway**는 Cloud Run/Functions 앞단의 경량 서버리스 프록시입니다.
+- **동작 메커니즘**: 외부 파트너·딜러·모바일 앱 트래픽이 들어올 때 Apigee가 인증·인가·트래픽 쉐이핑(Spike Arrest)·PII 마스킹을 엣지/리전 게이트웨이에서 일괄 처리한 뒤 백엔드(GKE/Cloud Run/온프렘)로 라우팅합니다.
+- **실전 CLI/설정 예시**:
+  ```bash
+  gcloud api-gateway api-configs create v1-cfg --api=partner-api --openapi-spec=openapi.yaml
+  ```
+- **시험 함정**: 단순 JWT 인증 + Cloud Run 라우팅과 저비용 서버리스가 목표면 **API Gateway**, B2B 파트너 포털·API 수익화·레거시 XML/SOAP 변환·고급 보안 정책이 요구되면 **Apigee**가 정답입니다.
+
+### 5.27 Cloud Endpoints & Service Directory
+- **정의**: **Cloud Endpoints**는 컨테이너 사이드카(ESP/ESPv2) 기반 분산 API 게이트웨이이며, **Service Directory**는 GCP(GKE/GCE/Cloud Run)와 온프레미스·타 클라우드에 흩어진 모든 서비스 엔드포인트를 단일 레지스트리로 등록·조회하는 서비스 디스커버리입니다.
+- **동작 메커니즘**: Service Directory는 Cloud DNS와 통합되어 사설 DNS 조회만으로 온프레미스나 타 VPC의 동적 IP/포트를 즉시 찾을 수 있고, GKE 서비스 변경 시 자동 동기화됩니다.
+- **실전 CLI/설정 예시**:
+  ```bash
+  gcloud service-directory namespaces create prod-ns --location=asia-northeast3
+  gcloud service-directory services create billing-svc --namespace=prod-ns --location=asia-northeast3
+  ```
+- **시험 함정**: 멀티 클라우드/하이브리드 환경에서 수백 개 마이크로서비스의 위치(IP:Port)와 메타데이터를 중앙 카탈로그로 관리하려면 **Service Directory**를 선택합니다.
+
+### 5.28 FinOps CUD (Resource-based vs Spend-based) & CUD Sharing
+- **정의**: 1년 또는 3년 사용 약정을 통해 클라우드 단가를 대폭 할인받는 **Committed Use Discounts (CUD)** 모델입니다.
+- **동작 메커니즘**: **Resource-based CUD**는 특정 리전의 머신 패밀리 vCPU/RAM을 약정해 최대 57~70% 할인받으며, **Spend-based (Flexible) CUD**는 머신/리전 제약 없이 시간당 지출 금액을 약정해 Compute/GKE/Cloud Run/AlloyDB/Spanner 등에 유연하게 적용됩니다. Billing Account에서 **CUD Sharing**을 켜면 한 프로젝트에서 남는 약정을 다른 프로젝트 워크로드가 자동 흡수합니다.
+- **실전 CLI/설정 예시**:
+  ```bash
+  # Active Assist Recommender로 최적 CUD 구매 추천 목록 조회
+  gcloud recommender recommendations list \
+    --project=billing-admin-proj --location=asia-northeast3 \
+    --recommender=google.compute.commitment.UsageCommitmentRecommender
+  ```
+- **시험 함정**: "여러 부서 프로젝트가 동일한 N2 머신 패밀리를 쓰지만 각 프로젝트 사용량이 시간에 따라 변할 때 전사 할인율을 극대화하라" → **Billing Account 레벨에서 CUD 구매 + CUD Sharing 활성화**!

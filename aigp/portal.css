@@ -924,3 +924,103 @@ body {
 @media print {
   .inline-svg-zoom-btn { display: none !important; }
 }
+
+/* === Auto Textbook UX Styles (TOC, Reading Stats, Code Copy, Responsive Tables) === */
+.chapter-meta-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.75rem 0 1.15rem;
+  padding: 0.7rem 0.9rem;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+.meta-pill {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #334155;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  padding: 0.25rem 0.65rem;
+  border-radius: 9999px;
+}
+.meta-cbt-btn {
+  margin-left: auto;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #ffffff;
+  background: var(--k8s-blue, #2563eb);
+  border: none;
+  padding: 0.32rem 0.8rem;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.meta-cbt-btn:hover { opacity: 0.9; }
+
+.auto-chapter-toc {
+  background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+  border: 1px solid #dbeafe;
+  border-left: 4px solid var(--k8s-blue, #2563eb);
+  border-radius: 10px;
+  padding: 0.9rem 1.1rem;
+  margin-bottom: 1.5rem;
+}
+.auto-toc-title {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #1e293b;
+  margin-bottom: 0.55rem;
+}
+.auto-toc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.auto-toc-chip {
+  display: inline-block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #1e3a8a;
+  background: #ffffff;
+  border: 1px solid #bfdbfe;
+  border-radius: 6px;
+  padding: 0.28rem 0.65rem;
+  text-decoration: none;
+  transition: all 0.15s;
+}
+.auto-toc-chip:hover {
+  background: var(--k8s-blue, #2563eb);
+  color: #ffffff;
+  border-color: var(--k8s-blue, #2563eb);
+}
+
+.table-scroll-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 1rem 0 1.4rem;
+  border-radius: 8px;
+}
+
+.code-copy-btn {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.22rem 0.55rem;
+  border-radius: 5px;
+  border: 1px solid rgba(255,255,255,0.22);
+  background: rgba(15,23,42,0.75);
+  color: #f8fafc;
+  cursor: pointer;
+  z-index: 2;
+}
+.code-copy-btn:hover { background: rgba(30,41,59,0.95); }
+
+@media print {
+  .chapter-meta-bar, .auto-chapter-toc, .code-copy-btn { display: none !important; }
+  .table-scroll-wrap { overflow: visible !important; }
+}

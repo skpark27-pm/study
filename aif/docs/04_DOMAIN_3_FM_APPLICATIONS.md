@@ -106,3 +106,190 @@ print(response["output"]["message"]["content"][0]["text"])
 3. **Metadata Filtering**: 검색 시 `department == 'HR'` 및 `year >= 2025` 필터를 먼저 걸어 엉뚱한 구버전 문서 검색 차단.
 4. **Reranking**: 1차 검색 상위 20개 청크를 Cohere Rerank 모델로 재정렬해 Top-5만 LLM 컨텍스트에 주입.
 5. **Contextual Grounding Check**: Bedrock Guardrails로 응답이 검색된 청크에 근거했는지(Grounding Score) 검증해 환각 차단.
+
+
+---
+
+## 6. Bedrock Knowledge Bases & Agents 실전 Python SDK Lab
+
+### 6.1 `retrieve_and_generate` — Hybrid Search + Metadata Filtering + Reranking
+
+단순 벡터 검색만으로는 사번·에러코드·조항 번호 같은 정확한 키워드 매칭이 실패하고, 메타데이터 필터가 없으면 폐기된 구버전 규정 문서가 검색됩니다. 아래 패턴은 프로덕션 RAG의 표준입니다.
+
+```python
+import boto3
+
+agent_rt = boto3.client("bedrock-agent-runtime", region_name="us-east-1")
+
+response = agent_rt.retrieve_and_generate(
+    input={"text": "2026년 개정 보안 규정상 외부 API 키 로테이션 주기는?"},
+    retrieveAndGenerateConfiguration={
+        "type": "KNOWLEDGE_BASE",
+        "knowledgeBaseConfiguration": {
+            "knowledgeBaseId": "KB9X8Y7Z6W",
+            "modelArn": "arn:aws:bedrock:us-east-1::foundation-model/amazon.nova-pro-v1:0",
+            "retrievalConfiguration": {
+                "vectorSearchConfiguration": {
+                    "numberOfResults": 15,
+                    # 1. BM25 키워드 + Dense Vector 하이브리드 검색
+                    "overrideSearchType": "HYBRID",
+                    # 2. 구버전 문서 및 타 부서 기밀 원천 배제 (Pre-filtering)
+                    "filter": {
+                        "andAll": [
+                            {"equals": {"key": "department", "value": "security"}},
+                            {"greaterThanOrEquals": {"key": "effective_year", "value": 2026}},
+                        ]
+                    },
+                    # 3. Reranker로 15개 후보 중 최상위 5개 정밀 재정렬
+                    "rerankingConfiguration": {
+                        "type": "BEDROCK_RERANKING_MODEL",
+                        "bedrockRerankingConfiguration": {
+                            "modelConfiguration": {
+                                "modelArn": "arn:aws:bedrock:us-east-1::foundation-model/amazon.rerank-v1:0"
+                            },
+                            "numberOfRerankedResults": 5,
+                        },
+                    },
+                }
+            },
+            "generationConfiguration": {
+                "guardrailConfiguration": {
+                    "guardrailId": "gr-rag-grounding",
+                    "guardrailVersion": "1",
+                },
+                "inferenceConfig": {
+                    "textInferenceConfig": {"temperature": 0.0, "maxTokens": 500}
+                },
+            },
+        },
+    },
+)
+
+print("답변:", response["output"]["text"])
+for cite in response.get("citations", []):
+    for ref in cite.get("retrievedReferences", []):
+        print("출처 URI:", ref["location"]["s3Location"]["uri"])
+```
+
+### 6.2 Amazon Bedrock Agents Action Group (OpenAPI 스키마 + Lambda 실행)
+
+Bedrock Agent는 사용자의 자연어 의도를 분석해 **Knowledge Base(정적 매뉴얼 검색)** 와 **Action Group(실시간 트랜잭션 Lambda 실행)** 을 자율적으로 오케스트레이션합니다.
+
+```yaml
+# Action Group에 연결하는 OpenAPI 3.0 스키마 예시 (최소 권한 Read-Only / Step-Up 승인 분리)
+openapi: 3.0.0
+info:
+  title: OrderSupportAPI
+  version: 1.0.0
+paths:
+  /orders/{orderId}:
+    get:
+      summary: 주문 번호로 배송 상태와 환불 가능 여부를 조회한다.
+      operationId: getOrderStatus
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^ORD-[0-9]{6}$"
+      responses:
+        "200":
+          description: 주문 상태 객체 반환
+```
+
+> **에이전트 보안 핵심**: 에이전트가 반환한 `User Confirmation(Return of Control)` 기능을 사용하면, 단순 조회(`GET`)는 에이전트가 즉시 실행하되 실제 환불·DB 변경(`POST/DELETE`) 직전에는 실행을 멈추고 클라이언트/사용자의 최종 승인을 받도록 제어할 수 있습니다.
+
+---
+
+## 7. LLM 파인튜닝 (SFT/LoRA vs DPO vs CPT) 실전 데이터셋 & 하이퍼파라미터
+
+### 7.1 작업 유형별 학습 데이터 포맷 (S3 JSONL)
+
+1. **Instruction Fine-Tuning (SFT / LoRA)**: `(입력, 이상적 출력)` 쌍으로 모델의 어조, JSON 구조 준수, 도메인 분류 정확도를 끌어올립니다.
+   ```json
+   {"schemaVersion":"bedrock-conversation-2024","system":[{"text":"당신은 의료 보험 심사 분류기입니다."}],"messages":[{"role":"user","content":[{"text":"청구 코드 E11.9 외래 진료비 45,000원"}]},{"role":"assistant","content":[{"text":"{\"category\":\"OUTPATIENT\",\"eligible\":true,\"code\":\"E11.9\"}"}]}]}
+   ```
+2. **Continued Pre-Training (CPT)**: 레이블 없이 방대한 원시 도메인 텍스트를 그대로 투입해 도메인 어휘와 문맥 분포를 습득시킵니다.
+   ```json
+   {"input": "제4조(개인정보의 처리 제한) 금융회사는 신용정보법 제32조에 따라..."}
+   {"input": "반도체 식각(Etching) 공정에서 SF6 플라즈마 유량 편차는..."}
+   ```
+3. **Preference Alignment (DPO)**: 동일 질문에 대해 `chosen`(선호 답변)과 `rejected`(비선호 답변) 쌍을 제공해 별도 보상 모델 없이 모델의 응답 스타일과 안전성을 정렬합니다.
+
+### 7.2 LoRA (PEFT) 핵심 하이퍼파라미터 & 비용 구조
+
+| 파라미터 / 제약 | 설명 및 권장 설정 | 실무 주의사항 |
+| :--- | :--- | :--- |
+| **LoRA Rank (`r`)** | 어댑터 저차원 행렬의 랭크 (`8, 16, 32, 64`) | `r`이 너무 크면 과적합과 메모리 증가, 단순 포맷 학습은 `8~16` 으로 충분 |
+| **Learning Rate & Epochs** | 보통 `1e-5 ~ 2e-4`, `1~3 Epochs` | 에포크를 너무 높이면 **치명적 망각(Catastrophic Forgetting)** 으로 일반 지시 수행력 상실 |
+| **Batch Size & Warmup** | 안정적 그래디언트 수렴 제어 | 데이터가 수백~수천 건으로 적을 때는 작은 학습률 + 조기 종료 필수 |
+| **Bedrock 서빙 제약** | 커스텀 모델은 **Provisioned Throughput** 으로만 배포 가능 (또는 On-Demand Custom Model Deployment 지원 모델 한정) | PoC 목적이라면 먼저 **Few-Shot 프롬프트** 로 검증한 뒤 ROI가 나올 때만 Fine-Tuning 진행! |
+
+---
+
+## 8. FM 평가(Evals) 파이프라인 & LLM-as-a-Judge 루브릭 설계
+
+### 8.1 평가 방식 3종 비교 및 CI/CD 게이트 결합
+
+| 평가 방식 | 측정 지표 예시 | 장점 | 한계 & 보완 방법 |
+| :--- | :--- | :--- | :--- |
+| **알고리즘/통계 자동 평가** | **ROUGE-L**(요약), **BLEU**(번역), **BERTScore**(의미), Exact Match | 비용 최저, 초고속 대량 실행 | 동의어·창의적 답변·논리적 타당성을 제대로 평가 못 함 (ROUGE는 특히 단순 어휘 겹침 의존) |
+| **LLM-as-a-Judge** *(Bedrock Model Evaluation)* | **Correctness, Faithfulness, Completeness, Helpfulness, Relevance** (1~5점 + 근거 설명) | 인간 평가와 높은 상관관계, 대규모 자동화 가능 | **Position Bias**(먼저 나온 답 선호)·**Verbosity Bias**(긴 답 선호) 주의 → 평가 순서 무작위화 및 엄격한 루브릭 제공 |
+| **Human Evaluation (SME)** | 사내 전문가 Side-by-Side 비교, 브랜드 톤, 법적 적정성 | 미묘한 도메인 뉘앙스·윤리적 판단의 최종 골든 기준 | 시간·비용이 가장 큼 → 모델 교체 최종 게이트 및 LLM Judge 보정(Calibration)용 200~500샘플에 집중 |
+
+### 8.2 RAG 전용 평가 프레임워크 (RAG Triad)
+
+RAG 시스템은 **검색(Retrieval)** 이 망가지면 **생성(Generation)** 이 아무리 좋아도 실패합니다. 따라서 아래 3대 축을 분리 측정해야 원인을 정확히 진단할 수 있습니다.
+1. **Context Relevance (검색 품질)**: 검색된 청크가 사용자 질문에 답하는 데 실제로 관련 있고 노이즈가 적은가? (낮으면 청킹·임베딩·Reranking 수정)
+2. **Groundedness / Faithfulness (근거 충실성)**: 생성된 답변의 모든 문장이 검색된 컨텍스트에 의해 뒷받침되는가? (낮으면 System Prompt 제약 강화 + `temperature=0` + Guardrails Contextual Grounding 적용)
+3. **Answer Relevance (답변 적절성)**: 생성된 답변이 환각은 없더라도 사용자의 원래 질문에 실제로 답을 했는가? (예: "모릅니다"만 남발하는 Over-refusal 탐지)
+
+---
+
+## 9. Domain 3 RAG · 에이전트 · 파인튜닝 트러블슈팅 플레이북 & 시험 함정
+
+### 9.1 실전 장애 진단 플레이북
+
+| 증상 | 가장 흔한 원인 | 진단 방법 | 해결 액션 |
+| :--- | :--- | :--- | :--- |
+| **표(Table)가 포함된 PDF 질문 시 숫자를 엉뚱하게 결합해 답함** | 고정 크기 청킹이 표의 헤더와 행을 중간에서 잘라버림 | 검색된 청크 원문 확인 | **Amazon Textract** 또는 **Bedrock Data Automation** 으로 표를 Markdown/구조화 텍스트로 파싱 + **Hierarchical Chunking** 적용 |
+| **에러 코드(`ERR-5021`)나 신제품 코드 검색 실패** | 순수 벡터(Semantic) 검색만 사용해 정확 토큰 매칭 누락 | Vector Score vs BM25 결과 비교 | `overrideSearchType: "HYBRID"` 활성화 + **Reranking 모델** 결합 |
+| **어제 개정한 HR 규정이 오늘 챗봇 답변에 반영 안 됨** | S3 업로드 후 Knowledge Base Data Source Sync 누락 | `StartIngestionJob` 상태 및 타임스탬프 확인 | S3 EventBridge 트리거로 파일 변경 시 증분 **Ingestion Job** 자동 실행 |
+| **Fine-Tuning 후 모델이 일반 질문에 엉뚱한 JSON만 출력** | 과도한 학습 에포크로 인한 **Catastrophic Forgetting** | 일반 벤치마크 회귀 평가 실행 | 학습 에포크/학습률 축소, 일반 지시 데이터(10~20%) 혼합, 또는 LoRA 랭크 축소 |
+| **Bedrock Agent가 같은 Tool을 무한 반복 호출하며 지연** | Tool 설명(`description`)과 파라미터 스키마가 모호함 | Agent Trace(Orchestration Step) 확인 | OpenAPI 스키마의 `description`, 필수/선택 필드, 예시 값을 구체화하고 에러 메시지 가이드 개선 |
+
+### 9.2 AIF-C01 Domain 3 시험 최빈출 함정
+
+1. **함정 1 — "기계 번역(Translation) 품질 평가에 ROUGE, 텍스트 요약 평가에 BLEU를 고른다"**:
+   - **BLEU = 번역 (Precision 중심)**, **ROUGE = 요약 (Recall 중심)** 입니다. 시험에서 둘을 바꿔 치기 하는 함정이 매우 자주 나옵니다.
+2. **함정 2 — "Perplexity(혼란도) 점수가 높은 모델이 더 우수한 언어 모델이라고 판단한다"**:
+   - Perplexity는 모델이 다음 토큰을 예측할 때 얼마나 '헷갈리는지'를 뜻하므로 **낮을수록(Lower is better)** 유창하고 확신이 높은 모델입니다!
+3. **함정 3 — "사내 정책이 매주 변경되는데 정확도를 높이기 위해 Continued Pre-training(CPT)이나 Fine-Tuning을 고른다"**:
+   - 변하는 사실 정보·최신 문서·출처(Citation) 표기는 무조건 **RAG (Bedrock Knowledge Bases)** 입니다.
+4. **함정 4 — "긴 법률 문서에서 핵심 문단 주변 문맥까지 잃지 않고 정밀 검색하려 할 때 Fixed-size 100토큰 청킹을 고른다"**:
+   - 100토큰으로 자르면 문맥이 산산조각 납니다. 정밀 검색과 풍부한 문맥 전달을 동시에 잡으려면 **Hierarchical Chunking (작은 Child 검색 + 큰 Parent 전달)** 이 정답입니다.
+5. **함정 5 — "비즈니스 용어와 문체가 특수한 수만 건의 비레이블 사내 연구 문서로 모델의 언어 도메인 이해력을 높일 때 Instruction Fine-Tuning을 고른다"**:
+   - 정답 쌍(`Prompt-Completion`)이 없는 대규모 **비레이블(Unlabeled)** 도메인 코퍼스로 도메인 적응을 할 때는 **Continued Pre-Training (CPT)** 가 정답입니다.
+
+
+---
+
+## 10. 실전 엔드투엔드 케이스 스터디: 엔터프라이즈 RAG + Evals CI/CD 게이트
+
+### 10.1 시나리오 요구사항
+- **데이터 소스**: S3에 저장된 PDF 제품 매뉴얼 15,000건(복잡한 스펙 표 포함) + 매일 업데이트되는 기술 공지사항.
+- **정확도 요구**: 부품 번호(`PN-9041-A`)와 최신 개정 수치에 대한 환각률이 1% 미만이어야 하며, 답변에는 반드시 원문 PDF 페이지 출처가 포함되어야 함.
+- **릴리스 게이트**: 프롬프트나 청킹 전략을 변경할 때마다 운영 반영 전 자동으로 품질 회귀를 검증해야 함.
+
+### 10.2 아키텍처 & Evals 자동화 설계
+
+1. **문서 파싱 & 계층형 청킹**: 단순 텍스트 추출 대신 **Bedrock Data Automation / Textract Layout** 파서로 표 구조를 Markdown으로 보존하고, **Hierarchical Chunking**(자식 300토큰 / 부모 1,500토큰)으로 검색 정밀도와 문맥을 동시에 확보합니다.
+2. **하이브리드 검색 & 메타데이터 ACL**: OpenSearch Serverless에서 **Hybrid Search (`BM25 + Dense Vector`)** 로 부품 번호 정확 매칭과 의미 검색을 결합하고, `status == "ACTIVE"` 필터로 구버전 매뉴얼을 사전 차단합니다.
+3. **LLM-as-a-Judge CI/CD 평가 게이트**: GitHub Actions / CodePipeline에서 200개 골든 QA 세트로 **Bedrock Model Evaluation** 을 실행해 `Faithfulness >= 4.5/5.0`, `Correctness >= 4.3/5.0` 를 통과할 때만 프로덕션 프롬프트 버전을 승격합니다.
+
+### 10.3 AIF-C01 Domain 3 실전 점검 체크리스트 (Self-Check)
+
+- [ ] **Prompt → RAG → Instruction Fine-Tuning(LoRA) → Continued Pre-Training** 4단계 사다리의 비용·데이터(레이블 유무)·적용 대상을 구분할 수 있는가?
+- [ ] **ROUGE(요약/Recall)**, **BLEU(번역/Precision)**, **BERTScore(의미 유사도)**, **Perplexity(낮을수록 좋음)** 를 1초 만에 매칭할 수 있는가?
+- [ ] **Bedrock Flows(고정 DAG)** vs **Bedrock Agents(동적 ReAct + Action Group)** 의 선택 기준을 설명할 수 있는가?

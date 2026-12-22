@@ -249,3 +249,155 @@
 - **동작 원리**: **Service Principal**은 특정 개인 계정에 종속되지 않는 비인간(Non-human) ID로, 직원이 퇴사하더라도 파이프라인이 중단되지 않고 OAuth M2M 토큰으로 안전하게 인증됩니다.
 - **실무 예시**: 프로덕션 Lakeflow Job의 `Run as` 주체를 개인 계정이 아닌 `sp-prod-etl` 로 지정.
 - **시험 함정**: 프로덕션 파이프라인을 개인 계정의 PAT로 실행하면 퇴사·권한 변경 시 장애가 발생하므로 시험에서는 항상 **Service Principal** 이 정답입니다.
+
+---
+
+## 6. Spark 실행 최적화, 스트리밍 조인 & 클론
+
+### 39. Adaptive Query Execution (AQE)
+- **핵심 정의**: Spark 3.x / Databricks에서 쿼리 실행 도중 수집된 런타임 통계를 바탕으로 실행 계획을 동적으로 최적화하는 엔진 기능.
+- **동작 원리**: 셔플 후 작은 파티션을 자동 병합(Coalescing), 큰 조인을 Broadcast Join으로 동적 전환, 편향된 파티션을 분할하는 Skew Join 최적화를 수행합니다.
+- **실무 예시**: `spark.sql.shuffle.partitions` 를 수동 튜닝하지 않아도 소규모 데이터 출력 시 소파일 생성을 자동 억제.
+- **시험 함정**: AQE는 쿼리 시작 전 정적 카탈로그 통계가 아니라 **각 Stage 완료 후 실제 런타임 메트릭**을 기준으로 동작합니다.
+
+### 40. Broadcast Hash Join (`broadcast()`)
+- **핵심 정의**: 대용량 테이블과 소용량 차원 테이블을 조인할 때 네트워크 셔플(Shuffle) 없이 작은 테이블 전체를 모든 Executor 메모리에 복제하는 조인 전략.
+- **동작 원리**: `spark.sql.autoBroadcastJoinThreshold`(기본 10MB) 이하의 테이블을 드라이버가 모아 Executor로 브로드캐스트하므로 대용량 Fact 테이블의 이동이 0이 됩니다.
+- **실무 예시**: `fact_orders.join(broadcast(dim_stores), "store_id")`
+- **시험 함정**: 브로드캐스트 대상 테이블이 실제로는 수 GB로 크면 드라이버/워커 **Out-Of-Memory(OOM)** 장애를 유발합니다.
+
+### 41. Dynamic File Pruning (DFP)
+- **핵심 정의**: 스타 스키마 조인 시 작은 차원 테이블의 필터 결과를 런타임에 큰 Fact Delta 테이블 스캔으로 전달해 불필요한 Parquet 파일 읽기를 건너뛰는 최적화.
+- **동작 원리**: 조인 키로 클러스터링/파티셔닝된 Fact 테이블에서 차원 테이블 필터에 매칭되는 파일 통계(`min/max`) 범위 밖의 파일을 스킵합니다.
+- **실무 예시**: `dim_date` 에서 최근 7일만 필터링해 `fact_sales` 와 조인할 때 전체 수년 치 파일 중 최근 7일 관련 파일만 스캔.
+- **시험 함정**: 정적 파티션 프루닝(Partition Pruning)은 리터럴 `WHERE` 절에만 동작하지만, DFP는 **조인을 통한 동적 필터링**까지 가속합니다.
+
+### 42. Data Skipping (`minValues` / `maxValues`)
+- **핵심 정의**: Delta Lake가 Parquet 파일을 열지 않고 `_delta_log` 에 저장된 컬럼별 최소/최대값 통계를 이용해 쿼리 조건과 무관한 파일을 건너뛰는 기능.
+- **동작 원리**: 기본적으로 테이블의 앞쪽 32개 컬럼(`delta.dataSkippingNumIndexedCols`)에 대해 통계를 자동 수집합니다.
+- **실무 예시**: `CLUSTER BY (customer_id)` 또는 `OPTIMIZE ZORDER BY` 로 유사 값을 같은 파일에 모아두면 Data Skipping 효율이 극대화됨.
+- **시험 함정**: 주요 필터 컬럼이 33번째 이후에 있고 통계 설정을 안 바꾸면 Data Skipping이 작동하지 않아 Full Scan이 발생합니다.
+
+### 43. Shallow Clone vs Deep Clone (`CLONE`)
+- **핵심 정의**: 기존 Delta 테이블을 복제할 때 메타데이터만 복제(`SHALLOW`)하거나 데이터 파일까지 독립 복제(`DEEP`)하는 기능.
+- **동작 원리**: **Shallow Clone** 은 원본 Parquet 파일을 참조하므로 0초대에 스토리지 비용 없이 생성되지만 원본 `VACUUM` 에 영향을 받습니다. **Deep Clone** 은 파일까지 복사해 완전히 독립된 백업/마이그레이션 본을 만듭니다.
+- **실무 예시**: 개발 테스트 테이블은 `SHALLOW CLONE`, 리전 간 DR 백업은 `DEEP CLONE`.
+- **시험 함정**: Shallow Clone 대상 원본 테이블에서 `VACUUM` 이 오래된 파일을 지우면 Clone 테이블 조회 시 `FileNotFoundException` 이 발생합니다.
+
+### 44. Auto Loader File Notification vs Directory Listing
+- **핵심 정의**: Auto Loader(`cloudFiles`)가 클라우드 스토리지의 신규 파일을 탐지하는 2가지 메커니즘.
+- **동작 원리**: **Directory Listing** 은 주기적 `LIST` API 호출로 간단히 탐지하고, **File Notification** 은 SNS/SQS, Event Grid 등 클라우드 이벤트 큐를 구독해 수억 개 파일 규모에서도 지연 없이 수신합니다.
+- **실무 예시**: `.option("cloudFiles.useNotifications", "true")`
+- **시험 함정**: 수백만~수억 개 파일이 쌓이는 깊은 디렉터리에서는 Directory Listing이 느리고 비용이 크므로 **File Notification** 이 정답입니다.
+
+### 45. `_rescued_data` & `badRecordsPath`
+- **핵심 정의**: 데이터 수집 시 스키마 불일치나 파싱 오류 레코드가 전체 파이프라인을 중단시키지 않도록 별도 격리·보존하는 메커니즘.
+- **동작 원리**: Auto Loader 및 `read_files` 의 `_rescued_data` 컬럼은 타입 충돌·신규 필드를 JSON 문자열로 자동 저장하고, `badRecordsPath` 는 깨진 JSON/CSV 파일 경로와 원인을 로그 파일로 분리합니다.
+- **실무 예시**: `.option("cloudFiles.schemaEvolutionMode", "rescue")`
+- **시험 함정**: 스키마 위반 레코드를 버리지 않고 원천 데이터를 100% 보존해야 하는 Bronze 계층에서 핵심적으로 활용됩니다.
+
+### 46. `_metadata` Hidden Column (`_metadata.file_path`)
+- **핵심 정의**: 파일 기반 소스(Parquet, JSON, CSV, Auto Loader)를 읽을 때 원본 파일 경로·크기·수정시각을 추출하는 Databricks 표준 메타데이터 구조체 컬럼.
+- **동작 원리**: `SELECT *, _metadata.file_path FROM read_files(...)` 처럼 명시적 프로젝션 시 자동 제공됩니다.
+- **실무 예시**: Bronze 적재 시 감사 추적용 `_source_file` 컬럼으로 `_metadata.file_path` 기록.
+- **시험 함정**: 구형 Spark의 `input_file_name()` 대신 Unity Catalog 및 Photon 호환 표준인 **`_metadata.file_path`** 를 사용해야 합니다.
+
+### 47. Stream-Static Join vs Stream-Stream Join
+- **핵심 정의**: 무한 스트리밍 DataFrame을 정적 테이블(Stream-Static) 또는 다른 스트리밍 DataFrame(Stream-Stream)과 결합하는 패턴.
+- **동작 원리**: **Stream-Static** 은 상태(State) 저장 없이 매 마이크로배치마다 최신 Delta 정적 테이블 스냅샷을 읽어 조인합니다. **Stream-Stream** 은 양쪽 이벤트를 버퍼링해야 하므로 **양쪽 모두 `withWatermark` 와 시간 범위 조인 조건**이 필수입니다.
+- **실무 예시**: 실시간 클릭 스트림과 사용자 마스터 Delta 테이블 조인(Stream-Static) / 노출 스트림과 30분 내 클릭 스트림 조인(Stream-Stream).
+- **시험 함정**: Stream-Static 조인에서 정적 Delta 테이블이 업데이트되면 스트림을 재시작하지 않아도 다음 배치부터 최신 값이 자동 반영됩니다.
+
+### 48. `dropDuplicatesWithinWatermark` & RocksDB State Store
+- **핵심 정의**: 무한 스트리밍 중복 제거 시 상태 저장소(RocksDB)가 무한정 커지는 것을 막기 위해 워터마크 만료 상태를 자동 삭제하는 메서드.
+- **동작 원리**: 지정된 지연 한계 시간 내의 중복 키만 RocksDB State Store에 보관하고, 만료된 키 상태는 안전하게 축출(Evict)합니다.
+- **실무 예시**: `df.withWatermark("ts", "1 hour").dropDuplicatesWithinWatermark(["event_id"])`
+- **시험 함정**: 워터마크 없는 `dropDuplicates()` 는 모든 과거 ID를 영구 보관하므로 장기 실행 스트림에서 OOM을 유발합니다.
+
+### 49. `autoOptimize.optimizeWrite` & `autoCompact`
+- **핵심 정의**: Delta 테이블에 데이터를 쓰는 시점(`optimizeWrite`)과 쓰기 직후(`autoCompact`)에 자동으로 소파일을 병합해 주는 테이블 속성.
+- **동작 원리**: `optimizeWrite` 는 셔플을 통해 적정 크기(~128MB) 파일로 묶어 쓰고, `autoCompact` 는 쓰기 후 소파일이 임계치 이상 쌓이면 동기적으로 Compaction을 수행합니다.
+- **실무 예시**: 다수의 동시 스트리밍 마이크로배치가 쏟아지는 Silver 테이블에 적용.
+- **시험 함정**: Unity Catalog Managed 테이블에서는 이들을 수동 설정하는 것보다 상위 자동화 기능인 **Predictive Optimization** 활성화가 최신 표준입니다.
+
+### 50. `CREATE OR REPLACE TABLE` vs `INSERT OVERWRITE`
+- **핵심 정의**: Delta 테이블 데이터를 전체 교체할 때 스키마·권한·히스토리 보존 여부가 다른 두 SQL 구문.
+- **동작 원리**: `CREATE OR REPLACE TABLE (CRAS)` 는 스키마 변경을 허용하고 메타데이터와 데이터를 원자적으로 교체하며 Time Travel 이력을 유지합니다(단, 기존 `GRANT` 권한 주의). `INSERT OVERWRITE` 는 기존 테이블 스키마를 엄격히 유지한 채 데이터 또는 특정 파티션(`PARTITION (...)`)만 교체합니다.
+- **실무 예시**: `INSERT OVERWRITE prod.gold.daily PARTITION (dt = '2026-10-01') SELECT ...`
+- **시험 함정**: `DROP TABLE` 후 `CREATE TABLE` 을 하면 기존 권한과 Time Travel 히스토리가 모두 파괴되므로, 무중단 재구축에는 `CREATE OR REPLACE` 또는 `INSERT OVERWRITE` 를 써야 합니다.
+
+---
+
+## 7. Lakeflow 고급 제어, Unity Catalog 보안 & 운영 심화
+
+### 51. `Enzyme` Engine (Materialized View 증분 엔진)
+- **핵심 정의**: Lakeflow Declarative Pipelines 및 Databricks SQL Materialized View에서 전체 재계산 없이 **변경된 데이터만 파악해 최소 비용으로 결과를 최신화**하는 지능형 증분 엔진.
+- **동작 원리**: 원천 테이블의 `INSERT`/`UPDATE`/`DELETE` 패턴과 쿼리 구조(`JOIN`, `GROUP BY`, `Window`)를 분석해 Partition-level 또는 Row-level 증분 갱신 전략을 자동 선택합니다.
+- **실무 예시**: 10억 행 원천에서 어제자 데이터만 수정되었을 때 Gold MV 전체를 스캔하지 않고 해당 그룹만 갱신.
+- **시험 함정**: 비결정적 함수(`RAND()`, `CURRENT_TIMESTAMP()`)가 MV 쿼리에 포함되면 증분 갱신이 불가능해 Full Refresh로 폴백됩니다.
+
+### 52. `dbutils.jobs.taskValues` & `For Each` Task
+- **핵심 정의**: Lakeflow Jobs 내에서 선행 태스크의 실행 결과 값을 후속 태스크로 전달하고(`taskValues`), 리스트 각 요소마다 동적으로 태스크를 반복 병렬 실행(`For Each`)하는 기능.
+- **동작 원리**: `dbutils.jobs.taskValues.set(key="...", value=...)` 로 저장한 JSON 값을 `If/else` 조건 분기나 `For each` 입력(`{{tasks.t1.values.list}}`)으로 연결합니다.
+- **실무 예시**: 처리할 국가 코드 배열 `["KR", "US", "JP"]` 를 동적으로 추출해 3개 병렬 태스크로 분배.
+- **시험 함정**: `taskValues` 크기는 JSON 직렬화 기준 **48 KiB 이하**의 소형 제어 파라미터용이며, 대용량 데이터 전달에는 Delta 테이블이나 Volumes를 써야 합니다.
+
+### 53. `Repair and Rerun` (Lakeflow Jobs 부분 재실행)
+- **핵심 정의**: 다단계 Job 실행 중 일부 태스크가 실패했을 때, 이미 성공한 태스크를 건너뛰고 **실패한 태스크와 그 하위 의존 태스크만 재실행**하는 복구 기능.
+- **동작 원리**: 이전 Run의 성공 태스크 상태와 `taskValues` 를 유지한 채 실패 지점부터 이어서 실행하므로 재실행 시간과 DBU 비용을 대폭 절감합니다.
+- **실무 예시**: 10개 태스크 DAG에서 8번 태스크가 일시적 API 타임아웃으로 실패 시 8·9·10번만 Repair 실행.
+- **시험 함정**: 전체 Job을 처음부터 다시 돌리는 `Run Now` 와 달리 비용 낭비를 막는 표준 운영 절차입니다.
+
+### 54. Job Compute vs Serverless vs Instance Pools & Spot Fallback
+- **핵심 정의**: Databricks 워크로드의 비용과 부팅 속도를 최적화하는 컴퓨트 선택 체계.
+- **동작 원리**: **Serverless** 는 수 초 내 즉시 기동되고, **Job Compute** 는 작업 시작 시 생성 후 종료되며 All-Purpose 대비 매우 저렴합니다. **Worker에만 Spot(On-Demand Fallback)** 을 적용하면 비용을 크게 줄입니다.
+- **실무 예시**: 프로덕션 야간 배치 클러스터는 Driver On-Demand + Worker Spot 구성.
+- **시험 함정**: **Driver 노드에 Spot 인스턴스를 사용하면**, 스팟 회수 시 Spark 애플리케이션 상태 전체가 날아가 Job이 실패하므로 Driver는 반드시 On-Demand를 써야 합니다.
+
+### 55. Storage Credential & External Location (Unity Catalog)
+- **핵심 정의**: 클라우드 IAM 역할/관리형 ID 인증 정보(**Storage Credential**)와 특정 S3/ADLS 경로(**External Location**)를 추상화해 스토리지 접근을 중앙 통제하는 Unity Catalog 객체.
+- **동작 원리**: 사용자에게 클라우드 IAM 키를 주지 않고, 관리자가 두 객체를 연결한 뒤 테이블/볼륨 생성 및 `READ FILES` 권한을 부여합니다.
+- **실무 예시**: `CREATE EXTERNAL LOCATION prod_raw_loc URL 's3://corp-raw/' WITH (STORAGE CREDENTIAL aws_uc_cred);`
+- **시험 함정**: Unity Catalog 환경에서 임의의 `s3://` 경로에 External Table을 만들려면 해당 경로를 덮는 **External Location** 에 대한 `CREATE EXTERNAL TABLE` 권한이 필수입니다.
+
+### 56. `BROWSE` Privilege (Unity Catalog)
+- **핵심 정의**: 실제 테이블의 데이터를 읽을 권한(`SELECT`) 없이도 카탈로그 탐색기에서 테이블 이름, 스키마, 설명, 계보(Lineage) 메타데이터를 검색·열람할 수 있게 해주는 권한.
+- **동작 원리**: 데이터 거버넌스 포털에서 전사 직원이 어떤 데이터 자산이 존재하는지 발견(Data Discovery)한 뒤 접근 권한을 신청할 수 있게 합니다.
+- **실무 예시**: `GRANT BROWSE ON CATALOG prod TO all_employees;`
+- **시험 함정**: `BROWSE` 권한을 줬다고 해서 테이블 내 실제 행을 `SELECT` 할 수 있는 것은 아닙니다(접근 신청 전 메타데이터 탐색 전용).
+
+### 57. Compute Access Modes (`Standard` vs `Dedicated`)
+- **핵심 정의**: Unity Catalog 거버넌스를 강제하는 2가지 클러스터 실행 격리 모드.
+- **동작 원리**: **Standard(구 Shared)** 모드는 여러 사용자가 동시에 쓰면서 사용자별 데이터 접근 권한과 Row/Column 보안을 완벽히 격리하고, **Dedicated(구 Single User)** 모드는 단일 사용자/서비스 프린시펄 전용으로 RDD API나 GPU ML을 지원합니다.
+- **실무 예시**: 다수 데이터 분석가가 공용으로 쓰는 대화형 분석 클러스터는 **Standard Access Mode** 필수.
+- **시험 함정**: 레거시 `No Isolation Shared` 클러스터에서는 Unity Catalog 테이블, Row Filter, ABAC 기능이 동작하지 않습니다.
+
+### 58. `UNDROP TABLE` (7일 복구)
+- **핵심 정의**: Unity Catalog에서 실수로 `DROP TABLE` 또는 `DROP SCHEMA` 한 **Managed Table** 을 7일 이내에 즉시 복구하는 명령어.
+- **동작 원리**: Unity Catalog는 Managed Table 삭제 시 즉시 물리 파일을 날리지 않고 7일간 메타데이터와 파일을 보관합니다.
+- **실무 예시**: `UNDROP TABLE prod.silver.orders;`
+- **시험 함정**: **External Table** 은 `DROP` 시 어차피 파일이 삭제되지 않으며, Managed Table도 **7일이 경과**하면 `UNDROP` 으로 복구할 수 없습니다.
+
+### 59. Lakehouse Monitoring (Data & Model Drift)
+- **핵심 정의**: Unity Catalog 테이블에 연결해 데이터 품질 통계(NULL율, 분포 변화)와 ML 추론 성능 저하(Drift)를 자동 프로파일링·시각화하는 내장 관측 도구.
+- **동작 원리**: `TimeSeries`, `Snapshot`, `InferenceLog` 3가지 프로파일 중 하나를 선택하면 주기적으로 메트릭 Delta 테이블과 대시보드를 자동 생성합니다.
+- **실무 예시**: 고객 피처 테이블의 결측치 비율이 5%를 넘거나 모델 예측 분포가 급변할 때 알림 발송.
+- **시험 함정**: 모델 정확도와 데이터 드리프트 감시를 별도 외부 모니터링 SaaS 없이 Unity Catalog 네이티브로 구현할 때 선택하는 기능입니다.
+
+### 60. `SYNC` Command (Hive Metastore → Unity Catalog 마이그레이션)
+- **핵심 정의**: 레거시 `hive_metastore` 에 등록된 External 테이블이나 스키마를 데이터 복사 없이 Unity Catalog 카탈로그로 일괄 업그레이드·동기화하는 SQL 명령어.
+- **동작 원리**: `DRY RUN` 으로 호환성(DBFS 경로 여부 등)을 먼저 점검한 뒤 실행하면 Unity Catalog에 External Table 메타데이터를 생성합니다.
+- **실무 예시**: `SYNC TABLE prod_uc.sales.orders FROM hive_metastore.sales.orders DRY RUN;`
+- **시험 함정**: DBFS Root(`/dbfs/...`)에 저장된 레거시 Hive Managed 테이블은 `SYNC` 로 바로 이전할 수 없고 `DEEP CLONE` 등을 통해 클라우드 스토리지/Managed UC로 복사해야 합니다.
+
+### 61. Databricks Connect (로컬 IDE 원격 실행)
+- **핵심 정의**: 개발자 로컬 PC의 VS Code / PyCharm에서 작성한 PySpark 코드를 Databricks 클러스터 또는 Serverless 컴퓨트로 직접 전송해 실행·디버깅하는 SDK.
+- **동작 원리**: Spark Connect gRPC 프로토콜을 기반으로 로컬 IDE에서 브레이크포인트 디버깅과 단위 테스트(pytest)를 수행하면서 데이터 처리는 원격 Lakehouse에서 실행합니다.
+- **실무 예시**: 로컬 VS Code에서 `databricks-connect` 로 Unity Catalog 테이블을 읽어 유닛 테스트 실행.
+- **시험 함정**: 웹 브라우저 노트북 UI를 벗어나 Git 기반 소프트웨어 공학(IDE + pytest + DABs) 표준 워크플로우를 구축할 때 핵심 도구입니다.
+
+### 62. Predictive I/O
+- **핵심 정의**: Databricks Runtime 및 Photon 엔진에서 클라우드 스토리지(S3/ADLS/GCS) 읽기·탐색 지연 시간을 최소화하는 지능형 I/O 가속 기술 집합.
+- **동작 원리**: 파일 내 특정 행만 찾아 읽을 때 전체 Parquet 로우 그룹을 읽지 않고 인덱스 기반 선별 읽기(Selective Scan)와 병렬 프리페칭(Prefetching)을 수행해 `MERGE`, `UPDATE`, 포인트 룩업 속도를 크게 높입니다.
+- **실무 예시**: Deletion Vectors + Photon + Predictive I/O가 결합된 Serverless SQL Warehouse에서 대용량 테이블 조건 조회.
+- **시험 함정**: Predictive Optimization(백그라운드 `OPTIMIZE`/`VACUUM` 자동화)과 이름이 유사하지만, **Predictive I/O** 는 **실제 쿼리 실행 시 스토리지 읽기/스캔을 가속하는 런타임 엔진 기능**입니다.

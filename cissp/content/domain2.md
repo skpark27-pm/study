@@ -112,3 +112,147 @@
 6. **소프트웨어 보안 (SDLC)**: 입력값 검증(Allowlist 우선), 파라미터화 쿼리(Prepared Statements — SQLi 근본 방어), 메모리 안전(ASLR, DEP/NX, Bounds Checking — Buffer Overflow 방어).
 7. **가상화 & 클라우드 보안**: VM Escape 방어, 컨테이너 이미지 서명·최소 권한, **CASB** (Shadow IT 탐지 & DLP).
 8. **보안 거버넌스 문서 계층**: **Policy** (경영진 고수준 의무) → **Standard** (구체적 기술 기준, 예: AES-256) → **Procedure** (단계별 실행 매뉴얼) → **Baseline** (최소 보안 설정) → **Guideline** (권고 사항, 선택적).
+
+---
+
+## 7. 보안 모델 수학적 심화 및 아키텍처 상태 머신 (Domain 3)
+
+### 7.1 상태 머신·정보 흐름·접근 행렬 기반 보안 모델
+기존 BLP·Biba 외에도 CISSP 아키텍처 영역에서는 시스템 상태 전이와 권한 위임의 수학적 안전성을 검증하는 기초 모델들이 출제됩니다.
+
+| 보안 모델 | 핵심 개념 및 원리 | 시험 출제 키워드 및 특징 |
+| :--- | :--- | :--- |
+| **State Machine Model** | 시스템이 항상 **안전한 초기 상태(Secure Initial State)** 에서 시작해 인가된 상태 전이만 허용 | 모든 보안 모델(BLP, Biba 등)의 수학적 토대 |
+| **Information Flow Model** | 상태가 아닌 **정보의 흐름(Flow) 방향**을 통제하여 허용되지 않은 하위·측면 유출 차단 | **Covert Channel(은닉 채널)** 분석 및 컴파일러/OS 흐름 검증 |
+| **Take-Grant Protection Model** | 주체와 객체 간의 권한을 방향성 그래프(Directed Graph)로 모델링 (`Take`, `Grant`, `Create`, `Remove`) | 특정 주체가 타 주체의 권한을 합법적/비합법적으로 획득할 수 있는지 증명 |
+| **Graham-Denning Model** | 접근 행렬(Access Control Matrix)에서 주체·객체를 생성/삭제하고 권한을 부여/회수하는 **8가지 기본 보호 연산** 정의 | Create/Delete Object, Create/Delete Subject, Read/Grant/Delete/Transfer Access Right |
+| **Harrison-Ruzzo-Ullman (HRU)** | 접근 행렬(ACM) 상태 변화가 보안 정책을 위반하지 않는지 **튜링 머신으로 안전성 검증** | 임의의 일반 시스템에서 보안 안전성 판별은 **비결정적(Undecidable)** 임을 증명 |
+
+### 7.2 BLP·Biba·Clark-Wilson 심화 메커니즘
+- **Tranquility Principle (평온 원칙)**: BLP 모델에서 객체나 주체의 보안 등급이 실행 도중에 임의로 변경되지 않는다는 원칙입니다.
+  - **Strong Tranquility**: 시스템 가동 중 보안 레이블 변경을 절대 허용하지 않음.
+  - **Weak Tranquility**: 보안 정책을 위반하지 않는 범위 내에서만 레이블 상향/변경(예: 최소 권한 원칙에 따른 일시적 등급 조정)을 허용.
+- **Clark-Wilson 4대 핵심 구성요소**:
+  1. **CDI (Constrained Data Item)**: 무결성 보호가 필수적인 데이터 (예: 은행 원장 계좌 잔액).
+  2. **UDI (Unconstrained Data Item)**: 외부에서 들어오는 검증되지 않은 입력 데이터 (예: 사용자 웹 요청).
+  3. **IVP (Integrity Verification Procedure)**: 시스템 내 모든 CDI가 유효한 무결성 상태인지 주기적으로 검증하는 절차 (예: 회계 대사 감사).
+  4. **TP (Transformation Procedure)**: UDI를 검증해 CDI로 변환하거나 CDI를 안전한 상태로 전이시키는 **유일하게 인가된 프로그램(Well-formed Transaction)**.
+
+### 7.3 제로 트러스트 아키텍처 (NIST SP 800-207) 심화
+- **ZTA 7대 핵심 교리 (Tenets)** 요약: ① 모든 데이터·컴퓨팅 서비스는 리소스, ② 네트워크 위치와 무관하게 모든 통신 보호, ③ 기업 리소스 접근은 **세션 단위(Per-session)** 부여, ④ 접근은 **동적 정책(신원·단말 상태·행위)** 으로 결정, ⑤ 모든 자산의 무결성·보안 태세 지속 모니터링, ⑥ 모든 인증·인가는 엄격하고 동적임, ⑦ 자산·네트워크 상태 정보를 최대한 수집해 보안 태세 개선.
+- **ZTA 배포 접근 방식 3가지**:
+  1. **Device Agent / Gateway Model**: 엔드포인트 에이전트(PEP)가 기기 상태를 보고하고 게이트웨이(PEP)가 트래픽 중계.
+  2. **Enclave-based Model**: 마이크로서비스나 레거시 앱 묶음(Enclave) 앞단에 게이트웨이 PEP 배치.
+  3. **Resource Portal Model**: 웹 포털 형태의 PEP를 통해 인증된 사용자에게만 백엔드 리소스 프록시 제공(에이전트리스 환경 유리).
+
+---
+
+## 8. CPU·메모리 하드웨어 보안 및 신뢰 실행 환경
+
+### 8.1 x86 Protection Rings 및 메모리 보호 기법
+현대 CPU는 권한 수준을 동심원 계층(**Ring 0 ~ Ring 3**)으로 분리하여 사용자 애플리케이션이 커널이나 하드웨어를 직접 침해하지 못하게 막습니다.
+
+```text
+Ring -1 : Hypervisor (VMX Root Mode — VT-x / AMD-V 가상화 계층)
+Ring  0 : OS Kernel (Supervisor Mode — 하드웨어·메모리 직접 제어, Security Kernel)
+Ring  1 : Device Drivers (현대 OS 대부분 Ring 0에 통합)
+Ring  2 : Device Drivers (I/O 특권)
+Ring  3 : User Applications (User Mode — 시스템 콜을 통해서만 커널 서비스 요청)
+```
+
+- **하드웨어·OS 메모리 보호 방어선**:
+  - **DEP / NX (No-Execute Bit)**: 데이터 영역(Stack, Heap)에 저장된 페이로드가 CPU에서 코드로 실행되지 못하게 하드웨어 차원에서 차단 (코드 인젝션/버퍼 오버플로우 실행 방어).
+  - **ASLR (Address Space Layout Randomization)**: 프로세스 실행 시 스택·힙·라이브러리 메모리 주소를 무작위로 배치하여 공격자의 Return Address 예측 차단.
+  - **Stack Canary**: 반환 주소(Return Address) 직전에 무작위 값을 삽입하고 함수 종료 시 변조 여부를 검사해 스택 버퍼 오버플로우 탐지.
+  - **SMEP / SMAP**: 커널 모드(Ring 0)가 실수로 또는 악의적으로 유저 공간(Ring 3)의 코드를 실행(SMEP)하거나 데이터에 접근(SMAP)하는 것을 CPU가 하드웨어적으로 차단.
+
+### 8.2 부채널 공격 (Side-Channel Attacks) 및 투기 실행 취약점
+알고리즘의 수학적 결함이 아니라 **하드웨어 구현 과정에서 누출되는 물리적·시간적 부수 정보**를 악용하는 공격입니다.
+- **Spectre (투기 실행 및 분기 예측 악용)**: CPU가 조건문(`if`) 결과를 기다리지 않고 분기를 미리 예측 실행(Speculative Execution)할 때, 잘못 예측해 폐기된 명령어가 **CPU L1/L2 캐시 상태에 흔적을 남기는 현상**을 캐시 타이밍 공격(Flush+Reload)으로 읽어 프로세스 간 메모리를 탈취합니다.
+- **Meltdown (비순차 실행 권한 우회)**: 비순차 실행(Out-of-Order Execution) 중 유저 프로세스(Ring 3)가 커널 메모리(Ring 0)를 읽을 때 권한 예외가 발생하기 직전까지 데이터를 캐시에 로드하는 현상을 악용합니다. (OS 페이지 테이블 분리 **KPTI** 및 마이크로코드 패치로 완화).
+- **전력/전자기/음향/타이밍 부채널**: **SPA (단순 전력 분석)** 및 **DPA (차분 전력 분석)** 는 스마트카드·IoT 칩의 암호 연산 시 소비 전력 파형으로 비밀키 비트를 추출하며, **TEMPEST** 는 모니터·케이블의 전자파 방출을 원격 수신합니다(대책: **패러데이 케이지**, 차폐 케이블, 상수 시간 Constant-Time 연산 구현).
+
+### 8.3 TPM 2.0 vs HSM (FIPS 140-3 Level 1–4) & 은닉 채널
+- **TPM 2.0 (Trusted Platform Module)**: 마더보드 납땜 칩(또는 펌웨어 fTPM). **PCR (Platform Configuration Registers)** 에 부팅 단계(UEFI → 부트로더 → OS 커널) 해시를 순차 확장(Extend)하여 **Measured Boot**를 수행하고, 특정 PCR 상태에서만 키를 복호화하는 **Sealing(봉인)** 및 원격 서버에 무결성을 증명하는 **Remote Attestation**을 지원합니다.
+- **FIPS 140-3 (HSM 암호 모듈 물리 보안 4등급)**:
+  - **Level 1**: 기본 보안 요건, 물리적 변조 방지 없음 (상용 PC 소프트웨어 암호 모듈 포함).
+  - **Level 2**: **Tamper-evident** (변조 증거 — 개봉 시 흔적이 남는 봉인/코팅) 및 역할 기반 인증(Role-based Auth).
+  - **Level 3**: **Tamper-resistant & Tamper-detecting** (변조 저항 및 감지 시 **즉시 비밀키 영구 소거 Zeroization**), 신원 기반 인증(Identity-based Auth). 엔터프라이즈 CA Root 키·결제 HSM 표준.
+  - **Level 4**: **Tamper-responsive** (물리적 침투·극한 온도/전압 공격 감지 시 전 방위 보호막 파괴 및 **즉각 완전 키 소거**). 최고 보안 환경.
+- **Covert Channel (은닉 채널)**: 보안 정책상 통신이 금지된 두 프로세스가 정상 채널이 아닌 비정상 경로로 정보를 몰래 전달하는 수단입니다.
+  - **Covert Storage Channel**: 공유 디스크 용량, 파일 잠금 여부, 임시 파일명 등 공유 자원의 **상태 변화**를 이용해 비트 전송.
+  - **Covert Timing Channel**: CPU 점유율 조절, 패킷 전송 지연 등 **시간/속도 변조**를 이용해 비트 전송 (방어: **Non-Interference 모델**, 시간 노이즈 삽입, 대역폭 제한).
+
+---
+
+## 9. 응용 암호학 심화: 운용 모드, 키 교환, PKI & PQC
+
+### 9.1 대칭 블록 암호 운용 모드 (Block Cipher Modes)
+| 운용 모드 | 동작 방식 및 병렬성 | 보안성 및 핵심 시험 함정 |
+| :--- | :--- | :--- |
+| **ECB** (Electronic Codebook) | 각 평문 블록을 **독립적으로** 동일 키로 암호화 (병렬 O) | **동일 평문 → 동일 암호문!** 이미지 패턴이 그대로 노출됨(ECB Penguin). **기밀 데이터 암호화 절대 금지 ❌** |
+| **CBC** (Cipher Block Chaining) | 이전 암호문 블록과 XOR 후 암호화 (첫 블록은 **IV** 사용) | 암호화는 순차적(병렬 X), 복호화는 병렬 O. 패딩 필요 → **Padding Oracle Attack** 주의, IV 매번 랜덤 필수 |
+| **CTR** (Counter Mode) | Nonce+Counter 값을 암호화해 키스트림 생성 후 평문과 XOR | **블록 암호를 스트림 암호처럼 동작**시킴(패딩 불필요, 암·복호화 모두 병렬 고속 처리). **Nonce+키 재사용 시 치명적 해독 ❌** |
+| **GCM** (Galois/Counter Mode) | CTR 모드 암호화 + **GMAC 무결성/인증 태그 동시 생성** | **AEAD (Authenticated Encryption with Associated Data)** 표준. 기밀성+무결성+인증 동시 보장 (TLS 1.3 필수) |
+
+### 9.2 비대칭키 강도 비교, ECDHE 순방향 비밀성 & PKI 생명주기
+- **동등 보안 강도(NIST SP 800-57) 매핑**:
+  - **112-bit 강도**: RSA-2048 ≈ ECC-224
+  - **128-bit 강도 (현재 표준)**: **AES-128 ≈ RSA-3072 ≈ ECC-256** (ECC가 키 길이가 훨씬 짧아 모바일·IoT 성능 압도적 우위!)
+  - **256-bit 강도 (양자 대비)**: **AES-256 ≈ RSA-15360 ≈ ECC-512**
+- **Perfect Forward Secrecy (PFS, 완전 순방향 비밀성)**:
+  - 정적 RSA 키 교환에서는 서버의 장기 개인키가 나중에 유출되면 과거에 캡처해 둔 모든 TLS 트래픽이 복호화됩니다.
+  - 반면 **DHE / ECDHE (Ephemeral Diffie-Hellman)** 는 매 세션마다 **일회용(Ephemeral) 키 쌍**을 생성해 세션키를 합의한 뒤 즉시 파기하므로, 서버의 장기 개인키가 향후 유출되더라도 과거 세션 트래픽을 절대 복호화할 수 없습니다.
+- **PKI 키 복구 및 신뢰 모델**:
+  - **Key Escrow (키 임탁)**: 법적 수사나 감사 목적을 위해 제3자(또는 내부 다수 관리자 Split Knowledge)에게 복호화 키 사본을 위탁 보관.
+  - **Key Recovery (키 백업/복구)**: 직원의 퇴사나 키 분실 시 **기밀성(Confidentiality) 암호화 키**는 복구 가능하도록 백업해야 하나, **전자서명용 개인키(Non-repudiation)는 절대 백업/공유해서는 안 됩니다** (타인이 대신 서명 가능해져 부인방지가 깨짐!).
+  - **S/MIME vs PGP**: **S/MIME**은 X.509 중앙집중형 **계층적 PKI (CA)** 신뢰 모델을 따르고, **PGP/OpenPGP**는 중앙 CA 없이 사용자들이 서로의 키에 서명해 신뢰를 형성하는 분산형 **Web of Trust** 모델을 따릅니다.
+- **NIST PQC 표준 (2024 확정)**: **FIPS 203 (ML-KEM / Kyber)** — 키 캡슐화(키 교환 대체), **FIPS 204 (ML-DSA / Dilithium)** — 격자 기반 전자서명, **FIPS 205 (SLH-DSA / SPHINCS+)** — 해시 기반 무상태 전자서명. **Crypto-Agility(암호 민첩성)** 를 통해 알고리즘 교체가 용이한 아키텍처를 설계해야 합니다.
+
+---
+
+## 10. OSI 7계층 네트워크 보안 프로토콜 및 물리적 보안 심화
+
+### 10.1 IKEv1/v2 & TLS 1.3 프로토콜 메커니즘
+- **IPsec IKE (Internet Key Exchange)**:
+  - **Phase 1 (ISAKMP SA 구축)**: 양단 게이트웨이 상호 인증 및 제어 채널 보호. IKEv1에서는 **Main Mode (6메시지, 신원 보호)** 와 **Aggressive Mode (3메시지, PSK 해시 노출 위험 ❌)** 로 나뉩니다.
+  - **Phase 2 (IPsec SA 구축 — Quick Mode)**: 실제 데이터 암호화용 대칭키 및 ESP/AH 파라미터 협상.
+  - **IKEv2**: Phase 구분을 단순화하여 **4개 메시지만으로 SA 구축**, 기본 NAT-T 및 모바일 로밍(**MOBIKE**), EAP 인증을 네이티브 지원합니다.
+- **TLS 1.3 (RFC 8446) 혁신 사항**:
+  - 핸드셰이크를 기존 TLS 1.2의 2-RTT에서 **1-RTT**로 단축하고, 재방문 세션에 한해 **0-RTT (Early Data)** 지원 (**주의: 0-RTT 데이터는 Replay Attack에 취약하므로 멱등성 없는 결제·상태 변경 API에는 금지!**).
+  - 취약한 RSA 정적 키 전송, CBC 모드, RC4, MD5, SHA-1, 압축(CRIME 방어)을 완전 제거하고 **ECDHE(PFS) + AEAD(AES-GCM/ChaCha20-Poly1305)** 만 허용합니다.
+
+### 10.2 L2~L7 네트워크 공격과 정밀 방어 매트릭스
+| 계층 / 프로토콜 | 대표 공격 기법 | 원리 및 핵심 방어 대책 |
+| :--- | :--- | :--- |
+| **L2 VLAN Hopping** | **Switch Spoofing** / **Double Tagging** | 미사용 포트에 **DTP(Dynamic Trunking Protocol) 비활성화(`switchport mode access`)**, **Native VLAN을 미사용 VLAN으로 변경** 및 전용 트렁크 격리 |
+| **L2 ARP / DHCP** | **ARP Spoofing (MITM)** / **Rogue DHCP** | 신뢰 포트만 DHCP 응답 허용(**DHCP Snooping**), 그 바인딩 테이블 기반으로 비정상 ARP 패킷 드롭(**DAI: Dynamic ARP Inspection**) |
+| **L7 DNS** | **DNS Cache Poisoning** | **DNSSEC** 도입 — **RRSIG**(레코드 서명), **DNSKEY**(공개키), **DS**(상위 존 위임 서명)로 응답 무결성·출처 검증 (**주의: DNSSEC은 기밀성/암호화 미제공 → 기밀성은 DoT/DoH 필수!**) |
+| **L7 BGP** | **BGP Route Hijacking** | **RPKI (Resource Public Key Infrastructure)** 의 **ROA (Route Origin Authorization)** 를 통해 AS 번호와 IP 프리픽스 소유권을 암호학적으로 검증해 비인가 경로 차단 |
+
+### 10.3 물리적 보안 (CPTED, 화재 진압 & 전산실 환경 통제)
+- **CPTED (Crime Prevention Through Environmental Design)**: 물리적 환경 설계로 범죄를 사전에 억제하는 원칙 — ① **자연적 감시**(충분한 조명, 낮은 관목, 유리벽), ② **자연적 접근통제**(단일 진입로, 울타리, 볼라드), ③ **영역성 강화**(경계 표지판, 출입구 구분).
+- **화재 등급 및 소화 약제 (인명 안전 1순위!)**:
+  - **Class A** (일반 가연물: 종이·목재 → 물/포말), **Class B** (인화성 액체·유류 → CO2·분말·청정약제), **Class C** (통전 전기/전산 장비 → 비전도성 약제 **FM-200 / Novec 1230 / Inergen**), **Class D** (가연성 금속 마그네슘 등 → 특수 건식 분말, 물 접촉 시 폭발!), **Class K** (주방 식용유 → 습식 화학 약제).
+  - **Halon 1301**은 오존층 파괴 물질(몬트리올 의정서)로 신규 제조가 금지되었으며, **CO2**는 산소를 제거해 **인명 질식사**를 유발하므로 유인 전산실 사용이 엄금됩니다.
+  - **스프링클러 4종**: **Wet Pipe**(항상 물 충전, 일반 사무실) / **Dry Pipe**(압축 공기 충전, 동파 우려 창고) / **Deluge**(개방형 헤드, 일제 대량 방수, 전산실 부적합) / **Pre-action**(연기·열 감지기 + 헤드 퓨즈 용융의 2단계 작동으로 **오작동 침수 방어 → 전산실 표준!**).
+- **HVAC 및 전산실 환경 기준 (ASHRAE)**:
+  - 적정 온도 **18~27°C (64~80°F)**, 적정 상대습도 **40~60%**.
+  - **저습(<40%)** → **정전기(ESD)** 발생으로 전자회로 파괴 / **고습(>60%)** → 금속 **부식(Corrosion)** 및 결로 단락 유발.
+  - **양압 환기(Positive Pressure)** 로 외부 먼지·유독 연기 유입을 차단하고, **Hot Aisle / Cold Aisle Containment** 로 냉각 효율을 극대화합니다.
+  - **Tailgating vs Piggybacking**: **Tailgating**은 앞사람이 출입문을 닫기 전 몰래 따라 들어가는 행위(앞사람 인지 X), **Piggybacking**은 앞사람의 호의·묵인 하에 함께 출입하는 행위(앞사람 인지 O). **Mantrap (이중 출입문)** 과 턴스타일(Turnstile)로 물리적 차단.
+
+---
+
+## 11. 🎯 실전/시험 함정: Domain 3 & 4 고난도 함정 10선
+
+1. **BLP vs Biba 화살표 방향**: 기밀성(BLP)은 **"No Read Up, No Write Down"**, 무결성(Biba)은 **"No Read Down, No Write Up"** 입니다. BLP에서 하위 주체가 상위 등급으로 데이터를 쓰는 것(Write Up, 예: 로그 적재)은 **허용**됩니다!
+2. **Clark-Wilson 핵심 키워드**: 시험 지문에 **"Well-formed Transaction"**, **"CDI/UDI"**, **"Access Triple (Subject-TP-CDI)"** 이 나오면 무조건 **Clark-Wilson**입니다.
+3. **Reference Monitor 3대 요건**: ① Tamperproof(변조 불가), ② Always Invoked(항상 호출/우회 불가), ③ Small enough to verify(검증 가능할 만큼 작음) — "성능이 가장 빠름"이나 "오픈소스임"은 요건이 아닙니다.
+4. **전자서명용 개인키 백업 금지**: 기밀성 복호화 개인키는 가용성을 위해 Key Escrow/백업이 필요하지만, **부인방지(Non-repudiation)용 서명 개인키는 절대 제3자에게 백업·임탁하면 안 됩니다.**
+5. **ECB 모드 함정**: AES-256을 사용하더라도 운용 모드가 **ECB**이면 동일 평문 블록이 동일 암호문으로 변환되어 데이터 패턴이 노출됩니다. 기밀성과 무결성이 동시에 필요하면 **AES-GCM**이 정답입니다.
+6. **IPsec과 NAT 충돌**: **AH (Protocol 51)** 는 IP 헤더까지 무결성 해시에 포함하므로 NAT 라우터를 통과하면 패킷이 폐기됩니다. NAT 환경이나 기밀성이 필요하면 **ESP (Protocol 50) + NAT-T (UDP 4500)** 를 사용하세요.
+7. **DNSSEC의 한계**: DNSSEC은 DNS 응답의 위변조(Cache Poisoning)를 막는 **무결성과 출처 인증**만 제공하며, DNS 질의 내용의 **기밀성(암호화)은 제공하지 않습니다** (암호화는 DoT/DoH 필요).
+8. **0-RTT Early Data 위험**: TLS 1.3의 0-RTT는 연결 속도를 극대화하지만 **재전송 공격(Replay Attack)** 에 노출되므로 민감한 금융 거래나 상태 변경 요청에는 비활성화해야 합니다.
+9. **유인 전산실 화재 진압**: 사람이 상주하는 전산실 Class C 화재에 **CO2**나 **Wet Pipe 스프링클러**를 선택하면 오답입니다(**인명 질식 / 누전·침수**). **Pre-action 스프링클러 + 청정 소화 약제(FM-200 / Novec 1230)** 가 정답입니다.
+10. **전산실 습도 문제**: 서버실 상대습도가 **20% 이하로 너무 낮아졌을 때** 발생하는 가장 직접적인 물리적 위협은 부식이 아니라 **정전기 방전(ESD: Electrostatic Discharge)** 에 의한 장비 손상입니다.
