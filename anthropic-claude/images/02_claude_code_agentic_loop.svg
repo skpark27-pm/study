@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="960" height="460" role="img" aria-label="Claude Code &amp; Agentic Engineering: CLAUDE.md, Loops, Hooks &amp; CI/CD">
+  <defs>
+    <linearGradient id="hdr" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#d97706"/></linearGradient>
+  </defs>
+  <rect x="0" y="0" width="960" height="460" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <rect x="0" y="0" width="960" height="74" rx="14" fill="url(#hdr)"/>
+  <rect x="0" y="54" width="960" height="20" fill="url(#hdr)"/>
+  <text x="28" y="34" font-family="Inter, Noto Sans KR, sans-serif" font-size="20" font-weight="800" fill="#ffffff">Claude Code &amp; Agentic Engineering: CLAUDE.md, Loops, Hooks &amp; CI/CD</text>
+  <text x="28" y="58" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="500" fill="#cbd5e1">CLAUDE.md 메모리 계층 · Gather→Act→Verify 루프 · Subagents 컨텍스트 격리 · Deterministic Hooks &amp; Headless CI</text>
+  <rect x="24.0" y="92" width="216.0" height="346" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="24.0" y="92" width="216.0" height="42" rx="12" fill="#fffbeb"/>
+  <rect x="24.0" y="122" width="216.0" height="12" fill="#fffbeb"/>
+  <text x="38.0" y="112" font-family="Inter, Noto Sans KR, sans-serif" font-size="10.5" font-weight="800" fill="#d97706">CLAUDE.MD &amp; CONTEXT</text>
+  <text x="38.0" y="128" font-family="Inter, Noto Sans KR, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">1. Memory &amp; Hygiene</text>
+  <rect x="36.0" y="146.0" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="146.0" width="4" height="62.5" rx="2" fill="#d97706"/>
+  <text x="48.0" y="168.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">CLAUDE.md 계층 구조</text>
+  <text x="48.0" y="187.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">Enterprise · Project · User · Local @import</text>
+  <rect x="36.0" y="218.5" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="218.5" width="4" height="62.5" rx="2" fill="#d97706"/>
+  <text x="48.0" y="240.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">/init · /compact · /clear</text>
+  <text x="48.0" y="259.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">부트스트랩 · 요약 압축 · 작업 전환 초기화</text>
+  <rect x="36.0" y="291.0" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="291.0" width="4" height="62.5" rx="2" fill="#d97706"/>
+  <text x="48.0" y="313.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Plan Mode (Read-Only)</text>
+  <text x="48.0" y="332.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">대규모 수정 전 읽기 전용 아키텍처 합의</text>
+  <rect x="36.0" y="363.5" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="36.0" y="363.5" width="4" height="62.5" rx="2" fill="#d97706"/>
+  <text x="48.0" y="385.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Settings &amp; Allowlist</text>
+  <text x="48.0" y="404.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">.claude/settings.json 도구·경로 권한 통제</text>
+  <text x="243.0" y="265.0" font-family="Inter, sans-serif" font-size="16" font-weight="800" fill="#d97706">→</text>
+  <rect x="256.0" y="92" width="216.0" height="346" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="256.0" y="92" width="216.0" height="42" rx="12" fill="#fffbeb"/>
+  <rect x="256.0" y="122" width="216.0" height="12" fill="#fffbeb"/>
+  <text x="270.0" y="112" font-family="Inter, Noto Sans KR, sans-serif" font-size="10.5" font-weight="800" fill="#d97706">GATHER → ACT → VERIFY</text>
+  <text x="270.0" y="128" font-family="Inter, Noto Sans KR, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">2. Agentic Core Loop</text>
+  <rect x="268.0" y="146.0" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="268.0" y="146.0" width="4" height="62.5" rx="2" fill="#d97706"/>
+  <text x="280.0" y="168.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">1) Gather Context</text>
+  <text x="280.0" y="187.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">Glob/Grep/Read/MCP로 코드·로그 근거 수집</text>
+  <rect x="268.0" y="218.5" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="268.0" y="218.5" width="4" height="62.5" rx="2" fill="#d97706"/>
+  <text x="280.0" y="240.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">2) Reason &amp; Plan</text>
+  <text x="280.0" y="259.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">Extended Thinking 기반 의존성·변경 계획</text>
+  <rect x="268.0" y="291.0" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="268.0" y="291.0" width="4" height="62.5" rx="2" fill="#d97706"/>
+  <text x="280.0" y="313.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">3) Take Action</text>
+  <text x="280.0" y="332.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">Edit/Write 정밀 패치 · Bash 테스트 실행</text>
+  <rect x="268.0" y="363.5" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="268.0" y="363.5" width="4" height="62.5" rx="2" fill="#d97706"/>
+  <text x="280.0" y="385.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">4) Verify &amp; Iterate</text>
+  <text x="280.0" y="404.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">테스트·린트·타입체크 실패 시 자가 수정</text>
+  <text x="475.0" y="265.0" font-family="Inter, sans-serif" font-size="16" font-weight="800" fill="#d97706">→</text>
+  <rect x="488.0" y="92" width="216.0" height="346" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="488.0" y="92" width="216.0" height="42" rx="12" fill="#fffbeb"/>
+  <rect x="488.0" y="122" width="216.0" height="12" fill="#fffbeb"/>
+  <text x="502.0" y="112" font-family="Inter, Noto Sans KR, sans-serif" font-size="10.5" font-weight="800" fill="#d97706">ISOLATION &amp; GUARDRAILS</text>
+  <text x="502.0" y="128" font-family="Inter, Noto Sans KR, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">3. Subagents &amp; Hooks</text>
+  <rect x="500.0" y="146.0" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="500.0" y="146.0" width="4" height="62.5" rx="2" fill="#d97706"/>
+  <text x="512.0" y="168.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Subagents (.claude/agents)</text>
+  <text x="512.0" y="187.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">독립 컨텍스트 윈도우 · 최소 권한 도구 분리</text>
+  <rect x="500.0" y="218.5" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="500.0" y="218.5" width="4" height="62.5" rx="2" fill="#d97706"/>
+  <text x="512.0" y="240.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Skills (.claude/skills)</text>
+  <text x="512.0" y="259.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">SKILL.md 점진적 공개(Progressive Disclosure)</text>
+  <rect x="500.0" y="291.0" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="500.0" y="291.0" width="4" height="62.5" rx="2" fill="#d97706"/>
+  <text x="512.0" y="313.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">PreToolUse Hook (Exit 2)</text>
+  <text x="512.0" y="332.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">위험 명령·민감 파일 접근 결정론적 차단</text>
+  <rect x="500.0" y="363.5" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="500.0" y="363.5" width="4" height="62.5" rx="2" fill="#d97706"/>
+  <text x="512.0" y="385.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">PostToolUse &amp; Stop Hook</text>
+  <text x="512.0" y="404.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">수정 후 자동 포맷/테스트 · 완료 게이트 검증</text>
+  <text x="707.0" y="265.0" font-family="Inter, sans-serif" font-size="16" font-weight="800" fill="#d97706">→</text>
+  <rect x="720.0" y="92" width="216.0" height="346" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="720.0" y="92" width="216.0" height="42" rx="12" fill="#fffbeb"/>
+  <rect x="720.0" y="122" width="216.0" height="12" fill="#fffbeb"/>
+  <text x="734.0" y="112" font-family="Inter, Noto Sans KR, sans-serif" font-size="10.5" font-weight="800" fill="#d97706">CI/CD &amp; AGENT SDK</text>
+  <text x="734.0" y="128" font-family="Inter, Noto Sans KR, sans-serif" font-size="13.5" font-weight="800" fill="#0f172a">4. Headless &amp; Scale</text>
+  <rect x="732.0" y="146.0" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="732.0" y="146.0" width="4" height="62.5" rx="2" fill="#d97706"/>
+  <text x="744.0" y="168.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Headless (claude -p)</text>
+  <text x="744.0" y="187.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">비대화형 JSON 출력 · --allowedTools 제한</text>
+  <rect x="732.0" y="218.5" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="732.0" y="218.5" width="4" height="62.5" rx="2" fill="#d97706"/>
+  <text x="744.0" y="240.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">GitHub Actions 자동화</text>
+  <text x="744.0" y="259.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">PR 리뷰 · 이슈 분류 · 테스트 실패 자동 패치</text>
+  <rect x="732.0" y="291.0" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="732.0" y="291.0" width="4" height="62.5" rx="2" fill="#d97706"/>
+  <text x="744.0" y="313.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Git Worktrees 병렬화</text>
+  <text x="744.0" y="332.0" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">격리 브랜치별 멀티 Claude 동시 작업 수행</text>
+  <rect x="732.0" y="363.5" width="192.0" height="62.5" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="732.0" y="363.5" width="4" height="62.5" rx="2" fill="#d97706"/>
+  <text x="744.0" y="385.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Claude Agent SDK</text>
+  <text x="744.0" y="404.5" font-family="Inter, Noto Sans KR, sans-serif" font-size="11" font-weight="500" fill="#475569">Python/TS 프로덕션 커스텀 에이전트 내장</text>
+</svg>
